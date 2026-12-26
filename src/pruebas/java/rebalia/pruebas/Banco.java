@@ -1,0 +1,146 @@
+package rebalia.pruebas;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.logging.LogUtils;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.slf4j.Logger;
+import rebalia.mod.RebaliaMod;
+
+/** «/banco»: mete jugadores falsos y mide cuánto tarda cada tick del servidor completo. */
+@EventBusSubscriber(modid = RebaliaMod.ID)
+public final class Banco {
+    private static final Logger REGISTRO = LogUtils.getLogger();
+    private static final List<JugadorFalso> JUGADORES = new ArrayList<>();
+
+    private static long[] ticks;
+    private static int medidos;
+    private static long comienzo;
+    private static String nombre;
+    private static Vigilante vigilante;
+
+    private Banco() {
+    }
+
+    @SubscribeEvent
+    static void comandos(RegisterCommandsEvent evento) {
+        evento.getDispatcher().register(Commands.literal("banco").requires(quien -> quien.hasPermission(4))
+                .then(Commands.literal("jugadores").then(Commands.argument("cuantos", IntegerArgumentType.integer(0, 100))
+                        .executes(c -> jugadores(c.getSource(), IntegerArgumentType.getInteger(c, "cuantos")))))
+                .then(Commands.literal("aldeanos").then(Commands.argument("cuantos", IntegerArgumentType.integer(0, 1000))
+                        .executes(c -> aldeanos(c.getSource(), IntegerArgumentType.getInteger(c, "cuantos")))))
+                .then(Commands.literal("vigilar").executes(c -> vigilar(c.getSource())))
+                .then(Commands.literal("medir").then(Commands.argument("ticks", IntegerArgumentType.integer(1))
+                        .then(Commands.argument("nombre", StringArgumentType.word()).executes(c -> medir(c.getSource(),
+                                IntegerArgumentType.getInteger(c, "ticks"), StringArgumentType.getString(c, "nombre")))))));
+    }
+
+    /** La mitad se queda parada en la plaza y la otra mitad camina por las calles. */
+    private static int jugadores(CommandSourceStack quien, int cuantos) {
+        JUGADORES.forEach(JugadorFalso::desconectar);
+        JUGADORES.clear();
+        Vec3 centro = quien.getPosition();
+        for (int i = 0; i < cuantos; i++) {
+            double angulo = i * 2.4;
+            var jugador = JugadorFalso.conectar(quien.getLevel(), "Falso" + i,
+                    centro.x + Math.cos(angulo) * 8.5, centro.y, centro.z + Math.sin(angulo) * 8.5);
+            if (i % 2 == 1) {
+                double lado = 7 + 14 * (i / 2 % 3);
+                jugador.recorrer(new double[][] {{centro.x - lado, centro.z - lado}, {centro.x + lado, centro.z - lado},
+                    {centro.x + lado, centro.z + lado}, {centro.x - lado, centro.z + lado}});
+            }
+            JUGADORES.add(jugador);
+        }
+        return cuantos;
+    }
+
+    private static int aldeanos(CommandSourceStack quien, int cuantos) {
+        ServerLevel nivel = quien.getLevel();
+        nivel.getEntities(EntityType.VILLAGER, aldeano -> true).forEach(aldeano -> aldeano.discard());
+        RandomSource azar = RandomSource.create(3);
+        for (int i = 0; i < cuantos; i++) {
+            // En las esquinas de las calles, que siempre están libres.
+            var lugar = net.minecraft.core.BlockPos.containing(quien.getPosition())
+                    .offset(azar.nextInt(8) * 14 - 49, 0, azar.nextInt(8) * 14 - 49);
+            EntityType.VILLAGER.spawn(nivel, lugar, MobSpawnType.COMMAND);
+        }
+        return cuantos;
+    }
+
+    private static int medir(CommandSourceStack quien, int cuantos, String como) {
+        ticks = new long[cuantos];
+        medidos = 0;
+        nombre = como;
+        quien.sendSuccess(() -> Component.literal("Midiendo " + cuantos + " ticks"), false);
+        return cuantos;
+    }
+
+    /** La primera vez empieza a vigilar; la segunda dice qué vio. */
+    private static int vigilar(CommandSourceStack quien) {
+        String texto = vigilante == null ? "Vigilando" : vigilante.resumen();
+        vigilante = vigilante == null ? new Vigilante() : null;
+        quien.sendSuccess(() -> Component.literal(texto), false);
+        return 1;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    static void antes(ServerTickEvent.Pre evento) {
+        comienzo = System.nanoTime();
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void despues(ServerTickEvent.Post evento) {
+        if (vigilante != null) {
+            vigilante.revisar(RebaliaMod.poblacion());
+        }
+        if (ticks == null) {
+            return;
+        }
+        ticks[medidos++] = System.nanoTime() - comienzo;
+        if (medidos == ticks.length) {
+            guardar();
+            ticks = null;
+        }
+    }
+
+    private static void guardar() {
+        long[] orden = ticks.clone();
+        Arrays.sort(orden);
+        String resumen = String.format(Locale.ROOT, "%s;%d;%.3f;%.3f;%.3f;%.3f;%.3f", nombre, orden.length,
+                Arrays.stream(orden).average().orElse(0) / 1e6, orden[orden.length / 2] / 1e6,
+                orden[(int) (orden.length * 0.95)] / 1e6, orden[(int) (orden.length * 0.99)] / 1e6,
+                orden[orden.length - 1] / 1e6);
+        REGISTRO.info("BANCO nombre;ticks;promedio;mediana;p95;p99;peor (ms) {}", resumen);
+        StringBuilder porHora = new StringBuilder(resumen).append('\n');
+        // El promedio de cada mil ticks, para ver qué hora del día pesa más.
+        for (int i = 0; i < ticks.length; i += 1000) {
+            double promedio = Arrays.stream(ticks, i, Math.min(ticks.length, i + 1000)).average().orElse(0) / 1e6;
+            porHora.append(String.format(Locale.ROOT, "%d;%.3f%n", i, promedio));
+        }
+        try {
+            Files.createDirectories(Path.of("banco"));
+            Files.writeString(Path.of("banco", nombre + ".csv"), porHora);
+        } catch (IOException error) {
+            REGISTRO.error("No se pudo guardar la medición", error);
+        }
+    }
+}

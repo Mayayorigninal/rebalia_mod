@@ -1,0 +1,219 @@
+package rebalia.mod.datos;
+
+import java.io.IOException;
+import java.nio.charset.MalformedInputException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.BiFunction;
+import java.util.stream.Stream;
+import rebalia.mod.apariencia.Catalogo;
+
+/**
+ * Lee la carpeta del servidor: caminos/, agendas/ y npcs/. No usa nada de Minecraft, así que también
+ * funciona desde la terminal (ver {@link Validador}).
+ */
+public final class Carpeta {
+    private final Path raiz;
+    private final Catalogo catalogo;
+    private final Datos anteriores;
+    private final List<Problema> problemas = new ArrayList<>();
+    private final Map<String, Object> archivos = new HashMap<>();
+
+    private Carpeta(Path raiz, Catalogo catalogo, Datos anteriores) {
+        this.raiz = raiz;
+        this.catalogo = catalogo;
+        this.anteriores = anteriores;
+    }
+
+    /** @param anteriores de aquí sale la versión que sí servía de un archivo que ahora está roto */
+    public static Datos.Lectura leer(Path raiz, Catalogo catalogo, Datos anteriores) {
+        return new Carpeta(raiz, catalogo, anteriores).leer();
+    }
+
+    private Datos.Lectura leer() {
+        List<Archivos.Mapa> mapas = leerTodos("caminos",
+                (archivo, nodo) -> Archivos.mapa(archivo, nodo, problemas::add));
+        Caminos caminos = juntar(mapas);
+
+        Map<String, Agenda> agendas = new TreeMap<>();
+        List<Agenda> leidas = leerTodos("agendas", (archivo, nodo) ->
+                Archivos.agenda(archivo, nombreCorto(archivo), nodo, problemas::add));
+        leidas.forEach(agenda -> agendas.put(agenda.id(), agenda));
+
+        List<Archivos.Npc> npcs = leerTodos("npcs", this::npc);
+        Map<String, Ficha> fichas = new TreeMap<>();
+        Map<String, String> dueno = new HashMap<>();
+        for (Archivos.Npc npc : npcs) {
+            String otro = dueno.putIfAbsent(npc.id(), npc.archivo());
+            if (otro != null) {
+                problemas.add(new Problema(npc.archivo(), 0, "el id «" + npc.id() + "» ya lo usa " + otro));
+                continue;
+            }
+            Ficha ficha = resolver(npc, caminos, agendas);
+            if (ficha != null) {
+                fichas.put(ficha.id(), ficha);
+            }
+        }
+        var datos = new Datos(caminos, agendas, fichas, Puestos.repartir(caminos, fichas.values()), archivos);
+        return new Datos.Lectura(datos, List.copyOf(problemas));
+    }
+
+    /** Lee una subcarpeta. De un archivo con errores se usa la versión anterior, si la hay. */
+    @SuppressWarnings("unchecked")
+    private <T> List<T> leerTodos(String subcarpeta, BiFunction<String, Nodo, T> interprete) {
+        Path carpeta = raiz.resolve(subcarpeta);
+        if (!Files.isDirectory(carpeta)) {
+            return List.of();
+        }
+        List<Path> rutas;
+        try (Stream<Path> todas = Files.walk(carpeta)) {
+            rutas = todas.filter(ruta -> ruta.toString().matches(".*\\.ya?ml") && Files.isRegularFile(ruta)).sorted().toList();
+        } catch (IOException error) {
+            problemas.add(new Problema(subcarpeta, 0, "no se pudo leer la carpeta: " + error.getMessage()));
+            return List.of();
+        }
+        List<T> leidos = new ArrayList<>();
+        for (Path ruta : rutas) {
+            String archivo = raiz.relativize(ruta).toString().replace('\\', '/');
+            long antes = graves();
+            Nodo nodo = nodo(ruta, archivo);
+            T leido = nodo == null ? null : interprete.apply(archivo, nodo);
+            if (graves() > antes) {
+                leido = (T) anteriores.archivos().get(archivo);
+            }
+            if (leido != null) {
+                archivos.put(archivo, leido);
+                leidos.add(leido);
+            }
+        }
+        return leidos;
+    }
+
+    private long graves() {
+        return problemas.stream().filter(Problema::grave).count();
+    }
+
+    private Nodo nodo(Path ruta, String archivo) {
+        try {
+            return LectorYaml.leer(archivo, Files.readString(ruta), problemas::add);
+        } catch (MalformedInputException error) {
+            problemas.add(new Problema(archivo, 0, "guarda el archivo con codificación UTF-8"));
+        } catch (IOException error) {
+            problemas.add(new Problema(archivo, 0, "no se pudo leer: " + error.getMessage()));
+        }
+        return null;
+    }
+
+    private static String nombreCorto(String archivo) {
+        return archivo.substring(archivo.lastIndexOf('/') + 1, archivo.lastIndexOf('.'));
+    }
+
+    private Caminos juntar(List<Archivos.Mapa> mapas) {
+        Map<String, Punto> puntos = new LinkedHashMap<>();
+        Map<String, String> dueno = new HashMap<>();
+        for (Archivos.Mapa mapa : mapas) {
+            mapa.puntos().forEach((nombre, leido) -> {
+                String otro = dueno.putIfAbsent(nombre, mapa.archivo());
+                if (otro == null) {
+                    puntos.put(nombre, leido.punto());
+                } else {
+                    problemas.add(new Problema(mapa.archivo(), leido.linea(), "el punto «" + nombre + "» ya está en " + otro));
+                }
+            });
+        }
+        List<List<String>> calles = new ArrayList<>();
+        for (Archivos.Mapa mapa : mapas) {
+            for (Archivos.Calle calle : mapa.calles()) {
+                String falta = calle.puntos().stream().filter(p -> !puntos.containsKey(p)).findFirst().orElse(null);
+                if (falta != null) {
+                    problemas.add(new Problema(mapa.archivo(), calle.linea(),
+                            "no existe el punto «" + falta + "»" + Parecidos.pista(falta, puntos.keySet())));
+                } else if (calle.puntos().stream().map(p -> puntos.get(p).mundo()).distinct().count() > 1) {
+                    problemas.add(new Problema(mapa.archivo(), calle.linea(), "un camino no puede unir dos mundos"));
+                } else {
+                    calles.add(calle.puntos());
+                }
+            }
+        }
+        return new Caminos(puntos.values(), calles);
+    }
+
+    private Archivos.Npc npc(String archivo, Nodo raizNodo) {
+        // Se lee para anotar sus errores; se vuelve a leer al unirlo con su agenda y sus lugares.
+        Campos campos = new Campos(archivo, raizNodo, problemas::add);
+        String id = campos.texto("id", nombreCorto(archivo));
+        if (!id.matches("[a-z0-9_]+")) {
+            campos.error(campos.linea("id"), "el id «" + id + "» solo puede llevar minúsculas sin acento, números y _");
+        }
+        new LectorDeFicha(campos, catalogo, id).leer(problemas::add);
+        return new Archivos.Npc(archivo, id, raizNodo);
+    }
+
+    /** Une un NPC con su agenda y sus lugares. Devuelve null si algo no existe. */
+    private Ficha resolver(Archivos.Npc npc, Caminos caminos, Map<String, Agenda> agendas) {
+        // Sus errores propios ya se anotaron al leer el archivo.
+        Campos campos = new Campos(npc.archivo(), npc.raiz(), problema -> { });
+        LectorDeFicha.Leida leida = new LectorDeFicha(campos, catalogo, npc.id()).leer(problema -> { });
+        long antes = graves();
+        Agenda agenda = leida.agendaPropia();
+        if (agenda == null) {
+            agenda = agendas.get(leida.agenda());
+            if (agenda == null) {
+                problemas.add(new Problema(npc.archivo(), campos.linea("agenda"), "no existe la agenda «"
+                        + leida.agenda() + "»" + Parecidos.pista(leida.agenda(), agendas.keySet())));
+                return null;
+            }
+        }
+        List<Ficha.Paso> pasos = new ArrayList<>();
+        Set<String> mundos = new HashSet<>();
+        for (Agenda.Entrada entrada : agenda.entradas()) {
+            List<String> puntos = new ArrayList<>();
+            for (String lugar : entrada.lugares()) {
+                String nombre = leida.lugares().getOrDefault(lugar, lugar);
+                Punto punto = caminos.punto(nombre);
+                if (punto != null) {
+                    puntos.add(nombre);
+                    mundos.add(punto.mundo());
+                } else if (leida.lugares().containsKey(lugar)) {
+                    problemas.add(new Problema(npc.archivo(), campos.linea("lugares"), "«" + lugar + "» apunta a «"
+                            + nombre + "», que no existe" + Parecidos.pista(nombre, caminos.nombres())));
+                } else {
+                    problemas.add(new Problema(npc.archivo(), campos.linea("lugares"), "su agenda usa «" + lugar
+                            + "» y no es un punto del mapa. Escribe «lugares: {" + lugar + ": nombre_del_punto}»"));
+                }
+            }
+            pasos.add(new Ficha.Paso(entrada.hora(), entrada.actividad(), List.copyOf(puntos), entrada.pausaMinima(),
+                    entrada.pausaMaxima(), entrada.mano()));
+        }
+        if (graves() > antes) {
+            return null;
+        }
+        if (mundos.size() > 1) {
+            problemas.add(new Problema(npc.archivo(), 0, "su agenda usa lugares de dos mundos distintos"));
+            return null;
+        }
+        revisarRutas(npc, caminos, pasos);
+        return new Ficha(npc.id(), leida.nombre(), leida.titulo(), mundos.iterator().next(), leida.velocidad(),
+                leida.mano(), leida.apariencia(), agenda.variacion(), List.copyOf(pasos));
+    }
+
+    private void revisarRutas(Archivos.Npc npc, Caminos caminos, List<Ficha.Paso> pasos) {
+        Set<String> puntos = new HashSet<>();
+        pasos.forEach(paso -> puntos.addAll(paso.puntos()));
+        String primero = pasos.getFirst().puntos().getFirst();
+        for (String punto : puntos) {
+            if (caminos.ruta(primero, punto) == null) {
+                problemas.add(new Problema(npc.archivo(), 0, "no hay camino marcado entre «" + primero + "» y «" + punto
+                        + "»: aparecerá allá sin caminar", false));
+            }
+        }
+    }
+}

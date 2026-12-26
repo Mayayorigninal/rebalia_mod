@@ -1,18 +1,67 @@
 package rebalia.mod;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import rebalia.mod.caminos.Sesion;
+import rebalia.mod.comandos.Comandos;
+import rebalia.mod.poblacion.Archivador;
+import rebalia.mod.poblacion.Poblacion;
 
 @Mod(RebaliaMod.ID)
 public final class RebaliaMod {
     public static final String ID = "rebalia_mod";
 
+    private static Poblacion poblacion;
+
     public RebaliaMod(IEventBus busDelMod, ModContainer contenedor) {
+        Registros.registrar(busDelMod);
+        contenedor.registerConfig(ModConfig.Type.SERVER, Ajustes.ESPECIFICACION, ID + "/ajustes.toml");
+
         String version = contenedor.getModInfo().getVersion().toString();
-        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent evento) ->
-                Comandos.registrar(evento.getDispatcher(), version));
+        IEventBus juego = NeoForge.EVENT_BUS;
+        juego.addListener((RegisterCommandsEvent evento) -> Comandos.registrar(evento.getDispatcher(), version));
+        juego.addListener(RebaliaMod::alIniciar);
+        juego.addListener(RebaliaMod::alParar);
+        juego.addListener(RebaliaMod::enCadaTick);
+        juego.addListener((PlayerTickEvent.Post evento) -> {
+            if (evento.getEntity() instanceof ServerPlayer jugador) {
+                Sesion.tick(jugador);
+            }
+        });
+        juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> Sesion.cerrar((ServerPlayer) evento.getEntity()));
+    }
+
+    /** Los NPCs del servidor que está corriendo, o null si no hay ninguno. */
+    public static Poblacion poblacion() {
+        return poblacion;
+    }
+
+    private static void alIniciar(ServerStartedEvent evento) {
+        poblacion = new Poblacion(evento.getServer());
+        Archivador.cargar(poblacion);
+    }
+
+    private static void alParar(ServerStoppingEvent evento) {
+        if (poblacion != null) {
+            poblacion.retirarATodos();
+            poblacion = null;
+        }
+        Sesion.cerrarTodas();
+    }
+
+    private static void enCadaTick(ServerTickEvent.Post evento) {
+        if (poblacion != null) {
+            poblacion.tick();
+        }
     }
 }

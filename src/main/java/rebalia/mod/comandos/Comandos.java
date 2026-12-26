@@ -1,0 +1,79 @@
+package rebalia.mod.comandos;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import rebalia.mod.RebaliaMod;
+import rebalia.mod.datos.Problema;
+import rebalia.mod.poblacion.Archivador;
+import rebalia.mod.poblacion.Poblacion;
+
+/** Todo lo que se escribe después de /rebalia. Salvo «version», es para quien administra el servidor. */
+public final class Comandos {
+    static final DynamicCommandExceptionType ERROR =
+            new DynamicCommandExceptionType(mensaje -> Component.literal(mensaje.toString()));
+    private static final int PROBLEMAS_VISIBLES = 12;
+
+    private Comandos() {
+    }
+
+    public static void registrar(CommandDispatcher<CommandSourceStack> despachador, String version) {
+        despachador.register(Commands.literal("rebalia")
+                .then(Commands.literal("version").executes(contexto -> {
+                    // El texto de respaldo sirve a quien entra sin tener el mod instalado.
+                    contexto.getSource().sendSuccess(() -> Component.translatableWithFallback(
+                            "rebalia_mod.comando.version", "Rebalia Mod %s", version), false);
+                    return 1;
+                }))
+                .then(Commands.literal("recargar").requires(Comandos::administra)
+                        .executes(contexto -> recargar(contexto.getSource())))
+                .then(ComandoConsumo.crear())
+                .then(ComandoNpc.crear())
+                .then(ComandoCamino.crear())
+                .then(ComandoPrueba.crear()));
+    }
+
+    static boolean administra(CommandSourceStack quien) {
+        return quien.hasPermission(Commands.LEVEL_GAMEMASTERS);
+    }
+
+    static Poblacion poblacion() throws CommandSyntaxException {
+        Poblacion poblacion = RebaliaMod.poblacion();
+        if (poblacion == null) {
+            throw ERROR.create("El servidor todavía está iniciando");
+        }
+        return poblacion;
+    }
+
+    static void decir(CommandSourceStack a, MutableComponent texto) {
+        a.sendSuccess(() -> texto, false);
+    }
+
+    static void decir(CommandSourceStack a, String texto) {
+        decir(a, Component.literal(texto));
+    }
+
+    /** Vuelve a leer los archivos y enseña lo que está mal escrito, con el archivo y la línea. */
+    static int recargar(CommandSourceStack quien) throws CommandSyntaxException {
+        Poblacion poblacion = poblacion();
+        List<Problema> problemas = Archivador.cargar(poblacion);
+        for (Problema problema : problemas.subList(0, Math.min(problemas.size(), PROBLEMAS_VISIBLES))) {
+            decir(quien, Component.literal(problema.toString())
+                    .withStyle(problema.grave() ? ChatFormatting.RED : ChatFormatting.YELLOW));
+        }
+        if (problemas.size() > PROBLEMAS_VISIBLES) {
+            decir(quien, "… y " + (problemas.size() - PROBLEMAS_VISIBLES) + " más. Están todos en el registro del servidor.");
+        }
+        var datos = poblacion.datos();
+        decir(quien, Component.literal(datos.fichas().size() + " NPCs, " + datos.agendas().size() + " agendas y "
+                + datos.caminos().puntos().size() + " puntos" + (problemas.isEmpty() ? ", sin errores" : ""))
+                .withStyle(ChatFormatting.GREEN));
+        return datos.fichas().size();
+    }
+}

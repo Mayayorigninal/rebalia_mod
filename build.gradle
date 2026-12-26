@@ -20,16 +20,37 @@ repositories {
     }
 }
 
+// Pruebas dentro del juego y herramientas para medir. Usan las clases del mod, pero no van en el .jar.
+sourceSets {
+    pruebas {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
+}
+
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo(sourceSets.pruebas)
 
     runs {
-        client { client() }
+        client {
+            client()
+            gameDirectory = project.file('run-cliente')
+            programArguments.addAll '--width', '1280', '--height', '720'
+            // El juego se maneja solo y toma capturas: -Pguion=herramientas/guiones/pueblo.txt
+            if (project.hasProperty('guion')) {
+                systemProperty 'rebalia.guion', file(project.property('guion')).absolutePath
+            }
+        }
         server {
             server()
             programArgument '--nogui'
         }
-        gameTestServer { type = 'gameTestServer' }
+        gameTestServer {
+            type = 'gameTestServer'
+            // Con su propia carpeta, para no tocar los NPCs del servidor de prueba.
+            gameDirectory = project.file('run-pruebas')
+        }
         configureEach {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             logLevel = org.slf4j.event.Level.INFO
@@ -37,7 +58,10 @@ neoForge {
     }
 
     mods {
-        "${mod_id}" { sourceSet(sourceSets.main) }
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.pruebas)
+        }
     }
 }
 
@@ -46,6 +70,10 @@ configurations {
 }
 
 dependencies {
+    // Lee los archivos de los NPCs. Va dentro del .jar, así nadie instala nada aparte.
+    jarJar(implementation("org.snakeyaml:snakeyaml-engine:${snakeyaml_version}"))
+    additionalRuntimeClasspath "org.snakeyaml:snakeyaml-engine:${snakeyaml_version}"
+
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -70,6 +98,14 @@ def metadatos = tasks.register('metadatos', ProcessResources) {
 }
 sourceSets.main.resources.srcDir metadatos
 neoForge.ideSyncTask metadatos
+
+// Revisa los archivos de un servidor sin abrir Minecraft: ./gradlew validar -Pcarpeta=ruta
+tasks.register('validar', JavaExec) {
+    group = 'rebalia'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'rebalia.mod.consola.Validador'
+    args project.findProperty('carpeta') ?: 'run/config/rebalia_mod'
+}
 
 // Quien recibe el .jar recibe también la licencia, los créditos y la procedencia.
 tasks.named('jar', Jar) {

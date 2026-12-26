@@ -1,0 +1,110 @@
+package rebalia.pruebas;
+
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import io.netty.util.ReferenceCountUtil;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
+import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Un jugador conectado sin computadora detrás. Para el servidor es como cualquier otro: carga chunks y recibe
+ * los avisos de cada criatura, así que sirve para medir. Lo que le mandan se tira.
+ */
+final class JugadorFalso extends ServerPlayer {
+    /** Lo que el servidor le escribió en el chat. */
+    final List<String> mensajes = new ArrayList<>();
+    private final EmbeddedChannel canal;
+    private double[][] recorrido;
+    private double avance;
+
+    private JugadorFalso(ServerLevel nivel, CommonListenerCookie datos, EmbeddedChannel canal) {
+        super(nivel.getServer(), nivel, datos.gameProfile(), datos.clientInformation());
+        this.canal = canal;
+    }
+
+    static JugadorFalso conectar(ServerLevel nivel, String nombre, double x, double y, double z) {
+        UUID uuid = UUID.nameUUIDFromBytes(nombre.getBytes(StandardCharsets.UTF_8));
+        var datos = CommonListenerCookie.createInitial(new GameProfile(uuid, nombre), false);
+        Connection conexion = new Connection(PacketFlow.SERVERBOUND);
+        var jugador = new JugadorFalso(nivel, datos, new EmbeddedChannel(conexion));
+        nivel.getServer().getPlayerList().placeNewPlayer(conexion, jugador, datos);
+        jugador.setGameMode(GameType.CREATIVE);
+        jugador.llevar(x, y, z);
+        return jugador;
+    }
+
+    @Override
+    public void sendSystemMessage(Component mensaje) {
+        mensajes.add(mensaje.getString());
+        super.sendSystemMessage(mensaje);
+    }
+
+    boolean dijeron(String texto) {
+        return mensajes.stream().anyMatch(mensaje -> mensaje.contains(texto));
+    }
+
+    /** Lo cambia de lugar como si hubiera caminado hasta ahí. */
+    void llevar(double x, double y, double z) {
+        setPos(x, y, z);
+        setOnGround(true);
+        serverLevel().getChunkSource().move(this);
+    }
+
+    /** Camina en círculos por esas esquinas, a paso de jugador. */
+    void recorrer(double[][] esquinas) {
+        recorrido = esquinas;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        // Lo que Minecraft hace por cada jugador al recibir sus paquetes, sin que la física lo mueva.
+        double x = getX();
+        double y = getY();
+        double z = getZ();
+        doTick();
+        setDeltaMovement(Vec3.ZERO);
+        llevar(x, y, z);
+        if (recorrido != null) {
+            caminar();
+        }
+        for (Object paquete = canal.readOutbound(); paquete != null; paquete = canal.readOutbound()) {
+            if (paquete instanceof ClientboundChunkBatchFinishedPacket) {
+                // Sin esta respuesta el servidor deja de mandarle chunks y criaturas.
+                connection.handleChunkBatchReceived(new ServerboundChunkBatchReceivedPacket(64));
+            }
+            ReferenceCountUtil.release(paquete);
+        }
+    }
+
+    private void caminar() {
+        avance += 0.216;
+        double resto = avance;
+        for (int i = 0; ; i = (i + 1) % recorrido.length) {
+            double[] a = recorrido[i];
+            double[] b = recorrido[(i + 1) % recorrido.length];
+            double largo = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            if (resto <= largo) {
+                llevar(a[0] + (b[0] - a[0]) * resto / largo, getY(), a[1] + (b[1] - a[1]) * resto / largo);
+                return;
+            }
+            resto -= largo;
+        }
+    }
+
+    void desconectar() {
+        connection.onDisconnect(new net.minecraft.network.DisconnectionDetails(Component.literal("Fin de la prueba")));
+    }
+}

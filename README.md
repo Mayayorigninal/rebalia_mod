@@ -2,7 +2,19 @@
 
 Mod de NPCs para Minecraft 1.21.1 con NeoForge: diálogos, rutinas, familia, oficios y economía, pensado para servidores de rol.
 
-**Estado: 0.1.0, en construcción.** Por ahora solo existe la base: el mod carga, responde a `/rebalia version` y tiene pruebas automáticas. Todavía no hay NPCs.
+**Estado: 0.1.0, en construcción.** Ya hay NPCs con rutina. Faltan los diálogos, el editor, la moneda, las misiones, el combate y la familia.
+
+## Qué hace hoy
+
+- Cada NPC tiene su casa, su trabajo y su horario: camina por las calles, abre puertas, trabaja, come sentado y duerme en su cama.
+- Quien no tiene un jugador cerca no existe en el mundo, pero su día sigue. Al acercarte está donde le toca.
+- Todo se escribe en archivos de texto en español, que se pueden cambiar con el servidor abierto. Un error dice en qué archivo y en qué línea está.
+- Los caminos se marcan caminando, con `/rebalia camino`.
+- Cuerpo, ojos, ropa y pelo se combinan por partes. Los dibujos son de [Minecraft Comes Alive Reborn](https://github.com/Luke100000/minecraft-comes-alive).
+
+Para verlo: en un **mundo plano de prueba**, escribe `/rebalia prueba poblado 100 confirmar`. Construye un pueblo inventado con cien habitantes, encima de lo que haya.
+
+La primera vez, el mod deja en `config/rebalia_mod/LEEME.md` la [guía para escribir NPCs](src/main/resources/assets/rebalia_mod/LEEME.md). El mod va en el servidor y en cada jugador.
 
 ## Compilar y probar
 
@@ -10,9 +22,11 @@ Hace falta Java 21.
 
 | Comando | Qué hace |
 |---|---|
-| `./gradlew build` | Compila y revisa la procedencia de los archivos. El `.jar` queda en `build/libs` |
+| `./gradlew build` | Compila y corre las pruebas sin Minecraft. El `.jar` queda en `build/libs` |
 | `./gradlew runGameTestServer` | Corre las pruebas dentro del juego |
+| `./gradlew validar -Pcarpeta=ruta` | Revisa los archivos de un servidor sin abrir Minecraft |
 | `./gradlew runClient` | Abre Minecraft con el mod |
+| `./gradlew runClient -Pguion=herramientas/guiones/pueblo.txt` | El juego se maneja solo y toma capturas |
 | `./gradlew runServer` | Abre un servidor. Pide aceptar el [EULA de Minecraft](https://www.minecraft.net/es-mx/eula) en `run/eula.txt` |
 | `./gradlew runServer -PconFtb` | Lo mismo, con FTB Quests al lado |
 

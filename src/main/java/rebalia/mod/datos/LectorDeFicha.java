@@ -1,0 +1,62 @@
+package rebalia.mod.datos;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import rebalia.mod.apariencia.Apariencia;
+import rebalia.mod.apariencia.Catalogo;
+import rebalia.mod.apariencia.LectorDeApariencia;
+
+/** Lee los campos de un archivo de npcs/. */
+final class LectorDeFicha {
+    /** Unos 2.6 bloques por segundo, un paso tranquilo. Un jugador camina a 4.3. */
+    static final double VELOCIDAD = 0.13;
+
+    /** @param agendaPropia la agenda escrita dentro del mismo archivo, o null si solo dice un nombre */
+    record Leida(String nombre, String titulo, String agenda, Agenda agendaPropia, Map<String, String> lugares,
+                 String mano, double velocidad, Apariencia apariencia) {
+    }
+
+    private final Campos campos;
+    private final Catalogo catalogo;
+    private final String id;
+
+    LectorDeFicha(Campos campos, Catalogo catalogo, String id) {
+        this.campos = campos;
+        this.catalogo = catalogo;
+        this.id = id;
+    }
+
+    Leida leer(Consumer<Problema> problemas) {
+        campos.nodo("id");
+        String nombre = campos.textoObligatorio("nombre");
+        String titulo = campos.texto("titulo", "");
+        String agenda = "";
+        Agenda propia = null;
+        Nodo nodoAgenda = campos.nodo("agenda");
+        if (nodoAgenda != null && !nodoAgenda.esTexto()) {
+            propia = Archivos.agenda(campos.archivo(), id, nodoAgenda, problemas);
+        } else {
+            agenda = campos.textoObligatorio("agenda");
+        }
+        Map<String, String> lugares = new LinkedHashMap<>();
+        Campos apodos = campos.dentro("lugares");
+        if (apodos != null) {
+            for (String apodo : List.copyOf(apodos.nombres())) {
+                lugares.put(apodo, apodos.texto(apodo, ""));
+            }
+        }
+        String mano = campos.texto("mano", null);
+        // Cada quien camina un poco distinto, para que dos vecinos no vayan siempre pegados.
+        double propiaVelocidad = VELOCIDAD * (0.92 + Semilla.azar(id, 3).nextDouble() * 0.16);
+        double velocidad = campos.numero("velocidad", propiaVelocidad, 0.03, 0.5);
+        Campos apariencia = campos.dentro("apariencia");
+        if (apariencia == null) {
+            apariencia = new Campos(campos.archivo(), new Nodo(Map.of(), campos.linea()), problemas);
+        }
+        Apariencia vista = LectorDeApariencia.leer(catalogo, apariencia, id, agenda);
+        campos.cerrar();
+        return new Leida(nombre, titulo, agenda, propia, Map.copyOf(lugares), mano, velocidad, vista);
+    }
+}

@@ -3,6 +3,7 @@
 - **Diseño:** el dueño del servidor Rebalia ([Mayayorigninal](https://github.com/Mayayorigninal)) decide qué hace el mod y aprueba sus reglas.
 - **Código:** lo escribe Claude, la IA de Anthropic, a partir de esas decisiones. Los commits hechos con Claude lo indican.
 - **Estudio previo:** antes de empezar se leyó código de MCA Reborn, Easy NPC y Lightman's Currency, entre otros. Lo que se copia o adapta queda en [`procedencia.csv`](procedencia.csv).
+- **Dibujos:** piel, ojos, ropa y pelo son de MCA Reborn, importados con [`importar_apariencia_de_mca.py`](herramientas/importar_apariencia_de_mca.py). Hasta ahora no hay imágenes hechas con IA.
 - **Herramientas:** Java 21, NeoForge, ModDevGradle, JUnit y GameTest.
 
 ## Cómo se anota lo que viene de otro proyecto

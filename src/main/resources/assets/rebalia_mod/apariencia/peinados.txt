@@ -1,0 +1,94 @@
+unisex pelo/base/1 pelo/flequillo/1 pelo/frente/1
+unisex pelo/base/2 pelo/flequillo/2 pelo/frente/2
+unisex pelo/base/3 pelo/flequillo/3
+unisex pelo/base/4 pelo/flequillo/4 pelo/frente/4
+unisex pelo/base/5 pelo/flequillo/5
+unisex pelo/base/6 pelo/flequillo/6 pelo/frente/6
+unisex pelo/base/1 pelo/atras/1 pelo/flequillo/7 pelo/frente/7
+unisex pelo/base/2 pelo/atras/2 pelo/flequillo/8 pelo/frente/8
+unisex pelo/base/3 pelo/atras/3 pelo/flequillo/9
+unisex pelo/base/4 pelo/atras/4 pelo/flequillo/10 pelo/frente/10
+unisex pelo/base/5 pelo/atras/5 pelo/flequillo/11 pelo/frente/11 pelo/extra/1
+unisex pelo/base/6 pelo/atras/6 pelo/flequillo/12 pelo/frente/12
+unisex pelo/base/1 pelo/atras/7 pelo/flequillo/13 pelo/frente/13 pelo/extra/2
+unisex pelo/base/2 pelo/atras/8 pelo/flequillo/14 pelo/frente/14
+unisex pelo/base/3 pelo/atras/9 pelo/flequillo/20 pelo/extra/3
+unisex pelo/base/4 pelo/atras/10 pelo/flequillo/15 pelo/frente/15 pelo/extra/4
+unisex peinado/unisex/7
+unisex peinado/unisex/19
+mujer peinado/mujer/0
+mujer peinado/mujer/1
+mujer peinado/mujer/2
+mujer peinado/mujer/3
+mujer peinado/mujer/4
+mujer peinado/mujer/5
+mujer peinado/mujer/6
+mujer peinado/mujer/8
+mujer peinado/mujer/9
+mujer peinado/mujer/10
+mujer peinado/mujer/11
+mujer peinado/mujer/12
+mujer peinado/mujer/13
+mujer peinado/mujer/14
+mujer peinado/mujer/15
+mujer peinado/mujer/16
+mujer peinado/mujer/17
+mujer peinado/mujer/18
+mujer peinado/mujer/20
+mujer peinado/mujer/21
+mujer peinado/mujer/22
+mujer peinado/mujer/23
+mujer peinado/mujer/24
+mujer peinado/mujer/25
+mujer peinado/mujer/26
+mujer peinado/mujer/27
+mujer peinado/mujer/28
+mujer peinado/mujer/29
+mujer peinado/mujer/30
+mujer peinado/mujer/31
+mujer peinado/mujer/32
+mujer peinado/mujer/33
+mujer peinado/mujer/34
+mujer peinado/mujer/35
+mujer peinado/mujer/36
+mujer peinado/mujer/37
+mujer peinado/mujer/38
+mujer peinado/mujer/39
+hombre peinado/hombre/0
+hombre peinado/hombre/1
+hombre peinado/hombre/2
+hombre peinado/hombre/3
+hombre peinado/hombre/4
+hombre peinado/hombre/6
+hombre peinado/hombre/7
+hombre peinado/hombre/8
+hombre peinado/hombre/9
+hombre peinado/hombre/10
+hombre peinado/hombre/11
+hombre peinado/hombre/12
+hombre peinado/hombre/13
+hombre peinado/hombre/14
+hombre peinado/hombre/15
+hombre peinado/hombre/16
+hombre peinado/hombre/17
+hombre peinado/hombre/18
+hombre peinado/hombre/20
+hombre peinado/hombre/21
+hombre peinado/hombre/22
+hombre peinado/hombre/23
+hombre peinado/hombre/24
+hombre peinado/hombre/25
+hombre peinado/hombre/26
+hombre peinado/hombre/27
+hombre peinado/hombre/28
+hombre peinado/hombre/29
+hombre peinado/hombre/30
+hombre peinado/hombre/31
+hombre peinado/hombre/32
+hombre peinado/hombre/33
+hombre peinado/hombre/34
+hombre peinado/hombre/35
+hombre peinado/hombre/36
+hombre peinado/hombre/37
+hombre peinado/hombre/38
+hombre peinado/hombre/39

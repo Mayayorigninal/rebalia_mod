@@ -1,0 +1,46 @@
+# Construye el pueblo de prueba y lo fotografía a distintas horas.
+opcion distancia 8
+opcion interfaz 0
+opcion fov 55
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando time set 3000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 100 confirmar
+comando gamemode spectator
+comando tp @s 0.5 -38 36 180 40
+esperar 200
+foto 01_pueblo
+comando tp @s -13.5 -58.6 -7 180 5
+esperar 60
+foto 02_mercado
+comando tp @s 14.5 -58.4 -21 180 5
+esperar 60
+foto 03_panaderia
+comando tp @s -13.5 -58.4 -21 180 5
+esperar 60
+foto 04_herreria
+comando tp @s -27.5 -57.5 -34 180 20
+esperar 60
+foto 05_granja
+comando tp @s -34.5 -57.5 14.5 90 15
+esperar 60
+foto 06_estanque
+comando time set 7300
+comando tp @s 14.5 -58 -11.7 180 18
+esperar 80
+foto 07_taberna
+comando time set 8700
+comando tp @s 0.5 -58 -8 180 10
+esperar 80
+foto 08_parque
+comando time set 16500
+comando tp @s 0.5 -57.6 -40.2 180 35
+esperar 80
+foto 09_casa_noche
+comando time set 12000
+comando tp @s 0.5 -58 8 180 5
+esperar 80
+foto 10_plaza_tarde
+esperar 5
+foto 11_plaza_tarde

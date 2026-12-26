@@ -9,15 +9,19 @@ El detalle archivo por archivo está en [`procedencia.csv`](procedencia.csv).
 | Proyecto | Autores | Licencia | Qué usamos |
 |---|---|---|---|
 | [Plantilla de NeoForge (MDK 1.21.1)](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle) | NeoForged project | [MIT](licencias/plantilla-neoforge-MIT.txt) | Archivos de compilación |
-| [Gradle Wrapper](https://gradle.org) | Los autores de Gradle | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | El programa que compila el mod |
+| [Gradle Wrapper](https://gradle.org) | Los autores de Gradle | [Apache-2.0](licencias/apache-2.0.txt) | El programa que compila el mod |
+| [Minecraft Comes Alive Reborn](https://github.com/Luke100000/minecraft-comes-alive) | Luke100000, WildBamaBoy, SheWolfDeadly, Sollace, CDAGaming, Cleora y [muchas personas más](https://github.com/Luke100000/minecraft-comes-alive#credits) | [GPL-3.0](LICENSE) | 500 dibujos de piel, ojos, ropa y pelo, los peinados, los colores de piel y la forma de combinarlos |
+| [SnakeYAML Engine](https://bitbucket.org/snakeyaml/snakeyaml-engine) | Andrey Somov y colaboradores | [Apache-2.0](licencias/apache-2.0.txt) | Lee los archivos de los NPCs. Va completo y sin cambios dentro del `.jar` |
+
+Los dibujos de MCA Reborn no están modificados, solo cambian de nombre. La ropa, los peinados y las caras que ves en los NPCs son trabajo de su comunidad.
 
 ## Lo que está previsto usar
 
-Todavía no hay nada de estos proyectos en el repositorio. Cada uno pasará a la tabla de arriba cuando entre su primer archivo.
+Todavía no hay nada de esto en el repositorio. Cada proyecto pasará a la tabla de arriba cuando entre su primer archivo.
 
 | Proyecto | Licencia | Para qué |
 |---|---|---|
-| [Minecraft Comes Alive Reborn](https://github.com/Luke100000/minecraft-comes-alive) | GPL-3.0 | Editor de apariencia, ropa, pelo y vida familiar |
+| [Minecraft Comes Alive Reborn](https://github.com/Luke100000/minecraft-comes-alive) | GPL-3.0 | Editor de apariencia y vida familiar |
 | [Easy NPC](https://github.com/MarkusBordihn/BOs-Easy-NPC) | MIT (solo el código) | Condiciones y acciones |
 | [StoryNPCs](https://github.com/DurdeuVlad/dwurdys-storynpcs) | MIT (sin sus construcciones) | Diálogos en archivos |
 | [BRNTalk](https://github.com/JasdewStarfield/BRNTalk) | MIT | Conversaciones que se pausan |
