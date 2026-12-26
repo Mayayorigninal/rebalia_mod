@@ -13,7 +13,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 ## Cómo funciona
 
-1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/` y `npcs/`. Son la única fuente de verdad; de los NPCs no se guarda nada en el mundo. `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
+1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/` y `npcs/`. Son la única fuente de verdad; de los NPCs solo se guarda en el mundo quién murió (`Difuntos`). `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo. Antes `Agenda` escoge las horas según los `Dia` que toquen. La lluvia es lo único que cambia un plan a medio día: se corta en la próxima esquina, para que nadie salte, y quien no le teme conserva sus tramos.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
 4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
@@ -32,6 +32,8 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 17. Una misión es solo un nombre: cómo va (`Misiones`) se guarda en la `Memoria` del jugador, así que funciona sin FTB Quests. Al cambiar, `PuenteDeMisiones` corre `ftbquests change_progress @s … "#nombre"` **como el jugador** (no acepta su UUID) y así avanza la misión de FTB que tenga esa etiqueta; `nombre_inicio` es opcional y se completa al empezarla. De vuelta, FTB avisa con una recompensa de comando `/rebalia mision …`. FTB lleva el avance por equipo: sus premios automáticos les llegan a todos los conectados del equipo. Para que cobre solo quien entrega, paga desde el diálogo.
 18. `PremioDeMision` paga desde FTB: sin `repetible`, completo y una vez por jugador, para siempre; con `repetible`, cada vez pero dentro de los topes. Si el jugador está muerto, espera en su `Buzon`.
 19. Una `Carta` es un archivo de `cartas/`. `enviar_carta` guarda un `Sobre` (cuál, de quién y qué día llega) en el archivo del jugador (`CartasGuardadas`); el texto se lee al abrirla. `Cartero` avisa cuando llega y hace sus acciones la primera vez que se abre, una sola vez.
+20. Quien pelea, huye o regresa se baja de los rieles: `Caminante.apartar` le da un `Suelto` (`Pelea`, `Huida`, `Regreso`), que usa la física y el buscador de rutas de Minecraft, y al terminar vuelve a su rutina. `Vigilancia` busca peligros una vez por segundo con una sola lista para todos, y decide quién pelea y quién corre; los sustos de fuera (golpes, explosiones, disparos) le llegan por `Oidos` y por `NpcEntity.hurt`. Lo que puede perder alguien está en `Vida` y lo que usa, en `Combate`. `Animo` es lo que el cliente ve.
+21. Al morir, `Difuntos` anota quién y cuándo. Según `al_morir`, a los días que diga `Ajustes` vuelve la misma persona, llega otra o nadie. `Relevo` escribe a esa otra **en el mismo archivo**: conserva id, rutina y oficio, y cambia nombre y cara; `MesaDeRelevos` lo guarda con copia, como el editor.
 
 ## Dónde está cada cosa
 
@@ -44,6 +46,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 | `dinero` | Las reglas del dinero: valores, cobrar con cambio, cuentas, envíos, topes, existencias y lectura de `tiendas/` | No |
 | `mercado` | Las monedas y el cajero como objetos, `Caja`, comprar y vender, ventanas abiertas, red (`RedDelMercado`) y registro | Sí |
 | `editor` | Lo que el servidor hace con el editor: permiso, red (`RedDelEditor`), guardar (`Mesa`), subir ropa (`MesaDePrendas`) y sacar varios (`MesaDePlantillas`) | Sí |
+| `combate` | Quién ve un peligro, pelear, huir, flechas y a quién atacar | Sí |
 | `consola` | `./gradlew validar` | No |
 | `poblacion` | Quién existe, quién tiene cuerpo y cuánto cuesta | Sí |
 | `entidad` | El cuerpo: caminar, puertas, camas, asientos, obstáculos, miradas y qué gesto toca | Sí |
@@ -71,6 +74,10 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 7. Pruébala en `ConversacionTest.lasCondiciones` y agrégala a la tabla del `LEEME.md` de recursos.
 
 **Agregar un campo a los NPCs**: léelo en `LectorDeFicha`, súmalo a `Leida` y a `Ficha`, y pásalo en `Carpeta.resolver`. Ponlo en `Hoja.ORDEN` y, si se debe cambiar desde el juego, en su pestaña: casi siempre es una línea `panel.campo("Título", new Campo(…))` como las de `Identidad`. La red no cambia. `Campos` avisa solo de los nombres mal escritos.
+
+**Cambiar el combate**: qué se escribe, en `LectorDeCombate`; a quién atacan, en `Enemigos` y `Vigilancia.enemigoDe`; cómo pelean, en `Pelea`; cuánto aguantan, en `Golpes`; lo que llevan puesto, en `Equipo`; y su pestaña, en `cliente/editor/Peleas`. Lo que gritan es la lista `sustos` de los repertorios (`Suceso`). Míralo con `herramientas/guiones/combate.txt`. Después prueba varios días con `/banco vigilar` soltando zombis y esqueletos en el pueblo.
+
+**Hacer algo fuera de la rutina** (seguir a alguien, entregarse): una clase que extienda `Suelto`, como `Huida`. Usa `irA`, `vaEnCamino` y `lejosDe`; `tick` devuelve false al terminar. Dásela con `npc.caminante().apartar(…)`.
 
 **Cambiar las cartas**: el formato en `LectorDeCarta`, cuándo llegan en `Cartero`, la ventana en `cliente/VentanaDeCartas` y su pestaña en `cliente/editor/EscribirCarta`. Míralo con `herramientas/guiones/cartas.txt`, que hace una misión de principio a fin.
 

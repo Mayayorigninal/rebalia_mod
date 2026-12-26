@@ -2,7 +2,7 @@
 
 Mod de NPCs para Minecraft 1.21.1 con NeoForge: diálogos, rutinas, familia, oficios y economía, pensado para servidores de rol.
 
-**Estado: 0.7.0, en construcción.** Ya hay NPCs con rutina, diálogos, gestos y charlas entre ellos, un editor dentro del juego que acepta ropa y skins propias, monedas, tiendas, cajeros, misiones y cartas. Faltan el combate y la familia.
+**Estado: 0.8.0, en construcción.** Ya hay NPCs con rutina, diálogos, gestos y charlas entre ellos, un editor dentro del juego que acepta ropa y skins propias, monedas, tiendas, cajeros, misiones, cartas y combate. Faltan el crimen y la familia.
 
 ## Qué hace hoy
 
@@ -18,6 +18,7 @@ Mod de NPCs para Minecraft 1.21.1 con NeoForge: diálogos, rutinas, familia, ofi
 - Venden y compran, con existencias que se acaban o no. Hay cuatro monedas, una cuenta por jugador y un cajero para guardar, cambiar y mandar dinero. Cada pago queda anotado, lo que pagan los NPCs tiene un tope por día, y si el servidor se cae el dinero ni se pierde ni se duplica.
 - Dan misiones, saben cómo va cada jugador y las completan. Si el servidor tiene FTB Quests, su libro avanza al mismo tiempo; si no, funcionan solas.
 - Escriben cartas que llegan días después, se leen en una ventana o en un buzón, y pueden traer algo dentro.
+- Pelean o huyen: los guardias usan espada, arco, escudo y armadura, no le disparan a quien está en medio y vuelven a su puesto. Los demás corren, gritan y se agachan si no tienen salida. Tú decides quién puede morir y si llega otra persona a ocupar su lugar, con otro nombre y otra cara.
 - Los caminos se marcan caminando, con `/rebalia camino`.
 - Cuerpo, ojos, ropa y pelo se combinan por partes. Los dibujos son de [Minecraft Comes Alive Reborn](https://github.com/Luke100000/minecraft-comes-alive).
 
@@ -35,7 +36,7 @@ Tiempo de cada tick de un servidor vacío de otros mods, con 10 jugadores simula
 | 100 NPCs de este mod | 3.3 ms | 1.3 ms |
 | 100 aldeanos de Minecraft | 13.2 ms | 10.3 ms |
 
-Con otros 113 mods instalados, los 100 NPCs cuestan lo mismo: el tick pasa de 2.5 a 3.5 ms. Doscientos NPCs que nadie ve gastan 0.01 ms.
+Con otros 113 mods instalados, los 100 NPCs cuestan lo mismo: el tick pasa de 2.5 a 3.5 ms. Doscientos NPCs que nadie ve gastan 0.01 ms. En una noche con unos 200 monstruos alrededor, 100 NPCs suman 1.9 ms.
 
 Medido el 26 de diciembre de 2026 en una máquina en la nube de 4 núcleos. En otra computadora cambian los números.
 
