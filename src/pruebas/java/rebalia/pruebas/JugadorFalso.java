@@ -79,6 +79,8 @@ final class JugadorFalso extends ServerPlayer {
         canal.attr(ChannelAttributes.ADHOC_CHANNELS).set(TODOS_LOS_CANALES);
         var jugador = new JugadorFalso(nivel, datos, canal);
         nivel.getServer().getPlayerList().placeNewPlayer(conexion, jugador, datos);
+        // Vuelve como se guardó la última vez, y una prueba pudo dejarlo muerto.
+        jugador.setHealth(jugador.getMaxHealth());
         jugador.setGameMode(GameType.CREATIVE);
         jugador.llevar(x, y, z);
         return jugador;

@@ -283,7 +283,7 @@ public final class Mercado {
 
     // ---- Lo que hace quien administra ----
 
-    /** Para alguien que no está conectado. Devuelve false si no se pudo guardar. */
+    /** A la cuenta de alguien, aunque no esté conectado. Devuelve false si no se pudo guardar. */
     public boolean regalar(UUID para, String motivo, long cantidad) {
         return correo.regalar(para, motivo, cantidad);
     }

@@ -28,6 +28,8 @@ record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
     static final List<Forma> CONDICIONES = List.of(
             de("recuerda", "Se anotó", "{recuerda: clave}", texto("recuerda", "", "clave"), texto("hace", "Hace", "2 dias"), MINIMO,
                     MAXIMO, PARA),
+            de("mision", "Tiene la misión", "{mision: clave}", texto("mision", "", "clave"),
+                    new Dato("estado", "Está", Tipo.ENTRE, "activa", List.of("sin_empezar", "completada")), texto("hace", "Hace", "1 dia")),
             de("tiene", "Lleva encima", "{tiene: minecraft:bread}", dato("tiene", Tipo.OBJETO), CANTIDAD),
             de("monedas", "Tiene monedas", "{monedas: 50}", texto("monedas", "", "50")),
             de("hora", "Es la hora", "{hora: 6:00-12:00}", texto("hora", "", "6:00-12:00")),
@@ -48,6 +50,9 @@ record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
             de("pagar", "Pagar", "{pagar: 10}", texto("pagar", "", "10"),
                     new Dato("sin_tope", "Tope", Tipo.ENTRE, "cuenta para lo del día", List.of("sí"))),
             de("abrir", "Abrir", "{abrir: tienda}", dato("abrir", Tipo.TIENDA)),
+            de("iniciar_mision", "Dar misión", "{iniciar_mision: clave}", texto("iniciar_mision", "", "clave")),
+            de("completar_mision", "Completar misión", "{completar_mision: clave}", texto("completar_mision", "", "clave")),
+            de("reiniciar_mision", "Quitar misión", "{reiniciar_mision: clave}", texto("reiniciar_mision", "", "clave")),
             de("anotar", "Recordar", "{anotar: clave}", texto("anotar", "", "clave"), texto("valor", "Valor", "1"),
                     texto("sumar", "Sumar", "1"), PARA),
             de("olvidar", "Olvidar", "{olvidar: clave}", texto("olvidar", "", "clave"), PARA),

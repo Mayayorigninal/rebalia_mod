@@ -254,6 +254,7 @@ Van en `si`. Una opción que no la cumple no se ve; si tiene `motivo`, se ve blo
 |---|---|
 | `{recuerda: clave}` | Se anotó. Con `hace: 2 dias`, si ya pasó ese tiempo. Con `minimo` o `maximo`, compara su número. Con `para: todos`, mira lo que es igual para todos los jugadores |
 | `{tiene: minecraft:bread, cantidad: 3}` | Lo lleva encima. Acepta etiquetas: `{tiene: "#minecraft:logs"}` |
+| `{mision: faro}` | Tiene activa esa [misión](#misiones). Con `estado: sin_empezar` o `completada`, si está así. Con `hace: 1 dia`, si lleva ese tiempo |
 | `{monedas: 50}` | Puede pagar esa cantidad, entre lo que lleva encima y su cuenta |
 | `{hora: 6:00-12:00}` | Es esa hora |
 | `{dia: mercado}` | Hoy toca ese día de `dias/`. |
@@ -278,11 +279,48 @@ Van en `hacer`, en una lista. Si algo de la lista no se puede quitar, la opción
 | `{quitar: minecraft:wheat, cantidad: 3}` | Primero toma los que no tienen nombre ni encantos. Nunca la armadura puesta |
 | `{cobrar: 50}` | Toma esas [monedas](#dinero-y-tiendas), primero las que lleva encima y después las de su cuenta |
 | `{pagar: 50}` | Se las da. Cuenta para lo que los NPCs le pueden pagar al día, y si se pasa la opción sale bloqueada hasta mañana. Con `sin_tope: sí` no cuenta: úsalo solo junto a `una_vez` |
+| `{iniciar_mision: faro}`, `{completar_mision: faro}` | Le da esa [misión](#misiones), o la da por terminada |
+| `{reiniciar_mision: faro}` | Se la quita, como si nunca la hubiera empezado |
 | `{abrir: tienda}` | Abre la tienda del NPC. También `cajero`, o el nombre de otra tienda |
 | `{anotar: clave}` | Lo recuerda. Con `valor: 5` guarda ese número y con `sumar: 1` lo aumenta. Con `para: todos`, es igual para todos los jugadores |
 | `{olvidar: clave}` | Lo borra |
 | `{sonido: minecraft:block.bell.use}` | Suena en el NPC. También `volumen` y `tono` |
 | `{comando: "effect give {jugador} minecraft:speed 30"}` | Lo ejecuta el servidor. No puede usar los que piden ser operador, como `/op`, ni los de `comandos_bloqueados` en `ajustes.toml` |
+
+## Misiones
+
+Un NPC puede dar una misión, preguntar en qué va y darla por terminada. Se recuerda por jugador, así que dos amigos pueden ir en partes distintas de la misma:
+
+```yaml
+dialogo:
+  hola:
+    texto: Se apagó el faro.
+    opciones:
+      - {texto: Yo lo arreglo., si: {mision: faro, estado: sin_empezar}, hacer: [{iniciar_mision: faro}], ir_a: gracias}
+      - {texto: Traigo el carbón., si: {mision: faro}, hacer: [{quitar: minecraft:coal}, {completar_mision: faro}, {pagar: 30, sin_tope: sí}], ir_a: listo}
+  gracias: {texto: Trae un carbón y vuelve a encender.}
+  listo: {texto: ¡Ya se ve desde el mar!}
+```
+
+Iniciar una que ya completó la empieza de nuevo. Para que se pueda repetir cada día, dásela con `si: {alguna: [{mision: faro, estado: sin_empezar}, {mision: faro, estado: completada, hace: 1 dia}]}`.
+
+### Con FTB Quests
+
+Para que también salga en el libro de misiones, ponle a la misión de FTB Quests la misma palabra como etiqueta: al editarla, en «Tags», escribe `faro`. Usa una tarea que nadie pueda marcar solo, como un «Custom Task».
+
+| Cuando el NPC… | En FTB Quests… |
+|---|---|
+| la inicia | se completa la que tenga la etiqueta `faro_inicio`, si hay una. Haz que la de `faro` dependa de ella y aparecerá en ese momento |
+| la completa | se completa la que tenga la etiqueta `faro` |
+| la reinicia, o la inicia por segunda vez | las dos vuelven a empezar, y sus premios se pueden cobrar otra vez |
+
+Si la misión se cumple en FTB Quests, por ejemplo al matar a un jefe, avísale a los NPCs con un premio de comando («Command Reward») que diga `/rebalia mision completar {p} faro`, con permiso de nivel 2 y cobro automático.
+
+FTB Quests lleva las misiones por equipo: si uno la completa, queda completa para todos. Lo que cada quien entrega y cobra con un NPC sigue siendo suyo.
+
+### Premios en dinero
+
+En un premio de comando, `/rebalia mision pagar {p} 50 faro` le da 50 monedas. Se paga completo y una sola vez a cada jugador, aunque la misión se reinicie. Si la misión se puede repetir, agrega `repetible` al final: paga siempre, pero cuenta para los [topes](#topes) del día. Todo queda en el [registro](#registro).
 
 ## Dinero y tiendas
 
@@ -382,6 +420,9 @@ La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `
 | `/rebalia memoria Ana lista` | Qué recuerdan los NPCs de esa jugadora. Con `todos` en vez de su nombre, lo que es igual para todos |
 | `/rebalia memoria Ana anotar clave 3` | Anota algo a mano. También sirve como recompensa de otro mod, por ejemplo de FTB Quests |
 | `/rebalia memoria Ana olvidar clave` | Lo borra, por ejemplo para volver a probar un regalo |
+| `/rebalia mision ver Ana` | En qué va cada misión de esa jugadora |
+| `/rebalia mision iniciar Ana faro` | Cambia en qué va, sin avisarle a FTB Quests. También `completar` y `reiniciar` |
+| `/rebalia mision pagar Ana 50 faro` | El premio de una [misión](#misiones), una sola vez. Con `repetible` al final, cada vez, pero cuenta para el tope del día |
 | `/rebalia dinero ver Ana` | Cuánto tiene y cuánto le han pagado hoy los NPCs |
 | `/rebalia dinero dar Ana 50` | Se lo pone en su cuenta, aunque no esté conectada. También `quitar`, y `poner` para dejarla justo en esa cantidad |
 | `/rebalia dinero surtir panaderia` | La tienda vuelve a tener todo |

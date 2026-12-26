@@ -170,4 +170,9 @@ final class ContextoFalso implements Contexto {
     public void comando(String comando) {
         hechos.add(comando);
     }
+
+    @Override
+    public void cambioDeMision(String mision, Misiones.Estado antes, Misiones.Estado ahora) {
+        hechos.add(mision + " " + ahora.nombre());
+    }
 }

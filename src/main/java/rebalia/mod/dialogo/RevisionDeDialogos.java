@@ -45,6 +45,8 @@ public final class RevisionDeDialogos {
         List<Problema> avisos = new ArrayList<>();
         Set<String> tiendas = new TreeSet<>(datos.tiendas().keySet());
         tiendas.addAll(List.of(LectorDeTienda.CAJERO, LectorDeTienda.LA_SUYA));
+        Set<String> iniciadas = escritos.stream().flatMap(uno -> uno.menciones().de(Menciones.Tipo.INICIA))
+                .map(Menciones.Mencion::nombre).collect(Collectors.toSet());
         for (Escrito dialogo : escritos) {
             faltan(avisos, dialogo, Menciones.Tipo.TIENDA, tiendas, "no existe la tienda «%s»%s. Se escriben en tiendas/");
             faltan(avisos, dialogo, Menciones.Tipo.NPC, datos.fichas().keySet(), "no existe el NPC «%s»%s");
@@ -52,6 +54,8 @@ public final class RevisionDeDialogos {
             faltan(avisos, dialogo, Menciones.Tipo.DIA, datos.dias().keySet(), "no existe el día «%s»%s. Se escriben en dias/");
             faltan(avisos, dialogo, Menciones.Tipo.LEE, anotadas,
                     "ningún diálogo anota «%s»%s. Si lo anota un comando, ignora este aviso");
+            faltan(avisos, dialogo, Menciones.Tipo.MISION, iniciadas,
+                    "ningún diálogo inicia la misión «%s»%s. Si la inicia FTB Quests o un comando, ignora este aviso");
         }
         return avisos;
     }

@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Campos;
@@ -194,6 +195,7 @@ class ConversacionTest {
         ana.monedas = 50;
         ana.memoria.anotar("visitas", 3, new Instante(0, 0, 0));
         ana.deTodos.anotar("puente", 1, ana.ahora);
+        Misiones.poner(ana.memoria, "faro", Misiones.Estado.ACTIVA, new Instante(0, 0, 0));
         ana.ahora = new Instante(17_000, 17_000, 3_600_000);
         for (String si : List.of("{tiene: minecraft:bread, cantidad: 2}", "{clima: [lluvia, tormenta]}", "{zona: plaza}",
                 "{dia: mercado}",
@@ -201,15 +203,41 @@ class ConversacionTest {
                 "{recuerda: nada, maximo: 2}", "{recuerda: puente, para: todos}", "{recuerda: visitas, hace: 17 horas}",
                 "{recuerda: visitas, hace: 60 minutos reales}", "{hora: 22:00-5:00}", "{hora: 23:00-23:01}",
                 "{haciendo: trabajar}", "{no: {nivel: 6}}", "{alguna: [{nivel: 6}, {nivel: 5}]}",
+                "{mision: \"#faro\"}", "{mision: faro, hace: 17 horas}", "{mision: pozo, estado: sin_empezar}",
+                "{mision: faro, estado: [activa, completada]}",
                 "[{nivel: 5}, {clima: lluvia}]")) {
             assertTrue(seCumple(si), si);
         }
         for (String no : List.of("{tiene: minecraft:bread, cantidad: 3}", "{clima: despejado}", "{zona: muelle}", "{dia: descanso}",
                 "{monedas: 51}", "{nivel: 6}", "{recuerda: puente}", "{recuerda: visitas, minimo: 4}", "{recuerda: visitas, hace: 1 dia}",
                 "{recuerda: nada, hace: 1 hora}", "{recuerda: visitas, hace: 2 horas reales}", "{hora: 6:00-12:00}",
-                "{haciendo: [dormir, comer]}", "{no: [{nivel: 5}, {clima: lluvia}]}", "{todas: [{nivel: 5}, {nivel: 6}]}")) {
+                "{haciendo: [dormir, comer]}", "{no: [{nivel: 5}, {clima: lluvia}]}", "{todas: [{nivel: 5}, {nivel: 6}]}",
+                "{mision: pozo}", "{mision: faro, estado: completada}", "{mision: faro, hace: 1 dia}")) {
             assertFalse(seCumple(no), no);
         }
+    }
+
+    @Test
+    void lasMisiones() {
+        var charla = con("""
+                dialogo:
+                  a:
+                    texto: Hola
+                    opciones:
+                      - {texto: Voy, ir_a: a, hacer: {iniciar_mision: "#faro"}}
+                      - {texto: Listo, ir_a: a, hacer: {completar_mision: faro}}
+                      - {texto: Ya no, ir_a: a, hacer: {reiniciar_mision: faro}}
+                """);
+        int turno = charla.empezar(false).numero();
+        turno = charla.elegir(turno, 0).numero();
+        turno = charla.elegir(turno, 0).numero();
+        assertEquals(List.of("faro activa"), ana.hechos, "Iniciar dos veces no hace nada la segunda");
+        turno = charla.elegir(turno, 1).numero();
+        turno = charla.elegir(turno, 0).numero();
+        charla.elegir(turno, 2);
+        assertEquals(List.of("faro activa", "faro completada", "faro activa", "faro sin_empezar"), ana.hechos);
+        assertEquals(List.of(), Misiones.todas(ana.memoria));
+        assertEquals(Set.of("faro", "faro_inicio"), EtiquetasDeFtb.en("{quests: [{ id: \"1\" tags: [\"faro\"] }, {\n\t\ttags: [\n\"faro_inicio\"\n] title: \"tags\"}]}"));
     }
 
     @Test

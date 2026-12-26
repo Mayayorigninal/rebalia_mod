@@ -10,6 +10,7 @@ import rebalia.mod.datos.Nodo;
 import rebalia.mod.datos.Parecidos;
 import rebalia.mod.dialogo.condiciones.Alguna;
 import rebalia.mod.dialogo.condiciones.Clima;
+import rebalia.mod.dialogo.condiciones.EnMision;
 import rebalia.mod.dialogo.condiciones.Equipo;
 import rebalia.mod.dialogo.condiciones.EsDia;
 import rebalia.mod.dialogo.condiciones.Etiqueta;
@@ -37,6 +38,7 @@ public final class Condiciones {
             Map.entry("hora", Horario::leer),
             Map.entry("logro", Logro::leer),
             Map.entry("marcador", Marcador::leer),
+            Map.entry("mision", EnMision::leer),
             Map.entry("monedas", TieneMonedas::leer),
             Map.entry("nivel", Nivel::leer),
             Map.entry("no", No::leer),

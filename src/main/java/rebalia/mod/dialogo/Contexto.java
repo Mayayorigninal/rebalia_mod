@@ -80,4 +80,7 @@ public interface Contexto {
     void sonar(String sonido, double volumen, double tono);
 
     void comando(String comando);
+
+    /** Ya quedó anotado en su memoria. Falta avisarle a FTB Quests, si está. */
+    void cambioDeMision(String mision, Misiones.Estado antes, Misiones.Estado ahora);
 }

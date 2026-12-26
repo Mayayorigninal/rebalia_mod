@@ -129,9 +129,16 @@ final class Correo implements Envios.Disco {
         return quien.equals(guardado);
     }
 
-    /** Un regalo para alguien que no está. Devuelve false si no se pudo guardar. */
+    /** Un regalo a la cuenta de alguien, aunque no esté o acabe de morir. Devuelve false si no se pudo guardar. */
     boolean regalar(UUID para, String motivo, long cantidad) {
-        return envios.regalar(para, motivo, cantidad, System.currentTimeMillis());
+        if (!envios.regalar(para, motivo, cantidad, System.currentTimeMillis())) {
+            return false;
+        }
+        ServerPlayer quien = servidor.getPlayerList().getPlayer(para);
+        if (quien != null) {
+            entregar(quien);
+        }
+        return true;
     }
 
     // ---- Recibir ----

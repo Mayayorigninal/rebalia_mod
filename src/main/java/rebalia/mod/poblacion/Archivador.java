@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.charla.NombresDelJuego;
+import rebalia.mod.charla.PuenteDeMisiones;
 import rebalia.mod.datos.Carpeta;
 import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Ficha;
@@ -57,6 +58,7 @@ public final class Archivador {
         problemas.addAll(RevisionDeTiendas.avisos(lectura.datos()));
         problemas.addAll(objetosQueNoExisten(lectura.datos()));
         problemas.addAll(NombresDelJuego.avisos(lectura.datos(), poblacion.servidor()));
+        problemas.addAll(PuenteDeMisiones.avisos(lectura.datos()));
         problemas.addAll(RevisionDelMercado.avisos(lectura.datos(), poblacion.servidor()));
         problemas.forEach(problema -> REGISTRO.warn("{}", problema));
         REGISTRO.info("{} NPCs, {} agendas, {} diálogos y {} puntos leídos de {}", lectura.datos().fichas().size(),

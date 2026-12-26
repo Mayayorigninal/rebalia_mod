@@ -10,6 +10,7 @@ import rebalia.mod.datos.Campos;
 import rebalia.mod.datos.Nodo;
 import rebalia.mod.dialogo.acciones.Abrir;
 import rebalia.mod.dialogo.acciones.Anotar;
+import rebalia.mod.dialogo.acciones.CambiarMision;
 import rebalia.mod.dialogo.acciones.Cobrar;
 import rebalia.mod.dialogo.acciones.Comando;
 import rebalia.mod.dialogo.acciones.Dar;
@@ -20,16 +21,19 @@ import rebalia.mod.dialogo.acciones.Sonido;
 
 /** Todas las acciones que se pueden escribir en «hacer». Para agregar una, escribe su archivo y anótala aquí. */
 public final class Acciones {
-    private static final Map<String, Function<Lectura, Accion>> TIPOS = new TreeMap<>(Map.of(
-            "abrir", Abrir::leer,
-            "anotar", Anotar::leer,
-            "cobrar", Cobrar::leer,
-            "comando", Comando::leer,
-            "dar", Dar::leer,
-            "olvidar", Olvidar::leer,
-            "pagar", Pagar::leer,
-            "quitar", Quitar::leer,
-            "sonido", Sonido::leer));
+    private static final Map<String, Function<Lectura, Accion>> TIPOS = new TreeMap<>(Map.ofEntries(
+            Map.entry("abrir", Abrir::leer),
+            Map.entry("anotar", Anotar::leer),
+            Map.entry("cobrar", Cobrar::leer),
+            Map.entry("comando", Comando::leer),
+            Map.entry("completar_mision", CambiarMision::completar),
+            Map.entry("dar", Dar::leer),
+            Map.entry("iniciar_mision", CambiarMision::iniciar),
+            Map.entry("olvidar", Olvidar::leer),
+            Map.entry("pagar", Pagar::leer),
+            Map.entry("quitar", Quitar::leer),
+            Map.entry("reiniciar_mision", CambiarMision::reiniciar),
+            Map.entry("sonido", Sonido::leer)));
 
     private Acciones() {
     }

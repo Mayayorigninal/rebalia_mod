@@ -298,9 +298,13 @@ class CarpetaTest {
         lectura = leer();
         assertEquals(List.of("nada lleva a la parte «pleito»"), lectura.problemas().stream().map(Problema::mensaje).toList());
 
+        escribir("dialogos/panaderia.yml", ejemplos.get(6));
+        assertEquals(List.of(), leer().problemas());
+        assertTrue(RevisionDeDialogos.avisos(leer().datos()).stream().noneMatch(uno -> uno.mensaje().contains("misión")));
+
         Files.delete(raiz.resolve("dialogos/puesto.yml"));
         Files.delete(raiz.resolve("dialogos/panaderia.yml"));
-        escribir("repertorios/panadero.yml", ejemplos.get(6));
+        escribir("repertorios/panadero.yml", ejemplos.get(7));
         escribir("npcs/marta.yml", ejemplos.get(2) + "\nrepertorio: panadero\n");
         lectura = leer();
         assertEquals(List.of(), lectura.problemas());

@@ -11,6 +11,7 @@ import rebalia.mod.dinero.Reservados;
 /** Lo que una condición o una acción necesita para leerse de su archivo. */
 public record Lectura(Campos campos, Menciones menciones) {
     private static final Pattern CLAVE = Pattern.compile("(?:[\\p{L}\\d_-]|\\{npc})+");
+    private static final Pattern MISION = Pattern.compile("[\\p{L}\\d_-]+");
 
     /** Ese campo como texto, y anota que nombra algo que debe existir. */
     public String nombre(String campo, Menciones.Tipo tipo) {
@@ -28,6 +29,16 @@ public record Lectura(Campos campos, Menciones menciones) {
             campos.error(campos.linea(campo), "«" + clave + "» solo puede llevar letras, números, _ y {npc}");
         }
         return clave;
+    }
+
+    /** El nombre de una misión, que en FTB Quests es una etiqueta. Se puede escribir con «#» o sin él. */
+    public String mision(String campo) {
+        String mision = Misiones.sinGato(campos.textoObligatorio(campo));
+        if (!mision.isEmpty() && !MISION.matcher(mision).matches()) {
+            campos.error(campos.linea(campo), "el nombre de la misión «" + mision + "» solo puede llevar letras, números, _ y -");
+        }
+        menciones.agregar(Menciones.Tipo.MISION, mision, campos.linea(campo));
+        return mision;
     }
 
     /** Un objeto o, si empieza con «#», una etiqueta de objetos. */

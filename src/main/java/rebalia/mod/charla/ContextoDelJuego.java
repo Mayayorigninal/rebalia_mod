@@ -18,6 +18,7 @@ import rebalia.mod.datos.Punto;
 import rebalia.mod.dialogo.Contexto;
 import rebalia.mod.dialogo.Instante;
 import rebalia.mod.dialogo.Memoria;
+import rebalia.mod.dialogo.Misiones;
 import rebalia.mod.dialogo.Pedido;
 import rebalia.mod.dinero.LectorDeTienda;
 import rebalia.mod.mercado.Caja;
@@ -221,5 +222,11 @@ public final class ContextoDelJuego implements Contexto {
     @Override
     public void comando(String comando) {
         LimiteDeComandos.ejecutar(jugador, comando, dialogo);
+    }
+
+    @Override
+    public void cambioDeMision(String mision, Misiones.Estado antes, Misiones.Estado ahora) {
+        REGISTRO.info("La misión «{}» de {} pasó de {} a {} (diálogo «{}»)", mision, jugador(), antes.nombre(), ahora.nombre(), dialogo);
+        PuenteDeMisiones.avisar(jugador, mision, antes, ahora);
     }
 }
