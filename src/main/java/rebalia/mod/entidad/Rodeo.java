@@ -52,6 +52,8 @@ final class Rodeo {
         avanceAlVolver = siguienteHueco(ruta, desde);
         ruta.en(avanceAlVolver, 0, meta);
         meta.y = Terreno.sueloCercano(npc.level(), meta.x, meta.y, meta.z);
+        // La física de Minecraft da un brinco si los pies empiezan hundidos, aunque sea en la orilla de un camino.
+        npc.setPos(npc.getX(), Terreno.apoyo(npc.level(), npc.getX(), npc.getY(), npc.getZ(), npc.getBbWidth() / 2), npc.getZ());
         var camino = npc.getNavigation().createPath(BlockPos.containing(meta.x, meta.y + 0.1, meta.z), 0);
         npc.setDeltaMovement(Vec3.ZERO);
         activo = camino != null && camino.canReach() && npc.getNavigation().moveTo(camino, 1);

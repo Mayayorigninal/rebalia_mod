@@ -11,8 +11,17 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Hora;
@@ -45,6 +54,33 @@ final class Escenario {
         vaciar(Archivador.carpeta());
         cargar();
         nivel.setDayTime(Hora.aTicks(hora));
+    }
+
+    /** Va de un lado del patio al otro a las 7:00. */
+    static Escenario conCaminante(GameTestHelper prueba) {
+        return conCaminante(prueba, "@20.5,11.5");
+    }
+
+    static Escenario conCaminante(GameTestHelper prueba, String este) {
+        var escenario = new Escenario(prueba, "6:58");
+        escenario.escribir("caminos/patio.yml", """
+                puntos:
+                  oeste: @2.5,11.5
+                  este: %s
+                caminos:
+                  - [oeste, este]
+                """.formatted(este));
+        escenario.escribir("npcs/nora.yml", """
+                nombre: Nora
+                velocidad: 0.13
+                agenda:
+                  variacion: 0
+                  horas:
+                    - {hora: 7:00, hacer: esperar, en: este}
+                    - {hora: 6:00, hacer: esperar, en: oeste}
+                """);
+        escenario.cargar();
+        return escenario;
     }
 
     private static void vaciar(Path carpeta) {
@@ -117,5 +153,53 @@ final class Escenario {
         jugador.mensajes.clear();
         nivel.getServer().getCommands().performPrefixedCommand(
                 jugador.createCommandSourceStack().withPermission(2), comando);
+    }
+
+    /** Hace algo cuando el reloj del mundo llegue a esa hora. */
+    void a(String hora, Runnable accion) {
+        prueba.runAfterDelay(Math.floorMod(Hora.aTicks(hora) - nivel.getDayTime(), (long) Hora.DIA), accion);
+    }
+
+    /** Falla si Nora está más arriba que el piso del patio. */
+    void revisarAltura(double tope) {
+        NpcEntity nora = cuerpo("nora");
+        if (nora != null) {
+            Vec3 lugar = nora.position().subtract(en(0, 0));
+            prueba.assertTrue(lugar.y < tope, "Nora se subió a algo en " + lugar);
+        }
+    }
+
+    // ---- Construir ----
+
+    void poner(int x, int y, int z, BlockState bloque) {
+        nivel.setBlock(bloque(x, y, z), bloque, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
+    /** Una casita de 7×7 con cama, silla y puerta. La puerta queda en (5, 8) y da al patio. */
+    void casa() {
+        for (int x = 2; x <= 8; x++) {
+            for (int z = 2; z <= 8; z++) {
+                if (x == 2 || x == 8 || z == 2 || z == 8) {
+                    for (int y = 0; y < 3; y++) {
+                        poner(x, y, z, Blocks.OAK_PLANKS.defaultBlockState());
+                    }
+                }
+            }
+        }
+        puerta(5, 8);
+        var cama = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+        poner(3, 0, 4, cama.setValue(BedBlock.PART, BedPart.FOOT));
+        poner(3, 0, 3, cama.setValue(BedBlock.PART, BedPart.HEAD));
+        poner(7, 0, 4, Blocks.OAK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+    }
+
+    void puerta(int x, int z) {
+        var puerta = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
+        poner(x, 0, z, puerta);
+        poner(x, 1, z, puerta.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+    }
+
+    boolean puertaAbierta(int x, int z) {
+        return nivel.getBlockState(bloque(x, 0, z)).getValue(DoorBlock.OPEN);
     }
 }

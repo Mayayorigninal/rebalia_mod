@@ -14,6 +14,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import rebalia.mod.caminos.Sesion;
 import rebalia.mod.comandos.Comandos;
+import rebalia.mod.entidad.Acomodo;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
 
@@ -38,6 +39,7 @@ public final class RebaliaMod {
                 Sesion.tick(jugador);
             }
         });
+        juego.addListener(Acomodo::alTocarUnBloque);
         juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> Sesion.cerrar((ServerPlayer) evento.getEntity()));
     }
 

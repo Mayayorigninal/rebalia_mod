@@ -110,7 +110,8 @@ public final class Guion {
         if (midiendo != null && ++cuadros > 0) {
             suma += ahora - ultimo;
             if (cuadros == total) {
-                REGISTRO.info("GUION cuadros {}: {} ms", midiendo, String.format(Locale.ROOT, "%.2f", suma / 1e6 / total));
+                REGISTRO.info("GUION cuadros {}: {} ms, {}", midiendo, String.format(Locale.ROOT, "%.2f", suma / 1e6 / total),
+                        Minecraft.getInstance().levelRenderer.getEntityStatistics());
                 midiendo = null;
             }
         }

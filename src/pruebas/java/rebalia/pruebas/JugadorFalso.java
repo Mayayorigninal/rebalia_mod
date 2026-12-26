@@ -7,6 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
@@ -15,7 +17,10 @@ import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -23,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
  * los avisos de cada criatura, así que sirve para medir. Lo que le mandan se tira.
  */
 final class JugadorFalso extends ServerPlayer {
-    /** Lo que el servidor le escribió en el chat. */
+    /** Lo que el servidor le escribió, en el chat o sobre la barra de objetos. */
     final List<String> mensajes = new ArrayList<>();
     private final EmbeddedChannel canal;
     private double[][] recorrido;
@@ -46,9 +51,15 @@ final class JugadorFalso extends ServerPlayer {
     }
 
     @Override
-    public void sendSystemMessage(Component mensaje) {
+    public void sendSystemMessage(Component mensaje, boolean sobreLaBarra) {
         mensajes.add(mensaje.getString());
-        super.sendSystemMessage(mensaje);
+        super.sendSystemMessage(mensaje, sobreLaBarra);
+    }
+
+    /** Hace clic derecho en un bloque, con la mano vacía. */
+    void tocar(BlockPos bloque) {
+        gameMode.useItemOn(this, level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                new BlockHitResult(bloque.getCenter(), Direction.UP, bloque, false));
     }
 
     boolean dijeron(String texto) {

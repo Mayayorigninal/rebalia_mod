@@ -3,6 +3,7 @@ package rebalia.mod.entidad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Punto;
@@ -16,6 +17,9 @@ final class Instalador {
     private final Vecino vecino;
     private Punto lugar;
     private BlockPos mueble;
+    /** Lo que lo sostiene: su cama, su asiento o el piso. */
+    private BlockPos apoyo;
+    private Block deQueEs;
 
     Instalador(NpcEntity npc, Vecino vecino) {
         this.npc = npc;
@@ -59,8 +63,18 @@ final class Instalador {
         if (mueble != null) {
             vecino.poblacion().ocupar(nivel, mueble, vecino);
         }
+        apoyo = mueble != null ? mueble : BlockPos.containing(sitio.x, sitio.y - 0.01, sitio.z);
+        deQueEs = nivel.getBlockState(apoyo).getBlock();
         npc.ponerActividad(tramo.actividad(), sentado);
         npc.tomar(tramo.actividad() == Actividad.DORMIR ? null : tramo.mano());
+    }
+
+    /** Si le quitaron la cama o el piso, se vuelve a acomodar. */
+    void revisar(Tramo tramo) {
+        if (!npc.level().getBlockState(apoyo).is(deQueEs)) {
+            levantar();
+            instalar(tramo);
+        }
     }
 
     private void sentarEn(BlockPos escalon) {

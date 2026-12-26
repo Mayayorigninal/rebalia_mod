@@ -4,10 +4,16 @@ import com.mojang.logging.LogUtils;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import rebalia.mod.datos.Hora;
 import rebalia.mod.datos.Posicion;
+import rebalia.mod.datos.Punto;
 import rebalia.mod.poblacion.Poblacion;
 import rebalia.mod.poblacion.Vecino;
 
@@ -19,6 +25,7 @@ final class Vigilante {
     private static final double ACOMODO = 3;
     private static final double RETRASO = 8;
     private static final int PARADO = 80;
+    private static final int REVISAR_PUERTAS = 1200;
 
     /** @param quieto ticks que lleva sin moverse aunque va de camino */
     private record Visto(Vec3 lugar, boolean caminaba, int quieto) {
@@ -30,8 +37,12 @@ final class Vigilante {
     private double sumaRetrasos;
     private long muestras;
     private int avisos;
+    private int ticks;
 
     void revisar(Poblacion poblacion) {
+        if (++ticks % REVISAR_PUERTAS == 0) {
+            revisarPuertas(poblacion);
+        }
         for (Vecino vecino : poblacion.vecinos()) {
             var cuerpo = vecino.cuerpo();
             String id = vecino.ficha().id();
@@ -66,6 +77,22 @@ final class Vigilante {
                 anotar("altura rara", vecino, hora, new Vec3(toca.x, toca.y, toca.z), ahora);
             }
         }
+    }
+
+    /** Quien cruza una puerta la cierra: no debe quedar ninguna abierta sin nadie junto a ella. */
+    private void revisarPuertas(Poblacion poblacion) {
+        poblacion.vecinos().stream().filter(vecino -> vecino.cuerpo() != null).findFirst().ifPresent(alguien -> {
+            var nivel = alguien.cuerpo().level();
+            for (Punto punto : poblacion.datos().caminos().puntos()) {
+                BlockPos lugar = BlockPos.containing(punto.x(), punto.y() + 0.1, punto.z());
+                BlockState bloque = nivel.getBlockState(lugar);
+                if (bloque.getBlock() instanceof DoorBlock && bloque.getValue(DoorBlock.OPEN)
+                        && nivel.getEntitiesOfClass(LivingEntity.class, new AABB(lugar).inflate(3)).isEmpty()) {
+                    cuentas.merge("puerta abierta", 1, Integer::sum);
+                    REGISTRO.info("VIGILANTE puerta abierta: {}", punto.nombre());
+                }
+            }
+        });
     }
 
     private void anotar(String que, Vecino vecino, long hora, Vec3 uno, Vec3 otro) {

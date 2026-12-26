@@ -1,0 +1,30 @@
+# Mide cuánto tarda cada cuadro en el mismo lugar: con cien NPCs, sin nadie y con cien aldeanos normales.
+opcion distancia 8
+opcion interfaz 0
+opcion fov 70
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando gamerule doDaylightCycle false
+comando time set 12000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 100 confirmar
+comando gamemode spectator
+comando tp @s 0.5 -46 40 180 25
+esperar 400
+foto 30_cuadros_npcs
+esperar 20
+cuadros npcs_1 200
+comando rebalia prueba quitar
+esperar 100
+cuadros vacio_1 200
+comando execute positioned 0.5 -60 0.5 run banco aldeanos 100
+esperar 200
+foto 31_cuadros_aldeanos
+esperar 20
+cuadros aldeanos_1 200
+comando execute positioned 0.5 -60 0.5 run banco aldeanos 0
+esperar 60
+cuadros vacio_2 200
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 100 confirmar
+esperar 300
+cuadros npcs_2 200

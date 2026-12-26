@@ -16,6 +16,18 @@ Para verlo: en un **mundo plano de prueba**, escribe `/rebalia prueba poblado 10
 
 La primera vez, el mod deja en `config/rebalia_mod/LEEME.md` la [guía para escribir NPCs](src/main/resources/assets/rebalia_mod/LEEME.md). El mod va en el servidor y en cada jugador.
 
+## Cuánto pesa
+
+Tiempo de cada tick de un servidor vacío de otros mods, con 10 jugadores simulados dentro del pueblo de prueba. Un servidor tiene 50 ms por tick para no atrasarse.
+
+| En el pueblo | A velocidad normal, en la hora más concurrida | Promedio de un día acelerado |
+|---|---|---|
+| Nadie | 2.3 ms | 0.8 ms |
+| 100 NPCs de este mod | 3.3 ms | 1.3 ms |
+| 100 aldeanos de Minecraft | 13.2 ms | 10.3 ms |
+
+Doscientos NPCs que nadie ve gastan 0.01 ms. Medido el 26 de diciembre de 2026 en una máquina en la nube de 4 núcleos. En otra computadora cambian los números.
+
 ## Compilar y probar
 
 Hace falta Java 21.

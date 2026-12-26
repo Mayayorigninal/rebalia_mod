@@ -12,6 +12,9 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -48,6 +51,8 @@ public final class Banco {
                         .executes(c -> jugadores(c.getSource(), IntegerArgumentType.getInteger(c, "cuantos")))))
                 .then(Commands.literal("aldeanos").then(Commands.argument("cuantos", IntegerArgumentType.integer(0, 1000))
                         .executes(c -> aldeanos(c.getSource(), IntegerArgumentType.getInteger(c, "cuantos")))))
+                .then(Commands.literal("bloques").then(Commands.argument("lugar", BlockPosArgument.blockPos())
+                        .executes(c -> bloques(c.getSource(), BlockPosArgument.getBlockPos(c, "lugar")))))
                 .then(Commands.literal("vigilar").executes(c -> vigilar(c.getSource())))
                 .then(Commands.literal("medir").then(Commands.argument("ticks", IntegerArgumentType.integer(1))
                         .then(Commands.argument("nombre", StringArgumentType.word()).executes(c -> medir(c.getSource(),
@@ -79,11 +84,26 @@ public final class Banco {
         RandomSource azar = RandomSource.create(3);
         for (int i = 0; i < cuantos; i++) {
             // En las esquinas de las calles, que siempre están libres.
-            var lugar = net.minecraft.core.BlockPos.containing(quien.getPosition())
+            var lugar = BlockPos.containing(quien.getPosition())
                     .offset(azar.nextInt(8) * 14 - 49, 0, azar.nextInt(8) * 14 - 49);
             EntityType.VILLAGER.spawn(nivel, lugar, MobSpawnType.COMMAND);
         }
         return cuantos;
+    }
+
+    /** Lo que hay en 5×5 bloques, a la altura de los pies y de la cabeza. */
+    private static int bloques(CommandSourceStack quien, BlockPos centro) {
+        for (int y = 0; y < 2; y++) {
+            for (int z = -2; z <= 2; z++) {
+                StringBuilder fila = new StringBuilder("y+" + y + " z" + (z < 0 ? "" : "+") + z + ": ");
+                for (int x = -2; x <= 2; x++) {
+                    var bloque = quien.getLevel().getBlockState(centro.offset(x, y, z)).getBlock();
+                    fila.append(BuiltInRegistries.BLOCK.getKey(bloque).getPath()).append("  ");
+                }
+                quien.sendSuccess(() -> Component.literal(fila.toString()), false);
+            }
+        }
+        return 1;
     }
 
     private static int medir(CommandSourceStack quien, int cuantos, String como) {
@@ -109,13 +129,14 @@ public final class Banco {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void despues(ServerTickEvent.Post evento) {
+        long tardo = System.nanoTime() - comienzo;
         if (vigilante != null) {
             vigilante.revisar(RebaliaMod.poblacion());
         }
         if (ticks == null) {
             return;
         }
-        ticks[medidos++] = System.nanoTime() - comienzo;
+        ticks[medidos++] = tardo;
         if (medidos == ticks.length) {
             guardar();
             ticks = null;
@@ -129,7 +150,11 @@ public final class Banco {
                 Arrays.stream(orden).average().orElse(0) / 1e6, orden[orden.length / 2] / 1e6,
                 orden[(int) (orden.length * 0.95)] / 1e6, orden[(int) (orden.length * 0.99)] / 1e6,
                 orden[orden.length - 1] / 1e6);
-        REGISTRO.info("BANCO nombre;ticks;promedio;mediana;p95;p99;peor (ms) {}", resumen);
+        int peor = 0;
+        for (int i = 1; i < ticks.length; i++) {
+            peor = ticks[i] > ticks[peor] ? i : peor;
+        }
+        REGISTRO.info("BANCO nombre;ticks;promedio;mediana;p95;p99;peor (ms) {} (el peor fue el tick {})", resumen, peor);
         StringBuilder porHora = new StringBuilder(resumen).append('\n');
         // El promedio de cada mil ticks, para ver qué hora del día pesa más.
         for (int i = 0; i < ticks.length; i += 1000) {

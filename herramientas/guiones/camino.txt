@@ -1,0 +1,16 @@
+# Fotografía lo que se ve al marcar caminos con «/rebalia camino».
+opcion distancia 8
+opcion fov 70
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando time set 4000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 20 confirmar
+comando tp @s 0.5 -57 12 180 30
+esperar 100
+comando rebalia camino editar prueba
+esperar 60
+foto 20_caminos
+comando setblock 0 -60 7 stone
+comando setblock 0 -59 7 stone
+esperar 60
+foto 21_camino_estorbado

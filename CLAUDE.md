@@ -16,7 +16,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/` y `npcs/`. Son la única fuente de verdad; en el mundo no se guarda nada. `Carpeta` los lee y da un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
-4. `Caminante` mueve el cuerpo por su ruta «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal.
+4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal.
 5. En el cliente, `Guardarropa` pinta cada persona en una celda de una sola textura (`Atlas`), para que cien NPCs se dibujen juntos.
 
 ## Dónde está cada cosa
@@ -38,7 +38,10 @@ Lo que no usa Minecraft se prueba en `src/test` (JUnit, segundos). Lo demás, en
 ## Rendimiento
 
 - Meta: 100 NPCs en menos de 3 ms por tick de servidor, 200 sin cuerpo en menos de 0.5.
-- En el servidor de pruebas: `/banco jugadores 10`, `/banco medir 24000 nombre` y `/tick sprint 24000`. `/banco vigilar` anota saltos, retrasos y gente atorada.
+- En el servidor de pruebas: `/banco jugadores 10`, `/banco medir 24000 nombre` y `/tick sprint 24000`. `/banco vigilar` anota lo que un jugador notaría: saltos, retrasos, gente atorada o puertas abiertas.
+- Dos mediciones iguales varían hasta 0.3 ms. Compáralas en la misma corrida y repítelas.
+- El tick más pesado es el autoguardado de Minecraft: sale igual sin NPCs.
+- Después de tocar cómo caminan, deja correr 200 NPCs varios días con `/banco vigilar`. Las fallas raras salen una vez por día y son casi siempre alguien que aparece junto a una puerta.
 - `setPos` hacia un chunk sin cargar obliga a cargarlo: revisa antes `isPositionEntityTicking`.
 
 ## Antes de subir un cambio

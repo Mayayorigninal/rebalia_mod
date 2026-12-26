@@ -3,6 +3,8 @@ package rebalia.mod.entidad;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -10,9 +12,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import rebalia.mod.RebaliaMod;
+import rebalia.mod.poblacion.Vecino;
 
-/** Busca la cama o el asiento junto al punto al que llegó un NPC. */
-final class Acomodo {
+/** Busca la cama o el asiento junto al punto al que llegó un NPC, y cuida que nadie más se acueste ahí. */
+public final class Acomodo {
     private static final int ALCANCE = 2;
 
     private Acomodo() {
@@ -21,7 +26,23 @@ final class Acomodo {
     /** La almohada de la cama libre más cercana, o null. */
     static BlockPos cama(Level nivel, Vec3 cerca, Predicate<BlockPos> libre) {
         return masCercano(nivel, cerca, (lugar, bloque) -> bloque.getBlock() instanceof BedBlock
-                && bloque.getValue(BedBlock.PART) == BedPart.HEAD && libre.test(lugar));
+                && bloque.getValue(BedBlock.PART) == BedPart.HEAD && !bloque.getValue(BedBlock.OCCUPIED) && libre.test(lugar));
+    }
+
+    /** Un jugador no se acuesta encima de quien ya duerme ahí, ni hace suya esa cama. */
+    public static void alTocarUnBloque(PlayerInteractEvent.RightClickBlock evento) {
+        BlockState bloque = evento.getLevel().getBlockState(evento.getPos());
+        if (!(bloque.getBlock() instanceof BedBlock) || RebaliaMod.poblacion() == null || evento.getLevel().isClientSide) {
+            return;
+        }
+        BlockPos almohada = bloque.getValue(BedBlock.PART) == BedPart.HEAD ? evento.getPos()
+                : evento.getPos().relative(bloque.getValue(BedBlock.FACING));
+        Vecino duerme = RebaliaMod.poblacion().ocupante(evento.getLevel(), almohada);
+        if (duerme != null) {
+            evento.getEntity().displayClientMessage(Component.literal("Ahí duerme " + duerme.ficha().nombre() + "."), true);
+            evento.setCanceled(true);
+            evento.setCancellationResult(InteractionResult.SUCCESS);
+        }
     }
 
     /** El escalón libre más cercano para sentarse, o null. */

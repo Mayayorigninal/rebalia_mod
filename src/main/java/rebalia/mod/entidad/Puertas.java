@@ -15,25 +15,32 @@ import net.minecraft.world.phys.AABB;
 import rebalia.mod.datos.Punto;
 import rebalia.mod.datos.Ruta;
 
-/** Abre la puerta que estorba y cierra la que dejó atrás. Las de hierro no las abre nadie con la mano. */
+/** Abre las puertas de su camino y las cierra al pasar. Las de hierro no las abre nadie con la mano. */
 final class Puertas {
-    private static final double LEJOS = 1.6;
+    /** A cuántos bloques de una puerta se cierra: al caminar, para no hacerlo en la espalda, y al llegar a su lugar. */
+    private static final double AL_CAMINAR = 1.6;
+    private static final double AL_LLEGAR = 1;
 
     private final NpcEntity npc;
-    private BlockPos abierta;
+    /** Las que le falta cerrar, las haya abierto él o no. */
+    private final List<BlockPos> pendientes = new ArrayList<>(2);
 
     Puertas(NpcEntity npc) {
         this.npc = npc;
     }
 
-    /** Abre la puerta de ese lugar, si hay una cerrada. */
+    /** Si en ese lugar hay una puerta, la abre y se acuerda de cerrarla. */
     void abrir(Level nivel, double x, double y, double z) {
         BlockPos pies = BlockPos.containing(x, y + 0.1, z);
         BlockState bloque = nivel.getBlockState(pies);
-        if (esPuerta(bloque) && !bloque.getValue(BlockStateProperties.OPEN)) {
-            cerrar(nivel);
+        if (!esPuerta(bloque)) {
+            return;
+        }
+        if (!pendientes.contains(pies)) {
+            pendientes.add(pies);
+        }
+        if (!bloque.getValue(BlockStateProperties.OPEN)) {
             mover(nivel, pies, bloque, true);
-            abierta = pies;
         }
     }
 
@@ -99,22 +106,39 @@ final class Puertas {
         }
     }
 
-    /** Se llama al avanzar: cierra la puerta cuando ya pasó y nadie más está en ella. */
-    void cerrarSiYaPaso(Level nivel) {
-        if (abierta != null && !abierta.closerToCenterThan(npc.position(), LEJOS)
-                && nivel.getEntitiesOfClass(LivingEntity.class, new AABB(abierta).inflate(0.9, 0.5, 0.9)).isEmpty()) {
-            cerrar(nivel);
+    void cerrarAlCaminar(Level nivel) {
+        cerrarDesde(nivel, AL_CAMINAR);
+    }
+
+    void cerrarAlLlegar(Level nivel) {
+        cerrarDesde(nivel, AL_LLEGAR);
+    }
+
+    /** Al desaparecer no le queda ninguna por cerrar. */
+    void cerrarTodas(Level nivel) {
+        cerrarDesde(nivel, 0);
+        pendientes.clear();
+    }
+
+    private void cerrarDesde(Level nivel, double distancia) {
+        if (!pendientes.isEmpty()) {
+            pendientes.removeIf(puerta -> !puerta.closerToCenterThan(npc.position(), distancia) && cerrar(nivel, puerta));
         }
     }
 
-    /** Al desaparecer no deja puertas abiertas. */
-    void cerrar(Level nivel) {
-        if (abierta != null && nivel.isLoaded(abierta)) {
-            BlockState bloque = nivel.getBlockState(abierta);
-            if (esPuerta(bloque) && bloque.getValue(BlockStateProperties.OPEN)) {
-                mover(nivel, abierta, bloque, false);
-            }
+    /** Devuelve false si alguien más la está cruzando. */
+    private boolean cerrar(Level nivel, BlockPos puerta) {
+        if (!nivel.isLoaded(puerta)) {
+            return true;
         }
-        abierta = null;
+        AABB paso = new AABB(puerta).inflate(0.9, 0.5, 0.9);
+        if (!nivel.getEntities(npc, paso, otro -> otro instanceof LivingEntity).isEmpty()) {
+            return false;
+        }
+        BlockState bloque = nivel.getBlockState(puerta);
+        if (esPuerta(bloque) && bloque.getValue(BlockStateProperties.OPEN)) {
+            mover(nivel, puerta, bloque, false);
+        }
+        return true;
     }
 }
