@@ -11,8 +11,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import rebalia.mod.Ajustes;
+import rebalia.mod.RebaliaMod;
 import rebalia.mod.Registros;
 import rebalia.mod.datos.Actividad;
+import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Dia;
 import rebalia.mod.datos.Punto;
 import rebalia.mod.dialogo.Contexto;
@@ -31,14 +33,31 @@ public final class ContextoDelJuego implements Contexto {
     private static final Logger REGISTRO = LogUtils.getLogger();
 
     private final ServerPlayer jugador;
+    /** El id del NPC, o "" si no hay ninguno. */
+    private final String npc;
+    /** Null si ya no existe, que solo pasa con quien mandó una carta. */
     private final Vecino vecino;
-    private final String dialogo;
+    /** De dónde sale lo que pasa, para el registro. */
+    private final String origen;
     private String porAbrir;
 
     public ContextoDelJuego(ServerPlayer jugador, Vecino vecino) {
         this.jugador = jugador;
+        this.npc = vecino.ficha().id();
         this.vecino = vecino;
-        this.dialogo = vecino.ficha().dialogo() == null ? "" : vecino.ficha().dialogo().id();
+        this.origen = "diálogo " + (vecino.ficha().dialogo() == null ? "" : vecino.ficha().dialogo().id());
+    }
+
+    /** Para lo que pasa lejos del NPC, como leer su carta. */
+    ContextoDelJuego(ServerPlayer jugador, String npc, String origen) {
+        this.jugador = jugador;
+        this.npc = npc;
+        this.vecino = RebaliaMod.poblacion().vecino(npc);
+        this.origen = origen;
+    }
+
+    private static Datos datos() {
+        return RebaliaMod.poblacion().datos();
     }
 
     @Override
@@ -54,12 +73,12 @@ public final class ContextoDelJuego implements Contexto {
 
     @Override
     public String npc() {
-        return vecino.ficha().id();
+        return npc;
     }
 
     @Override
     public String nombreDelNpc() {
-        return vecino.ficha().nombre();
+        return Cartero.nombre(npc);
     }
 
     @Override
@@ -99,7 +118,8 @@ public final class ContextoDelJuego implements Contexto {
 
     /** Lo que paga hablando cuenta junto con lo que paga en su tienda. */
     private Caja.Tope tope() {
-        var tienda = vecino.poblacion().datos().tiendas().get(vecino.ficha().tienda() == null ? "" : vecino.ficha().tienda());
+        String suya = vecino == null ? null : vecino.ficha().tienda();
+        var tienda = suya == null ? null : datos().tiendas().get(suya);
         return tienda != null ? Tratos.tope(tienda) : new Caja.Tope("npc/" + npc(), Ajustes.TOPE_POR_TIENDA.get());
     }
 
@@ -116,19 +136,22 @@ public final class ContextoDelJuego implements Contexto {
 
     @Override
     public boolean esDia(String cual) {
-        Dia dia = vecino.poblacion().datos().dias().get(cual);
+        Dia dia = datos().dias().get(cual);
         return dia != null && dia.toca(Dia.numero(Poblacion.hora(jugador.level())), npc());
     }
 
     @Override
     public boolean estaCerca(String nombre, double bloques) {
-        Punto punto = vecino.poblacion().datos().caminos().punto(nombre);
+        Punto punto = datos().caminos().punto(nombre);
         return punto != null && jugador.level().dimension().location().toString().equals(punto.mundo())
                 && jugador.distanceToSqr(punto.x(), punto.y(), punto.z()) <= bloques * bloques;
     }
 
     @Override
     public Actividad haciendo() {
+        if (vecino == null) {
+            return Actividad.PASEAR;
+        }
         if (vecino.cuerpo() != null) {
             return vecino.cuerpo().actividad();
         }
@@ -170,31 +193,31 @@ public final class ContextoDelJuego implements Contexto {
     @Override
     public void dar(String objeto, int cantidad) {
         if (Objetos.dar(jugador, objeto, cantidad)) {
-            REGISTRO.info("{} dio {} × {} a {} (diálogo «{}»)", npc(), cantidad, objeto, jugador(), dialogo);
+            REGISTRO.info("{} dio {} × {} a {} ({})", npc(), cantidad, objeto, jugador(), origen);
         } else {
-            REGISTRO.warn("El diálogo «{}» quiso dar «{}», que no existe", dialogo, objeto);
+            REGISTRO.warn("{} quiso dar «{}», que no existe", origen, objeto);
         }
     }
 
     @Override
     public void quitar(String objeto, int cantidad) {
         Objetos.quitar(jugador, objeto, cantidad);
-        REGISTRO.info("{} recibió {} × {} de {} (diálogo «{}»)", npc(), cantidad, objeto, jugador(), dialogo);
+        REGISTRO.info("{} recibió {} × {} de {} ({})", npc(), cantidad, objeto, jugador(), origen);
     }
 
     @Override
     public void cobrar(long cantidad) {
-        avisarSi(Caja.cobrar(jugador, cantidad, npc(), "diálogo " + dialogo), "cobrarle", cantidad);
+        avisarSi(Caja.cobrar(jugador, cantidad, npc(), origen), "cobrarle", cantidad);
     }
 
     @Override
     public void pagar(long cantidad, boolean cuentaParaElTope) {
-        avisarSi(Caja.pagar(jugador, cantidad, npc(), "diálogo " + dialogo, cuentaParaElTope ? tope() : null), "pagarle", cantidad);
+        avisarSi(Caja.pagar(jugador, cantidad, npc(), origen, cuentaParaElTope ? tope() : null), "pagarle", cantidad);
     }
 
     private void avisarSi(String motivo, String que, long cantidad) {
         if (motivo != null) {
-            REGISTRO.warn("{} no pudo {} {} a {} (diálogo «{}»): {}", npc(), que, cantidad, jugador(), dialogo, motivo);
+            REGISTRO.warn("{} no pudo {} {} a {} ({}): {}", npc(), que, cantidad, jugador(), origen, motivo);
         }
     }
 
@@ -212,7 +235,7 @@ public final class ContextoDelJuego implements Contexto {
     public void sonar(String nombre, double volumen, double tono) {
         ResourceLocation id = ResourceLocation.tryParse(nombre);
         if (id != null) {
-            Vec3 lugar = vecino.cuerpo() == null ? jugador.position() : vecino.cuerpo().getEyePosition();
+            Vec3 lugar = vecino == null || vecino.cuerpo() == null ? jugador.position() : vecino.cuerpo().getEyePosition();
             var sonido = jugador.registryAccess().registryOrThrow(Registries.SOUND_EVENT).getOptional(id)
                     .orElseGet(() -> SoundEvent.createVariableRangeEvent(id));
             jugador.level().playSound(null, lugar.x, lugar.y, lugar.z, sonido, SoundSource.NEUTRAL, (float) volumen, (float) tono);
@@ -221,12 +244,20 @@ public final class ContextoDelJuego implements Contexto {
 
     @Override
     public void comando(String comando) {
-        LimiteDeComandos.ejecutar(jugador, comando, dialogo);
+        LimiteDeComandos.ejecutar(jugador, comando, origen);
+    }
+
+    @Override
+    public void enviarCarta(String carta, int dias) {
+        String motivo = Cartero.enviar(jugador, carta, npc, dias);
+        if (motivo != null) {
+            REGISTRO.info("{} no le mandó una carta a {} ({}): {}", npc(), jugador(), origen, motivo);
+        }
     }
 
     @Override
     public void cambioDeMision(String mision, Misiones.Estado antes, Misiones.Estado ahora) {
-        REGISTRO.info("La misión «{}» de {} pasó de {} a {} (diálogo «{}»)", mision, jugador(), antes.nombre(), ahora.nombre(), dialogo);
+        REGISTRO.info("La misión «{}» de {} pasó de {} a {} ({})", mision, jugador(), antes.nombre(), ahora.nombre(), origen);
         PuenteDeMisiones.avisar(jugador, mision, antes, ahora);
     }
 }

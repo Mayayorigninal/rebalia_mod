@@ -4,7 +4,7 @@
 - **Código:** lo escribe Claude, la IA de Anthropic, a partir de esas decisiones. Los commits hechos con Claude lo indican.
 - **Estudio previo:** antes de empezar se leyó código de MCA Reborn, Easy NPC y Lightman's Currency, entre otros. Lo que se copia o adapta queda en [`procedencia.csv`](procedencia.csv).
 - **Dibujos:** piel, ojos, ropa y pelo son de MCA Reborn, importados con [`importar_apariencia_de_mca.py`](herramientas/importar_apariencia_de_mca.py). Los marcos de la ventana de diálogo los dibuja [`dibujar_ventana.py`](herramientas/dibujar_ventana.py), un programa escrito por Claude.
-- **Monedas y cajero:** los dibuja [`dibujar_monedas.py`](herramientas/dibujar_monedas.py), escrito por Claude. Son provisionales.
+- **Monedas, cajero y buzón:** los dibuja [`dibujar_monedas.py`](herramientas/dibujar_monedas.py), escrito por Claude. Son provisionales.
 - **Economía:** las reglas y el código son propios. De Lightman's Currency solo se estudió qué ofrece; no se copió nada.
 - **Animaciones:** los gestos los escribió Claude a mano en [`npc.json`](src/main/resources/assets/rebalia_mod/animaciones/npc.json), con el formato de Blockbench, y los lee código propio. No hay ninguna librería de animación.
 - **Editor:** se revisó qué opciones ofrece el de MCA Reborn para dar las mismas. La ventana y su código son propios.

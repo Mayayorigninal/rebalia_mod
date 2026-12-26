@@ -200,6 +200,7 @@ final class Edificios {
         }
         banca(lote, 2, 9);
         banca(lote, 7, 9);
+        lote.poner(5, 0, 8, Registros.BUZON.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
         lote.poner(5, 0, 6, Registros.CAJERO.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
     }
 

@@ -21,7 +21,7 @@ import rebalia.mod.datos.Problema;
  * servidor decide si lo guarda. Así, agregar un campo a los NPCs no cambia nada aquí.
  */
 public final class RedDelEditor {
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     private static final int LARGO_DEL_TEXTO = Guardador.LARGO_MAXIMO;
     /** Un PNG de 64×64 sin comprimir pesa unos 16,500. */
     private static final int PESO_DEL_DIBUJO = 40_000;

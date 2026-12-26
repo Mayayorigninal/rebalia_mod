@@ -15,7 +15,7 @@ import rebalia.mod.dialogo.RevisionDeDialogos;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
 
-/** Todo lo que se escribe después de /rebalia. Salvo «version», «responder» y «editar», es para quien administra el servidor. */
+/** Todo lo que se escribe después de /rebalia. Salvo «version», «cartas», «responder» y «editar», es para quien administra el servidor. */
 public final class Comandos {
     static final DynamicCommandExceptionType ERROR =
             new DynamicCommandExceptionType(mensaje -> Component.literal(mensaje.toString()));
@@ -42,6 +42,8 @@ public final class Comandos {
                 .then(ComandoDia.crear())
                 .then(ComandoMemoria.crear())
                 .then(ComandoMision.crear())
+                .then(ComandoCarta.crear())
+                .then(ComandoCarta.leer())
                 .then(ComandoDinero.crear())
                 .then(ComandoResponder.crear())
                 .then(ComandoCamino.crear())
@@ -52,7 +54,7 @@ public final class Comandos {
     private static int ayuda(CommandSourceStack quien) {
         if (!administra(quien)) {
             decir(quien, (ComandoEditar.puede(quien) ? "/rebalia editar: crear y cambiar NPCs\n" : "")
-                    + "/rebalia version: qué versión del mod tiene el servidor");
+                    + "/rebalia cartas: las que te mandaron los NPCs\n/rebalia version: qué versión del mod tiene el servidor");
             return 1;
         }
         decir(quien, """
@@ -63,6 +65,7 @@ public final class Comandos {
                 /rebalia dia: qué día es hoy, y anunciar uno especial como una fiesta
                 /rebalia memoria: lo que los NPCs recuerdan de un jugador
                 /rebalia mision: en qué va cada misión de un jugador, y cambiarlo
+                /rebalia carta: mandarle a un jugador una carta de cartas/
                 /rebalia dinero: ver, dar, quitar o poner dinero en la cuenta de un jugador, y surtir una tienda
                 /rebalia camino: marcar por dónde caminan
                 /rebalia consumo: cuánto tiempo del servidor usan

@@ -89,7 +89,7 @@ public final class Archivador {
     private static void prepararCarpeta() {
         Path explicacion = carpeta().resolve(EXPLICACION);
         try (InputStream texto = Archivador.class.getResourceAsStream("/assets/rebalia_mod/" + EXPLICACION)) {
-            for (String nombre : new String[] {"caminos", "agendas", "dias", "dialogos", "repertorios", "tiendas", "prendas", "apariencias", "npcs"}) {
+            for (String nombre : new String[] {"caminos", "agendas", "dias", "dialogos", "repertorios", "tiendas", "cartas", "prendas", "apariencias", "npcs"}) {
                 Files.createDirectories(carpeta().resolve(nombre));
             }
             if (texto != null && !Files.exists(explicacion)) {

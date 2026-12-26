@@ -1,0 +1,11 @@
+# La manda el tabernero, pero la firma otro. Llega un día después de llevar el recado.
+de: La panadería
+asunto: "¡Ya me pagó!"
+texto: |
+  Querido {jugador}:
+
+  No sé qué le dijiste, pero hoy vino a primera hora con los tres días de pan. Y con propina.
+
+  Te mando unos panes para el camino. Son de los de ayer, *no le digas a nadie*.
+hacer:
+  - {dar: minecraft:bread, cantidad: 3}

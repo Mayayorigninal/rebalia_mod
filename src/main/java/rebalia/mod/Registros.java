@@ -18,7 +18,10 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import rebalia.mod.apariencia.Apariencia;
+import rebalia.mod.charla.BloqueBuzon;
+import rebalia.mod.charla.CartasGuardadas;
 import rebalia.mod.charla.MemoriaGuardada;
+import rebalia.mod.dialogo.Cartas;
 import rebalia.mod.dialogo.Memoria;
 import rebalia.mod.dinero.Cuenta;
 import rebalia.mod.dinero.Monedas;
@@ -59,6 +62,11 @@ public final class Registros {
             () -> AttachmentType.builder(() -> new Cuenta())
                     .serialize(DineroGuardado.CUENTA, cuenta -> !cuenta.estaVacia()).copyOnDeath().build());
 
+    /** Las cartas que los NPCs le mandaron. */
+    public static final Supplier<AttachmentType<Cartas>> CARTAS = DATOS_ANEXOS.register("cartas",
+            () -> AttachmentType.builder(() -> new Cartas())
+                    .serialize(CartasGuardadas.CODEC, cartas -> !cartas.todas().isEmpty()).copyOnDeath().build());
+
     private static final DeferredRegister.Items OBJETOS = DeferredRegister.createItems(RebaliaMod.ID);
     private static final DeferredRegister.Blocks BLOQUES = DeferredRegister.createBlocks(RebaliaMod.ID);
     private static final DeferredRegister<CreativeModeTab> PESTANAS =
@@ -68,9 +76,11 @@ public final class Registros {
     public static final List<DeferredItem<Moneda>> MONEDAS = IntStream.range(0, Monedas.TIERS)
             .mapToObj(tier -> OBJETOS.register(Reservados.MONEDA + (tier + 1), () -> new Moneda(tier))).toList();
     public static final DeferredBlock<BloqueCajero> CAJERO = BLOQUES.register("cajero", () -> new BloqueCajero());
+    public static final DeferredBlock<BloqueBuzon> BUZON = BLOQUES.register("buzon", () -> new BloqueBuzon());
 
     static {
         OBJETOS.registerSimpleBlockItem(CAJERO);
+        OBJETOS.registerSimpleBlockItem(BUZON);
         PESTANAS.register("rebalia", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.rebalia_mod"))
                 .icon(() -> MONEDAS.getFirst().toStack())
                 .displayItems((datos, salida) -> OBJETOS.getEntries().forEach(uno -> salida.accept(uno.get()))).build());

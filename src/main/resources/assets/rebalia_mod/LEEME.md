@@ -10,6 +10,7 @@ Todo lo que hacen los NPCs está en esta carpeta, en archivos de texto. Se puede
 | `dialogos/` | Lo que alguien dice y lo que se le puede contestar |
 | `repertorios/` | Lo que alguien dice sin que le hablen: saludos, frases sueltas y charlas con otros vecinos |
 | `tiendas/` | Lo que alguien vende y compra, y a qué precio |
+| `cartas/` | Cartas que un NPC puede mandarle a un jugador |
 | `npcs/` | Una persona por archivo: su nombre, su agenda, sus lugares, su diálogo, su repertorio, su tienda y cómo se ve |
 | `prendas/` | Ropa, peinados y skins que suben ustedes |
 | `apariencias/` | Apariencias guardadas, para volver a usarlas en otro NPC |
@@ -281,6 +282,7 @@ Van en `hacer`, en una lista. Si algo de la lista no se puede quitar, la opción
 | `{pagar: 50}` | Se las da. Cuenta para lo que los NPCs le pueden pagar al día, y si se pasa la opción sale bloqueada hasta mañana. Con `sin_tope: sí` no cuenta: úsalo solo junto a `una_vez` |
 | `{iniciar_mision: faro}`, `{completar_mision: faro}` | Le da esa [misión](#misiones), o la da por terminada |
 | `{reiniciar_mision: faro}` | Se la quita, como si nunca la hubiera empezado |
+| `{enviar_carta: gracias}` | Le manda esa [carta](#cartas). Con `en_dias: 2`, tarda dos días del juego en llegar |
 | `{abrir: tienda}` | Abre la tienda del NPC. También `cajero`, o el nombre de otra tienda |
 | `{anotar: clave}` | Lo recuerda. Con `valor: 5` guarda ese número y con `sumar: 1` lo aumenta. Con `para: todos`, es igual para todos los jugadores |
 | `{olvidar: clave}` | Lo borra |
@@ -321,6 +323,32 @@ FTB Quests lleva las misiones por equipo: si uno la completa, queda completa par
 ### Premios en dinero
 
 En un premio de comando, `/rebalia mision pagar {p} 50 faro` le da 50 monedas. Se paga completo y una sola vez a cada jugador, aunque la misión se reinicie. Si la misión se puede repetir, agrega `repetible` al final: paga siempre, pero cuenta para los [topes](#topes) del día. Todo queda en el [registro](#registro).
+
+## Cartas
+
+Un NPC puede escribirle a un jugador. Sirve para una pista que llega días después o para dar las gracias. El texto va en `cartas/gracias.yml`:
+
+```yml
+de: Marta Olmo
+asunto: "Lo del faro"
+texto: |
+  {jugador}:
+
+  Anoche volvió a encender. Los pescadores no dejan de preguntar quién fue.
+hacer:
+  - {dar: minecraft:cooked_cod, cantidad: 4}
+```
+
+Se manda con la acción `{enviar_carta: gracias, en_dias: 1}` en un diálogo, o con `/rebalia carta Ana gracias 1`, que también sirve como premio de FTB Quests. Los días son del juego.
+
+| Campo | Qué hace |
+|---|---|
+| `de` | Quién la firma. Si no se dice, el NPC que la manda |
+| `asunto` | Lo que se ve en la lista, antes de abrirla |
+| `texto` | Lo que dice. Para varios renglones, empieza con la barra vertical, como en el ejemplo |
+| `hacer` | Lo que pasa al abrirla, una sola vez. Las mismas [acciones](#acciones), menos `cobrar`, `quitar` y `abrir` |
+
+Cuando llega, el jugador ve un aviso en el chat con un botón para leerla. También las tiene en `/rebalia cartas` y en cualquier bloque `rebalia_mod:buzon`, que se fabrica con hierro, papel y una valla. Se guardan con su inventario. Si ya tiene una sin leer, no se le manda otra igual. Caben 60; después se tira la más vieja que ya leyó.
 
 ## Dinero y tiendas
 
@@ -430,6 +458,8 @@ La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `
 | `/rebalia memoria Ana lista` | Qué recuerdan los NPCs de esa jugadora. Con `todos` en vez de su nombre, lo que es igual para todos |
 | `/rebalia memoria Ana anotar clave 3` | Anota algo a mano. También sirve como recompensa de otro mod, por ejemplo de FTB Quests |
 | `/rebalia memoria Ana olvidar clave` | Lo borra, por ejemplo para volver a probar un regalo |
+| `/rebalia cartas` | Tus cartas. La puede usar cualquiera |
+| `/rebalia carta Ana gracias 1` | Le manda esa [carta](#cartas), que le llega en un día |
 | `/rebalia mision ver Ana` | En qué va cada misión de esa jugadora |
 | `/rebalia mision iniciar Ana faro` | Cambia en qué va, sin avisarle a FTB Quests. También `completar` y `reiniciar` |
 | `/rebalia mision pagar Ana 50 faro` | El premio de una [misión](#misiones), una sola vez. Con `repetible` al final, cada vez, pero cuenta para el tope del día |
@@ -440,9 +470,9 @@ La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `
 
 ## En un terreno reclamado
 
-Los mods que protegen terrenos también detienen los clics a los NPCs y al cajero. Con Open Parties and Claims, en tierra de otro los jugadores ven «You are not allowed to interact with this entity» al querer hablar con alguien, o «with this block» al tocar el cajero. Para permitirlo, agrega los dos a estas listas en `config/openpartiesandclaims-server.toml` y reinicia el servidor:
+Los mods que protegen terrenos también detienen los clics a los NPCs, al cajero y al buzón. Con Open Parties and Claims, en tierra de otro los jugadores ven «You are not allowed to interact with this entity» al querer hablar con alguien, o «with this block» al tocar el cajero. Para permitirlo, agrégalos a estas listas en `config/openpartiesandclaims-server.toml` y reinicia el servidor:
 
 ```toml
 forcedEntityProtectionExceptionList = ["minecraft:minecart", "anything$rebalia_mod:npc"]
-forcedBlockProtectionExceptionList = ["minecraft:crafting_table", "anything$rebalia_mod:cajero"]
+forcedBlockProtectionExceptionList = ["minecraft:crafting_table", "anything$rebalia_mod:cajero", "anything$rebalia_mod:buzon"]
 ```

@@ -1,4 +1,4 @@
-# Regala un pan una sola vez a cada jugador y cambia trigo por pan todas las veces que quieras.
+# Regala un pan una sola vez a cada jugador, cambia trigo por pan todas las veces que quieras y pide un favor.
 entrada:
   - si: {recuerda: pan_regalado}
     ir_a: de_vuelta
@@ -12,6 +12,7 @@ dialogo:
     opciones: &opciones
       - {texto: "¿Me regalas uno?", si: {no: {recuerda: pan_regalado}}, ir_a: regalo}
       - {texto: "Te traje trigo.", ir_a: trueque}
+      - {texto: "¿Te ayudo en algo?", si: {mision: recado_del_pan, estado: sin_empezar}, ir_a: recado}
       - {texto: "¿Cómo va el negocio?", ir_a: negocio}
       - {texto: "Nos vemos.", cerrar: sí}
 
@@ -52,6 +53,16 @@ dialogo:
     opciones:
       - {texto: "Otro igual.", ir_a: trueque}
       - {texto: "Es todo por hoy.", cerrar: sí}
+
+  # Una misión entre dos: él la da, el de la taberna la termina y las gracias llegan por carta.
+  recado:
+    texto: "Pues mira, sí. El de la taberna me debe tres días de pan, y a mí me da pena cobrarle. ¿Le dices tú?"
+    opciones:
+      - {texto: "Yo le digo.", hacer: [{iniciar_mision: recado_del_pan}], ir_a: recado_dado}
+      - {texto: "Mejor díselo tú.", ir_a: inicio}
+
+  recado_dado:
+    texto: "Te lo agradezco. Con él no hay prisa: siempre está en la barra."
 
   negocio:
     lineas:

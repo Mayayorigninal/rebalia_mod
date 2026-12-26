@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "rebalia_mod:block/buzon"
+    },
+    "facing=east": {
+      "model": "rebalia_mod:block/buzon",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "rebalia_mod:block/buzon",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "rebalia_mod:block/buzon",
+      "y": 270
+    }
+  }
+}

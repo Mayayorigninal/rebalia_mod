@@ -20,6 +20,9 @@ import rebalia.mod.dialogo.Recuerdo;
  * para todos va en el mundo.
  */
 public final class MemoriaGuardada extends SavedData {
+    static final Codec<Instante> INSTANTE = RecordCodecBuilder.create(campos -> campos.group(
+            Codec.LONG.fieldOf("hora").forGetter(Instante::hora), Codec.LONG.fieldOf("ticks").forGetter(Instante::ticks),
+            Codec.LONG.fieldOf("real").forGetter(Instante::real)).apply(campos, Instante::new));
     private static final Codec<Recuerdo> RECUERDO = RecordCodecBuilder.create(campos -> campos.group(
             Codec.LONG.fieldOf("valor").forGetter(Recuerdo::valor),
             Codec.LONG.fieldOf("hora").forGetter(recuerdo -> recuerdo.cuando().hora()),

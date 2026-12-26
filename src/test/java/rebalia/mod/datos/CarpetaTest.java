@@ -280,7 +280,11 @@ class CarpetaTest {
         assertEquals("Vestido azul", lectura.datos().prendas().todas().get("vestido_azul").nombre());
         assertEquals("mercado", lectura.datos().fichas().get("marta").jornadaDe(14).dia().id());
         assertNull(lectura.datos().fichas().get("marta").jornadaDe(15).dia());
-        escribir("tiendas/panaderia.yml", otros.get(3));
+        escribir("cartas/gracias.yml", otros.get(3));
+        lectura = leer();
+        assertEquals(List.of(), lectura.problemas());
+        assertEquals("Marta Olmo", lectura.datos().cartas().get("gracias").de());
+        escribir("tiendas/panaderia.yml", otros.get(4));
         escribir("npcs/marta.yml", ejemplos.get(2) + "\ntienda: panaderia\n");
         escribir("dialogos/amistad.yml", "dialogo: {a: {texto: x, al_entrar: {hacer: [{anotar: amiga_de_marta}]}}}");
         lectura = leer();

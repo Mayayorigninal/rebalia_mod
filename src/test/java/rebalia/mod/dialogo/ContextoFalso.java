@@ -172,6 +172,11 @@ final class ContextoFalso implements Contexto {
     }
 
     @Override
+    public void enviarCarta(String carta, int dias) {
+        hechos.add("carta " + carta + " en " + dias);
+    }
+
+    @Override
     public void cambioDeMision(String mision, Misiones.Estado antes, Misiones.Estado ahora) {
         hechos.add(mision + " " + ahora.nombre());
     }

@@ -22,6 +22,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.Registros;
 import rebalia.mod.charla.Red;
+import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.cliente.editor.Mostrador;
 import rebalia.mod.cliente.mercado.VentanaDeCajero;
 import rebalia.mod.cliente.mercado.VentanaDeTienda;
@@ -57,6 +58,7 @@ public final class ClienteRebalia {
                 }));
 
         Red.alMostrar = VentanaDeDialogo::mostrar;
+        RedDeCartas.alMostrar = VentanaDeCartas::mostrar;
         Red.alTerminar = VentanaDeDialogo::terminar;
         Red.alDecir = Globos::decir;
         RedDelEditor.alLlegar = Mostrador::recibir;

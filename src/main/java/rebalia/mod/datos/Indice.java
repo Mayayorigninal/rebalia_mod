@@ -11,6 +11,7 @@ import java.util.stream.Stream;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Prenda;
 import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.Menciones;
 import rebalia.mod.dialogo.Repertorio;
 import rebalia.mod.dinero.Tienda;
 
@@ -20,8 +21,8 @@ import rebalia.mod.dinero.Tienda;
  * @param apariencias las guardadas, como si fueran personas: solo les falta el título
  */
 public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dias, List<Suelto> dialogos, List<Suelto> repertorios,
-                     List<Suelto> tiendas, List<Punto> puntos, List<Prenda> prendas, List<Persona> apariencias) {
-    public static final Indice VACIO = new Indice(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+                     List<Suelto> tiendas, List<Suelto> cartas, List<Punto> puntos, List<Prenda> prendas, List<Persona> apariencias) {
+    public static final Indice VACIO = new Indice(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
     /** @param apariencia null si su archivo está mal escrito y por eso no aparece en el mundo */
     public record Persona(String id, String archivo, String nombre, String titulo, Apariencia apariencia) {
@@ -67,6 +68,7 @@ public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dias
                         uno.id().equals(Repertorio.TODOS) ? leidos.size() : usos(leidos, "repertorio", uno.id()), List.of())).toList(),
                 datos.tiendas().values().stream().map((Tienda una) ->
                         new Suelto(una.id(), una.archivo(), usos(leidos, "tienda", una.id()), List.of())).toList(),
+                datos.cartas().values().stream().map(una -> new Suelto(una.id(), una.archivo(), quienesLaMandan(datos, una.id()), List.of())).toList(),
                 datos.caminos().puntos(), List.copyOf(datos.prendas().todas().values()),
                 datos.apariencias().values().stream().map(una -> new Persona(una.id(), una.archivo(), una.nombre(), "", una.apariencia())).toList());
     }
@@ -74,6 +76,11 @@ public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dias
     private static Stream<Agenda.Entrada> horas(Agenda.OtroDia otro, Datos datos) {
         Agenda otra = otro.otra() == null ? null : datos.agendas().get(otro.otra());
         return otra == null ? otro.horas().stream() : otra.entradas().stream();
+    }
+
+    private static int quienesLaMandan(Datos datos, String carta) {
+        return (int) datos.fichas().values().stream().filter(ficha -> ficha.dialogo() != null && ficha.dialogo().menciones()
+                .de(Menciones.Tipo.CARTA).anyMatch(una -> una.nombre().equals(carta))).count();
     }
 
     private static int usos(List<Archivos.Npc> npcs, String campo, String id) {

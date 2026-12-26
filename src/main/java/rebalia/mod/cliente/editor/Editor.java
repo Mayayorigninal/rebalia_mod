@@ -53,6 +53,7 @@ final class Editor extends PantallaDelEditor {
             case "dialogos" -> pestanas.add(new Dialogos(this));
             case "repertorios" -> pestanas.add(new Frases(this));
             case "tiendas" -> pestanas.add(new Tiendas(this));
+            case "cartas" -> pestanas.add(new EscribirCarta(this));
             case "prendas" -> pestanas.add(new DatosDePrenda(this));
             case "apariencias" -> pestanas.addAll(List.of(new Cuerpo(this), new Ropa(this), new Pelo(this)));
             default -> { }

@@ -16,7 +16,9 @@ import java.util.TreeSet;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import rebalia.mod.apariencia.Catalogo;
+import rebalia.mod.dialogo.Carta;
 import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.LectorDeCarta;
 import rebalia.mod.dialogo.LectorDeDialogo;
 import rebalia.mod.dialogo.LectorDeRepertorio;
 import rebalia.mod.dialogo.Repertorio;
@@ -24,7 +26,7 @@ import rebalia.mod.dinero.LectorDeTienda;
 import rebalia.mod.dinero.Tienda;
 
 /**
- * Lee la carpeta del servidor: caminos/, agendas/, dias/, dialogos/, repertorios/, tiendas/, prendas/, apariencias/
+ * Lee la carpeta del servidor: caminos/, agendas/, dias/, dialogos/, repertorios/, tiendas/, cartas/, prendas/, apariencias/
  * y npcs/. No usa
  * nada de Minecraft, así que también funciona desde la terminal (ver {@link Validador}).
  */
@@ -105,6 +107,15 @@ public final class Carpeta {
             }
         }
 
+        Map<String, Carta> cartas = new TreeMap<>();
+        for (Carta carta : leerTodos("cartas", (archivo, nodo) ->
+                LectorDeCarta.leer(nombreCorto(archivo), new Campos(archivo, nodo, problemas::add)))) {
+            Carta otra = cartas.putIfAbsent(carta.id(), carta);
+            if (otra != null) {
+                problemas.add(new Problema(carta.archivo(), 0, "ya hay una carta con ese nombre en " + otra.archivo()));
+            }
+        }
+
         List<Archivos.Npc> npcs = leerTodos("npcs", this::npc);
         Map<String, Ficha> fichas = new TreeMap<>();
         Map<String, String> dueno = new HashMap<>();
@@ -119,7 +130,7 @@ public final class Carpeta {
                 fichas.put(ficha.id(), ficha);
             }
         }
-        var datos = new Datos(caminos, agendas, dias, dialogos, repertorios, tiendas, fichas,
+        var datos = new Datos(caminos, agendas, dias, dialogos, repertorios, tiendas, cartas, fichas,
                 Puestos.repartir(caminos, fichas.values()), prendas, apariencias, archivos);
         return new Datos.Lectura(datos, List.copyOf(problemas));
     }

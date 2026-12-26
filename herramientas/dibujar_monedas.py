@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dibuja las cuatro monedas y el cajero. Son provisionales: aún no tienen nombre ni diseño.
+"""Dibuja las cuatro monedas, el cajero y el buzón. Son provisionales: aún no tienen nombre ni diseño.
 
     python3 herramientas/dibujar_monedas.py
 
@@ -110,9 +110,27 @@ def cajero():
     return {"cajero_frente": frente, "cajero_lado": lado, "cajero_arriba": arriba}
 
 
+def buzon():
+    rojo = ("#a83a32", "#cf5a4c", "#6f221d", "#4d1613")
+    lado = caja(*rojo)
+    for y in (1, 8):
+        rellenar(lado, 1, y, 14, y, "#cf5a4c")
+    rellenar(lado, 1, 7, 14, 7, "#6f221d")
+    # Arriba, la puerta con su manija; abajo, la parte de atrás. En la esquina, el color de la banderita.
+    frente = caja(*rojo)
+    rellenar(frente, 4, 0, 11, 15, "#a83a32")
+    rellenar(frente, 5, 2, 10, 6, "#b9463c")
+    rellenar(frente, 5, 6, 10, 6, "#6f221d")
+    rellenar(frente, 6, 3, 9, 4, "#f4ead2")
+    rellenar(frente, 7, 4, 8, 4, "#c4b190")
+    rellenar(frente, 7, 5, 8, 5, "#2c3138")
+    rellenar(frente, 0, 0, 2, 5, "#f7d154")
+    return {"buzon_lado": lado, "buzon_frente": frente}
+
+
 for nombre in COLORES:
     (DESTINO / "item").mkdir(parents=True, exist_ok=True)
     moneda(nombre).save(DESTINO / f"item/{nombre}.png")
 (DESTINO / "block").mkdir(parents=True, exist_ok=True)
-for nombre, imagen in cajero().items():
+for nombre, imagen in (cajero() | buzon()).items():
     imagen.save(DESTINO / f"block/{nombre}.png")

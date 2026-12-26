@@ -23,11 +23,11 @@ final class LimiteDeComandos {
                 quien.withPermission(Commands.LEVEL_GAMEMASTERS).withSuppressedOutput());
     }
 
-    static void ejecutar(ServerPlayer jugador, String comando, String dialogo) {
+    static void ejecutar(ServerPlayer jugador, String comando, String origen) {
         var leido = leer(jugador.server, jugador.createCommandSourceStack(), comando);
         String problema = problema(leido);
         if (problema != null) {
-            REGISTRO.warn("El diálogo «{}» no pudo ejecutar «{}»: {}", dialogo, comando, problema);
+            REGISTRO.warn("No se pudo ejecutar un comando ({}), «{}»: {}", origen, comando, problema);
             return;
         }
         jugador.server.getCommands().performCommand(leido, comando);

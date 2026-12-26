@@ -22,8 +22,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import rebalia.mod.caminos.Sesion;
 import rebalia.mod.charla.Ambiente;
+import rebalia.mod.charla.Cartero;
 import rebalia.mod.charla.Charlas;
 import rebalia.mod.charla.Red;
+import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.comandos.Comandos;
 import rebalia.mod.editor.Editores;
 import rebalia.mod.editor.RedDelEditor;
@@ -46,6 +48,7 @@ public final class RebaliaMod {
     public RebaliaMod(IEventBus busDelMod, ModContainer contenedor) {
         Registros.registrar(busDelMod);
         busDelMod.addListener(Red::registrar);
+        busDelMod.addListener(RedDeCartas::registrar);
         busDelMod.addListener(RedDelEditor::registrar);
         busDelMod.addListener(RedDePrendas::registrar);
         busDelMod.addListener(RedDelMercado::registrar);
@@ -67,6 +70,7 @@ public final class RebaliaMod {
         juego.addListener(Acomodo::alTocarUnBloque);
         juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> Sesion.cerrar((ServerPlayer) evento.getEntity()));
         juego.addListener((PlayerEvent.PlayerLoggedInEvent evento) -> enElMercado(evento, Mercado::alEntrar));
+        juego.addListener((PlayerEvent.PlayerLoggedInEvent evento) -> Cartero.alEntrar((ServerPlayer) evento.getEntity()));
         juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> enElMercado(evento, Mercado::alSalir));
         juego.addListener((PlayerEvent.SaveToFile evento) -> enElMercado(evento, Mercado::alGuardar));
     }
@@ -132,6 +136,7 @@ public final class RebaliaMod {
             charlas.tick();
             ambiente.tick();
             mercado.tick();
+            Cartero.tick(evento.getServer());
         }
     }
 }

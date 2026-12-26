@@ -81,6 +81,9 @@ public interface Contexto {
 
     void comando(String comando);
 
+    /** Una de cartas/, que tarda esos días del juego en llegar. */
+    void enviarCarta(String carta, int dias);
+
     /** Ya quedó anotado en su memoria. Falta avisarle a FTB Quests, si está. */
     void cambioDeMision(String mision, Misiones.Estado antes, Misiones.Estado ahora);
 }

@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -31,9 +32,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.registration.ChannelAttributes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.charla.Red;
+import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.editor.RedDelEditor;
-import rebalia.mod.entidad.RedDePrendas;
 import rebalia.mod.entidad.NpcEntity;
+import rebalia.mod.entidad.RedDePrendas;
 import rebalia.mod.mercado.RedDelMercado;
 
 /**
@@ -60,6 +62,8 @@ final class JugadorFalso extends ServerPlayer {
     /** Lo que se ve en su ventana de compras o del cajero, o null si está cerrada. */
     RedDelMercado.VerTienda tienda;
     RedDelMercado.VerCajero cajero;
+    /** Lo último que le enseñó su buzón. */
+    RedDeCartas.Mostrar cartas;
     /** Lo que le llegó a su ventana del editor. */
     final List<CustomPacketPayload> delEditor = new ArrayList<>();
     private final EmbeddedChannel canal;
@@ -89,9 +93,8 @@ final class JugadorFalso extends ServerPlayer {
     @Override
     public void sendSystemMessage(Component mensaje, boolean sobreLaBarra) {
         mensajes.add(mensaje.getString());
-        if (mensaje.getStyle().getClickEvent() != null) {
-            clics.add(mensaje.getStyle().getClickEvent().getValue());
-        }
+        mensaje.toFlatList().stream().map(parte -> parte.getStyle().getClickEvent()).filter(Objects::nonNull)
+                .map(clic -> clic.getValue()).distinct().forEach(clics::add);
         super.sendSystemMessage(mensaje, sobreLaBarra);
     }
 
@@ -204,6 +207,8 @@ final class JugadorFalso extends ServerPlayer {
                 } else if (propio.payload() instanceof RedDelMercado.Cerrar) {
                     tienda = null;
                     cajero = null;
+                } else if (propio.payload() instanceof RedDeCartas.Mostrar mostrar) {
+                    cartas = mostrar;
                 } else if (propio.payload() instanceof Red.Decir decir) {
                     oidos.add(decir);
                 } else if (propio.payload().getClass().getEnclosingClass() == RedDelEditor.class

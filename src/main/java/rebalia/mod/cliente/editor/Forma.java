@@ -14,7 +14,7 @@ import rebalia.mod.datos.Actividad;
  * @param datos   el primero es el principal
  */
 record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
-    enum Tipo { TEXTO, OBJETO, SONIDO, PUNTO, DIA, TIENDA, ENTRE }
+    enum Tipo { TEXTO, OBJETO, SONIDO, PUNTO, DIA, TIENDA, CARTA, ENTRE }
 
     /** @param valores lo que se puede escoger, si es ENTRE */
     record Dato(String clave, String nombre, Tipo tipo, String pista, List<String> valores) {
@@ -53,6 +53,7 @@ record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
             de("iniciar_mision", "Dar misión", "{iniciar_mision: clave}", texto("iniciar_mision", "", "clave")),
             de("completar_mision", "Completar misión", "{completar_mision: clave}", texto("completar_mision", "", "clave")),
             de("reiniciar_mision", "Quitar misión", "{reiniciar_mision: clave}", texto("reiniciar_mision", "", "clave")),
+            de("enviar_carta", "Mandar carta", "{enviar_carta: gracias}", dato("enviar_carta", Tipo.CARTA), texto("en_dias", "En días", "0")),
             de("anotar", "Recordar", "{anotar: clave}", texto("anotar", "", "clave"), texto("valor", "Valor", "1"),
                     texto("sumar", "Sumar", "1"), PARA),
             de("olvidar", "Olvidar", "{olvidar: clave}", texto("olvidar", "", "clave"), PARA),

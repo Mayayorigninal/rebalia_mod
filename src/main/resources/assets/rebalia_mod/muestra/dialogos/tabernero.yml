@@ -28,7 +28,11 @@ dialogo:
     texto: ["¿Lo de siempre?", "Siéntate donde quieras, menos en la barra."]
     opciones:
       - {texto: "¿Ya pagaste el pan?", si: {recuerda: pleito_del_pan, maximo: 1}, ir_a: ya_pague}
+      - {texto: "Traigo un recado del panadero.", si: {mision: recado_del_pan}, hacer: [{completar_mision: recado_del_pan}, {enviar_carta: prueba_gracias, en_dias: 1}], ir_a: recado}
       - {texto: "Aquí estoy bien.", cerrar: sí}
+
+  recado:
+    texto: "*Suspira.* Tres días de pan, ya sé. Dile que hoy mismo… No, no le digas nada. Voy yo."
 
   ya_pague:
     texto: "*Tose.* Mañana. Sin falta."

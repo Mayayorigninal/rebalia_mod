@@ -14,6 +14,7 @@ import rebalia.mod.dialogo.acciones.CambiarMision;
 import rebalia.mod.dialogo.acciones.Cobrar;
 import rebalia.mod.dialogo.acciones.Comando;
 import rebalia.mod.dialogo.acciones.Dar;
+import rebalia.mod.dialogo.acciones.EnviarCarta;
 import rebalia.mod.dialogo.acciones.Olvidar;
 import rebalia.mod.dialogo.acciones.Pagar;
 import rebalia.mod.dialogo.acciones.Quitar;
@@ -28,6 +29,7 @@ public final class Acciones {
             Map.entry("comando", Comando::leer),
             Map.entry("completar_mision", CambiarMision::completar),
             Map.entry("dar", Dar::leer),
+            Map.entry("enviar_carta", EnviarCarta::leer),
             Map.entry("iniciar_mision", CambiarMision::iniciar),
             Map.entry("olvidar", Olvidar::leer),
             Map.entry("pagar", Pagar::leer),

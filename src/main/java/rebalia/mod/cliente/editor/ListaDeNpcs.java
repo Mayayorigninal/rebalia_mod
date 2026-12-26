@@ -52,6 +52,10 @@ final class ListaDeNpcs extends PantallaDelEditor {
                 vende:
                   - {objeto: minecraft:bread, precio: 3}
                 """),
+        CARTAS("Cartas", "cartas", Indice::cartas, 14, """
+                asunto: ESCRITO
+                texto: ¡Hola, {jugador}!
+                """),
         ROPA("Ropa", "prendas", null, 24, ""),
         APARIENCIAS("Apariencias", "apariencias", null, 24, """
                 nombre: ESCRITO

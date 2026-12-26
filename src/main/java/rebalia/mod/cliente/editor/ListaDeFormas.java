@@ -118,6 +118,8 @@ final class ListaDeFormas {
             case PUNTO -> Selector.de("Qué lugar", actual, "Escoger", Listas::puntos, true, elegido -> pestana.poner(elegido, ruta));
             case DIA -> Selector.de("Qué día", actual, "Escoger", () -> Listas.compartidos(Mostrador.indice().dias()), true,
                     elegido -> pestana.poner(elegido, ruta));
+            case CARTA -> Selector.de("Qué carta", actual, "Escoger", () -> Listas.compartidos(Mostrador.indice().cartas()), true,
+                    elegida -> pestana.poner(elegida, ruta));
             case TIENDA -> Selector.entre("Qué abre", actual, Listas.con(List.of(
                     new Escoger.Opcion(LectorDeTienda.LA_SUYA, "Su tienda", "la que dice en la pestaña «Tienda»"),
                     new Escoger.Opcion(LectorDeTienda.CAJERO, "El cajero", "")), Listas.compartidos(Mostrador.indice().tiendas())),

@@ -43,6 +43,8 @@ final class Habitantes {
 
     /** Los de assets/rebalia_mod/muestra/tiendas/. Se reparten por turno entre los comerciantes. */
     private static final List<String> TIENDAS = List.of("sombreros", "fruta");
+    /** Los de assets/rebalia_mod/muestra/cartas/. */
+    private static final List<String> CARTAS = List.of("gracias");
     private static final List<String> DEL_CAMPO = List.of("granjero", "pastor");
 
     private final Pueblo.Lugares lugares;
@@ -56,7 +58,7 @@ final class Habitantes {
         this.lugares = lugares;
     }
 
-    /** Los archivos de agendas/, dias/, dialogos/, repertorios/, tiendas/ y npcs/, con su ruta y su contenido. */
+    /** Los archivos de agendas/, dias/, dialogos/, repertorios/, tiendas/, cartas/ y npcs/, con su ruta y su contenido. */
     Map<String, String> archivos(int cantidad) {
         agendas();
         List<Pueblo.Trabajo> vacantes = new ArrayList<>();
@@ -77,6 +79,7 @@ final class Habitantes {
         copiar("dialogos", DIALOGOS);
         copiar("repertorios", REPERTORIOS);
         copiar("tiendas", TIENDAS);
+        copiar("cartas", CARTAS);
         return archivos;
     }
 
