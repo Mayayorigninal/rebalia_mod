@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.dialogo.Conversacion;
 import rebalia.mod.poblacion.Vecino;
@@ -16,7 +17,11 @@ public final class Charlas {
 
     /** El jugador hizo clic en ese NPC. */
     public void tocar(ServerPlayer jugador, Vecino vecino) {
-        if (jugador.isSpectator() || vecino.ficha().dialogo() == null) {
+        if (jugador.isSpectator() || vecino.ficha().dialogo() == null && vecino.ficha().tienda() == null) {
+            return;
+        }
+        if (vecino.ficha().dialogo() == null) {
+            comprar(jugador, vecino);
             return;
         }
         Charla actual = abiertas.get(jugador.getUUID());
@@ -25,9 +30,18 @@ public final class Charlas {
         }
         boolean dormido = vecino.cuerpo().actividad() == Actividad.DORMIR;
         Charla nueva = new Charla(jugador, vecino, false);
-        if (!nueva.estanCerca(vecino) || !empezar(nueva, nueva.conversacion.empezar(dormido))) {
+        if (!Charla.estanCerca(jugador, vecino) || !empezar(nueva, nueva.conversacion.empezar(dormido))) {
             jugador.displayClientMessage(Component.literal(vecino.ficha().nombre()
                     + (dormido ? " está durmiendo" : " no tiene nada que decir ahora")), true);
+        }
+    }
+
+    /** Sin diálogo, va directo a su tienda. */
+    private static void comprar(ServerPlayer jugador, Vecino vecino) {
+        if (vecino.cuerpo().actividad() == Actividad.DORMIR) {
+            jugador.displayClientMessage(Component.literal(vecino.ficha().nombre() + " está durmiendo"), true);
+        } else {
+            RebaliaMod.mercado().abrir(jugador, vecino, vecino.ficha().tienda(), false);
         }
     }
 
@@ -49,6 +63,10 @@ public final class Charlas {
         Charla anterior = abiertas.put(nueva.jugador.getUUID(), nueva);
         if (anterior != null) {
             anterior.pantalla.terminar(nueva.jugador);
+        }
+        if (nueva.pasoAUnaTienda()) {
+            abiertas.remove(nueva.jugador.getUUID());
+            return true;
         }
         nueva.mostrar(turno);
         return true;
@@ -77,7 +95,10 @@ public final class Charlas {
         if (abiertas.get(jugador.getUUID()) != charla) {
             return true;
         }
-        if (sigue == null) {
+        if (charla.contexto.porAbrir() != null) {
+            terminar(charla);
+            charla.pasoAUnaTienda();
+        } else if (sigue == null) {
             terminar(charla);
         } else {
             charla.mostrar(sigue);

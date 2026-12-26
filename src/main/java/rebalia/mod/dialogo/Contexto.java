@@ -35,6 +35,12 @@ public interface Contexto {
     /** El primer pedido que no puede entregar, contando que los anteriores ya los entregó. Null si le alcanza. */
     Pedido leFalta(List<Pedido> pedidos);
 
+    /** Cuánto dinero tiene, entre lo que lleva encima y su cuenta. */
+    long monedas();
+
+    /** Cuánto le puede pagar hoy este NPC sin pasarse de los topes. */
+    long quedaPorPagarle();
+
     /** «despejado», «lluvia» o «tormenta». */
     String clima();
 
@@ -62,6 +68,14 @@ public interface Contexto {
     void dar(String objeto, int cantidad);
 
     void quitar(String objeto, int cantidad);
+
+    /** Ya se comprobó que le alcanza. */
+    void cobrar(long cantidad);
+
+    void pagar(long cantidad, boolean cuentaParaElTope);
+
+    /** Una tienda, o el cajero. */
+    void abrir(String cual);
 
     void sonar(String sonido, double volumen, double tono);
 

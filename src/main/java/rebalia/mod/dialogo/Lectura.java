@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.regex.Pattern;
 import rebalia.mod.datos.Campos;
 import rebalia.mod.datos.Nodo;
+import rebalia.mod.dinero.Monedas;
+import rebalia.mod.dinero.Reservados;
 import rebalia.mod.datos.Parecidos;
 
 /** Lo que una condición o una acción necesita para leerse de su archivo. */
@@ -75,6 +77,23 @@ public record Lectura(Campos campos, Menciones menciones) {
 
     public int cantidad() {
         return (int) campos.numero("cantidad", 1, 1, 6400);
+    }
+
+    /** Una cantidad de dinero, en monedas de tier 1. */
+    public long dinero(String campo) {
+        campos.textoObligatorio(campo);
+        double valor = campos.numero(campo, 1, 1, Monedas.PRECIO_MAXIMO);
+        if (valor != Math.rint(valor)) {
+            campos.error(campos.linea(campo), "«" + campo + "» debe ser un número entero de monedas");
+        }
+        return (long) valor;
+    }
+
+    /** Las monedas no se dan ni se quitan como cualquier objeto: así quedan en el registro y respetan los topes. */
+    public void noEsMoneda(String campo, String enVezDeEso) {
+        if (Reservados.esMoneda(campos.texto(campo, ""))) {
+            campos.error(campos.linea(campo), "para eso usa «" + enVezDeEso + "», como «" + enVezDeEso + ": 50». Así queda anotado");
+        }
     }
 
     public Condicion condicion(String campo) {

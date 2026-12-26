@@ -1,21 +1,33 @@
 package rebalia.mod;
 
+import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.charla.MemoriaGuardada;
 import rebalia.mod.dialogo.Memoria;
+import rebalia.mod.dinero.Cuenta;
+import rebalia.mod.dinero.Monedas;
+import rebalia.mod.dinero.Reservados;
 import rebalia.mod.entidad.AparienciaEnRed;
 import rebalia.mod.entidad.NpcEntity;
+import rebalia.mod.mercado.BloqueCajero;
+import rebalia.mod.mercado.DineroGuardado;
+import rebalia.mod.mercado.Moneda;
 
 /** Todo lo que el mod agrega a los registros del juego. */
 public final class Registros {
@@ -42,6 +54,28 @@ public final class Registros {
             () -> AttachmentType.builder(() -> new Memoria())
                     .serialize(MemoriaGuardada.DE_UN_JUGADOR, memoria -> !memoria.todo().isEmpty()).copyOnDeath().build());
 
+    /** El dinero de cada jugador. Va en su archivo, junto a su inventario, para que los dos se guarden a la vez. */
+    public static final Supplier<AttachmentType<Cuenta>> CUENTA = DATOS_ANEXOS.register("cuenta",
+            () -> AttachmentType.builder(() -> new Cuenta())
+                    .serialize(DineroGuardado.CUENTA, cuenta -> !cuenta.estaVacia()).copyOnDeath().build());
+
+    private static final DeferredRegister.Items OBJETOS = DeferredRegister.createItems(RebaliaMod.ID);
+    private static final DeferredRegister.Blocks BLOQUES = DeferredRegister.createBlocks(RebaliaMod.ID);
+    private static final DeferredRegister<CreativeModeTab> PESTANAS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, RebaliaMod.ID);
+
+    /** De la que vale menos a la que vale más: «moneda_t1» a «moneda_t4». No se fabrican ni salen en cofres. */
+    public static final List<DeferredItem<Moneda>> MONEDAS = IntStream.range(0, Monedas.TIERS)
+            .mapToObj(tier -> OBJETOS.register(Reservados.MONEDA + (tier + 1), () -> new Moneda(tier))).toList();
+    public static final DeferredBlock<BloqueCajero> CAJERO = BLOQUES.register("cajero", () -> new BloqueCajero());
+
+    static {
+        OBJETOS.registerSimpleBlockItem(CAJERO);
+        PESTANAS.register("rebalia", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.rebalia_mod"))
+                .icon(() -> MONEDAS.getFirst().toStack())
+                .displayItems((datos, salida) -> OBJETOS.getEntries().forEach(uno -> salida.accept(uno.get()))).build());
+    }
+
     private Registros() {
     }
 
@@ -49,6 +83,9 @@ public final class Registros {
         ENTIDADES.register(busDelMod);
         SERIALIZADORES.register(busDelMod);
         DATOS_ANEXOS.register(busDelMod);
+        OBJETOS.register(busDelMod);
+        BLOQUES.register(busDelMod);
+        PESTANAS.register(busDelMod);
         busDelMod.addListener((EntityAttributeCreationEvent evento) ->
                 evento.put(NPC.get(), NpcEntity.atributos().build()));
     }

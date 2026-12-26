@@ -12,6 +12,7 @@ import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Prenda;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.Repertorio;
+import rebalia.mod.dinero.Tienda;
 
 /**
  * Qué hay en la carpeta del servidor, para que el editor lo ofrezca en sus listas.
@@ -19,15 +20,15 @@ import rebalia.mod.dialogo.Repertorio;
  * @param apariencias las guardadas, como si fueran personas: solo les falta el título
  */
 public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dias, List<Suelto> dialogos, List<Suelto> repertorios,
-                     List<Punto> puntos, List<Prenda> prendas, List<Persona> apariencias) {
-    public static final Indice VACIO = new Indice(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+                     List<Suelto> tiendas, List<Punto> puntos, List<Prenda> prendas, List<Persona> apariencias) {
+    public static final Indice VACIO = new Indice(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
     /** @param apariencia null si su archivo está mal escrito y por eso no aparece en el mundo */
     public record Persona(String id, String archivo, String nombre, String titulo, Apariencia apariencia) {
     }
 
     /**
-     * Una agenda, un día, un diálogo o un repertorio que varios NPCs pueden usar.
+     * Una agenda, un día, un diálogo, un repertorio o una tienda que varios NPCs pueden usar.
      *
      * @param usos   cuántos NPCs lo usan
      * @param apodos en una agenda, los lugares que no son puntos del mapa: cada NPC dice cuál es el suyo
@@ -64,6 +65,8 @@ public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dias
                         new Suelto(uno.id(), uno.archivo(), usos(leidos, "dialogo", uno.id()), List.of())).toList(),
                 datos.repertorios().values().stream().map((Repertorio uno) -> new Suelto(uno.id(), uno.archivo(),
                         uno.id().equals(Repertorio.TODOS) ? leidos.size() : usos(leidos, "repertorio", uno.id()), List.of())).toList(),
+                datos.tiendas().values().stream().map((Tienda una) ->
+                        new Suelto(una.id(), una.archivo(), usos(leidos, "tienda", una.id()), List.of())).toList(),
                 datos.caminos().puntos(), List.copyOf(datos.prendas().todas().values()),
                 datos.apariencias().values().stream().map(una -> new Persona(una.id(), una.archivo(), una.nombre(), "", una.apariencia())).toList());
     }

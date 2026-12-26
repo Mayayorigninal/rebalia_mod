@@ -520,3 +520,10 @@ src/main/resources/assets/rebalia_mod/textures/gui/sprites/dialogo/retrato.png;R
 src/main/resources/assets/rebalia_mod/textures/gui/sprites/dialogo/opcion.png;Rebalia Mod;propio;;;2026-12-26;Dibujado con herramientas/dibujar_ventana.py
 src/main/resources/assets/rebalia_mod/textures/gui/sprites/dialogo/opcion_elegida.png;Rebalia Mod;propio;;;2026-12-26;Dibujado con herramientas/dibujar_ventana.py
 src/main/resources/assets/rebalia_mod/textures/gui/sprites/dialogo/opcion_bloqueada.png;Rebalia Mod;propio;;;2026-12-26;Dibujado con herramientas/dibujar_ventana.py
+src/main/resources/assets/rebalia_mod/textures/item/moneda_t1.png;Rebalia Mod;propio;;;2026-12-26;Dibujado con herramientas/dibujar_monedas.py
+src/main/resources/assets/rebalia_mod/textures/item/moneda_t2.png;Rebalia Mod;propio;;;2026-12-26;Dibujado con herramientas/dibujar_monedas.py
+src/main/resources/assets/rebalia_mod/textures/item/moneda_t3.png;Rebalia Mod;propio;;;2026-12-26;Dibujado con herramientas/dibujar_monedas.py
+src/main/resources/assets/rebalia_mod/textures/item/moneda_t4.png;Rebalia Mod;propio;;;2026-12-26;Dibujado con herramientas/dibujar_monedas.py
+src/main/resources/assets/rebalia_mod/textures/block/cajero_frente.png;Rebalia Mod;propio;;;2026-12-26;Dibujado con herramientas/dibujar_monedas.py
+src/main/resources/assets/rebalia_mod/textures/block/cajero_lado.png;Rebalia Mod;propio;;;2026-12-26;Dibujado con herramientas/dibujar_monedas.py
+src/main/resources/assets/rebalia_mod/textures/block/cajero_arriba.png;Rebalia Mod;propio;;;2026-12-26;Dibujado con herramientas/dibujar_monedas.py

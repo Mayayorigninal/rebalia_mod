@@ -3,6 +3,7 @@ package rebalia.mod.dialogo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -190,12 +191,13 @@ class ConversacionTest {
         ana.cerca = "plaza";
         ana.dia = "mercado";
         ana.nivel = 5;
+        ana.monedas = 50;
         ana.memoria.anotar("visitas", 3, new Instante(0, 0, 0));
         ana.deTodos.anotar("puente", 1, ana.ahora);
         ana.ahora = new Instante(17_000, 17_000, 3_600_000);
         for (String si : List.of("{tiene: minecraft:bread, cantidad: 2}", "{clima: [lluvia, tormenta]}", "{zona: plaza}",
                 "{dia: mercado}",
-                "{nivel: 5}", "{recuerda: visitas}", "{recuerda: visitas, minimo: 3, maximo: 3}",
+                "{monedas: 50}", "{nivel: 5}", "{recuerda: visitas}", "{recuerda: visitas, minimo: 3, maximo: 3}",
                 "{recuerda: nada, maximo: 2}", "{recuerda: puente, para: todos}", "{recuerda: visitas, hace: 17 horas}",
                 "{recuerda: visitas, hace: 60 minutos reales}", "{hora: 22:00-5:00}", "{hora: 23:00-23:01}",
                 "{haciendo: trabajar}", "{no: {nivel: 6}}", "{alguna: [{nivel: 6}, {nivel: 5}]}",
@@ -203,7 +205,7 @@ class ConversacionTest {
             assertTrue(seCumple(si), si);
         }
         for (String no : List.of("{tiene: minecraft:bread, cantidad: 3}", "{clima: despejado}", "{zona: muelle}", "{dia: descanso}",
-                "{nivel: 6}", "{recuerda: puente}", "{recuerda: visitas, minimo: 4}", "{recuerda: visitas, hace: 1 dia}",
+                "{monedas: 51}", "{nivel: 6}", "{recuerda: puente}", "{recuerda: visitas, minimo: 4}", "{recuerda: visitas, hace: 1 dia}",
                 "{recuerda: nada, hace: 1 hora}", "{recuerda: visitas, hace: 2 horas reales}", "{hora: 6:00-12:00}",
                 "{haciendo: [dormir, comer]}", "{no: [{nivel: 5}, {clima: lluvia}]}", "{todas: [{nivel: 5}, {nivel: 6}]}")) {
             assertFalse(seCumple(no), no);
@@ -261,5 +263,40 @@ class ConversacionTest {
                 """);
         charla.elegir(charla.empezar(false).numero(), 0);
         assertEquals(List.of("tellraw Ana {\"text\":\"marta\"}", "sonido minecraft:block.bell.use"), ana.hechos);
+    }
+
+    @Test
+    void cobrarYPagarSeComprueban() {
+        ana.monedas = 60;
+        ana.porPagarle = 30;
+        Conversacion charla = con("""
+                dialogo:
+                  puesto:
+                    texto: "Tienes {monedas}."
+                    opciones:
+                      - {texto: Dos cobros, hacer: [{cobrar: 40}, {cobrar: 30}], ir_a: puesto}
+                      - {texto: Uno, hacer: [{cobrar: 40}], ir_a: puesto}
+                      - {texto: Mucho, hacer: [{pagar: 20}, {pagar: 20}], ir_a: puesto}
+                      - {texto: Poco, hacer: [{pagar: 20}], ir_a: puesto}
+                      - {texto: Premio, hacer: [{pagar: 500, sin_tope: sí}], ir_a: puesto}
+                      - {texto: Tienda, hacer: [{abrir: tienda}], cerrar: sí}
+                """);
+        charla.empezar(false);
+        assertEquals("Tienes 60.", dice(charla));
+        assertEquals(new Pedido(Pedido.MONEDAS, 70), charla.turno().respuestas().get(0).falta());
+        assertNotNull(charla.turno().respuestas().get(2).motivo());
+        for (int cual : new int[] {0, 2}) {
+            charla.elegir(charla.turno().numero(), cual);
+            assertEquals(60, ana.monedas);
+        }
+        charla.elegir(charla.turno().numero(), 1);
+        assertEquals(20, ana.monedas);
+        charla.elegir(charla.turno().numero(), 3);
+        assertEquals(40, ana.monedas);
+        assertTrue(charla.turno().respuestas().get(3).estaBloqueada(), "hoy solo quedaban 10");
+        charla.elegir(charla.turno().numero(), 4);
+        assertEquals(540, ana.monedas);
+        assertNull(charla.elegir(charla.turno().numero(), 5));
+        assertEquals(List.of("abrir tienda"), ana.hechos);
     }
 }

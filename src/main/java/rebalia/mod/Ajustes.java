@@ -5,6 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
+import net.neoforged.neoforge.common.ModConfigSpec.LongValue;
 
 /** Valores del servidor que se cambian en config/rebalia_mod/ajustes.toml, sin tocar el código. */
 public final class Ajustes {
@@ -38,6 +39,28 @@ public final class Ajustes {
                     + "o stop, nunca se pueden usar, estén aquí o no.")
             .defineListAllowEmpty("dialogos.comandos_bloqueados", List.of("gamemode", "defaultgamemode"), () -> "",
                     valor -> valor instanceof String);
+
+    public static final ConfigValue<List<? extends Integer>> VALORES = HOJA
+            .comment("Cuánto vale cada moneda, de la más chica a la más grande. La primera vale 1 y cada una debe ser un múltiplo de "
+                    + "la anterior. Las cuentas no cambian al cambiar esto, pero lo que valen las monedas ya repartidas, sí.")
+            .defineList("dinero.valores", List.of(1, 10, 100, 1000), () -> 1, valor -> valor instanceof Integer);
+    public static final ConfigValue<String> NOMBRE_DE_UNA = HOJA
+            .comment("Cómo se llama el dinero en los mensajes, cuando es una sola. El nombre de cada moneda está en su archivo de "
+                    + "idioma, que se cambia con un paquete de recursos.")
+            .define("dinero.nombre_de_una", "moneda");
+    public static final ConfigValue<String> NOMBRE_DE_VARIAS = HOJA.define("dinero.nombre_de_varias", "monedas");
+    public static final LongValue TOPE_POR_TIENDA = HOJA
+            .comment("Lo más que una tienda le paga a cada jugador por día de verdad, en monedas de tier 1. Cada tienda puede decir "
+                    + "otro con «tope». Con 0 no hay límite.")
+            .defineInRange("dinero.tope_por_tienda", 300L, 0, 1_000_000_000);
+    public static final LongValue TOPE_TOTAL = HOJA
+            .comment("Lo más que le pagan entre todos los NPCs a cada jugador por día de verdad. Con 0 no hay límite.")
+            .defineInRange("dinero.tope_total", 800L, 0, 1_000_000_000);
+    public static final BooleanValue REGISTRAR_PAGOS = HOJA
+            .comment("Si cada pago se anota en rebalia_mod/pagos/, dentro del mundo, en una hoja de cálculo por día.")
+            .define("dinero.registrar_pagos", true);
+    public static final IntValue DIAS_DE_REGISTRO = entero("dinero.dias_de_registro", 90, 1, 3650,
+            "Cuántos días se guarda ese registro.");
 
     public static final IntValue DISTANCIA_DE_FRASES = entero("frases.distancia", 8, 3, 32,
             "A cuántos bloques de un jugador los NPCs dicen algo sin que les hablen.");

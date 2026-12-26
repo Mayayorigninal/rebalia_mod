@@ -22,12 +22,12 @@ import rebalia.mod.dialogo.Pedido;
  * Los objetos de los diálogos. Se escriben como en /give, con sus componentes entre corchetes si hace falta, y
  * también como «#etiqueta» cuando solo se preguntan o se quitan.
  */
-final class Objetos {
+public final class Objetos {
     private Objetos() {
     }
 
     /** Null si no existe o está mal escrito. */
-    static ItemStack leer(String texto, HolderLookup.Provider registros) {
+    public static ItemStack leer(String texto, HolderLookup.Provider registros) {
         try {
             var lector = new StringReader(texto);
             var leido = new ItemParser(registros).parse(lector);

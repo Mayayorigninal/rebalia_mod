@@ -19,6 +19,8 @@ final class ContextoFalso implements Contexto {
     String dia = "";
     int nivel;
     int azar;
+    long monedas;
+    long porPagarle = Long.MAX_VALUE;
 
     @Override
     public String jugador() {
@@ -77,6 +79,16 @@ final class ContextoFalso implements Contexto {
     }
 
     @Override
+    public long monedas() {
+        return monedas;
+    }
+
+    @Override
+    public long quedaPorPagarle() {
+        return porPagarle;
+    }
+
+    @Override
     public String clima() {
         return clima;
     }
@@ -129,6 +141,24 @@ final class ContextoFalso implements Contexto {
     @Override
     public void quitar(String objeto, int cantidad) {
         mochila.merge(objeto, -cantidad, Integer::sum);
+    }
+
+    @Override
+    public void cobrar(long cantidad) {
+        monedas -= cantidad;
+    }
+
+    @Override
+    public void pagar(long cantidad, boolean cuentaParaElTope) {
+        monedas += cantidad;
+        if (cuentaParaElTope) {
+            porPagarle -= cantidad;
+        }
+    }
+
+    @Override
+    public void abrir(String cual) {
+        hechos.add("abrir " + cual);
     }
 
     @Override

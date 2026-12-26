@@ -20,9 +20,12 @@ import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.LectorDeDialogo;
 import rebalia.mod.dialogo.LectorDeRepertorio;
 import rebalia.mod.dialogo.Repertorio;
+import rebalia.mod.dinero.LectorDeTienda;
+import rebalia.mod.dinero.Tienda;
 
 /**
- * Lee la carpeta del servidor: caminos/, agendas/, dias/, dialogos/, repertorios/, prendas/, apariencias/ y npcs/. No usa
+ * Lee la carpeta del servidor: caminos/, agendas/, dias/, dialogos/, repertorios/, tiendas/, prendas/, apariencias/
+ * y npcs/. No usa
  * nada de Minecraft, así que también funciona desde la terminal (ver {@link Validador}).
  */
 public final class Carpeta {
@@ -93,6 +96,15 @@ public final class Carpeta {
             }
         }
 
+        Map<String, Tienda> tiendas = new TreeMap<>();
+        for (Tienda tienda : leerTodos("tiendas", (archivo, nodo) ->
+                LectorDeTienda.leer(nombreCorto(archivo), new Campos(archivo, nodo, problemas::add)))) {
+            Tienda otra = tiendas.putIfAbsent(tienda.id(), tienda);
+            if (otra != null) {
+                problemas.add(new Problema(tienda.archivo(), 0, "ya hay una tienda con ese nombre en " + otra.archivo()));
+            }
+        }
+
         List<Archivos.Npc> npcs = leerTodos("npcs", this::npc);
         Map<String, Ficha> fichas = new TreeMap<>();
         Map<String, String> dueno = new HashMap<>();
@@ -102,12 +114,12 @@ public final class Carpeta {
                 problemas.add(new Problema(npc.archivo(), 0, "el id «" + npc.id() + "» ya lo usa " + otro));
                 continue;
             }
-            Ficha ficha = new Resolvedor(npc, catalogo, caminos, agendas, dias, dialogos, repertorios, problemas).ficha();
+            Ficha ficha = new Resolvedor(npc, catalogo, caminos, agendas, dias, dialogos, repertorios, tiendas, problemas).ficha();
             if (ficha != null) {
                 fichas.put(ficha.id(), ficha);
             }
         }
-        var datos = new Datos(caminos, agendas, dias, dialogos, repertorios, fichas,
+        var datos = new Datos(caminos, agendas, dias, dialogos, repertorios, tiendas, fichas,
                 Puestos.repartir(caminos, fichas.values()), prendas, apariencias, archivos);
         return new Datos.Lectura(datos, List.copyOf(problemas));
     }

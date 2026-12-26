@@ -41,6 +41,7 @@ public final class Comandos {
                 .then(ComandoNpc.crear())
                 .then(ComandoDia.crear())
                 .then(ComandoMemoria.crear())
+                .then(ComandoDinero.crear())
                 .then(ComandoResponder.crear())
                 .then(ComandoCamino.crear())
                 .then(ComandoPrueba.crear()));
@@ -60,6 +61,7 @@ public final class Comandos {
                 /rebalia npc lista, dia, ir, hablar: quién es quién, qué hace hoy, llegar con él y probar su diálogo
                 /rebalia dia: qué día es hoy, y anunciar uno especial como una fiesta
                 /rebalia memoria: lo que los NPCs recuerdan de un jugador
+                /rebalia dinero: ver, dar, quitar o poner dinero en la cuenta de un jugador, y surtir una tienda
                 /rebalia camino: marcar por dónde caminan
                 /rebalia consumo: cuánto tiempo del servidor usan
                 /rebalia prueba: un pueblo inventado, para un mundo de prueba

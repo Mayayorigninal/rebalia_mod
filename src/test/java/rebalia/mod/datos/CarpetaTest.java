@@ -20,6 +20,7 @@ import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.dialogo.Acciones;
 import rebalia.mod.dialogo.Condiciones;
 import rebalia.mod.dialogo.RevisionDeDialogos;
+import rebalia.mod.dinero.RevisionDeTiendas;
 
 /** Un pueblo inventado en una carpeta temporal: se carga bien, y cada error se señala con su línea. */
 class CarpetaTest {
@@ -279,6 +280,15 @@ class CarpetaTest {
         assertEquals("Vestido azul", lectura.datos().prendas().todas().get("vestido_azul").nombre());
         assertEquals("mercado", lectura.datos().fichas().get("marta").jornadaDe(14).dia().id());
         assertNull(lectura.datos().fichas().get("marta").jornadaDe(15).dia());
+        escribir("tiendas/panaderia.yml", otros.get(3));
+        escribir("npcs/marta.yml", ejemplos.get(2) + "\ntienda: panaderia\n");
+        escribir("dialogos/amistad.yml", "dialogo: {a: {texto: x, al_entrar: {hacer: [{anotar: amiga_de_marta}]}}}");
+        lectura = leer();
+        assertEquals(List.of(), lectura.problemas());
+        assertEquals("panaderia", lectura.datos().fichas().get("marta").tienda());
+        assertEquals(List.of(), RevisionDeTiendas.avisos(lectura.datos()));
+        assertEquals(List.of(), RevisionDeDialogos.avisos(lectura.datos()));
+        Files.delete(raiz.resolve("dialogos/amistad.yml"));
         for (String oficio : Catalogo.incluido().oficios()) {
             assertTrue(leeme.contains(oficio), "El LEEME no menciona la ropa de " + oficio);
         }
@@ -295,6 +305,32 @@ class CarpetaTest {
         lectura = leer();
         assertEquals(List.of(), lectura.problemas());
         assertEquals(2, lectura.datos().fichas().get("marta").repertorios().getFirst().charlas().size());
+    }
+
+    @Test
+    void unaTiendaQueRegalaDineroSeAvisa() throws IOException {
+        escribir("tiendas/panaderia.yml", "vende: [{objeto: minecraft:bread, cantidad: 2, precio: 5}]\n");
+        escribir("tiendas/muelle.yml", "compra:\n  - {objeto: minecraft:bread, cantidad: 3, paga: 7}\n");
+        assertEquals(List.of(), RevisionDeTiendas.avisos(leer().datos()));
+        escribir("tiendas/muelle.yml", "compra:\n  - {objeto: minecraft:bread, cantidad: 3, paga: 8}\n");
+        List<Problema> avisos = RevisionDeTiendas.avisos(leer().datos());
+        assertEquals(1, avisos.size());
+        assertEquals(2, avisos.getFirst().linea());
+        assertTrue(avisos.getFirst().mensaje().contains("tiendas/panaderia.yml, línea 1"), avisos.toString());
+    }
+
+    @Test
+    void laTiendaDeAlguienDebeExistirYPoderseAbrir() throws IOException {
+        escribir("tiendas/panaderia.yml", "vende: [{objeto: minecraft:bread, precio: 5}]\n");
+        String marta = Files.readString(raiz.resolve("npcs/marta.yml"));
+        escribir("npcs/marta.yml", marta + "tienda: panaderai\n");
+        assertTrue(leer().problemas().getFirst().mensaje().contains("¿Quisiste decir «panaderia»?"));
+        escribir("npcs/marta.yml", marta + "tienda: panaderia\ndialogo: {a: {texto: Hola.}}\n");
+        assertTrue(RevisionDeTiendas.avisos(leer().datos()).getFirst().mensaje().contains("abrir: tienda"));
+        escribir("npcs/marta.yml", marta + "dialogo: {a: {texto: Hola., al_entrar: {hacer: [{abrir: tienda}]}}}\n");
+        assertTrue(RevisionDeTiendas.avisos(leer().datos()).getFirst().mensaje().contains("no tiene ninguna"));
+        escribir("tiendas/cajero.yml", "vende: [{objeto: minecraft:bread, precio: 5}]\n");
+        assertEquals(1, leer().graves());
     }
 
     /** Lo que está en las tablas de diálogos del LEEME se puede copiar tal cual, y no falta nada. */

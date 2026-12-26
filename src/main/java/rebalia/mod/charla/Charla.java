@@ -5,14 +5,17 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import rebalia.mod.Ajustes;
+import rebalia.mod.RebaliaMod;
 import rebalia.mod.dialogo.Conversacion;
 import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.mercado.Dinero;
 import rebalia.mod.poblacion.Vecino;
 
 /** Un jugador hablando con un NPC. */
-final class Charla {
+public final class Charla {
     final ServerPlayer jugador;
     final Vecino vecino;
+    final ContextoDelJuego contexto;
     final Conversacion conversacion;
     final Pantalla pantalla;
     /** Empezó con un comando: no importa a qué distancia estén. */
@@ -26,7 +29,8 @@ final class Charla {
         this.jugador = jugador;
         this.vecino = vecino;
         this.deLejos = deLejos;
-        this.conversacion = new Conversacion(dialogo, new ContextoDelJuego(jugador, vecino));
+        this.contexto = new ContextoDelJuego(jugador, vecino);
+        this.conversacion = new Conversacion(dialogo, contexto);
         this.pantalla = dialogo.enChat() ? new EnElChat(this) : new EnVentana(this);
         presentes.add(vecino);
     }
@@ -58,8 +62,20 @@ final class Charla {
         if (respuesta.motivo() != null) {
             return Formato.leer(respuesta.motivo());
         }
+        if (respuesta.falta() != null && respuesta.falta().esDinero()) {
+            return Component.literal("Necesitas " + Dinero.texto(respuesta.falta().cantidad()));
+        }
         return respuesta.falta() == null ? null : Component.literal("Necesitas " + respuesta.falta().cantidad() + " × ")
                 .append(Objetos.nombre(respuesta.falta().objeto(), jugador.registryAccess()));
+    }
+
+    /** Si lo que se dijo o se eligió lleva a una tienda, termina aquí y la abre. */
+    boolean pasoAUnaTienda() {
+        if (contexto.porAbrir() == null) {
+            return false;
+        }
+        RebaliaMod.mercado().abrir(jugador, vecino, contexto.porAbrir(), deLejos);
+        return true;
     }
 
     /** Una vez por tick. Devuelve false cuando se debe terminar. */
@@ -71,14 +87,15 @@ final class Charla {
         if (deLejos) {
             return true;
         }
-        if (!estanCerca(vecino)) {
+        if (!estanCerca(jugador, vecino)) {
             return false;
         }
-        presentes.stream().filter(this::estanCerca).forEach(uno -> uno.atender(jugador));
+        presentes.stream().filter(uno -> estanCerca(jugador, uno)).forEach(uno -> uno.atender(jugador));
         return true;
     }
 
-    boolean estanCerca(Vecino uno) {
+    /** Si ese jugador puede hablar con ese NPC sin gritar. */
+    public static boolean estanCerca(ServerPlayer jugador, Vecino uno) {
         double distancia = Ajustes.DISTANCIA_PARA_HABLAR.get();
         return uno.cuerpo() != null && uno.cuerpo().isAlive() && uno.cuerpo().level() == jugador.level()
                 && uno.cuerpo().distanceToSqr(jugador) <= distancia * distancia;

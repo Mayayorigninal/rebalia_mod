@@ -1,5 +1,6 @@
 package rebalia.mod;
 
+import java.util.function.BiConsumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -21,6 +22,8 @@ import rebalia.mod.editor.Editores;
 import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.Acomodo;
 import rebalia.mod.entidad.RedDePrendas;
+import rebalia.mod.mercado.Mercado;
+import rebalia.mod.mercado.RedDelMercado;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
 
@@ -31,12 +34,14 @@ public final class RebaliaMod {
     private static Poblacion poblacion;
     private static Charlas charlas;
     private static Ambiente ambiente;
+    private static Mercado mercado;
 
     public RebaliaMod(IEventBus busDelMod, ModContainer contenedor) {
         Registros.registrar(busDelMod);
         busDelMod.addListener(Red::registrar);
         busDelMod.addListener(RedDelEditor::registrar);
         busDelMod.addListener(RedDePrendas::registrar);
+        busDelMod.addListener(RedDelMercado::registrar);
         contenedor.registerConfig(ModConfig.Type.SERVER, Ajustes.ESPECIFICACION, ID + "/ajustes.toml");
 
         String version = contenedor.getModInfo().getVersion().toString();
@@ -53,6 +58,15 @@ public final class RebaliaMod {
         });
         juego.addListener(Acomodo::alTocarUnBloque);
         juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> Sesion.cerrar((ServerPlayer) evento.getEntity()));
+        juego.addListener((PlayerEvent.PlayerLoggedInEvent evento) -> enElMercado(evento, Mercado::alEntrar));
+        juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> enElMercado(evento, Mercado::alSalir));
+        juego.addListener((PlayerEvent.SaveToFile evento) -> enElMercado(evento, Mercado::alGuardar));
+    }
+
+    private static void enElMercado(PlayerEvent evento, BiConsumer<Mercado, ServerPlayer> hacer) {
+        if (mercado != null && evento.getEntity() instanceof ServerPlayer jugador) {
+            hacer.accept(mercado, jugador);
+        }
     }
 
     /** Los NPCs del servidor que está corriendo, o null si no hay ninguno. */
@@ -65,10 +79,16 @@ public final class RebaliaMod {
         return charlas;
     }
 
+    /** El dinero y las tiendas de ese servidor, o null. */
+    public static Mercado mercado() {
+        return mercado;
+    }
+
     private static void alIniciar(ServerStartedEvent evento) {
         charlas = new Charlas();
         poblacion = new Poblacion(evento.getServer());
         ambiente = new Ambiente(poblacion, charlas);
+        mercado = new Mercado(evento.getServer());
         Archivador.cargar(poblacion);
     }
 
@@ -79,6 +99,10 @@ public final class RebaliaMod {
             charlas = null;
             ambiente = null;
         }
+        if (mercado != null) {
+            mercado.cerrarTodo();
+            mercado = null;
+        }
         Sesion.cerrarTodas();
     }
 
@@ -87,6 +111,7 @@ public final class RebaliaMod {
             poblacion.tick();
             charlas.tick();
             ambiente.tick();
+            mercado.tick();
         }
     }
 }

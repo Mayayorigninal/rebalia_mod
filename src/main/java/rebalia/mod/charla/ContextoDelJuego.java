@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
+import rebalia.mod.Ajustes;
 import rebalia.mod.Registros;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Dia;
@@ -18,18 +19,22 @@ import rebalia.mod.dialogo.Contexto;
 import rebalia.mod.dialogo.Instante;
 import rebalia.mod.dialogo.Memoria;
 import rebalia.mod.dialogo.Pedido;
+import rebalia.mod.dinero.LectorDeTienda;
+import rebalia.mod.mercado.Caja;
+import rebalia.mod.mercado.Tratos;
 import rebalia.mod.poblacion.Poblacion;
 import rebalia.mod.poblacion.Vecino;
 
 /** Lo que un diálogo ve y hace en el mundo de verdad. */
-final class ContextoDelJuego implements Contexto {
+public final class ContextoDelJuego implements Contexto {
     private static final Logger REGISTRO = LogUtils.getLogger();
 
     private final ServerPlayer jugador;
     private final Vecino vecino;
     private final String dialogo;
+    private String porAbrir;
 
-    ContextoDelJuego(ServerPlayer jugador, Vecino vecino) {
+    public ContextoDelJuego(ServerPlayer jugador, Vecino vecino) {
         this.jugador = jugador;
         this.vecino = vecino;
         this.dialogo = vecino.ficha().dialogo() == null ? "" : vecino.ficha().dialogo().id();
@@ -84,6 +89,22 @@ final class ContextoDelJuego implements Contexto {
     @Override
     public Pedido leFalta(List<Pedido> pedidos) {
         return Objetos.leFalta(jugador, pedidos);
+    }
+
+    @Override
+    public long monedas() {
+        return Caja.tiene(jugador);
+    }
+
+    /** Lo que paga hablando cuenta junto con lo que paga en su tienda. */
+    private Caja.Tope tope() {
+        var tienda = vecino.poblacion().datos().tiendas().get(vecino.ficha().tienda() == null ? "" : vecino.ficha().tienda());
+        return tienda != null ? Tratos.tope(tienda) : new Caja.Tope("npc/" + npc(), Ajustes.TOPE_POR_TIENDA.get());
+    }
+
+    @Override
+    public long quedaPorPagarle() {
+        return Caja.queda(jugador, tope());
     }
 
     @Override
@@ -158,6 +179,32 @@ final class ContextoDelJuego implements Contexto {
     public void quitar(String objeto, int cantidad) {
         Objetos.quitar(jugador, objeto, cantidad);
         REGISTRO.info("{} recibió {} × {} de {} (diálogo «{}»)", npc(), cantidad, objeto, jugador(), dialogo);
+    }
+
+    @Override
+    public void cobrar(long cantidad) {
+        avisarSi(Caja.cobrar(jugador, cantidad, npc(), "diálogo " + dialogo), "cobrarle", cantidad);
+    }
+
+    @Override
+    public void pagar(long cantidad, boolean cuentaParaElTope) {
+        avisarSi(Caja.pagar(jugador, cantidad, npc(), "diálogo " + dialogo, cuentaParaElTope ? tope() : null), "pagarle", cantidad);
+    }
+
+    private void avisarSi(String motivo, String que, long cantidad) {
+        if (motivo != null) {
+            REGISTRO.warn("{} no pudo {} {} a {} (diálogo «{}»): {}", npc(), que, cantidad, jugador(), dialogo, motivo);
+        }
+    }
+
+    @Override
+    public void abrir(String cual) {
+        porAbrir = cual.equals(LectorDeTienda.LA_SUYA) ? vecino.ficha().tienda() : cual;
+    }
+
+    /** La tienda a la que lleva lo que se eligió, o null. */
+    String porAbrir() {
+        return porAbrir;
     }
 
     @Override

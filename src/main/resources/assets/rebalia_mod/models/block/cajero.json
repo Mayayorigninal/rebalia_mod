@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "rebalia_mod:block/cajero_frente",
+    "side": "rebalia_mod:block/cajero_lado",
+    "top": "rebalia_mod:block/cajero_arriba"
+  }
+}

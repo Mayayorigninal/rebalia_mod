@@ -12,8 +12,10 @@ import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.apariencia.Prenda;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.Repertorio;
+import rebalia.mod.dinero.LectorDeTienda;
+import rebalia.mod.dinero.Tienda;
 
-/** Une a un NPC con lo que nombra de otros archivos: su agenda, sus lugares, su diálogo y sus repertorios. */
+/** Une a un NPC con lo que nombra de otros archivos: su agenda, sus lugares, su diálogo, sus repertorios y su tienda. */
 final class Resolvedor {
     private final Archivos.Npc npc;
     private final Catalogo catalogo;
@@ -22,6 +24,7 @@ final class Resolvedor {
     private final Map<String, Dia> dias;
     private final Map<String, Dialogo> dialogos;
     private final Map<String, Repertorio> repertorios;
+    private final Map<String, Tienda> tiendas;
     private final List<Problema> problemas;
     private final Campos campos;
     private final LectorDeFicha.Leida leida;
@@ -31,7 +34,8 @@ final class Resolvedor {
     private boolean sirve = true;
 
     Resolvedor(Archivos.Npc npc, Catalogo catalogo, Caminos caminos, Map<String, Agenda> agendas, Map<String, Dia> dias,
-               Map<String, Dialogo> dialogos, Map<String, Repertorio> repertorios, List<Problema> problemas) {
+               Map<String, Dialogo> dialogos, Map<String, Repertorio> repertorios, Map<String, Tienda> tiendas,
+               List<Problema> problemas) {
         this.npc = npc;
         this.catalogo = catalogo;
         this.caminos = caminos;
@@ -39,6 +43,7 @@ final class Resolvedor {
         this.dias = dias;
         this.dialogos = dialogos;
         this.repertorios = repertorios;
+        this.tiendas = tiendas;
         this.problemas = problemas;
         // Sus errores propios ya se anotaron al leer el archivo.
         this.campos = new Campos(npc.archivo(), npc.raiz(), problema -> { });
@@ -81,7 +86,17 @@ final class Resolvedor {
                     + Parecidos.pista(leida.dialogo(), dialogos.keySet()) + ". Mientras tanto no contestará");
         }
         return new Ficha(npc.id(), leida.nombre(), leida.titulo(), mundos.iterator().next(), leida.velocidad(),
-                leida.mano(), leida.apariencia(), jornada, otras, dialogo, queDice());
+                leida.mano(), leida.apariencia(), jornada, otras, dialogo, queDice(), tienda());
+    }
+
+    private String tienda() {
+        String suya = leida.tienda();
+        if (suya == null || suya.equals(LectorDeTienda.CAJERO) || tiendas.containsKey(suya)) {
+            return suya;
+        }
+        aviso(campos.linea("tienda"), "no existe la tienda «" + suya + "»" + Parecidos.pista(suya, tiendas.keySet())
+                + ". Se escriben en tiendas/. Mientras tanto no venderá nada");
+        return null;
     }
 
     /** Lo que hace en un día especial, o null si no se puede. */

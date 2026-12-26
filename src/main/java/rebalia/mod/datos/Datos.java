@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.Repertorio;
+import rebalia.mod.dinero.Tienda;
 
 /**
  * Todo lo que se leyó de la carpeta del servidor. No cambia: al recargar se crea otro.
@@ -11,9 +12,9 @@ import rebalia.mod.dialogo.Repertorio;
  * @param archivos lo leído de cada archivo sano, para seguir usándolo si después alguien lo rompe
  */
 public record Datos(Caminos caminos, Map<String, Agenda> agendas, Map<String, Dia> dias, Map<String, Dialogo> dialogos,
-                    Map<String, Repertorio> repertorios, Map<String, Ficha> fichas, Puestos puestos,
+                    Map<String, Repertorio> repertorios, Map<String, Tienda> tiendas, Map<String, Ficha> fichas, Puestos puestos,
                     Ropero.Prendas prendas, Map<String, Guardada> apariencias, Map<String, Object> archivos) {
-    public static final Datos VACIOS = new Datos(Caminos.VACIOS, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
+    public static final Datos VACIOS = new Datos(Caminos.VACIOS, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
             new Puestos(Map.of()), Ropero.Prendas.NINGUNA, Map.of(), Map.of());
 
     /** En qué archivo de caminos/ está escrito ese punto, o null si no existe. */

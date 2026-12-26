@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import rebalia.mod.datos.Campos;
 
-/** Los huecos que se llenan al hablar: {jugador}, {npc} y {cuenta:clave}. */
+/** Los huecos que se llenan al hablar: {jugador}, {npc}, {monedas} y {cuenta:clave}. */
 public final class Textos {
     /** No confunde las llaves de un comando, como {"text":"hola"}, con un hueco. */
     static final Pattern HUECO = Pattern.compile("\\{(\\p{L}(?:[^{}\"]|\\{npc})*)}");
@@ -50,6 +50,7 @@ public final class Textos {
             String valor = switch (nombre) {
                 case "jugador" -> jugador;
                 case "npc" -> npc;
+                case "monedas" -> Long.toString(contexto.monedas());
                 default -> nombre.startsWith(CUENTA)
                         ? Long.toString(contexto.memoria().valor(nombre.substring(CUENTA.length()).replace("{npc}", contexto.npc())))
                         : hueco.group();

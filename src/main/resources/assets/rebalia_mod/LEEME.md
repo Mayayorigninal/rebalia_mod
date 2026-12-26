@@ -9,7 +9,8 @@ Todo lo que hacen los NPCs está en esta carpeta, en archivos de texto. Se puede
 | `dias/` | Días distintos a los demás: de mercado, de descanso, de fiesta |
 | `dialogos/` | Lo que alguien dice y lo que se le puede contestar |
 | `repertorios/` | Lo que alguien dice sin que le hablen: saludos, frases sueltas y charlas con otros vecinos |
-| `npcs/` | Una persona por archivo: su nombre, su agenda, sus lugares, su diálogo, su repertorio y cómo se ve |
+| `tiendas/` | Lo que alguien vende y compra, y a qué precio |
+| `npcs/` | Una persona por archivo: su nombre, su agenda, sus lugares, su diálogo, su repertorio, su tienda y cómo se ve |
 | `prendas/` | Ropa, peinados y skins que suben ustedes |
 | `apariencias/` | Apariencias guardadas, para volver a usarlas en otro NPC |
 | `copias/` | Cómo estaba cada archivo antes de cada cambio hecho dentro del juego |
@@ -19,11 +20,11 @@ Puedes hacer subcarpetas, por ejemplo `npcs/puerto/`. Para verlo funcionando, en
 
 ## Editar dentro del juego
 
-`/rebalia editar` abre la lista de NPCs, diálogos, rutinas, días, frases, ropa y apariencias. También puedes agacharte y hacer clic derecho en un NPC para abrir el suyo.
+`/rebalia editar` abre la lista de NPCs, diálogos, rutinas, días, frases, tiendas, ropa y apariencias. También puedes agacharte y hacer clic derecho en un NPC para abrir el suyo.
 
 - **NPC aquí** crea uno donde estás parado. **Copiar** hace otro igual con otro nombre.
 - **Sacar varios** hace hasta 50 de uno solo. Trabajan y hablan como él, pero cada quien tiene su nombre, su cara y su cama. Si su cama es `casa_1_cama`, a los demás les toca una libre que se llame igual salvo el número: `casa_2_cama`, `casa_3_cama`. Si no hay camas para todos, avisa y no crea a nadie. Si no te gustan, **Borrarlos** los quita.
-- Las pestañas cambian su nombre, su cuerpo, su ropa, su pelo, su rutina, su diálogo y sus frases. Arrastra el dibujo para girarlo y usa la rueda para acercarlo.
+- Las pestañas cambian su nombre, su cuerpo, su ropa, su pelo, su rutina, su diálogo, sus frases y su tienda. Arrastra el dibujo para girarlo y usa la rueda para acercarlo.
 - **Texto** es el archivo tal cual. Lo que cambies en las otras pestañas conserva tus comentarios y el orden de lo que escribiste a mano.
 - **Guardar** revisa todo antes de escribir. Si algo está mal, no se guarda y dice qué corregir. Si está bien, se ve al momento, sin recargar.
 - **Versiones** enseña cómo estaba antes de cada cambio, quién lo cambió y cuándo, para volver a eso. Se guardan 30 por archivo; el número está en `ajustes.toml`.
@@ -214,7 +215,7 @@ Un diálogo está hecho de **partes** con nombre. Cada una dice algo y ofrece op
 - `ir_a: inicio` vuelve a mirar `entrada`. Una opción sin `ir_a` termina la conversación.
 - `ir_a` en una parte sin opciones sigue solo con «Seguir».
 - `mostrar: chat`, al principio del archivo, lo escribe en el chat en vez de abrir una ventana.
-- En los textos, `{jugador}` y `{npc}` son sus nombres y `{cuenta:clave}` es un número que se anotó. `*Así*` sale en cursiva y `**así**` en negrita.
+- En los textos, `{jugador}` y `{npc}` son sus nombres, `{monedas}` es cuánto dinero tiene el jugador y `{cuenta:clave}` es un número que se anotó. `*Así*` sale en cursiva y `**así**` en negrita.
 - Si un texto lleva `:` o empieza con `*`, `{`, `[` o `#`, va entre comillas.
 
 Para que hablen varias personas, usa `lineas` en vez de `texto`:
@@ -253,6 +254,7 @@ Van en `si`. Una opción que no la cumple no se ve; si tiene `motivo`, se ve blo
 |---|---|
 | `{recuerda: clave}` | Se anotó. Con `hace: 2 dias`, si ya pasó ese tiempo. Con `minimo` o `maximo`, compara su número. Con `para: todos`, mira lo que es igual para todos los jugadores |
 | `{tiene: minecraft:bread, cantidad: 3}` | Lo lleva encima. Acepta etiquetas: `{tiene: "#minecraft:logs"}` |
+| `{monedas: 50}` | Puede pagar esa cantidad, entre lo que lleva encima y su cuenta |
 | `{hora: 6:00-12:00}` | Es esa hora |
 | `{dia: mercado}` | Hoy toca ese día de `dias/`. |
 | `{clima: lluvia}` | `despejado`, `lluvia` o `tormenta` |
@@ -274,10 +276,63 @@ Van en `hacer`, en una lista. Si algo de la lista no se puede quitar, la opción
 |---|---|
 | `{dar: minecraft:bread, cantidad: 2}` | Se escribe como en `/give`, así que puede llevar nombre o encantos. Queda anotado en el registro del servidor |
 | `{quitar: minecraft:wheat, cantidad: 3}` | Primero toma los que no tienen nombre ni encantos. Nunca la armadura puesta |
+| `{cobrar: 50}` | Toma esas [monedas](#dinero-y-tiendas), primero las que lleva encima y después las de su cuenta |
+| `{pagar: 50}` | Se las da. Cuenta para lo que los NPCs le pueden pagar al día, y si se pasa la opción sale bloqueada hasta mañana. Con `sin_tope: sí` no cuenta: úsalo solo junto a `una_vez` |
+| `{abrir: tienda}` | Abre la tienda del NPC. También `cajero`, o el nombre de otra tienda |
 | `{anotar: clave}` | Lo recuerda. Con `valor: 5` guarda ese número y con `sumar: 1` lo aumenta. Con `para: todos`, es igual para todos los jugadores |
 | `{olvidar: clave}` | Lo borra |
 | `{sonido: minecraft:block.bell.use}` | Suena en el NPC. También `volumen` y `tono` |
 | `{comando: "effect give {jugador} minecraft:speed 30"}` | Lo ejecuta el servidor. No puede usar los que piden ser operador, como `/op`, ni los de `comandos_bloqueados` en `ajustes.toml` |
+
+## Dinero y tiendas
+
+Hay cuatro monedas, de tier 1 a tier 4, que valen 1, 10, 100 y 1,000. Son objetos: se llevan encima, se guardan en cofres y se pierden al morir como cualquier otro. No se fabrican ni salen en cofres del mundo. Cada jugador tiene además una **cuenta**, que no se pierde.
+
+Los precios se escriben siempre en monedas de tier 1. Al cobrar, primero se toman las que el jugador lleva encima, con cambio si no las trae justas, y después lo que falte de su cuenta. Lo que no le quepa al recibir va a su cuenta.
+
+### Tiendas
+
+En el archivo de la persona, `tienda: panaderia` usa `tiendas/panaderia.yml`:
+
+```yml
+nombre: La panadería
+vende:
+  - {objeto: minecraft:bread, precio: 3}
+  - {objeto: minecraft:cake, precio: 40, hay: 5}
+  - {objeto: minecraft:golden_apple, precio: 400, hay: 3, surte: 1, si: {recuerda: amiga_de_marta}, motivo: "Solo para amigos"}
+compra:
+  - {objeto: minecraft:wheat, cantidad: 16, paga: 2, hasta: 20}
+```
+
+Si el NPC no tiene diálogo, al hacerle clic se abre su tienda. Si tiene, agrégale una opción con `hacer: [{abrir: tienda}]`. Varios NPCs pueden atender la misma, y comparten lo que hay.
+
+| Campo | Qué hace |
+|---|---|
+| `objeto` | Se escribe como en `/give`, así que puede llevar nombre o encantos |
+| `precio`, `paga` | Cuánto cuesta, o cuánto le paga al jugador. Para que algo valga menos de una moneda, junta varios con `cantidad` |
+| `cantidad` | Cuántos van por ese precio. Si no se dice, 1 |
+| `hay`, `hasta` | Cuántas veces se puede comprar o vender, entre todos los jugadores, antes de que se acabe. Sin esto, nunca se acaba |
+| `surte` | Cuántas de esas veces recupera por día del juego. Si no se dice, todas |
+| `si`, `motivo` | Las mismas [condiciones](#condiciones) que los diálogos. Lo que no la cumple no se ve; con `motivo`, se ve con esa explicación |
+| `cualquiera: sí` | En `compra`: también acepta lo gastado, encantado o con nombre. Nunca una caja o bolsa con cosas dentro |
+
+Fuera de las listas, `si` dice cuándo abre la tienda y `cerrada`, lo que contesta el NPC cuando no. `tope` cambia lo más que esa tienda le paga a cada jugador por día.
+
+`/rebalia recargar` avisa si algo se puede comprar en una tienda y vender más caro en otra, también después de fabricar algo con ello.
+
+### Topes
+
+Para que nadie saque dinero sin fin, una tienda le paga a cada jugador hasta 300 monedas por día, y entre todos los NPCs hasta 800. El día es de verdad, no del juego. Los dos números están en `ajustes.toml`, y con 0 no hay límite. Lo que el jugador compra no tiene tope.
+
+### Cajero
+
+Sirve para depositar, retirar, cambiar unas monedas por otras y mandar dinero a otro jugador, aunque no esté conectado. Puede ser el bloque `rebalia_mod:cajero`, que solo se pone y se quita en creativo, o un NPC con `tienda: cajero`.
+
+### Registro
+
+Cada pago queda anotado con su hora, el jugador, con quién fue y cuánto. Está dentro del mundo, en `rebalia_mod/pagos/`, en un archivo por día que se abre con Excel.
+
+Si el servidor se apaga de golpe, el inventario y la cuenta de cada jugador vuelven juntos a la última vez que se guardaron, así que no se pierde ni se duplica dinero al comprar, vender, depositar o mandar. Los cofres se guardan aparte, como siempre en Minecraft: una moneda que alguien metió a un cofre justo antes puede quedar en los dos lados o en ninguno.
 
 ## Saludos, frases y charlas
 
@@ -325,6 +380,9 @@ La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `
 | `/rebalia memoria Ana lista` | Qué recuerdan los NPCs de esa jugadora. Con `todos` en vez de su nombre, lo que es igual para todos |
 | `/rebalia memoria Ana anotar clave 3` | Anota algo a mano. También sirve como recompensa de otro mod, por ejemplo de FTB Quests |
 | `/rebalia memoria Ana olvidar clave` | Lo borra, por ejemplo para volver a probar un regalo |
+| `/rebalia dinero ver Ana` | Cuánto tiene y cuánto le han pagado hoy los NPCs |
+| `/rebalia dinero dar Ana 50` | Se lo pone en su cuenta, aunque no esté conectada. También `quitar`, y `poner` para dejarla justo en esa cantidad |
+| `/rebalia dinero surtir panaderia` | La tienda vuelve a tener todo |
 | `/rebalia consumo` | Cuánto tiempo del servidor usan los NPCs |
 
 ## En un terreno reclamado

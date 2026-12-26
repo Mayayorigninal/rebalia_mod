@@ -9,4 +9,9 @@ public interface Accion {
     default Pedido pide() {
         return null;
     }
+
+    /** Cuánto dinero le da al jugador que cuente para lo que le pueden pagar al día. */
+    default long pagaConTope() {
+        return 0;
+    }
 }

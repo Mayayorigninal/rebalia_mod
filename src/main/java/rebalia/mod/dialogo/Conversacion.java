@@ -12,6 +12,8 @@ public final class Conversacion {
     /** Nunca se repiten: una opción vieja del chat no puede contestar una pregunta nueva. */
     private static final AtomicInteger NUMEROS = new AtomicInteger();
 
+    private static final String POR_HOY = "Hoy ya no te pueden pagar tanto. Vuelve mañana";
+
     /** @param quien id del NPC que lo dice, o null si es el de siempre */
     public record Dicho(String quien, String como, String texto) {
     }
@@ -71,7 +73,8 @@ public final class Conversacion {
             return empezar(dormido);
         }
         for (Dialogo.Entrada entrada : parte.alEntrar()) {
-            if (entrada.si().seCumple(contexto) && Acciones.leFalta(entrada.hacer(), contexto) == null) {
+            if (entrada.si().seCumple(contexto) && Acciones.leFalta(entrada.hacer(), contexto) == null
+                    && !Acciones.pasanDelTope(entrada.hacer(), contexto)) {
                 Acciones.hacer(entrada.hacer(), contexto);
             }
         }
@@ -122,8 +125,9 @@ public final class Conversacion {
             Dialogo.Opcion opcion = parte.opciones().get(i);
             boolean puede = opcion.si().seCumple(contexto);
             if (puede || opcion.motivo() != null) {
-                respuestas.add(new Respuesta(i, Textos.llenar(opcion.texto(), contexto),
-                        puede ? null : Textos.llenar(opcion.motivo(), contexto),
+                String motivo = !puede ? Textos.llenar(opcion.motivo(), contexto)
+                        : Acciones.pasanDelTope(opcion.hacer(), contexto) ? POR_HOY : null;
+                respuestas.add(new Respuesta(i, Textos.llenar(opcion.texto(), contexto), motivo,
                         puede ? Acciones.leFalta(opcion.hacer(), contexto) : null));
             }
         }

@@ -8,20 +8,26 @@ import java.util.TreeMap;
 import java.util.function.Function;
 import rebalia.mod.datos.Campos;
 import rebalia.mod.datos.Nodo;
+import rebalia.mod.dialogo.acciones.Abrir;
 import rebalia.mod.dialogo.acciones.Anotar;
+import rebalia.mod.dialogo.acciones.Cobrar;
 import rebalia.mod.dialogo.acciones.Comando;
 import rebalia.mod.dialogo.acciones.Dar;
 import rebalia.mod.dialogo.acciones.Olvidar;
+import rebalia.mod.dialogo.acciones.Pagar;
 import rebalia.mod.dialogo.acciones.Quitar;
 import rebalia.mod.dialogo.acciones.Sonido;
 
 /** Todas las acciones que se pueden escribir en «hacer». Para agregar una, escribe su archivo y anótala aquí. */
 public final class Acciones {
     private static final Map<String, Function<Lectura, Accion>> TIPOS = new TreeMap<>(Map.of(
+            "abrir", Abrir::leer,
             "anotar", Anotar::leer,
+            "cobrar", Cobrar::leer,
             "comando", Comando::leer,
             "dar", Dar::leer,
             "olvidar", Olvidar::leer,
+            "pagar", Pagar::leer,
             "quitar", Quitar::leer,
             "sonido", Sonido::leer));
 
@@ -44,7 +50,18 @@ public final class Acciones {
     /** Lo primero que el jugador no puede entregar de esa lista, o null si le alcanza para todo. */
     static Pedido leFalta(List<Accion> acciones, Contexto contexto) {
         List<Pedido> pedidos = acciones.stream().map(Accion::pide).filter(Objects::nonNull).toList();
-        return pedidos.isEmpty() ? null : contexto.leFalta(pedidos);
+        long dinero = pedidos.stream().filter(Pedido::esDinero).mapToLong(Pedido::cantidad).sum();
+        if (dinero > contexto.monedas()) {
+            return new Pedido(Pedido.MONEDAS, (int) Math.min(dinero, Integer.MAX_VALUE));
+        }
+        List<Pedido> objetos = pedidos.stream().filter(uno -> !uno.esDinero()).toList();
+        return objetos.isEmpty() ? null : contexto.leFalta(objetos);
+    }
+
+    /** Si hoy ya no se le puede pagar todo lo que dan. */
+    static boolean pasanDelTope(List<Accion> acciones, Contexto contexto) {
+        long paga = acciones.stream().mapToLong(Accion::pagaConTope).sum();
+        return paga > 0 && paga > contexto.quedaPorPagarle();
     }
 
     /** Primero cobra y al final entrega, para que un error a medias nunca regale nada. */

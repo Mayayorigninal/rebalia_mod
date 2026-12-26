@@ -17,7 +17,8 @@ final class IndiceEnRed {
 
     static void escribir(RegistryFriendlyByteBuf salida, Indice indice) {
         escribirPersonas(salida, indice.npcs());
-        for (List<Indice.Suelto> grupo : List.of(indice.agendas(), indice.dias(), indice.dialogos(), indice.repertorios())) {
+        for (List<Indice.Suelto> grupo : List.of(indice.agendas(), indice.dias(), indice.dialogos(), indice.repertorios(),
+                indice.tiendas())) {
             salida.writeCollection(grupo, (buf, suelto) -> {
                 buf.writeUtf(suelto.id());
                 buf.writeUtf(suelto.archivo());
@@ -49,11 +50,11 @@ final class IndiceEnRed {
     static Indice leer(RegistryFriendlyByteBuf entrada) {
         List<Indice.Persona> npcs = leerPersonas(entrada);
         List<List<Indice.Suelto>> grupos = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             grupos.add(entrada.readList(buf -> new Indice.Suelto(buf.readUtf(), buf.readUtf(), buf.readVarInt(),
                     buf.readList(otro -> otro.readUtf()))));
         }
-        return new Indice(npcs, grupos.get(0), grupos.get(1), grupos.get(2), grupos.get(3), entrada.readList(buf -> new Punto(buf.readUtf(),
+        return new Indice(npcs, grupos.get(0), grupos.get(1), grupos.get(2), grupos.get(3), grupos.get(4), entrada.readList(buf -> new Punto(buf.readUtf(),
                 buf.readUtf(), buf.readDouble(), buf.readDouble(), buf.readDouble(), Float.NaN, 0, false)),
                 entrada.readList(buf -> new Prenda(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readEnum(Prenda.Tipo.class), buf.readUtf(),
                         buf.readList(otro -> otro.readUtf()), buf.readUtf(), buf.readUtf(), buf.readBoolean())), leerPersonas(entrada));

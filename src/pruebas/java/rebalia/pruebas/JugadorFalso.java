@@ -34,6 +34,7 @@ import rebalia.mod.charla.Red;
 import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.RedDePrendas;
 import rebalia.mod.entidad.NpcEntity;
+import rebalia.mod.mercado.RedDelMercado;
 
 /**
  * Un jugador conectado sin computadora detrás. Para el servidor es como cualquier otro: carga chunks y recibe
@@ -56,6 +57,9 @@ final class JugadorFalso extends ServerPlayer {
     final List<Red.Decir> oidos = new ArrayList<>();
     /** Lo que se ve en su ventana de diálogo, o null si está cerrada. */
     Red.Mostrar ventana;
+    /** Lo que se ve en su ventana de compras o del cajero, o null si está cerrada. */
+    RedDelMercado.VerTienda tienda;
+    RedDelMercado.VerCajero cajero;
     /** Lo que le llegó a su ventana del editor. */
     final List<CustomPacketPayload> delEditor = new ArrayList<>();
     private final EmbeddedChannel canal;
@@ -116,6 +120,24 @@ final class JugadorFalso extends ServerPlayer {
         leerPaquetes();
     }
 
+    /** Compra o vende eso, al precio que ve. Devuelve lo que le contestan, o null si le cierran la ventana. */
+    String tratar(String clave, int veces) {
+        long precio = tienda.ofertas().stream().filter(una -> una.clave().equals(clave)).findFirst().orElseThrow().precio();
+        return tratar(clave, veces, precio);
+    }
+
+    String tratar(String clave, int veces, long precio) {
+        RebaliaMod.mercado().tratar(this, new RedDelMercado.Tratar(clave, veces, precio));
+        leerPaquetes();
+        return tienda == null ? null : tienda.nota().nota();
+    }
+
+    String usarCajero(RedDelMercado.Orden orden, long cantidad, String para) {
+        RebaliaMod.mercado().usarCajero(this, new RedDelMercado.UsarCajero(orden.ordinal(), cantidad, para));
+        leerPaquetes();
+        return cajero == null ? null : cajero.nota().nota();
+    }
+
     /** Lo primero que dice el NPC en su ventana. */
     String leDicen() {
         return ventana == null ? null : ventana.frases().getFirst().texto().getString();
@@ -172,6 +194,13 @@ final class JugadorFalso extends ServerPlayer {
                     ventana = mostrar;
                 } else if (propio.payload() instanceof Red.Terminar) {
                     ventana = null;
+                } else if (propio.payload() instanceof RedDelMercado.VerTienda ver) {
+                    tienda = ver;
+                } else if (propio.payload() instanceof RedDelMercado.VerCajero ver) {
+                    cajero = ver;
+                } else if (propio.payload() instanceof RedDelMercado.Cerrar) {
+                    tienda = null;
+                    cajero = null;
                 } else if (propio.payload() instanceof Red.Decir decir) {
                     oidos.add(decir);
                 } else if (propio.payload().getClass().getEnclosingClass() == RedDelEditor.class

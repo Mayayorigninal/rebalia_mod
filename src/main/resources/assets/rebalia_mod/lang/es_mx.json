@@ -1,3 +1,9 @@
 {
-  "rebalia_mod.comando.version": "Rebalia Mod %s"
+  "rebalia_mod.comando.version": "Rebalia Mod %s",
+  "itemGroup.rebalia_mod": "Rebalia",
+  "block.rebalia_mod.cajero": "Cajero",
+  "item.rebalia_mod.moneda_t1": "Moneda de tier 1",
+  "item.rebalia_mod.moneda_t2": "Moneda de tier 2",
+  "item.rebalia_mod.moneda_t3": "Moneda de tier 3",
+  "item.rebalia_mod.moneda_t4": "Moneda de tier 4"
 }

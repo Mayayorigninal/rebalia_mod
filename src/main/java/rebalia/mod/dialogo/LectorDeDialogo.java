@@ -152,7 +152,7 @@ public final class LectorDeDialogo {
     }
 
     private String revisar(String texto, int linea) {
-        return Textos.revisar(texto, linea, campos, menciones, Set.of("jugador", "npc"));
+        return Textos.revisar(texto, linea, campos, menciones, Set.of("jugador", "npc", "monedas"));
     }
 
     private List<Dialogo.Entrada> alEntrar(Campos parte) {

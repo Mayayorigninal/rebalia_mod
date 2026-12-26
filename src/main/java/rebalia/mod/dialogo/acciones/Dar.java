@@ -8,6 +8,7 @@ import rebalia.mod.dialogo.Menciones;
 /** «dar: minecraft:bread», con «cantidad». El objeto se escribe como en /give, así que puede llevar nombre o encantos. */
 public record Dar(String objeto, int cantidad) implements Accion {
     public static Accion leer(Lectura lectura) {
+        lectura.noEsMoneda("dar", "pagar");
         return new Dar(lectura.nombre("dar", Menciones.Tipo.OBJETO), lectura.cantidad());
     }
 

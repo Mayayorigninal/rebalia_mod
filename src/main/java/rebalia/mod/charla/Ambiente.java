@@ -17,6 +17,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.network.PacketDistributor;
 import rebalia.mod.Ajustes;
+import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.dialogo.Contexto;
 import rebalia.mod.dialogo.Dichas;
@@ -85,7 +86,7 @@ public final class Ambiente {
         silencio.values().removeIf(hasta -> hasta < ahora);
         for (ServerPlayer jugador : servidor.getPlayerList().getPlayers()) {
             if (jugador.isAlive() && !jugador.isSpectator() && !silencio.containsKey(jugador.getUUID())
-                    && !charlas.estaHablando(jugador)) {
+                    && !charlas.estaHablando(jugador) && !RebaliaMod.mercado().estaAtendiendo(jugador)) {
                 alrededorDe(jugador);
             }
         }

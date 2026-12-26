@@ -187,7 +187,7 @@ public final class PruebasDelEditor {
         var indice = new Indice(List.of(new Indice.Persona("nora", "npcs/nora.yml", "Nora", "Vigía", nora.apariencia()),
                 new Indice.Persona("roto", "npcs/roto.yml", "roto", "", null)),
                 List.of(new Indice.Suelto("oficio", "agendas/oficio.yml", 2, List.of("mesa", "cama"))),
-                List.of(new Indice.Suelto("mercado", "dias/mercado.yml", 0, List.of())), List.of(), List.of(),
+                List.of(new Indice.Suelto("mercado", "dias/mercado.yml", 0, List.of())), List.of(), List.of(), List.of(),
                 List.of(new Punto("plaza", "minecraft:overworld", 0.5, 64, -3.5, Float.NaN, 0, false)),
                 List.of(new Prenda("capa", "prendas/capa.yml", "Capa", Prenda.Tipo.SKIN, "todos", List.of("gala"), "Ana", "12345678", true)),
                 List.of(new Indice.Persona("vigia", "apariencias/vigia.yml", "Vigía", "", nora.apariencia())));

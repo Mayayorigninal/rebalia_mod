@@ -21,6 +21,7 @@ import rebalia.mod.dialogo.condiciones.Nivel;
 import rebalia.mod.dialogo.condiciones.No;
 import rebalia.mod.dialogo.condiciones.Recuerda;
 import rebalia.mod.dialogo.condiciones.Tiene;
+import rebalia.mod.dialogo.condiciones.TieneMonedas;
 import rebalia.mod.dialogo.condiciones.Todas;
 import rebalia.mod.dialogo.condiciones.Zona;
 
@@ -36,6 +37,7 @@ public final class Condiciones {
             Map.entry("hora", Horario::leer),
             Map.entry("logro", Logro::leer),
             Map.entry("marcador", Marcador::leer),
+            Map.entry("monedas", TieneMonedas::leer),
             Map.entry("nivel", Nivel::leer),
             Map.entry("no", No::leer),
             Map.entry("recuerda", Recuerda::leer),

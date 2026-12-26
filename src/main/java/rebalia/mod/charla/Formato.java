@@ -7,13 +7,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 /** Pasa a letra de Minecraft lo escrito entre asteriscos: *cursiva* y **negrita**. */
-final class Formato {
+public final class Formato {
     private static final Pattern MARCA = Pattern.compile("\\*\\*(.+?)\\*\\*|\\*(.+?)\\*");
 
     private Formato() {
     }
 
-    static MutableComponent leer(String texto) {
+    public static MutableComponent leer(String texto) {
         MutableComponent todo = Component.empty();
         Matcher marca = MARCA.matcher(texto);
         int desde = 0;

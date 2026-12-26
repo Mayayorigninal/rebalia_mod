@@ -15,10 +15,11 @@ import rebalia.mod.dialogo.Repertorio;
  * @param otras     lo que hace en días especiales; si tocan varios a la vez, gana el primero
  * @param dialogo   lo que dice al hablarle, o null si no contesta
  * @param repertorios lo que dice sin que le hablen: lo suyo, y lo que dicen todos
+ * @param tienda     el nombre de la que atiende, «cajero», o null
  */
 public record Ficha(String id, String nombre, String titulo, String mundo, double velocidad, String mano,
                     Apariencia apariencia, Jornada jornada, List<Jornada> otras, Dialogo dialogo,
-                    List<Repertorio> repertorios) {
+                    List<Repertorio> repertorios, String tienda) {
     /** En «mano», para que suelte lo que llevaba. */
     public static final String NADA = "nada";
 
