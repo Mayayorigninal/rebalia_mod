@@ -9,16 +9,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import rebalia.mod.datos.Gente;
 
 /** Inventa a la gente del pueblo de muestra: nombre, casa, oficio y horario de cada quien. */
 final class Habitantes {
-    private static final String[] MUJERES = {"Alba", "Berta", "Clara", "Delia", "Elvira", "Flora", "Greta", "Hilda",
-        "Irene", "Julia", "Leonor", "Marta", "Nadia", "Olga", "Petra", "Rosa", "Sonia", "Tilda", "Vera", "Zoe"};
-    private static final String[] HOMBRES = {"Aldo", "Bruno", "Ciro", "Dante", "Elio", "Fabio", "Gil", "Hugo",
-        "Iker", "Jacobo", "Lino", "Mario", "Nilo", "Omar", "Paco", "Raul", "Saul", "Tito", "Ulises", "Yago"};
-    private static final String[] APELLIDOS = {"Arroyo", "Bosque", "Campos", "Duna", "Espino", "Fuentes", "Granado",
-        "Hierro", "Laguna", "Molino", "Naranjo", "Olmo", "Prado", "Robles", "Sierra", "Torres", "Valle", "Zarza"};
-
     /** Cómo se viste cada oficio, qué lleva siempre en la mano y cómo trabaja, si no lo dice su ropa. */
     private record Oficio(String titulo, String ropa, String mano, String faena) {
         private Oficio(String titulo, String ropa) {
@@ -99,8 +93,8 @@ final class Habitantes {
         String id = "prueba_%03d".formatted(numero + 1);
         boolean mujer = numero % 2 == 0;
         // Dos de cada cuatro comparten apellido, como si fueran familia.
-        String apellido = APELLIDOS[numero / 2 % APELLIDOS.length];
-        String nombre = uno(mujer ? MUJERES : HOMBRES) + " " + apellido;
+        String apellido = Gente.apellidos().get(numero / 2 % Gente.apellidos().size());
+        String nombre = uno(Gente.nombres(mujer)) + " " + apellido;
         String agenda = trabajo != null ? "prueba_oficio" : switch (numero % 10) {
             case 7 -> "prueba_nino";
             case 8 -> numero % 20 == 8 ? "prueba_guardia" : "prueba_ronda_nocturna";
@@ -149,10 +143,6 @@ final class Habitantes {
         String suyo = DEL_CAMPO.contains(oficio) ? "campo" : oficio;
         return suyo.equals("nino") ? "prueba_nino"
                 : REPERTORIOS.contains(suyo) ? "[prueba_" + suyo + ", prueba_pueblo]" : "prueba_pueblo";
-    }
-
-    private <T> T uno(T[] opciones) {
-        return opciones[azar.nextInt(opciones.length)];
     }
 
     private <T> T uno(List<T> opciones) {

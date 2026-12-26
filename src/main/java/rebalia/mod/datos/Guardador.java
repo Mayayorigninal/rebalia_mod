@@ -9,10 +9,12 @@ import java.nio.file.StandardCopyOption;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import rebalia.mod.apariencia.Catalogo;
+import rebalia.mod.apariencia.Dibujo;
 
 /**
  * Cambia los archivos de la carpeta del servidor cuando alguien usa el editor. Antes de escribir revisa la carpeta
@@ -21,7 +23,7 @@ import rebalia.mod.apariencia.Catalogo;
 public final class Guardador {
     /** Solo dentro de esas carpetas y sin puntos en el nombre, para que nadie escriba en otro lado del servidor. */
     private static final Pattern PERMITIDO =
-            Pattern.compile("(npcs|agendas|dias|dialogos|repertorios|caminos)(/[\\p{L}\\d_-]+)+\\.ya?ml");
+            Pattern.compile("(npcs|agendas|dias|dialogos|repertorios|caminos|prendas|apariencias)(/[\\p{L}\\d_-]+)+\\.ya?ml");
     public static final int LARGO_MAXIMO = 200_000;
 
     public enum Fin {
@@ -88,18 +90,68 @@ public final class Guardador {
         if (texto != null && texto.length() > LARGO_MAXIMO) {
             return new Resultado(Fin.RECHAZADO, null, List.of(new Problema(archivo, 0, "es demasiado largo")));
         }
-        Set<Problema> deAntes = new HashSet<>(Carpeta.leer(raiz, catalogo, enUso).problemas());
-        Datos.Lectura nueva = Carpeta.leer(raiz, catalogo, enUso, Collections.singletonMap(archivo, texto));
-        List<Problema> suyos = nueva.problemas().stream()
-                .filter(uno -> uno.archivo().equals(archivo) || uno.grave() && !deAntes.contains(uno)).toList();
-        if (suyos.stream().anyMatch(Problema::grave)) {
-            return new Resultado(Fin.RECHAZADO, null, suyos);
+        Resultado resultado = revisar(Collections.singletonMap(archivo, texto), enUso);
+        if (resultado.fin() == Fin.GUARDADO) {
+            escribir(archivo, actual, texto, quien);
         }
+        return resultado;
+    }
+
+    /** Cambia varios archivos de una vez: o quedan todos, o ninguno. Con null se borran. */
+    public Resultado guardarJuntos(Map<String, String> textos, String quien, Datos enUso) throws IOException {
+        textos.keySet().forEach(Guardador::exigirPermitido);
+        Resultado resultado = revisar(textos, enUso);
+        if (resultado.fin() == Fin.GUARDADO) {
+            for (Map.Entry<String, String> uno : textos.entrySet()) {
+                escribir(uno.getKey(), leer(uno.getKey()), uno.getValue(), quien);
+            }
+        }
+        return resultado;
+    }
+
+    /** Lee la carpeta como si ya se hubiera guardado. Se rechaza si ese archivo quedaría mal o si descompondría otro. */
+    private Resultado revisar(Map<String, String> textos, Datos enUso) {
+        Set<Problema> deAntes = new HashSet<>(Carpeta.leer(raiz, catalogo, enUso).problemas());
+        Datos.Lectura nueva = Carpeta.leer(raiz, catalogo, enUso, textos);
+        List<Problema> suyos = nueva.problemas().stream()
+                .filter(uno -> textos.containsKey(uno.archivo()) || uno.grave() && !deAntes.contains(uno)).toList();
+        boolean mal = suyos.stream().anyMatch(Problema::grave);
+        return new Resultado(mal ? Fin.RECHAZADO : Fin.GUARDADO, mal ? null : nueva, suyos);
+    }
+
+    private void escribir(String archivo, String actual, String texto, String quien) throws IOException {
         if (actual != null) {
             copias.guardar(archivo, actual, quien);
         }
         escribir(raiz.resolve(archivo), texto);
-        return new Resultado(Fin.GUARDADO, nueva, suyos);
+        Path dibujo = raiz.resolve(Ropero.dibujoDe(archivo));
+        if (texto == null && archivo.startsWith(Ropero.CARPETA + "/") && Files.exists(dibujo)) {
+            copias.apartar(dibujo, archivo);
+        }
+    }
+
+    // ---- Prendas ----
+
+    /**
+     * Guarda una prenda nueva: primero su dibujo y luego lo que la describe.
+     *
+     * @param png lo que mandó el jugador. Se abre y se vuelve a escribir, así en el servidor solo quedan los colores
+     * @throws IllegalArgumentException si la imagen no sirve
+     */
+    public Resultado subir(String archivo, byte[] png, String texto, String quien, Datos enUso) throws IOException {
+        exigirPermitido(archivo);
+        byte[] limpio = Dibujo.limpiar(png);
+        Path dibujo = raiz.resolve(Ropero.dibujoDe(archivo));
+        if (Files.exists(dibujo) || leer(archivo) != null) {
+            return new Resultado(Fin.CAMBIO_MIENTRAS, null, List.of());
+        }
+        Files.createDirectories(dibujo.getParent());
+        Files.write(dibujo, limpio);
+        Resultado resultado = guardar(archivo, "", texto, quien, enUso);
+        if (resultado.fin() != Fin.GUARDADO) {
+            Files.deleteIfExists(dibujo);
+        }
+        return resultado;
     }
 
     /** Primero escribe aparte y luego cambia uno por otro: si se va la luz, queda el viejo o el nuevo, nunca medio. */

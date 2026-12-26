@@ -22,12 +22,13 @@ import rebalia.mod.dialogo.LectorDeRepertorio;
 import rebalia.mod.dialogo.Repertorio;
 
 /**
- * Lee la carpeta del servidor: caminos/, agendas/, dias/, dialogos/, repertorios/ y npcs/. No usa nada de Minecraft, así que también
- * funciona desde la terminal (ver {@link Validador}).
+ * Lee la carpeta del servidor: caminos/, agendas/, dias/, dialogos/, repertorios/, prendas/, apariencias/ y npcs/. No usa
+ * nada de Minecraft, así que también funciona desde la terminal (ver {@link Validador}).
  */
 public final class Carpeta {
     private final Path raiz;
-    private final Catalogo catalogo;
+    /** Lo que trae el mod; al leer prendas/ se le suma lo del servidor. */
+    private Catalogo catalogo;
     private final Datos anteriores;
     /** Lo que diría cada archivo si se guardara un cambio. Null si se borrara. */
     private final Map<String, String> cambios;
@@ -52,6 +53,12 @@ public final class Carpeta {
     }
 
     private Datos.Lectura leer() {
+        Ropero.Prendas prendas = Ropero.Prendas.de(prendas(), problemas);
+        catalogo = prendas.conLasDelMod(catalogo);
+        Map<String, Guardada> apariencias = new TreeMap<>();
+        leerTodos("apariencias", (archivo, nodo) -> Guardada.leer(archivo, new Campos(archivo, nodo, problemas::add), catalogo))
+                .forEach(una -> apariencias.put(una.id(), una));
+
         List<Archivos.Mapa> mapas = leerTodos("caminos",
                 (archivo, nodo) -> Archivos.mapa(archivo, nodo, problemas::add));
         Caminos caminos = juntar(mapas);
@@ -101,7 +108,7 @@ public final class Carpeta {
             }
         }
         var datos = new Datos(caminos, agendas, dias, dialogos, repertorios, fichas,
-                Puestos.repartir(caminos, fichas.values()), archivos);
+                Puestos.repartir(caminos, fichas.values()), prendas, apariencias, archivos);
         return new Datos.Lectura(datos, List.copyOf(problemas));
     }
 
@@ -135,6 +142,28 @@ public final class Carpeta {
             }
         }
         return leidos;
+    }
+
+    private List<Ropero.Colgada> prendas() {
+        List<Ropero.Colgada> todas = new ArrayList<>(leerTodos(Ropero.CARPETA, this::prenda));
+        List<String> descritas = new ArrayList<>(cambios.keySet());
+        try (Stream<Path> rutas = Files.isDirectory(raiz.resolve(Ropero.CARPETA)) ? Files.walk(raiz.resolve(Ropero.CARPETA)) : Stream.empty()) {
+            rutas.map(ruta -> raiz.relativize(ruta).toString().replace('\\', '/')).forEach(descritas::add);
+            for (String archivo : Ropero.sinDescribir(raiz, descritas)) {
+                Ropero.Colgada una = prenda(archivo, new Nodo(Map.of(), 0));
+                if (una != null) {
+                    archivos.put(archivo, una);
+                    todas.add(una);
+                }
+            }
+        } catch (IOException error) {
+            problemas.add(new Problema(Ropero.CARPETA, 0, "no se pudo leer la carpeta: " + error.getMessage()));
+        }
+        return todas;
+    }
+
+    private Ropero.Colgada prenda(String archivo, Nodo nodo) {
+        return Ropero.leer(raiz, archivo, new Campos(archivo, nodo, problemas::add));
     }
 
     private long graves() {

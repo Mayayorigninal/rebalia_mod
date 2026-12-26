@@ -1,0 +1,107 @@
+# Sube un vestido, una melena y una skin, los usa, guarda apariencias y saca veinte ciudadanos de uno.
+opcion distancia 6
+opcion fov 60
+opcion escala 3
+dibujos
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando gamerule doDaylightCycle false
+comando time set 3000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 20 confirmar
+esperar 60
+comando rebalia editar prueba_001
+esperar 40
+clic Ropa
+esperar 60
+foto 01_sin_nada_propio
+clic ＋ Subir
+esperar 5
+foto 02_subir
+soltar receta.png
+esperar 10
+foto 03_no_sirve
+soltar vestido_de_olas.png
+esperar 20
+clic Mujer
+esperar 10
+foto 04_vestido
+clic Subir
+esperar 60
+foto 05_puesto
+clic ＋ Subir
+esperar 5
+soltar robot.png
+esperar 20
+foto 06_robot
+clic Subir
+esperar 60
+foto 07_skin_puesta
+clic Cuerpo
+esperar 20
+foto 08_cuerpo_con_skin
+clic Quitarla
+esperar 5
+clic Pelo
+esperar 40
+clic ＋ Subir
+esperar 5
+soltar melena.png
+esperar 20
+foto 09_melena
+clic Subir
+esperar 60
+foto 10_melena_puesta
+clic Cuerpo
+esperar 5
+clic Guardar esta
+esperar 3
+escribir Dama de las olas
+clic Guardar
+esperar 40
+clic Exportar skin
+esperar 10
+foto 11_exportada
+clic Cerrar
+esperar 3
+clic Guardar
+esperar 40
+clic Identidad
+esperar 5
+foto 12_identidad
+clic Sacar varios como este…
+esperar 5
+foto 13_sacar_varios
+clic Sacar
+esperar 80
+foto 14_listos
+clic Se quedan
+esperar 5
+tecla esc
+esperar 5
+comando rebalia editar
+esperar 60
+foto 15_lista
+clic Ropa
+esperar 40
+foto 16_ropa
+clic Apariencias
+esperar 40
+foto 17_apariencias
+tecla esc
+esperar 5
+comando rebalia editar prueba_003
+esperar 40
+clic Cuerpo
+esperar 5
+clic Usar guardada
+esperar 40
+foto 18_guardadas
+tecla esc
+esperar 3
+tecla esc
+esperar 5
+comando execute at @e[type=rebalia_mod:npc,name="Vera Arroyo"] run tp @p ~ ~1 ~4 180 15
+esperar 100
+foto 19_en_el_mundo
+fin

@@ -19,6 +19,7 @@ final class Preguntar extends Emergente {
     private Consumer<String> conTexto;
     private String escrito = "";
     private String pista = "";
+    private String salida = "Cancelar";
 
     Preguntar(String titulo, String explicacion) {
         super(titulo, ANCHO, 40 + Boton.letra().split(Component.literal(explicacion), ANCHO - 12).size() * 9 + Estilo.ALTO + 6);
@@ -39,6 +40,12 @@ final class Preguntar extends Emergente {
         return this;
     }
 
+    /** Lo que dice el botón que solo cierra, o null para que no haya. */
+    Preguntar salida(String texto) {
+        salida = texto;
+        return this;
+    }
+
     private void aceptar() {
         if (!escrito.isBlank()) {
             conTexto.accept(escrito.strip());
@@ -51,7 +58,9 @@ final class Preguntar extends Emergente {
         if (conTexto != null) {
             var campo = new Campo(escrito, pista, texto -> escrito = texto).ancho(ancho - 12);
             campo.setPosition(x + 6, abajo - Estilo.ALTO - 5);
+            // Con todo marcado, escribir reemplaza lo que ya estaba.
             campo.moveCursorToEnd(false);
+            campo.setHighlightPos(0);
             addRenderableWidget(campo);
             setInitialFocus(campo);
         }
@@ -63,9 +72,11 @@ final class Preguntar extends Emergente {
             derecha -= Estilo.ESPACIO;
             addRenderableWidget(boton);
         }
-        var cancelar = Boton.justo("Cancelar", this::onClose);
-        cancelar.setPosition(x + 6, abajo);
-        addRenderableWidget(cancelar);
+        if (salida != null) {
+            var salir = Boton.justo(salida, this::onClose);
+            salir.setPosition(x + 6, abajo);
+            addRenderableWidget(salir);
+        }
     }
 
     private void responder(Respuesta una) {

@@ -7,13 +7,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Catalogo;
+import rebalia.mod.apariencia.Prenda;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.Repertorio;
 
 /** Une a un NPC con lo que nombra de otros archivos: su agenda, sus lugares, su diálogo y sus repertorios. */
 final class Resolvedor {
     private final Archivos.Npc npc;
+    private final Catalogo catalogo;
     private final Caminos caminos;
     private final Map<String, Agenda> agendas;
     private final Map<String, Dia> dias;
@@ -30,6 +33,7 @@ final class Resolvedor {
     Resolvedor(Archivos.Npc npc, Catalogo catalogo, Caminos caminos, Map<String, Agenda> agendas, Map<String, Dia> dias,
                Map<String, Dialogo> dialogos, Map<String, Repertorio> repertorios, List<Problema> problemas) {
         this.npc = npc;
+        this.catalogo = catalogo;
         this.caminos = caminos;
         this.agendas = agendas;
         this.dias = dias;
@@ -104,9 +108,17 @@ final class Resolvedor {
         }
     }
 
+    /** Con ropa subida al servidor, el oficio lo dicen sus etiquetas. */
+    private Faena porSuRopa() {
+        Apariencia suya = leida.apariencia();
+        String parte = Prenda.esPropia(suya.piel()) ? suya.piel() : suya.ropa();
+        Prenda prenda = Prenda.esPropia(parte) ? catalogo.propia(parte) : null;
+        return prenda == null ? Faena.conRopa(parte) : Faena.conAlguna(prenda.etiquetas());
+    }
+
     private List<Ficha.Paso> pasos(List<Agenda.Entrada> entradas) {
         List<Ficha.Paso> pasos = new ArrayList<>();
-        Faena suya = leida.faena() != null ? leida.faena() : Faena.conRopa(leida.apariencia().ropa());
+        Faena suya = leida.faena() != null ? leida.faena() : porSuRopa();
         for (Agenda.Entrada entrada : entradas) {
             List<String> puntos = entrada.lugares().stream().map(this::punto).filter(uno -> uno != null).toList();
             Faena faena = entrada.faena() != null ? entrada.faena() : suya;

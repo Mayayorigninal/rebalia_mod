@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -133,6 +134,8 @@ public final class Guion {
             case "galeria" -> Galeria.escribir();
             case "oficios" -> Galeria.oficios();
             case "platica" -> Galeria.platica();
+            case "dibujos" -> Dibujos.escribir(juego.gameDirectory.toPath().resolve("dibujos"));
+            case "soltar" -> juego.screen.onFilesDrop(List.of(juego.gameDirectory.toPath().resolve("dibujos").resolve(resto)));
             case "fin" -> juego.stop();
             default -> throw new IllegalArgumentException(linea);
         }

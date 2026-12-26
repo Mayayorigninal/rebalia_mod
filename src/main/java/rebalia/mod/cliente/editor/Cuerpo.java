@@ -6,6 +6,7 @@ import rebalia.mod.apariencia.Andar;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.apariencia.LectorDeApariencia;
+import rebalia.mod.datos.EscritorDeApariencia;
 
 /** Género, medidas, piel y ojos. */
 final class Cuerpo extends Vestidor {
@@ -21,6 +22,18 @@ final class Cuerpo extends Vestidor {
     @Override
     void llenar(Panel panel) {
         Apariencia actual = actual();
+        var usar = new Boton("Usar guardada", () -> Guardadas.escoger(otra ->
+                cambiar(hoja -> EscritorDeApariencia.escribir(hoja, otra, catalogo()))));
+        var exportar = new Boton("Exportar skin", () -> Guardadas.exportar(actual(), editor.documento().id()))
+                .ayuda("Un PNG que cualquier jugador se puede poner");
+        if (editor.esNpc()) {
+            panel.agregar(new Boton("Guardar esta", () -> Guardadas.guardar(actual(), hoja().texto("nombre")))
+                    .ayuda("Para usarla en otros NPCs"), usar, exportar);
+        } else {
+            panel.campo("Nombre", new Campo(hoja().texto("nombre"), "Guardia real", texto -> escribir(texto, "nombre")));
+            panel.agregar(usar, exportar);
+        }
+        avisarDeLaSkin(panel);
         panel.campo("Género", genero("Mujer", true), genero("Hombre", false), alAzar("genero"));
         panel.campo("", new Boton("Otra persona al azar", this::otraPersona)
                 .ayuda("Cambia todo menos el género y la ropa. Tócalo hasta que te guste; Ctrl + Z regresa a la anterior"));
@@ -35,9 +48,9 @@ final class Cuerpo extends Vestidor {
         // Sin pelo, para que no tape la cara.
         Apariencia pelon = sinSombrero().conPelo(List.of());
         String carpeta = "piel/" + Catalogo.genero(actual.mujer());
-        panel.agregar(new Galeria<>(panel, Galeria.Encuadre.CARA, CATALOGO.en(carpeta), actual.piel(), pelon::conPiel,
+        panel.agregar(new Galeria<>(panel, Galeria.Encuadre.CARA, catalogo().en(carpeta), actual.piel(), pelon::conPiel,
                 Vestidor::ultimo, piel -> cambiar(hoja -> hoja.escribir(ultimo(piel), ruta("piel", "dibujo")))));
-        double[] tono = CATALOGO.tonoDePiel(actual.colorPiel());
+        double[] tono = catalogo().tonoDePiel(actual.colorPiel());
         for (int i = 0; i < 2; i++) {
             String campo = i == 0 ? "oscuro" : "rojizo";
             deslizador(panel, i == 0 ? "Oscuro" : "Rojizo", tono[i], 0, 1, 0.01, nuevo -> editor.cambiar("piel/" + campo, hoja -> {
@@ -50,7 +63,7 @@ final class Cuerpo extends Vestidor {
                 0xc2c2c2, 0xd98a8a), "piel", "color");
 
         panel.titulo("Ojos");
-        List<String> ojos = CATALOGO.en("ojos").stream().filter(uno -> !uno.endsWith("/cerrados")).toList();
+        List<String> ojos = catalogo().en("ojos").stream().filter(uno -> !uno.endsWith("/cerrados")).toList();
         panel.agregar(new Galeria<>(panel, Galeria.Encuadre.CARA, ojos, actual.ojos(), pelon::conOjos, Vestidor::ultimo,
                 uno -> cambiar(hoja -> hoja.escribir(ultimo(uno), ruta("ojos", "dibujo")))));
         List<Integer> naturales = Arrays.stream(LectorDeApariencia.OJOS_NATURALES).boxed().toList();

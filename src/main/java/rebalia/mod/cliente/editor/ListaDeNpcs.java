@@ -7,6 +7,7 @@ import java.util.function.Function;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
+import rebalia.mod.apariencia.Prenda;
 import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.Indice;
 import rebalia.mod.datos.Nombres;
@@ -42,6 +43,11 @@ final class ListaDeNpcs extends PantallaDelEditor {
         FRASES("Frases", "repertorios", Indice::repertorios, 14, """
                 saludos:
                   - ¡Buenas!
+                """),
+        ROPA("Ropa", "prendas", null, 24, ""),
+        APARIENCIAS("Apariencias", "apariencias", null, 24, """
+                nombre: ESCRITO
+                apariencia: {genero: mujer}
                 """);
 
         private final String nombre;
@@ -59,7 +65,7 @@ final class ListaDeNpcs extends PantallaDelEditor {
         }
     }
 
-    /** @param npc null si es otra cosa */
+    /** @param npc a quién se dibuja, o null si no se ve a nadie */
     private record Renglon(String archivo, String texto, String detalle, boolean mal, Indice.Persona npc) {
     }
 
@@ -96,7 +102,7 @@ final class ListaDeNpcs extends PantallaDelEditor {
             x += boton.getWidth() + 2;
             addRenderableWidget(boton);
         }
-        var nuevo = Boton.justo(clase == Clase.NPCS ? "＋ NPC aquí" : "＋ Nuevo", this::nuevo).color(Estilo.DORADO);
+        var nuevo = Boton.justo(clase == Clase.NPCS ? "＋ NPC aquí" : clase == Clase.ROPA ? "＋ Subir" : "＋ Nuevo", this::nuevo).color(Estilo.DORADO);
         var buscador = new Campo(buscado, "Buscar", texto -> {
             desplazo = 0;
             buscar(texto);
@@ -114,14 +120,29 @@ final class ListaDeNpcs extends PantallaDelEditor {
 
     private void buscar(String texto) {
         buscado = texto;
-        List<Renglon> todos = clase == Clase.NPCS
-                ? Mostrador.indice().npcs().stream().map(npc -> new Renglon(npc.archivo(), npc.nombre(), npc.apariencia() == null
-                        ? npc.archivo() + " está mal escrito" : npc.titulo().isEmpty() ? npc.id() : npc.titulo() + " · " + npc.id(),
-                        npc.apariencia() == null, npc)).toList()
-                : clase.cuales.apply(Mostrador.indice()).stream().map(uno -> new Renglon(uno.archivo(), uno.id(),
-                        uno.usos() == 1 ? "lo usa 1 NPC" : "lo usan " + uno.usos() + " NPCs", false, null)).toList();
+        List<Renglon> todos = switch (clase) {
+            case NPCS -> Mostrador.indice().npcs().stream().map(npc -> new Renglon(npc.archivo(), npc.nombre(), npc.apariencia() == null
+                    ? npc.archivo() + " está mal escrito" : npc.titulo().isEmpty() ? npc.id() : npc.titulo() + " · " + npc.id(),
+                    npc.apariencia() == null, npc)).toList();
+            case ROPA -> Mostrador.indice().prendas().stream().map(ListaDeNpcs::prenda).toList();
+            case APARIENCIAS -> Mostrador.indice().apariencias().stream().map(una ->
+                    new Renglon(una.archivo(), una.nombre(), una.id(), false, una)).toList();
+            default -> clase.cuales.apply(Mostrador.indice()).stream().map(uno -> new Renglon(uno.archivo(), uno.id(),
+                    cuantos(uno.usos()), false, null)).toList();
+        };
         renglones = todos.stream().filter(uno -> Buscar.coincide(texto, uno.texto, uno.detalle, uno.archivo)).toList();
         desplazar(desplazo);
+    }
+
+    private static String cuantos(int usos) {
+        return usos == 1 ? "lo usa 1 NPC" : "lo usan " + usos + " NPCs";
+    }
+
+    private static Renglon prenda(Prenda una) {
+        String detalle = una.tipo().nombre() + (una.autor().isEmpty() ? "" : " de " + una.autor())
+                + (una.etiquetas().isEmpty() ? "" : " · " + String.join(", ", una.etiquetas())) + " · " + cuantos(Prendas.usos(una));
+        var puesta = Vestidor.probando(una.parte(), una.tipo(), una.delgada(), !una.genero().equals("hombre"));
+        return new Renglon(una.archivo(), una.nombre(), detalle, false, new Indice.Persona(una.id(), una.archivo(), una.nombre(), "", puesta));
     }
 
     // ---- Crear ----
@@ -132,10 +153,15 @@ final class ListaDeNpcs extends PantallaDelEditor {
                     "Crear", nombre -> Mostrador.crear(nombre, ""));
             return;
         }
+        if (clase == Clase.ROPA) {
+            new SubirPrenda().abrir();
+            return;
+        }
         Clase suya = clase;
         Preguntar.texto(suya.nombre + ": uno nuevo", "Ponle un nombre corto, como «panaderia». Con él lo escogen los NPCs.", "", "panaderia",
                 "Crear", escrito -> {
-                    List<String> hay = suya.cuales.apply(Mostrador.indice()).stream().map(Indice.Suelto::id).toList();
+                    List<String> hay = suya == Clase.APARIENCIAS ? Mostrador.indice().apariencias().stream().map(Indice.Persona::id).toList()
+                            : suya.cuales.apply(Mostrador.indice()).stream().map(Indice.Suelto::id).toList();
                     String id = Nombres.id(escrito, hay::contains);
                     minecraft.setScreen(new Editor(new Documento(suya.carpeta + "/" + id + ".yml", "",
                             suya.nuevo.replace("ESCRITO", Hoja.citar(escrito.strip()))), this));
@@ -235,7 +261,7 @@ final class ListaDeNpcs extends PantallaDelEditor {
             dibujo.drawString(font, "Copiar", derecha + 8, y + 8, enCopiar(ratonX) ? Estilo.DORADO : Estilo.TENUE, false);
         }
         int color = uno.mal ? Estilo.ERROR : Estilo.TEXTO;
-        if (clase == Clase.NPCS) {
+        if (uno.npc != null) {
             dibujo.drawString(font, Estilo.recortar(font, uno.texto, derecha - x), x, y + 3, color, false);
             dibujo.drawString(font, Estilo.recortar(font, uno.detalle, derecha - x), x, y + 13, uno.mal ? Estilo.ERROR : Estilo.TENUE, false);
         } else {

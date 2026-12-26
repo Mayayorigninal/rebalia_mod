@@ -4,12 +4,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
-/** Las prendas, peinados, pieles y ojos que vienen dentro del mod. */
+/** Las prendas, peinados, pieles y ojos que vienen dentro del mod, más las prendas del servidor. */
 public final class Catalogo {
     private static final String CARPETA = "/assets/rebalia_mod/apariencia/";
 
@@ -20,6 +23,7 @@ public final class Catalogo {
     private final Set<String> partes;
     private final List<Peinado> peinados;
     private final int[][] coloresPiel;
+    private final Map<String, Prenda> propias;
 
     private Catalogo() {
         partes = new LinkedHashSet<>(lineas("indice.txt"));
@@ -28,6 +32,33 @@ public final class Catalogo {
             return new Peinado(palabras[0], List.of(palabras).subList(1, palabras.length));
         }).toList();
         coloresPiel = paleta("colores_piel.txt");
+        propias = Map.of();
+    }
+
+    private Catalogo(Catalogo incluido, Map<String, Prenda> propias) {
+        this.partes = incluido.partes;
+        this.peinados = incluido.peinados;
+        this.coloresPiel = incluido.coloresPiel;
+        this.propias = propias;
+    }
+
+    /** El mismo, con esas prendas. Quien se viste al azar no las usa, para que subir una no cambie a los NPCs que ya hay. */
+    public Catalogo con(Map<String, Prenda> otras) {
+        return new Catalogo(this, new TreeMap<>(otras));
+    }
+
+    public Collection<Prenda> propias() {
+        return propias.values();
+    }
+
+    /** @param nombre su id, con o sin «propia/» delante. Null si no existe */
+    public Prenda propia(String nombre) {
+        return propias.get(Prenda.esPropia(nombre) ? Prenda.id(nombre) : nombre);
+    }
+
+    /** Las de ese tipo que le quedan a ese género y tienen esa etiqueta. */
+    public List<Prenda> conEtiqueta(Prenda.Tipo tipo, boolean mujer, String etiqueta) {
+        return propias.values().stream().filter(una -> una.tipo() == tipo && una.es(mujer) && una.etiquetas().contains(etiqueta)).toList();
     }
 
     private static final class Unico {

@@ -1,6 +1,5 @@
 package rebalia.mod.editor;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -16,23 +15,22 @@ import rebalia.mod.datos.Copias;
 import rebalia.mod.datos.Guardador;
 import rebalia.mod.datos.Indice;
 import rebalia.mod.datos.Problema;
-import rebalia.mod.datos.Punto;
-import rebalia.mod.entidad.AparienciaEnRed;
 
 /**
  * Lo que la ventana del editor y el servidor se dicen. Lo que viaja es el archivo completo: la ventana lo cambia y el
  * servidor decide si lo guarda. Así, agregar un campo a los NPCs no cambia nada aquí.
  */
 public final class RedDelEditor {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static final int LARGO_DEL_TEXTO = Guardador.LARGO_MAXIMO;
-    private static final int CUANTOS = 20_000;
+    /** Un PNG de 64×64 sin comprimir pesa unos 16,500. */
+    private static final int PESO_DEL_DIBUJO = 40_000;
 
     // ---- Del jugador al servidor ----
 
     /** Quiere ver ese archivo, o la lista de NPCs si está vacío. Con «copia», lo que decía en esa copia. */
     public record Pedir(String archivo, String copia) implements CustomPacketPayload {
-        static final Type<Pedir> TIPO = tipo("editor/pedir");
+        static final Type<Pedir> TIPO = RedDelEditor.tipo("editor/pedir");
         public static final StreamCodec<RegistryFriendlyByteBuf, Pedir> CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, Pedir::archivo, ByteBufCodecs.STRING_UTF8, Pedir::copia, Pedir::new);
 
@@ -44,7 +42,7 @@ public final class RedDelEditor {
 
     /** @param texto lo que dirá el archivo, o vacío para borrarlo */
     public record Guardar(String archivo, String huella, Optional<String> texto) implements CustomPacketPayload {
-        static final Type<Guardar> TIPO = tipo("editor/guardar");
+        static final Type<Guardar> TIPO = RedDelEditor.tipo("editor/guardar");
         public static final StreamCodec<RegistryFriendlyByteBuf, Guardar> CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, Guardar::archivo, ByteBufCodecs.STRING_UTF8, Guardar::huella,
                 ByteBufCodecs.stringUtf8(LARGO_DEL_TEXTO).apply(ByteBufCodecs::optional), Guardar::texto, Guardar::new);
@@ -57,7 +55,7 @@ public final class RedDelEditor {
 
     /** Un NPC nuevo donde está parado el jugador. Con «como», igual a ese otro salvo el nombre y el lugar. */
     public record Crear(String nombre, String como) implements CustomPacketPayload {
-        static final Type<Crear> TIPO = tipo("editor/crear");
+        static final Type<Crear> TIPO = RedDelEditor.tipo("editor/crear");
         public static final StreamCodec<RegistryFriendlyByteBuf, Crear> CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, Crear::nombre, ByteBufCodecs.STRING_UTF8, Crear::como, Crear::new);
 
@@ -69,7 +67,7 @@ public final class RedDelEditor {
 
     /** Un punto del mapa con ese nombre donde está parado el jugador. */
     public record MarcarLugar(String nombre) implements CustomPacketPayload {
-        static final Type<MarcarLugar> TIPO = tipo("editor/marcar");
+        static final Type<MarcarLugar> TIPO = RedDelEditor.tipo("editor/marcar");
         public static final StreamCodec<RegistryFriendlyByteBuf, MarcarLugar> CODEC =
                 StreamCodec.composite(ByteBufCodecs.STRING_UTF8, MarcarLugar::nombre, MarcarLugar::new);
 
@@ -79,15 +77,66 @@ public final class RedDelEditor {
         }
     }
 
+    /** Una prenda nueva, con su dibujo ya revisado en la computadora de quien la sube. El servidor lo revisa otra vez. */
+    public record Subir(String nombre, int tipo, String genero, List<String> etiquetas, byte[] png) implements CustomPacketPayload {
+        static final Type<Subir> TIPO = RedDelEditor.tipo("editor/subir");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Subir> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, Subir::nombre, ByteBufCodecs.VAR_INT, Subir::tipo, ByteBufCodecs.STRING_UTF8, Subir::genero,
+                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(MesaDePrendas.ETIQUETAS)), Subir::etiquetas,
+                ByteBufCodecs.byteArray(PESO_DEL_DIBUJO), Subir::png, Subir::new);
+
+        @Override
+        public Type<Subir> type() {
+            return TIPO;
+        }
+    }
+
+    /** Muchos NPCs como ese. Con «cuantos» en 0, borrar los que salieron la última vez. */
+    public record SacarVarios(String archivo, int cuantos, int ropa, boolean mezclados) implements CustomPacketPayload {
+        static final Type<SacarVarios> TIPO = RedDelEditor.tipo("editor/sacar_varios");
+        public static final StreamCodec<RegistryFriendlyByteBuf, SacarVarios> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, SacarVarios::archivo, ByteBufCodecs.VAR_INT, SacarVarios::cuantos,
+                ByteBufCodecs.VAR_INT, SacarVarios::ropa, ByteBufCodecs.BOOL, SacarVarios::mezclados, SacarVarios::new);
+
+        @Override
+        public Type<SacarVarios> type() {
+            return TIPO;
+        }
+    }
+
     // ---- Del servidor al jugador ----
+
+    /** Su prenda ya está en el servidor, y así se escribe en un NPC. */
+    public record Subida(String prenda, int tipo) implements CustomPacketPayload {
+        static final Type<Subida> TIPO = RedDelEditor.tipo("editor/subida");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Subida> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, Subida::prenda, ByteBufCodecs.VAR_INT, Subida::tipo, Subida::new);
+
+        @Override
+        public Type<Subida> type() {
+            return TIPO;
+        }
+    }
+
+    /** Los NPCs que salieron de una plantilla, y a cuántos no les tocó una cama libre. */
+    public record Sacados(List<String> nombres, int sinCama) implements CustomPacketPayload {
+        static final Type<Sacados> TIPO = RedDelEditor.tipo("editor/sacados");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Sacados> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Sacados::nombres, ByteBufCodecs.VAR_INT, Sacados::sinCama, Sacados::new);
+
+        @Override
+        public Type<Sacados> type() {
+            return TIPO;
+        }
+    }
 
     /** Lo que hay para escoger. Con «abrir», también se abre la ventana con la lista de NPCs. */
     public record Catalogo(Indice indice, boolean abrir) implements CustomPacketPayload {
-        static final Type<Catalogo> TIPO = tipo("editor/catalogo");
+        static final Type<Catalogo> TIPO = RedDelEditor.tipo("editor/catalogo");
         public static final StreamCodec<RegistryFriendlyByteBuf, Catalogo> CODEC = StreamCodec.of((salida, uno) -> {
-            escribirIndice(salida, uno.indice);
+            IndiceEnRed.escribir(salida, uno.indice);
             salida.writeBoolean(uno.abrir);
-        }, entrada -> new Catalogo(leerIndice(entrada), entrada.readBoolean()));
+        }, entrada -> new Catalogo(IndiceEnRed.leer(entrada), entrada.readBoolean()));
 
         @Override
         public Type<Catalogo> type() {
@@ -103,7 +152,7 @@ public final class RedDelEditor {
      */
     public record Archivo(String archivo, String huella, String texto, boolean deCopia, List<Copias.Copia> copias)
             implements CustomPacketPayload {
-        static final Type<Archivo> TIPO = tipo("editor/archivo");
+        static final Type<Archivo> TIPO = RedDelEditor.tipo("editor/archivo");
         public static final StreamCodec<RegistryFriendlyByteBuf, Archivo> CODEC = StreamCodec.of((salida, uno) -> {
             salida.writeUtf(uno.archivo);
             salida.writeUtf(uno.huella);
@@ -131,7 +180,7 @@ public final class RedDelEditor {
      * @param problemas lo que está mal, o los avisos si sí se guardó
      */
     public record Respuesta(String archivo, int fin, String huella, List<Problema> problemas) implements CustomPacketPayload {
-        static final Type<Respuesta> TIPO = tipo("editor/respuesta");
+        static final Type<Respuesta> TIPO = RedDelEditor.tipo("editor/respuesta");
         public static final StreamCodec<RegistryFriendlyByteBuf, Respuesta> CODEC = StreamCodec.of((salida, uno) -> {
             salida.writeUtf(uno.archivo);
             salida.writeVarInt(uno.fin);
@@ -153,7 +202,7 @@ public final class RedDelEditor {
 
     /** Algo que no se pudo hacer, o que ya se hizo. */
     public record Noticia(String texto, boolean esError) implements CustomPacketPayload {
-        static final Type<Noticia> TIPO = tipo("editor/noticia");
+        static final Type<Noticia> TIPO = RedDelEditor.tipo("editor/noticia");
         public static final StreamCodec<RegistryFriendlyByteBuf, Noticia> CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, Noticia::texto, ByteBufCodecs.BOOL, Noticia::esError, Noticia::new);
 
@@ -180,56 +229,14 @@ public final class RedDelEditor {
                 .playToServer(Crear.TIPO, Crear.CODEC, (mensaje, contexto) -> Mesa.crear((ServerPlayer) contexto.player(), mensaje))
                 .playToServer(MarcarLugar.TIPO, MarcarLugar.CODEC, (mensaje, contexto) ->
                         Mesa.marcar((ServerPlayer) contexto.player(), mensaje.nombre()))
+                .playToServer(Subir.TIPO, Subir.CODEC, (mensaje, contexto) -> MesaDePrendas.subir((ServerPlayer) contexto.player(), mensaje))
+                .playToServer(SacarVarios.TIPO, SacarVarios.CODEC, (mensaje, contexto) ->
+                        MesaDePlantillas.sacar((ServerPlayer) contexto.player(), mensaje))
+                .playToClient(Subida.TIPO, Subida.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
+                .playToClient(Sacados.TIPO, Sacados.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Catalogo.TIPO, Catalogo.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Archivo.TIPO, Archivo.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Respuesta.TIPO, Respuesta.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Noticia.TIPO, Noticia.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje));
-    }
-
-    private static void escribirIndice(RegistryFriendlyByteBuf salida, Indice indice) {
-        salida.writeCollection(indice.npcs(), (buf, npc) -> {
-            buf.writeUtf(npc.id());
-            buf.writeUtf(npc.archivo());
-            buf.writeUtf(npc.nombre());
-            buf.writeUtf(npc.titulo());
-            buf.writeBoolean(npc.apariencia() != null);
-            if (npc.apariencia() != null) {
-                AparienciaEnRed.CODEC.encode(salida, npc.apariencia());
-            }
-        });
-        for (List<Indice.Suelto> grupo : List.of(indice.agendas(), indice.dias(), indice.dialogos(), indice.repertorios())) {
-            salida.writeCollection(grupo, (buf, suelto) -> {
-                buf.writeUtf(suelto.id());
-                buf.writeUtf(suelto.archivo());
-                buf.writeVarInt(suelto.usos());
-                buf.writeCollection(suelto.apodos(), (otro, apodo) -> otro.writeUtf(apodo));
-            });
-        }
-        salida.writeCollection(indice.puntos(), (buf, punto) -> {
-            buf.writeUtf(punto.nombre());
-            buf.writeUtf(punto.mundo());
-            buf.writeDouble(punto.x());
-            buf.writeDouble(punto.y());
-            buf.writeDouble(punto.z());
-        });
-    }
-
-    private static Indice leerIndice(RegistryFriendlyByteBuf entrada) {
-        List<Indice.Persona> npcs = new ArrayList<>();
-        for (int quedan = cuantos(entrada); quedan > 0; quedan--) {
-            npcs.add(new Indice.Persona(entrada.readUtf(), entrada.readUtf(), entrada.readUtf(), entrada.readUtf(),
-                    entrada.readBoolean() ? AparienciaEnRed.CODEC.decode(entrada) : null));
-        }
-        List<List<Indice.Suelto>> grupos = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            grupos.add(entrada.readList(buf -> new Indice.Suelto(buf.readUtf(), buf.readUtf(), buf.readVarInt(),
-                    buf.readList(otro -> otro.readUtf()))));
-        }
-        return new Indice(npcs, grupos.get(0), grupos.get(1), grupos.get(2), grupos.get(3), entrada.readList(buf -> new Punto(buf.readUtf(),
-                buf.readUtf(), buf.readDouble(), buf.readDouble(), buf.readDouble(), Float.NaN, 0, false)));
-    }
-
-    private static int cuantos(RegistryFriendlyByteBuf entrada) {
-        return Math.min(entrada.readVarInt(), CUANTOS);
     }
 }

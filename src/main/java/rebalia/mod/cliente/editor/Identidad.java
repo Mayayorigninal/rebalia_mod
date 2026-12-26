@@ -30,6 +30,10 @@ final class Identidad extends Pestana {
         panel.nota("0.13 es un paso tranquilo. Un jugador camina a 0.216.");
         String id = hoja().texto("id").isEmpty() ? editor.documento().id() : hoja().texto("id");
         panel.campo("Id", new Letrero(id, 0, Estilo.TENUE));
+        var varios = Boton.justo("Sacar varios como este…", () -> new SacarVarios(editor.documento().archivo(), hoja().texto("nombre"),
+                hoja().texto("titulo")).abrir());
+        panel.campo("", varios.activo(editor.documento().existe() && !editor.documento().sinGuardar())
+                .ayuda("Muchos ciudadanos que hacen lo mismo, con otro nombre, otra cara y otra casa. Guarda antes los cambios"));
         panel.nota("El id no cambia aunque cambie su nombre: con él lo buscan los comandos y lo que otros dicen de él.");
     }
 

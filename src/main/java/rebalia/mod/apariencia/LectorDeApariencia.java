@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.TreeSet;
 import rebalia.mod.datos.Campos;
 import rebalia.mod.datos.Parecidos;
 import rebalia.mod.datos.Semilla;
@@ -16,7 +17,8 @@ import rebalia.mod.datos.Semilla;
  */
 public final class LectorDeApariencia {
     private static final Set<String> ROPA_ESPECIAL = Set.of("bebe", "pequeno", "nino", "cultista", "ocioso");
-    public static final String[] CAPAS = {"atras", "base", "flequillo", "frente", "extra"};
+    /** En el orden en que se dibujan, que es el de los peinados que vienen en el mod. */
+    public static final String[] CAPAS = {"base", "atras", "flequillo", "frente", "extra"};
     // Café, miel, avellana, verde, azul y gris, con los más comunes repetidos.
     public static final int[] OJOS_NATURALES = {
         0x5a3a22, 0x6b442e, 0x3f2716, 0x7a4d2b, 0xb07a35, 0x8a8a45, 0x5f8a55, 0x5a8bb0, 0x7d8b96};
@@ -36,6 +38,9 @@ public final class LectorDeApariencia {
         PELO_NATURAL.put("gris", 0x9c9a96);
         PELO_NATURAL.put("blanco", 0xe4e2dc);
     }
+
+    /** La que se pone mientras se corrige un error. */
+    private static final String SIN_ROPA = "ropa/unisex/civil/0";
 
     private final Catalogo catalogo;
     private final Campos campos;
@@ -107,8 +112,28 @@ public final class LectorDeApariencia {
         if (pelo != null) {
             pelo.cerrar();
         }
-        return new Apariencia(mujer, (float) estatura, (float) ancho, brazos.equals("delgados"),
+        var apariencia = new Apariencia(mujer, (float) estatura, (float) ancho, brazos.equals("delgados"),
                 dibujoPiel, colorPiel, dibujoOjos, colorOjos, colorIzquierdo, alturaOjos, ropa, capas, colorPelo, andar(estatura, ropa));
+        Prenda skin = campos.tiene("skin") ? propia(campos, "skin", Prenda.Tipo.SKIN) : null;
+        if (skin == null) {
+            return apariencia;
+        }
+        return apariencia.conSkin(skin.parte(), campos.tiene("brazos") ? apariencia.brazosDelgados() : skin.delgada());
+    }
+
+    /** La prenda del servidor que nombra ese campo, o null si no hay o es de otro tipo. */
+    private Prenda propia(Campos grupo, String campo, Prenda.Tipo tipo) {
+        String pedida = grupo.texto(campo, "");
+        Prenda prenda = catalogo.propia(pedida);
+        if (prenda == null) {
+            List<String> hay = catalogo.propias().stream().filter(una -> una.tipo() == tipo).map(Prenda::comoSeEscribe).toList();
+            grupo.error(grupo.linea(campo), "no hay ninguna prenda «" + pedida + "» en prendas/" + Parecidos.pista(pedida, hay));
+        } else if (prenda.tipo() != tipo) {
+            grupo.error(grupo.linea(campo), "«" + pedida + "» es de tipo «" + prenda.tipo().nombre() + "» y aquí va una de tipo «"
+                    + tipo.nombre() + "»");
+            return null;
+        }
+        return prenda;
     }
 
     private Andar andar(double estatura, String ropa) {
@@ -179,6 +204,10 @@ public final class LectorDeApariencia {
                     return parte;
                 }
             }
+            if (Prenda.esPropia(pedida) || catalogo.propia(pedida) != null && !catalogo.oficios().contains(pedida)) {
+                Prenda prenda = propia(campos, "ropa", Prenda.Tipo.ROPA);
+                return prenda == null ? SIN_ROPA : prenda.parte();
+            }
         }
         String clase = pedida != null ? pedida : oficio != null && catalogo.oficios().contains(oficio) ? oficio : null;
         List<String> opciones = new ArrayList<>();
@@ -189,9 +218,13 @@ public final class LectorDeApariencia {
             }
         }
         if (opciones.isEmpty()) {
-            campos.error(campos.linea("ropa"), "no hay ropa «" + pedida + "»"
-                    + Parecidos.pista(pedida, catalogo.oficios()));
-            opciones = catalogo.en("ropa/unisex/civil");
+            catalogo.conEtiqueta(Prenda.Tipo.ROPA, mujer, clase).forEach(una -> opciones.add(una.parte()));
+        }
+        if (opciones.isEmpty()) {
+            Set<String> hay = new TreeSet<>(catalogo.oficios());
+            catalogo.propias().stream().filter(una -> una.tipo() == Prenda.Tipo.ROPA).forEach(una -> hay.add(una.comoSeEscribe()));
+            campos.error(campos.linea("ropa"), "no hay ropa «" + pedida + "»" + Parecidos.pista(pedida, hay));
+            return SIN_ROPA;
         }
         return opciones.get(tirada % opciones.size());
     }
@@ -209,6 +242,10 @@ public final class LectorDeApariencia {
                 if (catalogo.existe(parte)) {
                     return List.of(parte);
                 }
+            }
+            if (Prenda.esPropia(pedido) || catalogo.propia(pedido) != null) {
+                Prenda prenda = propia(pelo, "peinado", Prenda.Tipo.PELO);
+                return prenda == null ? List.of() : List.of(prenda.parte());
             }
             if (!pedido.equals("ninguno")) {
                 pelo.error(pelo.linea("peinado"), "no hay ningún peinado «" + pedido + "». Hay: "

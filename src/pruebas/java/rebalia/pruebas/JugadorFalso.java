@@ -32,6 +32,7 @@ import net.neoforged.neoforge.network.registration.ChannelAttributes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.charla.Red;
 import rebalia.mod.editor.RedDelEditor;
+import rebalia.mod.entidad.RedDePrendas;
 import rebalia.mod.entidad.NpcEntity;
 
 /**
@@ -120,6 +121,12 @@ final class JugadorFalso extends ServerPlayer {
         return ventana == null ? null : ventana.frases().getFirst().texto().getString();
     }
 
+    /** Como su computadora cuando va a dibujar a alguien y le falta esa parte. */
+    void pedirDibujo(String parte) {
+        RedDePrendas.mandar(this, parte);
+        leerPaquetes();
+    }
+
     /** Lo último de esa clase que le llegó al editor, o null. */
     <T> T ultimo(Class<T> clase) {
         return delEditor.reversed().stream().filter(clase::isInstance).map(clase::cast).findFirst().orElse(null);
@@ -167,7 +174,8 @@ final class JugadorFalso extends ServerPlayer {
                     ventana = null;
                 } else if (propio.payload() instanceof Red.Decir decir) {
                     oidos.add(decir);
-                } else if (propio.payload().getClass().getEnclosingClass() == RedDelEditor.class) {
+                } else if (propio.payload().getClass().getEnclosingClass() == RedDelEditor.class
+                        || propio.payload() instanceof RedDePrendas.Llega) {
                     delEditor.add(propio.payload());
                 }
             }

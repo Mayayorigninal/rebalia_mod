@@ -5,16 +5,21 @@ import java.util.function.DoubleConsumer;
 import java.util.random.RandomGenerator;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Catalogo;
+import rebalia.mod.apariencia.Prenda;
+import rebalia.mod.datos.EscritorDeApariencia;
 import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.VistaPrevia;
 
 /** Lo que comparten las pestañas de cuerpo, ropa y pelo: escribir en «apariencia» del modo más corto que se entienda. */
 abstract class Vestidor extends Pestana {
     static final String APARIENCIA = "apariencia";
-    static final Catalogo CATALOGO = Catalogo.incluido();
 
     Vestidor(Editor editor) {
         super(editor);
+    }
+
+    static Catalogo catalogo() {
+        return Mostrador.catalogo();
     }
 
     Apariencia actual() {
@@ -23,7 +28,7 @@ abstract class Vestidor extends Pestana {
 
     /** Con ropa sin capucha ni sombrero, para que se vea bien la cabeza. */
     Apariencia sinSombrero() {
-        return actual().conRopa("ropa/unisex/civil/0");
+        return sinSkin().conRopa("ropa/unisex/civil/0");
     }
 
     static Object[] ruta(Object... campo) {
@@ -60,58 +65,68 @@ abstract class Vestidor extends Pestana {
     // ---- Nombres cortos ----
 
     static String ultimo(String parte) {
-        return parte.substring(parte.lastIndexOf('/') + 1);
+        return EscritorDeApariencia.ultimo(parte);
     }
 
-    /** «ropa/mujer/panadero/2» se escribe «panadero/2» si el NPC es mujer. */
     static String corto(String parte, boolean mujer) {
-        String sinTipo = parte.substring(parte.indexOf('/') + 1);
-        String tipo = parte.substring(0, parte.indexOf('/') + 1);
-        String suyo = Catalogo.genero(mujer) + "/";
-        if (sinTipo.startsWith(suyo)) {
-            return sinTipo.substring(suyo.length());
-        }
-        String deTodos = "unisex/";
-        String corto = sinTipo.startsWith(deTodos) ? sinTipo.substring(deTodos.length()) : sinTipo;
-        // Si hay otra que se llama igual y es de su género, esa ganaría.
-        return CATALOGO.existe(tipo + suyo + corto) ? sinTipo : corto;
-    }
-
-    static void ponerPelo(Hoja hoja, List<String> capas, boolean mujer) {
-        for (String campo : hoja.claves(ruta("pelo"))) {
-            if (!campo.equals("color")) {
-                hoja.quitar(ruta("pelo", campo));
-            }
-        }
-        if (capas.isEmpty()) {
-            hoja.escribir("ninguno", ruta("pelo", "peinado"));
-        } else if (capas.getFirst().startsWith("peinado/")) {
-            hoja.escribir(corto(capas.getFirst(), mujer), ruta("pelo", "peinado"));
-        } else {
-            for (String capa : capas) {
-                hoja.escribir(ultimo(capa), ruta("pelo", capa.split("/")[1]));
-            }
-        }
+        return EscritorDeApariencia.corto(parte, mujer, catalogo());
     }
 
     /** Otra persona cualquiera, del mismo género y con la misma ropa. */
     void otraPersona() {
-        Apariencia antes = actual();
+        Apariencia antes = sinSkin();
         String quien = "azar_" + RandomGenerator.getDefault().nextInt(1_000_000);
         var hojaFalsa = new Hoja("apariencia: {genero: " + Catalogo.genero(antes.mujer()) + "}");
-        Apariencia nueva = VistaPrevia.de("npcs/" + quien + ".yml", hojaFalsa);
-        cambiar(hoja -> {
-            hoja.escribir(Catalogo.genero(antes.mujer()), ruta("genero"));
-            hoja.escribir(Deslizador.escrito(nueva.estatura()), ruta("estatura"));
-            hoja.escribir(Deslizador.escrito(nueva.ancho()), ruta("ancho"));
-            double[] tono = CATALOGO.tonoDePiel(nueva.colorPiel());
-            hoja.poner("{dibujo: " + ultimo(nueva.piel()) + ", oscuro: " + Deslizador.escrito(tono[0]) + ", rojizo: "
-                    + Deslizador.escrito(tono[1]) + "}", ruta("piel"));
-            hoja.poner("{dibujo: " + ultimo(nueva.ojos()) + ", color: \"" + EscogerColor.escrito(nueva.colorOjoDerecho()) + "\"}",
-                    ruta("ojos"));
-            hoja.escribir(corto(antes.ropa(), antes.mujer()), ruta("ropa"));
-            ponerPelo(hoja, nueva.pelo(), antes.mujer());
-            hoja.escribir(EscogerColor.escrito(nueva.colorPelo()), ruta("pelo", "color"));
-        });
+        Apariencia nueva = VistaPrevia.de("npcs/" + quien + ".yml", hojaFalsa, catalogo()).conRopa(antes.ropa()).conAndar(antes.andar());
+        cambiar(hoja -> EscritorDeApariencia.escribir(hoja, nueva, catalogo()));
+    }
+
+    // ---- Lo que sube la gente ----
+
+    /** Lo que se ve si se quita la skin completa. */
+    Apariencia sinSkin() {
+        if (!Prenda.esPropia(actual().piel())) {
+            return actual();
+        }
+        var otra = new Hoja(hoja().texto());
+        otra.quitar(ruta("skin"));
+        return VistaPrevia.de(editor.documento().archivo(), otra, catalogo());
+    }
+
+    /** Si lleva una skin completa, avisa que esta pestaña no se nota y da un botón para quitarla. */
+    void avisarDeLaSkin(Panel panel) {
+        if (hoja().tiene(ruta("skin"))) {
+            panel.agregar(new Letrero("Lleva una skin completa, que tapa lo demás", 0, Estilo.DORADO),
+                    Boton.justo("Quitarla", () -> cambiar(hoja -> hoja.quitar(ruta("skin")))));
+        }
+    }
+
+    /** La misma persona con esa prenda, para verla en una galería. */
+    static Apariencia con(Apariencia quien, String parte, Prenda.Tipo tipo, boolean delgada) {
+        return switch (tipo) {
+            case ROPA -> quien.conRopa(parte);
+            case PELO -> quien.conPelo(List.of(parte));
+            case SKIN -> quien.conSkin(parte, delgada);
+        };
+    }
+
+    static void ponerse(Hoja hoja, String comoSeEscribe, Prenda.Tipo tipo, boolean mujer) {
+        if (tipo == Prenda.Tipo.SKIN) {
+            hoja.escribir(comoSeEscribe, ruta("skin"));
+            return;
+        }
+        hoja.quitar(ruta("skin"));
+        if (tipo == Prenda.Tipo.ROPA) {
+            hoja.escribir(comoSeEscribe, ruta("ropa"));
+        } else {
+            EscritorDeApariencia.pelo(hoja, List.of(comoSeEscribe), mujer, catalogo());
+        }
+    }
+
+    /** Alguien cualquiera con esa prenda. Con «parte» en null, sin ella. */
+    static Apariencia probando(String parte, Prenda.Tipo tipo, boolean delgada, boolean mujer) {
+        Apariencia alguien = VistaPrevia.de("npcs/maniqui.yml",
+                new Hoja("apariencia: {genero: " + Catalogo.genero(mujer) + ", ropa: civil}"), catalogo());
+        return parte == null ? alguien : con(alguien, parte, tipo, delgada);
     }
 }

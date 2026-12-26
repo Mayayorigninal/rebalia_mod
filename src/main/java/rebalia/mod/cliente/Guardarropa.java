@@ -1,9 +1,5 @@
 package rebalia.mod.cliente;
 
-import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.EnumSet;
@@ -12,13 +8,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
-import org.slf4j.Logger;
-import rebalia.mod.RebaliaMod;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Compositor;
 
@@ -27,7 +19,6 @@ import rebalia.mod.apariencia.Compositor;
  * no se traba al llegar a un pueblo: cada quien aparece en cuanto está listo, un par de cuadros después.
  */
 final class Guardarropa {
-    private static final Logger REGISTRO = LogUtils.getLogger();
     private static final int SUBIDAS_POR_CUADRO = 8;
 
     /** Un NPC vestido: en qué parte del atlas está y qué capas de afuera tiene. */
@@ -56,7 +47,6 @@ final class Guardarropa {
     }
 
     private final Map<Clave, Vestido> vestidos = new LinkedHashMap<>(256, 0.75f, true);
-    private final Map<String, int[]> dibujos = new ConcurrentHashMap<>();
     private final Deque<Integer> libres = new ArrayDeque<>();
     private Atlas atlas;
     private long cuadro;
@@ -71,7 +61,7 @@ final class Guardarropa {
     /** Olvida todo. Se usa al cambiar de paquete de recursos. */
     void vaciar() {
         vestidos.clear();
-        dibujos.clear();
+        Partes.olvidarLasDelMod();
         libres.clear();
         atlas = null;
     }
@@ -88,13 +78,16 @@ final class Guardarropa {
         Clave clave = new Clave(apariencia, ojosCerrados);
         Vestido vestido = vestidos.get(clave);
         if (vestido == null) {
+            if (!Partes.estan(apariencia)) {
+                return null;
+            }
             Integer celda = celdaLibre();
             if (celda == null) {
                 return null;
             }
             vestido = new Vestido(celda);
             vestido.pintando = CompletableFuture.supplyAsync(
-                    () -> Compositor.componer(apariencia, ojosCerrados, this::dibujo), Util.backgroundExecutor());
+                    () -> Compositor.componer(apariencia, ojosCerrados, Partes::dibujo), Util.backgroundExecutor());
             vestidos.put(clave, vestido);
         }
         vestido.ultimoCuadro = cuadro;
@@ -133,25 +126,5 @@ final class Guardarropa {
         }
         masViejos.remove();
         return viejo.celda;
-    }
-
-    /** Los píxeles de una parte, leídos del mod o de un paquete de recursos que la cambie. */
-    private int[] dibujo(String parte) {
-        return dibujos.computeIfAbsent(parte, Guardarropa::leer);
-    }
-
-    private static int[] leer(String parte) {
-        int[] pixeles = new int[Compositor.LADO * Compositor.LADO];
-        ResourceLocation lugar = ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "textures/apariencia/" + parte + ".png");
-        try (InputStream archivo = Minecraft.getInstance().getResourceManager().open(lugar);
-                NativeImage imagen = NativeImage.read(archivo)) {
-            for (int i = 0; i < pixeles.length; i++) {
-                int color = imagen.getPixelRGBA(i % Compositor.LADO, i / Compositor.LADO);
-                pixeles[i] = color & 0xFF00FF00 | (color & 0xFF) << 16 | color >> 16 & 0xFF;
-            }
-        } catch (IOException | IllegalArgumentException error) {
-            REGISTRO.warn("No se pudo leer la textura {}: {}", lugar, error.getMessage());
-        }
-        return pixeles;
     }
 }

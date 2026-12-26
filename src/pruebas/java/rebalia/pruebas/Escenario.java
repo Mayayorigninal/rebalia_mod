@@ -93,7 +93,7 @@ final class Escenario {
 
     private static void vaciar(Path carpeta) {
         try (Stream<Path> todo = Files.exists(carpeta) ? Files.walk(carpeta) : Stream.empty()) {
-            for (Path ruta : todo.filter(r -> r.toString().endsWith(".yml")).sorted(Comparator.reverseOrder()).toList()) {
+            for (Path ruta : todo.filter(r -> r.toString().matches(".*\\.(yml|png)")).sorted(Comparator.reverseOrder()).toList()) {
                 Files.delete(ruta);
             }
         } catch (IOException error) {

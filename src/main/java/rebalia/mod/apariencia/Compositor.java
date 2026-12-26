@@ -55,7 +55,7 @@ public final class Compositor {
     }
 
     /**
-     * @param dibujos da los píxeles de una parte, como «ropa/mujer/panadero/2», o null si no existe
+     * @param dibujos da los píxeles de una parte, como «ropa/mujer/panadero/2», o null si no existe o no lleva
      */
     public static int[] componer(Apariencia apariencia, boolean ojosCerrados, Function<String, int[]> dibujos) {
         return new Compositor(dibujos).componer(apariencia, ojosCerrados);
@@ -66,7 +66,9 @@ public final class Compositor {
         ojos(dibujos.apply(ojosCerrados ? "ojos/cerrados" : apariencia.ojos()), apariencia);
         encimar(dibujos.apply(apariencia.ropa()), BLANCO);
         for (String capa : apariencia.pelo()) {
-            encimar(dibujos.apply(capa), apariencia.colorPelo());
+            int[] dibujo = dibujos.apply(capa);
+            boolean conSuColor = Prenda.esPropia(capa) && dibujo != null && !Dibujo.esGris(dibujo);
+            encimar(dibujo, conSuColor ? BLANCO : apariencia.colorPelo());
         }
         if (apariencia.brazosDelgados()) {
             adelgazar(40, 20);

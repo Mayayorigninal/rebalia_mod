@@ -7,6 +7,8 @@ import java.util.Set;
 import java.util.random.RandomGenerator;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.LectorDeApariencia;
+import rebalia.mod.apariencia.Prenda;
+import rebalia.mod.datos.EscritorDeApariencia;
 
 /** Peinados completos, o armados por partes, y su color. */
 final class Pelo extends Vestidor {
@@ -30,7 +32,8 @@ final class Pelo extends Vestidor {
 
     @Override
     void llenar(Panel panel) {
-        Apariencia actual = actual();
+        Apariencia actual = sinSkin();
+        avisarDeLaSkin(panel);
         color(panel, "Color", actual.colorPelo(), List.copyOf(LectorDeApariencia.PELO_NATURAL.values()), "pelo", "color");
         List<List<String>> peinados = peinados(actual.mujer());
         panel.agregar(pasar("Peinados", ""), pasar("Atrás", "atras"), pasar("Base", "base"),
@@ -44,6 +47,10 @@ final class Pelo extends Vestidor {
             editor.rearmar();
         }).encendido(delOtroGenero).ayuda("También los peinados del otro género"),
                 new Boton("Al azar", () -> poner(peinados.get(RandomGenerator.getDefault().nextInt(peinados.size())))));
+        Prendas.llenar(panel, Galeria.Encuadre.CABEZA, Prendas.hay(List.of(Prenda.Tipo.PELO), actual.mujer(), delOtroGenero, ""),
+                actual.pelo().isEmpty() ? "" : actual.pelo().getFirst(), una -> sinSombrero().conPelo(List.of(una.parte())),
+                una -> cambiar(hoja -> ponerse(hoja, una.comoSeEscribe(), una.tipo(), actual.mujer())));
+        panel.titulo("Del mod");
         panel.agregar(new Galeria<>(panel, Galeria.Encuadre.CABEZA, peinados, actual.pelo(), sinSombrero()::conPelo,
                 capas -> capas.isEmpty() ? "Sin pelo" : capas.size() == 1 ? corto(capas.getFirst(), actual.mujer())
                         : capas.size() + " partes", this::poner));
@@ -58,15 +65,18 @@ final class Pelo extends Vestidor {
 
     private void poner(List<String> capas) {
         boolean mujer = actual().mujer();
-        cambiar(hoja -> ponerPelo(hoja, capas, mujer));
+        cambiar(hoja -> {
+            hoja.quitar(ruta("skin"));
+            EscritorDeApariencia.pelo(hoja, capas, mujer, catalogo());
+        });
     }
 
     private List<List<String>> peinados(boolean mujer) {
         Set<List<String>> todos = new LinkedHashSet<>();
         todos.add(List.of());
-        CATALOGO.peinados(mujer).forEach(uno -> todos.add(uno.capas()));
+        catalogo().peinados(mujer).forEach(uno -> todos.add(uno.capas()));
         if (delOtroGenero) {
-            CATALOGO.peinados(!mujer).forEach(uno -> todos.add(uno.capas()));
+            catalogo().peinados(!mujer).forEach(uno -> todos.add(uno.capas()));
         }
         return List.copyOf(todos);
     }
@@ -74,9 +84,9 @@ final class Pelo extends Vestidor {
     /** Deja las otras capas como están y prueba cada opción de esta. */
     private void porPartes(Panel panel, Apariencia actual) {
         List<String> opciones = new ArrayList<>(List.of(""));
-        opciones.addAll(CATALOGO.en("pelo/" + capa));
+        opciones.addAll(catalogo().en("pelo/" + capa));
         String suya = actual.pelo().stream().filter(una -> una.startsWith("pelo/" + capa + "/")).findFirst().orElse("");
-        if (actual.pelo().stream().anyMatch(una -> una.startsWith("peinado/"))) {
+        if (actual.pelo().stream().anyMatch(una -> !una.startsWith("pelo/"))) {
             panel.nota("Ahora lleva un peinado completo. Al escoger una parte, se empieza uno nuevo.");
         }
         panel.agregar(new Galeria<>(panel, Galeria.Encuadre.CABEZA, opciones, suya, parte -> sinSombrero().conPelo(con(actual, parte)),

@@ -6,6 +6,7 @@ import java.util.List;
  * Cómo se ve un NPC, ya resuelto: aquí no queda nada al azar. Viaja del servidor a los jugadores.
  * Las texturas se nombran por su ruta dentro de textures/apariencia, sin «.png».
  *
+ * @param piel          el dibujo de la piel, o una skin completa: entonces «ojos» y «ropa» están vacíos
  * @param pelo          capas de pelo, de la que se dibuja primero a la última
  * @param colorPiel     color 0xRRGGBB, igual que los demás colores
  * @param alturaOjos    píxeles que bajan los ojos; negativo los sube
@@ -33,6 +34,16 @@ public record Apariencia(boolean mujer, float estatura, float ancho, boolean bra
     public Apariencia conOjos(String otros) {
         return new Apariencia(mujer, estatura, ancho, brazosDelgados, piel, colorPiel, otros, colorOjoDerecho, colorOjoIzquierdo,
                 alturaOjos, ropa, pelo, colorPelo, andar);
+    }
+
+    public Apariencia conAndar(Andar otro) {
+        return new Apariencia(mujer, estatura, ancho, brazosDelgados, piel, colorPiel, ojos, colorOjoDerecho, colorOjoIzquierdo,
+                alturaOjos, ropa, pelo, colorPelo, otro);
+    }
+
+    /** Con una skin completa en vez de armada por partes. De lo demás solo quedan sus medidas y cómo camina. */
+    public Apariencia conSkin(String skin, boolean delgada) {
+        return new Apariencia(mujer, estatura, ancho, delgada, skin, 0xffffff, "", 0, 0, 0, "", List.of(), 0, andar);
     }
 
     public Apariencia conPiel(String otra) {

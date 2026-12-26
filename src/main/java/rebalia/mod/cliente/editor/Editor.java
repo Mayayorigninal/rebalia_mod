@@ -1,5 +1,6 @@
 package rebalia.mod.cliente.editor;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -7,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import org.lwjgl.glfw.GLFW;
 import rebalia.mod.apariencia.Apariencia;
+import rebalia.mod.apariencia.Prenda;
 import rebalia.mod.datos.Guardador;
 import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.Problema;
@@ -48,6 +50,8 @@ final class Editor extends PantallaDelEditor {
             case "dias" -> pestanas.add(new Cuando(this));
             case "dialogos" -> pestanas.add(new Dialogos(this));
             case "repertorios" -> pestanas.add(new Frases(this));
+            case "prendas" -> pestanas.add(new DatosDePrenda(this));
+            case "apariencias" -> pestanas.addAll(List.of(new Cuerpo(this), new Ropa(this), new Pelo(this)));
             default -> { }
         }
         pestanas.add(new TextoDelArchivo(this));
@@ -63,13 +67,44 @@ final class Editor extends PantallaDelEditor {
         return documento.carpeta().equals("npcs");
     }
 
+    /** Si lo que se edita es cómo se ve alguien: un NPC o una apariencia guardada. */
+    boolean tieneCuerpo() {
+        return esNpc() || documento.carpeta().equals("apariencias");
+    }
+
+    /** La prenda que se edita, como está en el servidor, o null. */
+    Prenda prenda() {
+        return documento.carpeta().equals("prendas") ? Mostrador.catalogo().propia(documento.id()) : null;
+    }
+
     /** Cómo se ve con los cambios que aún no se guardan. Null si está mal escrito. */
     Apariencia apariencia() {
-        if (versionDeLaApariencia != documento.version()) {
+        if (versionDeLaApariencia != documento.version() && documento.hoja() != null) {
             versionDeLaApariencia = documento.version();
-            apariencia = documento.hoja() == null ? apariencia : VistaPrevia.de(documento.archivo(), documento.hoja());
+            Prenda suya = prenda();
+            Prenda.Tipo tipo = Prenda.Tipo.conNombre(documento.hoja().texto("tipo"));
+            apariencia = suya == null ? VistaPrevia.de(documento.archivo(), documento.hoja(), Mostrador.catalogo())
+                    : Vestidor.probando(suya.parte(), tipo == null ? Prenda.Tipo.ROPA : tipo, suya.delgada(),
+                    !documento.hoja().texto("genero").equals("hombre"));
         }
         return apariencia;
+    }
+
+    /** Se pone lo que se acaba de subir. */
+    void ponerse(String prenda, Prenda.Tipo tipo) {
+        if (documento.hoja() != null) {
+            boolean mujer = apariencia().mujer();
+            cambiar("", hoja -> Vestidor.ponerse(hoja, prenda, tipo, mujer));
+            avisar("Subida y puesta. Falta guardar", false);
+            rearmar();
+        }
+    }
+
+    @Override
+    public void onFilesDrop(List<Path> rutas) {
+        if (tieneCuerpo()) {
+            new SubirPrenda().con(rutas.getFirst()).abrir();
+        }
     }
 
     // ---- Cambiar ----
@@ -201,6 +236,7 @@ final class Editor extends PantallaDelEditor {
 
     @Override
     void alCambiarElIndice() {
+        versionDeLaApariencia = -1;
         rearmar();
     }
 
@@ -226,7 +262,7 @@ final class Editor extends PantallaDelEditor {
         ponerPestanas();
         int alto = height - ARRIBA - PIE;
         int lado = Math.clamp(width * 27L / 100, 92, 190);
-        boolean conLado = actual.conColumna() || esNpc() && !actual.sirveMalEscrito();
+        boolean conLado = actual.conColumna() || (tieneCuerpo() || prenda() != null) && !actual.sirveMalEscrito();
         columna = actual.conColumna() ? addRenderableWidget(new Panel(4, ARRIBA, lado, alto)) : null;
         if (conLado && !actual.conColumna()) {
             if (maniqui == null || maniqui.getWidth() != lado || maniqui.getHeight() != alto) {
@@ -314,7 +350,7 @@ final class Editor extends PantallaDelEditor {
         problemas.visible = !documento.problemas().isEmpty();
         problemas.color(documento.tieneErrores() ? Estilo.ERROR : Estilo.DORADO);
         super.render(dibujo, ratonX, ratonY, parcial);
-        String nombre = esNpc() && documento.hoja() != null ? documento.hoja().texto("nombre") : documento.id();
+        String nombre = (tieneCuerpo() || prenda() != null) && documento.hoja() != null ? documento.hoja().texto("nombre") : documento.id();
         dibujo.drawString(font, nombre, 5, 4, Estilo.DORADO, false);
         dibujo.drawString(font, documento.archivo(), 11 + font.width(nombre), 4, Estilo.APAGADO, false);
         int x = rehacer.getX() + rehacer.getWidth() + 5;

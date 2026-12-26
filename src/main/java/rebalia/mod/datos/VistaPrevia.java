@@ -11,11 +11,11 @@ public final class VistaPrevia {
     }
 
     /** Lo que esté mal escrito se ignora: aquí solo importa que se vea algo. */
-    public static Apariencia de(String archivo, Hoja hoja) {
+    public static Apariencia de(String archivo, Hoja hoja, Catalogo catalogo) {
         Nodo suya = hoja.nodo("apariencia");
         String id = hoja.texto("id");
         var campos = new Campos(archivo, suya == null || !suya.esMapa() ? new Nodo(Map.of(), 0) : suya, problema -> { });
-        return LectorDeApariencia.leer(Catalogo.incluido(), campos, id.isEmpty() ? Carpeta.nombreCorto(archivo) : id,
+        return LectorDeApariencia.leer(catalogo, campos, id.isEmpty() ? Carpeta.nombreCorto(archivo) : id,
                 hoja.texto("agenda"));
     }
 }

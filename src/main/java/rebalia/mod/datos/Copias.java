@@ -3,6 +3,7 @@ package rebalia.mod.datos;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -52,6 +53,13 @@ public final class Copias {
         for (Copia vieja : todas.subList(Math.min(maximo, todas.size()), todas.size())) {
             Files.deleteIfExists(carpeta.resolve(vieja.nombre()));
         }
+    }
+
+    /** Guarda aparte el dibujo de una prenda que se borró, por si hace falta. */
+    void apartar(Path dibujo, String archivo) throws IOException {
+        Path carpeta = carpeta(archivo);
+        Files.createDirectories(carpeta);
+        Files.move(dibujo, carpeta.resolve(LocalDateTime.now().format(FECHA) + ".png"), StandardCopyOption.REPLACE_EXISTING);
     }
 
     /** Las de ese archivo, primero la más nueva. */

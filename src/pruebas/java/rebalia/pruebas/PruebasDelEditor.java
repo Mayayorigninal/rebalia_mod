@@ -16,6 +16,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import rebalia.mod.Ajustes;
 import rebalia.mod.RebaliaMod;
+import rebalia.mod.apariencia.Prenda;
 import rebalia.mod.datos.Copias;
 import rebalia.mod.datos.Guardador;
 import rebalia.mod.datos.Guardador.Fin;
@@ -187,13 +188,18 @@ public final class PruebasDelEditor {
                 new Indice.Persona("roto", "npcs/roto.yml", "roto", "", null)),
                 List.of(new Indice.Suelto("oficio", "agendas/oficio.yml", 2, List.of("mesa", "cama"))),
                 List.of(new Indice.Suelto("mercado", "dias/mercado.yml", 0, List.of())), List.of(), List.of(),
-                List.of(new Punto("plaza", "minecraft:overworld", 0.5, 64, -3.5, Float.NaN, 0, false)));
+                List.of(new Punto("plaza", "minecraft:overworld", 0.5, 64, -3.5, Float.NaN, 0, false)),
+                List.of(new Prenda("capa", "prendas/capa.yml", "Capa", Prenda.Tipo.SKIN, "todos", List.of("gala"), "Ana", "12345678", true)),
+                List.of(new Indice.Persona("vigia", "apariencias/vigia.yml", "Vigía", "", nora.apariencia())));
         ida(prueba, RedDelEditor.Catalogo.CODEC, new RedDelEditor.Catalogo(indice, true));
         ida(prueba, RedDelEditor.Archivo.CODEC, new RedDelEditor.Archivo("npcs/nora.yml", "h", "ñ".repeat(Guardador.LARGO_MAXIMO), true,
                 List.of(new Copias.Copia("a.yml", "2026-01-01 10:00", "Ana"))));
         ida(prueba, RedDelEditor.Respuesta.CODEC, new RedDelEditor.Respuesta("npcs/nora.yml", 1, "h",
                 List.of(new Problema("npcs/nora.yml", 3, "falta algo", true))));
         ida(prueba, RedDelEditor.Noticia.CODEC, new RedDelEditor.Noticia("Listo", false));
+        ida(prueba, RedDelEditor.Subida.CODEC, new RedDelEditor.Subida("propia/capa", 2));
+        ida(prueba, RedDelEditor.Sacados.CODEC, new RedDelEditor.Sacados(List.of("Ana Olmo", "Gil Arroyo"), 1));
+        ida(prueba, RedDelEditor.SacarVarios.CODEC, new RedDelEditor.SacarVarios("npcs/nora.yml", 20, 1, true));
         ida(prueba, RedDelEditor.Pedir.CODEC, new RedDelEditor.Pedir("npcs/nora.yml", "a.yml"));
         ida(prueba, RedDelEditor.Guardar.CODEC, new RedDelEditor.Guardar("npcs/nora.yml", "h", Optional.of("ñ".repeat(Guardador.LARGO_MAXIMO))));
         ida(prueba, RedDelEditor.Guardar.CODEC, new RedDelEditor.Guardar("npcs/nora.yml", "h", Optional.empty()));

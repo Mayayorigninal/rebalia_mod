@@ -11,6 +11,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
@@ -24,6 +25,7 @@ import rebalia.mod.charla.Red;
 import rebalia.mod.cliente.editor.Mostrador;
 import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.NpcEntity;
+import rebalia.mod.entidad.RedDePrendas;
 
 /** La parte del mod que solo existe en la computadora de cada jugador. */
 @Mod(value = RebaliaMod.ID, dist = Dist.CLIENT)
@@ -54,11 +56,13 @@ public final class ClienteRebalia {
         Red.alTerminar = VentanaDeDialogo::terminar;
         Red.alDecir = Globos::decir;
         RedDelEditor.alLlegar = Mostrador::recibir;
+        RedDePrendas.alLlegar = Partes::recibir;
 
         IEventBus juego = NeoForge.EVENT_BUS;
         juego.addListener((RenderFrameEvent.Pre evento) -> guardarropa.nuevoCuadro());
         juego.addListener(ClienteRebalia::dibujarJuntos);
         juego.addListener((ClientTickEvent.Post evento) -> elegirQuienSeDibuja());
+        juego.addListener((ClientPlayerNetworkEvent.LoggingOut evento) -> Partes.olvidarLasDelServidor());
     }
 
     /** Los cuerpos se juntan mientras se recorren las criaturas y aquí se dibujan todos, antes que el agua. */

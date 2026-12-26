@@ -56,6 +56,11 @@ public final class Ajustes {
     public static final IntValue COPIAS_POR_ARCHIVO = entero("editor.copias", 30, 1, 1000,
             "Cuántas versiones anteriores de cada archivo se guardan en copias/, para poder deshacer un cambio.");
 
+    public static final IntValue MAXIMO_DE_PRENDAS = entero("editor.prendas", 1000, 0, 20_000,
+            "Cuántas prendas puede haber en prendas/ para que se siga pudiendo subir otra desde el editor.");
+    public static final IntValue MAXIMO_DE_COPIAS_DE_UN_NPC = entero("editor.sacar_varios", 50, 1, 500,
+            "Cuántos NPCs se pueden sacar de una vez de uno solo, con «Sacar varios».");
+
     static final ModConfigSpec ESPECIFICACION = HOJA.build();
 
     private Ajustes() {

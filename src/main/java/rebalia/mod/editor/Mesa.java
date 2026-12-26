@@ -42,14 +42,14 @@ public final class Mesa {
     });
 
     /** Algo que hacer con los archivos, fuera del hilo del servidor. */
-    private interface Tarea {
+    interface Tarea {
         void hacer(Guardador guardador, Datos datos) throws IOException;
     }
 
     private Mesa() {
     }
 
-    private static void hacer(ServerPlayer jugador, Tarea tarea) {
+    static void hacer(ServerPlayer jugador, Tarea tarea) {
         Poblacion poblacion = RebaliaMod.poblacion();
         if (poblacion == null) {
             return;
@@ -77,7 +77,7 @@ public final class Mesa {
     }
 
     /** Desde el hilo del servidor, para que todo le llegue en orden. */
-    private static void mandar(ServerPlayer jugador, CustomPacketPayload mensaje) {
+    static void mandar(ServerPlayer jugador, CustomPacketPayload mensaje) {
         jugador.server.execute(() -> PacketDistributor.sendToPlayer(jugador, mensaje));
     }
 
@@ -88,7 +88,7 @@ public final class Mesa {
         hacer(jugador, (guardador, datos) -> {
             mandarIndice(jugador, datos, archivo.isEmpty());
             if (!archivo.isEmpty()) {
-                mandarArchivo(jugador, guardador, archivo, "");
+                mandarArchivo(jugador, guardador, datos, archivo, "");
             }
         });
     }
@@ -97,7 +97,7 @@ public final class Mesa {
         if (pedido.copia().isEmpty()) {
             abrir(jugador, pedido.archivo());
         } else {
-            hacer(jugador, (guardador, datos) -> mandarArchivo(jugador, guardador, pedido.archivo(), pedido.copia()));
+            hacer(jugador, (guardador, datos) -> mandarArchivo(jugador, guardador, datos, pedido.archivo(), pedido.copia()));
         }
     }
 
@@ -105,9 +105,15 @@ public final class Mesa {
         mandar(jugador, new RedDelEditor.Catalogo(Indice.de(datos, Archivador.carpeta()), abrir));
     }
 
-    private static void mandarArchivo(ServerPlayer jugador, Guardador guardador, String archivo, String copia) throws IOException {
+    private static void mandarArchivo(ServerPlayer jugador, Guardador guardador, Datos datos, String archivo, String copia)
+            throws IOException {
         String actual = guardador.leer(archivo);
         String texto = copia.isEmpty() ? actual : guardador.copias().leer(archivo, copia);
+        if (texto == null && copia.isEmpty() && datos.archivos().containsKey(archivo)) {
+            // Un dibujo que alguien dejó en prendas/ y aún nadie describe.
+            mandar(jugador, new RedDelEditor.Archivo(archivo, "", "tipo: ropa\n", false, List.of()));
+            return;
+        }
         if (texto == null) {
             decir(jugador, "«" + (copia.isEmpty() ? archivo : copia) + "» ya no existe", true);
             return;
@@ -150,12 +156,28 @@ public final class Mesa {
         });
     }
 
+    /** Pone en uso lo que se guardó sin pasar por la ventana de un archivo, y después hace eso. */
+    static void usar(ServerPlayer jugador, Datos antes, Datos.Lectura lectura, Runnable despues) {
+        enElServidor(jugador, poblacion -> {
+            if (poblacion.datos() == antes) {
+                Archivador.usar(poblacion, lectura);
+            } else {
+                Archivador.cargar(poblacion);
+            }
+            Datos nuevos = poblacion.datos();
+            hacer(jugador, (otro, nada) -> {
+                mandarIndice(jugador, nuevos, false);
+                despues.run();
+            });
+        });
+    }
+
     private static void responder(ServerPlayer jugador, String archivo, Guardador.Fin fin, String huella, List<Problema> problemas) {
         mandar(jugador, new RedDelEditor.Respuesta(archivo, fin.ordinal(), huella,
                 problemas.subList(0, Math.min(problemas.size(), 50))));
     }
 
-    private static void enElServidor(ServerPlayer jugador, Consumer<Poblacion> tarea) {
+    static void enElServidor(ServerPlayer jugador, Consumer<Poblacion> tarea) {
         MinecraftServer servidor = jugador.server;
         servidor.execute(() -> {
             if (RebaliaMod.poblacion() != null) {
@@ -245,11 +267,7 @@ public final class Mesa {
                     : resultado.problemas().getFirst().toString(), true);
             return false;
         }
-        enElServidor(jugador, poblacion -> {
-            Archivador.cargar(poblacion);
-            Datos nuevos = poblacion.datos();
-            hacer(jugador, (otro, nada) -> mandarIndice(jugador, nuevos, false));
-        });
+        usar(jugador, datos, resultado.lectura(), () -> { });
         return true;
     }
 }

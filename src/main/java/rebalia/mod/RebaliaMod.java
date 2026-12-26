@@ -20,6 +20,7 @@ import rebalia.mod.comandos.Comandos;
 import rebalia.mod.editor.Editores;
 import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.Acomodo;
+import rebalia.mod.entidad.RedDePrendas;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
 
@@ -35,6 +36,7 @@ public final class RebaliaMod {
         Registros.registrar(busDelMod);
         busDelMod.addListener(Red::registrar);
         busDelMod.addListener(RedDelEditor::registrar);
+        busDelMod.addListener(RedDePrendas::registrar);
         contenedor.registerConfig(ModConfig.Type.SERVER, Ajustes.ESPECIFICACION, ID + "/ajustes.toml");
 
         String version = contenedor.getModInfo().getVersion().toString();

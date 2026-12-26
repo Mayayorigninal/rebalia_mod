@@ -62,7 +62,11 @@ public enum Faena {
 
     /** La que corresponde a su ropa, como «ropa/unisex/herrero/2». */
     public static Faena conRopa(String prenda) {
-        List<String> partes = List.of(prenda.split("/"));
+        return conAlguna(List.of(prenda.split("/")));
+    }
+
+    /** La del primer oficio que esté en esa lista, como las etiquetas de una prenda. */
+    static Faena conAlguna(List<String> partes) {
         return Arrays.stream(TODAS).filter(una -> una.ropa.stream().anyMatch(partes::contains)).findFirst().orElse(MANOS);
     }
 
