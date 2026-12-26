@@ -13,12 +13,15 @@ final class Huida extends Suelto {
     private static final int DURA = 120;
     /** Ticks que se queda agachado antes de volver a intentar correr. */
     private static final int ESPERA = 30;
+    private static final double SE_MUEVE = 0.001;
 
     /** De quién huye, o null si es de un ruido. */
     private Entity quien;
     private Vec3 de;
     private int falta = DURA;
     private int agachado;
+    /** Sigue agachada aunque busque por dónde salir: solo se levanta cuando de verdad se mueve. */
+    private boolean escondida;
     private boolean corria;
 
     Huida(NpcEntity npc, Entity quien, Vec3 de) {
@@ -35,7 +38,7 @@ final class Huida extends Suelto {
 
     @Override
     public Animo animo() {
-        return agachado > 0 ? Animo.SE_ESCONDE : Animo.HUYE;
+        return escondida ? Animo.SE_ESCONDE : Animo.HUYE;
     }
 
     @Override
@@ -53,6 +56,9 @@ final class Huida extends Suelto {
             return true;
         }
         if (vaEnCamino()) {
+            if (npc.getDeltaMovement().horizontalDistanceSqr() > SE_MUEVE) {
+                escondida = false;
+            }
             return true;
         }
         boolean topo = corria && !llega();
@@ -61,6 +67,7 @@ final class Huida extends Suelto {
         if (lugar == null) {
             parar();
             agachado = ESPERA;
+            escondida = true;
         } else {
             irA(lugar, PASO);
         }

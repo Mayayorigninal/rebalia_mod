@@ -1,5 +1,6 @@
 package rebalia.pruebas;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
@@ -9,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -125,6 +127,31 @@ public final class PruebasDeCombate {
                         "No gritó: " + ana.oidos);
                 zombi.discard();
                 prueba.succeedWhen(() -> prueba.assertTrue(enSuPuesto(escenario, "marta", 8.5, 6.5), "No regresó"));
+            });
+        });
+    }
+
+    @GameTest(template = PATIO, batch = "acorralada", timeoutTicks = 900)
+    public static void quienNoTieneSalidaSeAgacha(GameTestHelper prueba) {
+        var escenario = deNoche(prueba);
+        vecino(escenario, "marta", "Marta", "uno", "");
+        escenario.cargar();
+        escenario.jugador(6.5, 4.5);
+        prueba.runAfterDelay(40, () -> {
+            NpcEntity marta = escenario.cuerpo("marta");
+            BlockPos aqui = marta.blockPosition();
+            for (BlockPos lugar : BlockPos.betweenClosed(aqui.offset(-1, 0, -1), aqui.offset(1, 0, 1))) {
+                if (!lugar.equals(aqui)) {
+                    escenario.nivel.setBlockAndUpdate(lugar, Blocks.OAK_FENCE.defaultBlockState());
+                }
+            }
+            Mob zombi = soltar(escenario, EntityType.ZOMBIE, 8.5, 2.5);
+            zombi.setNoAi(true);
+            prueba.runAfterDelay(100, () -> {
+                prueba.assertTrue(marta.blockPosition().equals(aqui), "Se salió de la cerca");
+                prueba.assertValueEqual(marta.animo(), Animo.SE_ESCONDE, "Marta");
+                zombi.discard();
+                prueba.succeedWhen(() -> prueba.assertValueEqual(marta.animo(), Animo.TRANQUILO, "Marta"));
             });
         });
     }

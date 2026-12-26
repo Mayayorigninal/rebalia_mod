@@ -1,0 +1,54 @@
+# Guardias con espada y con arco contra unos zombis, vecinas que huyen y alguien que muere y es reemplazado.
+opcion distancia 5
+opcion fov 60
+opcion interfaz 0
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doDaylightCycle false
+comando difficulty normal
+comando time set 13000
+comando gamemode creative
+comando effect give @s night_vision infinite 0 true
+comando tp @s 0 -59 9.5 180 12
+combate
+comando rebalia recargar
+esperar 60
+foto 01_en_su_puesto
+comando summon zombie -3 -60 14 {PersistenceRequired:1b}
+comando summon zombie 3 -60 14 {PersistenceRequired:1b}
+comando summon skeleton 0 -60 16 {PersistenceRequired:1b,HandItems:[{id:"minecraft:bow",count:1},{}]}
+comando tp @s 8 -59 9 97 14
+esperar 22
+foto 02_los_ven
+esperar 12
+foto 03_corren
+esperar 14
+foto 04_pelean
+esperar 7
+foto 05_pelean
+esperar 7
+foto 06_pelean
+esperar 20
+foto 07_pelean
+esperar 200
+comando kill @e[type=zombie]
+comando kill @e[type=skeleton]
+esperar 260
+comando tp @s 0 -59 9.5 180 12
+esperar 20
+foto 08_de_vuelta
+opcion interfaz 1
+# Encerrada tras una cerca no tiene a dónde correr.
+comando fill -6 -60 2 -4 -60 4 oak_fence
+comando setblock -5 -60 3 air
+comando summon zombie -5 -60 7 {NoAI:1b}
+comando tp @s -7 -59 1.2 -58 22
+esperar 50
+foto 09_esconderse
+comando kill @e[type=zombie]
+comando rebalia editar bruno
+esperar 25
+clic Combate
+esperar 10
+foto 10_editor
+fin

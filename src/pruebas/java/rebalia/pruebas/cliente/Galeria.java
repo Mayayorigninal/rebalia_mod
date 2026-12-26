@@ -95,6 +95,37 @@ final class Galeria {
         }
     }
 
+    /** Dos guardias, una arquera y dos vecinas que no saben pelear. */
+    static void combate() throws IOException {
+        Path carpeta = Archivador.carpeta();
+        Files.createDirectories(carpeta.resolve("caminos"));
+        Files.createDirectories(carpeta.resolve("npcs/galeria"));
+        Files.writeString(carpeta.resolve("caminos/galeria.yml"), """
+                puntos:
+                  a: {en: [-2, -60, 0.5], mira: 0}
+                  b: {en: [2, -60, 0.5], mira: 0}
+                  c: {en: [0, -60, -2.5], mira: 0}
+                  d: {en: [-4.5, -60, 3.5], mira: 0}
+                  e: {en: [5, -60, 3.5], mira: 0}
+                """);
+        String guardia = "titulo: Guardia\nmortal: sí\nmano: %s\ncombate: {arma: %s, %s, ataca: [monstruos], cuida: 20}\n"
+                + "sustos: [{por: monstruo, texto: ¡De aquí no pasas!}]\n";
+        String[][] gente = {
+            {"bruno", "Bruno Valle", "a", "genero: hombre, ropa: guardia", guardia.formatted("minecraft:iron_sword", "minecraft:iron_sword", "escudo: sí, armadura: hierro")},
+            {"lino", "Lino Duna", "b", "genero: hombre, ropa: guardia", guardia.formatted("minecraft:iron_sword", "minecraft:iron_sword", "escudo: sí")},
+            {"nora", "Nora Peña", "c", "genero: mujer, ropa: guardia", guardia.formatted("minecraft:bow", "minecraft:bow", "armadura: [minecraft:leather_helmet]")},
+            {"marta", "Marta Olmo", "d", "genero: mujer, ropa: panadero", "mortal: sí\nsustos: [¡Un monstruo!]\n"},
+            {"ines", "Inés Roble", "e", "genero: mujer, ropa: granjero", "mortal: sí\nsustos: [¡Guardias!]\n"},
+        };
+        for (String[] uno : gente) {
+            Files.writeString(carpeta.resolve("npcs/galeria/" + uno[0] + ".yml"), """
+                    nombre: %s
+                    agenda: [{hora: 0:00, hacer: esperar, en: %s}]
+                    apariencia: {%s}
+                    """.formatted(uno[1], uno[2], uno[3]) + uno[4]);
+        }
+    }
+
     /** Después de cada tick, antes de dibujar. */
     static void posar() {
         if (!abierta) {

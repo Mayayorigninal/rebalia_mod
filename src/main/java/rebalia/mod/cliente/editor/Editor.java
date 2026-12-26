@@ -264,38 +264,40 @@ final class Editor extends PantallaDelEditor {
     @Override
     protected void init() {
         double desplazo = panel == null ? 0 : panel.desplazo();
-        ponerPestanas();
-        int alto = height - ARRIBA - PIE;
+        int arriba = ponerPestanas();
+        int alto = height - arriba - PIE;
         int lado = Math.clamp(width * 27L / 100, 92, 190);
         boolean conLado = actual.conColumna() || (tieneCuerpo() || prenda() != null) && !actual.sirveMalEscrito();
-        columna = actual.conColumna() ? addRenderableWidget(new Panel(4, ARRIBA, lado, alto)) : null;
+        columna = actual.conColumna() ? addRenderableWidget(new Panel(4, arriba, lado, alto)) : null;
         if (conLado && !actual.conColumna()) {
             if (maniqui == null || maniqui.getWidth() != lado || maniqui.getHeight() != alto) {
-                maniqui = new Maniqui(4, ARRIBA, lado, alto, this::apariencia);
+                maniqui = new Maniqui(4, arriba, lado, alto, this::apariencia);
             }
             maniqui.mirarLaCara(actual.miraLaCara());
             addRenderableWidget(maniqui);
         }
         int x = conLado ? lado + 8 : 4;
-        panel = addRenderableWidget(new Panel(x, ARRIBA, width - x - 4, alto));
+        panel = addRenderableWidget(new Panel(x, arriba, width - x - 4, alto));
         ponerPie();
         llenar();
         panel.desplazar(desplazo);
     }
 
-    private void ponerPestanas() {
-        List<Boton> botones = pestanas.stream().map(una -> Boton.justo(una.nombre(), () -> ver(una)).encendido(una == actual)).toList();
-        int todos = botones.stream().mapToInt(Boton::getWidth).sum() + (botones.size() - 1) * 2;
-        // En una pantalla chica se aprietan un poco para que quepan todas.
-        int sobra = Math.max(0, todos - (width - 8));
+    /** Devuelve a qué altura acaban. En una pantalla chica ocupan dos renglones, para que se lean sus nombres. */
+    private int ponerPestanas() {
         int x = 4;
-        for (int i = 0; i < botones.size(); i++) {
-            Boton boton = botones.get(i);
-            boton.setWidth(boton.getWidth() - sobra * (i + 1) / botones.size() + sobra * i / botones.size());
-            boton.setPosition(x, 15);
+        int y = 15;
+        for (Pestana una : pestanas) {
+            Boton boton = Boton.justo(una.nombre(), () -> ver(una)).encendido(una == actual);
+            if (x + boton.getWidth() > width - 4) {
+                x = 4;
+                y += boton.getHeight() + 2;
+            }
+            boton.setPosition(x, y);
             x += boton.getWidth() + 2;
             addRenderableWidget(boton);
         }
+        return y + ARRIBA - 15;
     }
 
     private void ponerPie() {

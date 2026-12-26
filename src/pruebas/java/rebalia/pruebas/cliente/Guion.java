@@ -41,7 +41,7 @@ import rebalia.pruebas.Banco;
  *
  * <p>Cada línea es un paso: «esperar 100» ticks, «comando time set noon», «opcion fov 70», «foto nombre»,
  * «tecla 1», «tecla enter», «tecla esc», «clic Guardar», «escribir Marta» o «rueda 200,100 -3» en la ventana abierta, «cuadros nombre 200» para medir cuánto tarda cada cuadro,
- * «galeria» para poner a un NPC con cada gesto, «platica» para dos que charlan, y «fin».
+ * «galeria» para poner a un NPC con cada gesto, «platica» para dos que charlan, «combate» para unos guardias, y «fin».
  *
  * <p>Con -Pservidor=localhost entra a ese servidor en vez de crear un mundo. Antes hay que darle permiso: «op Dev».
  */
@@ -152,6 +152,7 @@ public final class Guion {
             case "galeria" -> Galeria.escribir();
             case "oficios" -> Galeria.oficios();
             case "platica" -> Galeria.platica();
+            case "combate" -> Galeria.combate();
             case "dibujos" -> Dibujos.escribir(juego.gameDirectory.toPath().resolve("dibujos"));
             case "soltar" -> juego.screen.onFilesDrop(List.of(juego.gameDirectory.toPath().resolve("dibujos").resolve(resto)));
             case "fin" -> juego.stop();
