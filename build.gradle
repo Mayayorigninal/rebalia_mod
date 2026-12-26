@@ -1,0 +1,87 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = mod_id
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.ftb.dev/releases' } }
+        filter { includeGroup 'dev.ftb.mods' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        gameTestServer { type = 'gameTestServer' }
+        configureEach {
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" { sourceSet(sourceSets.main) }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // El mod no se compila contra FTB Quests: su código es cerrado y el nuestro es GPL-3.0.
+    // Aquí solo se carga al lado, en el servidor de pruebas.
+    if (project.hasProperty('conFtb')) {
+        localRuntime("dev.ftb.mods:ftb-quests-neoforge:${ftb_quests_version}") { transitive = false }
+        localRuntime("dev.ftb.mods:ftb-library-neoforge:${ftb_library_version}") { transitive = false }
+        localRuntime("dev.ftb.mods:ftb-teams-neoforge:${ftb_teams_version}") { transitive = false }
+        localRuntime("maven.modrinth:architectury-api:${architectury_version}+neoforge") { transitive = false }
+    }
+}
+
+def metadatos = tasks.register('metadatos', ProcessResources) {
+    def valores = [minecraft_version: minecraft_version, neo_version: neo_version,
+                   mod_id: mod_id, mod_name: mod_name, mod_version: mod_version]
+    inputs.properties valores
+    expand valores
+    from 'src/main/templates'
+    into 'build/generated/sources/metadatos'
+}
+sourceSets.main.resources.srcDir metadatos
+neoForge.ideSyncTask metadatos
+
+// Quien recibe el .jar recibe también la licencia, los créditos y la procedencia.
+tasks.named('jar', Jar) {
+    from(files('LICENSE', 'CREDITOS.md', 'COMO_SE_HIZO.md', 'procedencia.csv')) { into 'META-INF/rebalia' }
+    from('licencias') { into 'META-INF/rebalia/licencias' }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    // La prueba de procedencia lee todo el repositorio, no solo las clases.
+    inputs.files(fileTree('src'), 'procedencia.csv', 'CREDITOS.md').withPathSensitivity(PathSensitivity.RELATIVE)
+    testLogging { events 'passed', 'failed', 'skipped'; exceptionFormat = 'full' }
+}

@@ -1,0 +1,13 @@
+archivo;proyecto;licencia;original;version;fecha;cambios
+build.gradle;Plantilla de NeoForge (MDK 1.21.1);MIT;build.gradle;ab094d0fa890a2c357bf603cba8d99b302504715;2026-12-25;Reescrito: sin Parchment, con JUnit, licencias dentro del .jar y FTB Quests opcional para pruebas
+gradle.properties;Plantilla de NeoForge (MDK 1.21.1);MIT;gradle.properties;ab094d0fa890a2c357bf603cba8d99b302504715;2026-12-25;Datos del mod propios y más memoria
+settings.gradle;Plantilla de NeoForge (MDK 1.21.1);MIT;settings.gradle;ab094d0fa890a2c357bf603cba8d99b302504715;2026-12-25;Sin cambios
+.gitignore;Plantilla de NeoForge (MDK 1.21.1);MIT;.gitignore;ab094d0fa890a2c357bf603cba8d99b302504715;2026-12-25;Se agregan las carpetas de prueba
+.gitattributes;Plantilla de NeoForge (MDK 1.21.1);MIT;.gitattributes;ab094d0fa890a2c357bf603cba8d99b302504715;2026-12-25;Sin cambios
+.github/workflows/compilar.yml;Plantilla de NeoForge (MDK 1.21.1);MIT;.github/workflows/build.yml;ab094d0fa890a2c357bf603cba8d99b302504715;2026-12-25;Agrega las pruebas dentro del juego
+src/main/templates/META-INF/neoforge.mods.toml;Plantilla de NeoForge (MDK 1.21.1);MIT;src/main/templates/META-INF/neoforge.mods.toml;ab094d0fa890a2c357bf603cba8d99b302504715;2026-12-25;Datos del mod propios
+gradlew;Gradle Wrapper;Apache-2.0;gradlew;9.2.1;2026-12-25;Sin cambios
+gradlew.bat;Gradle Wrapper;Apache-2.0;gradlew.bat;9.2.1;2026-12-25;Sin cambios
+gradle/wrapper/gradle-wrapper.jar;Gradle Wrapper;Apache-2.0;gradle/wrapper/gradle-wrapper.jar;9.2.1;2026-12-25;Sin cambios
+gradle/wrapper/gradle-wrapper.properties;Gradle Wrapper;Apache-2.0;gradle/wrapper/gradle-wrapper.properties;9.2.1;2026-12-25;Sin cambios
+src/main/resources/data/rebalia_mod/structure/vacio.nbt;rebalia_mod;propio;;;2026-12-25;Estructura vacía para las pruebas

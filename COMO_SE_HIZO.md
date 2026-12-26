@@ -1,0 +1,15 @@
+# Cómo se hizo
+
+- **Diseño:** el dueño del servidor Rebalia ([Mayayorigninal](https://github.com/Mayayorigninal)) decide qué hace el mod y aprueba sus reglas.
+- **Código:** lo escribe Claude, la IA de Anthropic, a partir de esas decisiones. Los commits hechos con Claude lo indican.
+- **Estudio previo:** antes de empezar se leyó código de MCA Reborn, Easy NPC y Lightman's Currency, entre otros. Lo que se copia o adapta queda en [`procedencia.csv`](procedencia.csv).
+- **Herramientas:** Java 21, NeoForge, ModDevGradle, JUnit y GameTest.
+
+## Cómo se anota lo que viene de otro proyecto
+
+1. El archivo de código empieza con `// Origen: <proyecto>, <archivo original>`.
+2. Se agrega su línea en `procedencia.csv`: proyecto, licencia, archivo original, versión exacta, fecha y qué se cambió.
+3. Las imágenes, sonidos y estructuras se registran siempre, aunque sean propias.
+4. El proyecto aparece en [`CREDITOS.md`](CREDITOS.md).
+
+La prueba `ProcedenciaTest` falla si falta alguno de esos datos. No puede adivinar de dónde salió un texto copiado sin la nota del paso 1, así que esa nota es obligatoria.
