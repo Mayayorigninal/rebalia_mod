@@ -28,3 +28,10 @@ charlas:
   - {si: {clima: [lluvia, tormenta]}, lineas: ["¿Cuánto llevamos de lluvia?", "Desde que tendí la ropa.", "Entonces fue tu culpa."]}
   - {si: {hora: 11:30-14:00}, lineas: ["¿Comemos juntos?", "Si invitas tú.", "Mejor cada quien lo suyo."]}
   - {si: {hora: 18:00-21:00}, lineas: ["¿Vas a la taberna?", "Solo una.", "Eso dijiste ayer, {vecino}."]}
+sustos:
+  - {por: monstruo, texto: ["¡Un monstruo!", "¡Guardias!", "¡Corran!"]}
+  - {por: golpe, texto: ["¡Ay!", "¿Qué te hice?", "¡Oye!"]}
+  - {por: pelea, texto: ["¡Déjalo en paz!", "¡Una pelea!"]}
+  - {por: muerte, texto: ["¡Lo mataron!", "No puede ser…"]}
+  - {por: explosion, texto: ["¡¿Qué fue eso?!", "¡Al suelo!"]}
+  - {por: disparo, texto: ["¿Oyeron eso?", "¡Cuidado con eso, {jugador}!"]}

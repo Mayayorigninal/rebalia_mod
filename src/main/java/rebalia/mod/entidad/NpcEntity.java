@@ -1,22 +1,19 @@
 package rebalia.mod.entidad;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
@@ -25,7 +22,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import rebalia.mod.RebaliaMod;
@@ -33,9 +29,9 @@ import rebalia.mod.Registros;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Faena;
+import rebalia.mod.datos.Vida;
 import rebalia.mod.editor.Editores;
 import rebalia.mod.editor.Mesa;
-import rebalia.mod.datos.Ficha;
 import rebalia.mod.poblacion.Vecino;
 
 /**
@@ -52,6 +48,7 @@ public final class NpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.BYTE);
 
     private static final EntityDataAccessor<Byte> FAENA = SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> ANIMO = SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<String> QUE_HACE =
             SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.STRING);
 
@@ -62,6 +59,8 @@ public final class NpcEntity extends PathfinderMob {
     private Vecino vecino;
     private Caminante caminante;
     private int ticksCompletos = 2;
+    private final Equipo equipo = new Equipo(this);
+    private Golpes golpes;
     /** Solo en el cliente: si está entre los más cercanos que se dibujan. */
     public boolean seDibuja = true;
     private final Pasos pasos = new Pasos();
@@ -71,10 +70,6 @@ public final class NpcEntity extends PathfinderMob {
     public NpcEntity(EntityType<? extends NpcEntity> tipo, Level nivel) {
         super(tipo, nivel);
         ((GroundPathNavigation) getNavigation()).setCanOpenDoors(true);
-        for (EquipmentSlot parte : EquipmentSlot.values()) {
-            // Lo que lleva en la mano es de adorno: no debe terminar en el inventario de nadie.
-            setDropChance(parte, 0);
-        }
     }
 
     /** El cuerpo de ese vecino. Todavía hay que colocarlo y agregarlo al mundo. */
@@ -82,8 +77,10 @@ public final class NpcEntity extends PathfinderMob {
         this(Registros.NPC.get(), nivel);
         this.vecino = vecino;
         this.caminante = new Caminante(this, vecino);
+        this.golpes = new Golpes(this, vecino);
         setUUID(vecino.uuid());
         vestir();
+        setHealth(vecino.vida());
     }
 
     /** Uno que no está en ningún lado, solo para dibujar su retrato. */
@@ -100,7 +97,8 @@ public final class NpcEntity extends PathfinderMob {
     }
 
     public static AttributeSupplier.Builder atributos() {
-        return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.25).add(Attributes.MAX_HEALTH, 20);
+        return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.25).add(Attributes.MAX_HEALTH, Vida.PUNTOS)
+                .add(Attributes.ATTACK_DAMAGE, 2).add(Attributes.FOLLOW_RANGE, 32);
     }
 
     /** Copia del archivo lo que se ve: nombre, cuerpo y ropa. */
@@ -108,7 +106,14 @@ public final class NpcEntity extends PathfinderMob {
         entityData.set(APARIENCIA, vecino.ficha().apariencia());
         setCustomName(Component.literal(vecino.ficha().nombre()));
         refreshDimensions();
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(vecino.ficha().vida().puntos());
+        vestirArmadura(getPose() != Pose.SLEEPING);
         caminante.anunciar();
+    }
+
+    /** Su armadura y su escudo. Para dormir se los quita. */
+    void vestirArmadura(boolean puesta) {
+        equipo.vestir(vecino.ficha().combate(), puesta);
     }
 
     @Override
@@ -118,6 +123,7 @@ public final class NpcEntity extends PathfinderMob {
         datos.define(ACTIVIDAD, (byte) Actividad.ESPERAR.ordinal());
         datos.define(FAENA, (byte) 0);
         datos.define(QUE_HACE, "");
+        datos.define(ANIMO, (byte) 0);
     }
 
     @Override
@@ -160,6 +166,15 @@ public final class NpcEntity extends PathfinderMob {
         entityData.set(QUE_HACE, queHace);
     }
 
+    /** Si pelea, huye o sigue tranquilo con su día. */
+    public Animo animo() {
+        return Animo.conNumero(entityData.get(ANIMO));
+    }
+
+    void ponerAnimo(Animo animo) {
+        entityData.set(ANIMO, (byte) animo.ordinal());
+    }
+
     /** Si un jugador habla con él. */
     public boolean atiende() {
         return (entityData.get(ACTIVIDAD) & ATIENDE) != 0;
@@ -183,15 +198,9 @@ public final class NpcEntity extends PathfinderMob {
         entityData.set(ACTIVIDAD, (byte) (actividad.ordinal() | (sentado ? SENTADO : 0)));
     }
 
-    void tomar(String objeto) {
-        ResourceLocation id = objeto == null || objeto.equals(Ficha.NADA) ? null : ResourceLocation.tryParse(objeto);
-        var item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
-        ItemStack actual = getMainHandItem();
-        if (item == null ? !actual.isEmpty() : !actual.is(item)) {
-            setItemSlot(EquipmentSlot.MAINHAND, item == null ? ItemStack.EMPTY : new ItemStack(item));
-            // El objeto se anuncia a los jugadores dentro del tick completo.
-            pedirTickCompleto();
-        }
+    /** Se pone ese objeto en la mano, escrito como en /give. Con null o «nada», la deja vacía. */
+    public void tomar(String objeto) {
+        equipo.tomar(objeto);
     }
 
     void pedirTickCompleto() {
@@ -219,8 +228,15 @@ public final class NpcEntity extends PathfinderMob {
         }
         if (isAlive()) {
             caminante.tick();
+            golpes.curarse();
         }
         vecino.anotarGasto(System.nanoTime() - antes);
+    }
+
+    /** Gira el cuerpo hacia ese lugar, hasta esa cantidad de grados. */
+    public void voltear(Vec3 hacia, float tope) {
+        float giro = (float) (Mth.atan2(hacia.z - getZ(), hacia.x - getX()) * Mth.RAD_TO_DEG) - 90;
+        girar(Mth.approachDegrees(getYRot(), giro, tope));
     }
 
     /** Lo coloca sin física, con el cuerpo y la cabeza hacia el mismo lado. */
@@ -268,9 +284,43 @@ public final class NpcEntity extends PathfinderMob {
         // Aparecer y desaparecer lo decide la población.
     }
 
+    // ---- Golpes ----
+
     @Override
     public boolean isInvulnerableTo(DamageSource origen) {
-        return !origen.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || super.isInvulnerableTo(origen);
+        return golpes != null && golpes.loAguanta(origen) || super.isInvulnerableTo(origen);
+    }
+
+    @Override
+    public boolean hurt(DamageSource origen, float cuanto) {
+        if (level().isClientSide || vecino == null || !isAlive()) {
+            return false;
+        }
+        boolean leDio = super.hurt(origen, cuanto);
+        golpes.recibir(origen, leDio);
+        return leDio;
+    }
+
+    @Override
+    public void die(DamageSource origen) {
+        if (!level().isClientSide && vecino != null && !isRemoved() && !dead) {
+            caminante.irse();
+            RebaliaMod.vigilancia().murio(vecino, origen);
+        }
+        super.die(origen);
+    }
+
+    @Override
+    public void knockback(double fuerza, double x, double z) {
+        // Sobre rieles nada lo mueve.
+        if (caminante != null && caminante.aparte() != null) {
+            super.knockback(fuerza, x, z);
+        }
+    }
+
+    @Override
+    protected boolean shouldDropLoot() {
+        return false;
     }
 
     @Override

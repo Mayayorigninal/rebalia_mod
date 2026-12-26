@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Set;
 import rebalia.mod.cliente.piezas.Boton;
 import rebalia.mod.cliente.piezas.Estilo;
-import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.Nodo;
 
 /** Lo que dice sin que le hablen: saludos, frases sueltas y charlas con otros vecinos. */
@@ -29,8 +28,9 @@ final class Frases extends Pestana {
         if (editor.esNpc()) {
             repertorios(panel);
         }
-        seccion(panel, "saludos", "Saludos", "Al ver de frente a un jugador.", "¡Buenas!");
-        seccion(panel, "frases", "Frases sueltas", "De vez en cuando, si hay alguien cerca.", "Qué calor hace.");
+        seccion(panel, "saludos", "Saludos", "Al ver de frente a un jugador.", "\"¡Buenas!\"");
+        seccion(panel, "frases", "Frases sueltas", "De vez en cuando, si hay alguien cerca.", "\"Qué calor hace.\"");
+        seccion(panel, "sustos", "Sustos", "Cuando pasa algo cerca. Con «…» se escoge qué.", "{por: monstruo, texto: \"¡Ayuda!\"}");
         panel.titulo("Charlas");
         panel.nota("Con otro vecino que esté a su lado. Hablan por turnos y empieza quien tiene la charla. {vecino} es el nombre del otro.");
         for (int i = 0; i < hoja().cuantos("charlas"); i++) {
@@ -67,8 +67,8 @@ final class Frases extends Pestana {
         for (int i = 0; i < hoja().cuantos(campo); i++) {
             frase(panel, campo, i);
         }
-        panel.agregar(new Boton("＋ " + (campo.equals("saludos") ? "Saludo" : "Frase"), () ->
-                cambiar(hoja -> hoja.agregar(Hoja.citar(ejemplo), campo))));
+        panel.agregar(new Boton("＋ " + (campo.equals("saludos") ? "Saludo" : campo.equals("sustos") ? "Susto" : "Frase"), () ->
+                cambiar(hoja -> hoja.agregar(ejemplo, campo))));
     }
 
     private void frase(Panel panel, String campo, int cual) {
@@ -101,11 +101,23 @@ final class Frases extends Pestana {
                 panel.agregar(new Boton("＋ Solo si…", () -> cambiar(hoja ->
                         hoja.poner("{si: {hora: 6:00-12:00}, texto: " + hoja.enUnaLinea(ruta) + "}", ruta))));
             } else {
+                if (campo.equals("sustos")) {
+                    cuando(panel, mas(ruta, "por"));
+                }
                 panel.agregar(new Boton("＋ Otra forma de decirlo", () -> cambiar(hoja -> hoja.agregar("\"Otra frase.\"", texto))));
                 formas.condiciones(panel, mas(ruta, "si"));
             }
             panel.cerrarCaja();
         }
+    }
+
+    private void cuando(Panel panel, Object... ruta) {
+        panel.campo("Cuando", Selector.entre("Cuándo lo dice", hoja().texto(ruta), List.of(
+                new Escoger.Opcion("", "Pasa cualquier cosa", ""), new Escoger.Opcion("golpe", "Le pegan", ""),
+                new Escoger.Opcion("monstruo", "Ve un monstruo", ""), new Escoger.Opcion("explosion", "Algo explota", ""),
+                new Escoger.Opcion("disparo", "Alguien dispara", ""), new Escoger.Opcion("pelea", "Le pegan a otro", ""),
+                new Escoger.Opcion("muerte", "Matan a otro", ""), new Escoger.Opcion("atacar", "Un diálogo lo hace enojar", "")),
+                elegido -> poner(elegido, ruta)));
     }
 
     private void alternar(String clave) {

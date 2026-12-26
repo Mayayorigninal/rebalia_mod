@@ -278,7 +278,7 @@ public final class Marcha {
             return;
         }
         if (tiempoTapado % 100 == 0) {
-            vecino.poblacion().rutas().pedir(this);
+            vecino.poblacion().rutas().pedir(this::buscarRodeo);
         }
         tiempoTapado += ticks;
         if (tiempoTapado % 20 == 0) {
@@ -287,7 +287,7 @@ public final class Marcha {
     }
 
     /** Lo llama la fila de rutas. Devuelve false si ya no hacía falta buscar. */
-    public boolean buscarRodeo() {
+    private boolean buscarRodeo() {
         if (npc.isRemoved() || !tapado || ruta == null || rodeo.activo()) {
             return false;
         }

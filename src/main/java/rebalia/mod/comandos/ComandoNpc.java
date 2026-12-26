@@ -37,12 +37,20 @@ final class ComandoNpc {
                         .then(Commands.argument("parte", StringArgumentType.word()).suggests(ComandoNpc::partes)
                                 .executes(contexto -> hablar(contexto, StringArgumentType.getString(contexto, "parte"))))))
                 .then(Commands.literal("dia").then(quien().executes(contexto -> dia(contexto.getSource(), vecino(contexto)))))
+                .then(Commands.literal("difuntos").executes(contexto -> difuntos(contexto.getSource())))
+                .then(Commands.literal("revivir").then(difunto().executes(contexto -> revivir(contexto.getSource(), vecino(contexto)))))
+                .then(Commands.literal("reemplazar").then(difunto().executes(contexto -> reemplazar(contexto.getSource(), vecino(contexto)))))
                 .then(Commands.literal("ir").then(quien().executes(contexto -> ir(contexto.getSource(), vecino(contexto)))));
     }
 
     static RequiredArgumentBuilder<CommandSourceStack, String> quien() {
         return Commands.argument("id", StringArgumentType.word()).suggests((contexto, opciones) ->
                 SharedSuggestionProvider.suggest(Comandos.poblacion().datos().fichas().keySet(), opciones));
+    }
+
+    private static RequiredArgumentBuilder<CommandSourceStack, String> difunto() {
+        return Commands.argument("id", StringArgumentType.word()).suggests((contexto, opciones) ->
+                SharedSuggestionProvider.suggest(Comandos.poblacion().difuntos().todos().keySet(), opciones));
     }
 
     static Vecino vecino(CommandContext<CommandSourceStack> contexto) throws CommandSyntaxException {
@@ -94,12 +102,44 @@ final class ComandoNpc {
     private static int lista(CommandSourceStack quien) throws CommandSyntaxException {
         Poblacion poblacion = Comandos.poblacion();
         for (Vecino vecino : poblacion.vecinos()) {
-            String hace = poblacion.nivel(vecino) == null ? "su mundo no existe"
+            String hace = vecino.falta() ? "murió" : poblacion.nivel(vecino) == null ? "su mundo no existe"
                     : ahora(vecino).actividad().nombre() + " en " + ahora(vecino).destino().nombre();
             Comandos.decir(quien, Component.literal(vecino.ficha().id()).withStyle(ChatFormatting.AQUA)
                     .append(Component.literal(" " + vecino.ficha().nombre() + ": " + hace).withStyle(ChatFormatting.WHITE)));
         }
         return poblacion.vecinos().size();
+    }
+
+    // ---- Los que murieron ----
+
+    private static int difuntos(CommandSourceStack quien) throws CommandSyntaxException {
+        var todos = Comandos.poblacion().difuntos().todos();
+        if (todos.isEmpty()) {
+            Comandos.decir(quien, Component.literal("Nadie ha muerto, o ya llegó alguien en su lugar"));
+        }
+        todos.forEach((id, difunto) -> Comandos.decir(quien, Component.literal(id).withStyle(ChatFormatting.AQUA)
+                .append(Component.literal(" " + difunto.causa()).withStyle(ChatFormatting.WHITE))));
+        return todos.size();
+    }
+
+    private static int revivir(CommandSourceStack quien, Vecino vecino) throws CommandSyntaxException {
+        exigirDifunto(vecino);
+        vecino.poblacion().difuntos().revivir(vecino);
+        Comandos.decir(quien, Component.literal(vecino.ficha().nombre() + " vive otra vez"));
+        return 1;
+    }
+
+    private static int reemplazar(CommandSourceStack quien, Vecino vecino) throws CommandSyntaxException {
+        exigirDifunto(vecino);
+        vecino.poblacion().difuntos().reemplazar(vecino);
+        Comandos.decir(quien, Component.literal("Alguien viene a ocupar el lugar de " + vecino.ficha().nombre()));
+        return 1;
+    }
+
+    private static void exigirDifunto(Vecino vecino) throws CommandSyntaxException {
+        if (!vecino.falta()) {
+            throw Comandos.ERROR.create(vecino.ficha().nombre() + " está con vida");
+        }
     }
 
     /** Su día de hoy, con las horas a las que de verdad sale y llega. */

@@ -8,6 +8,7 @@ import rebalia.mod.Ajustes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.dialogo.Conversacion;
 import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.entidad.Animo;
 import rebalia.mod.mercado.Dinero;
 import rebalia.mod.poblacion.Vecino;
 
@@ -97,7 +98,7 @@ public final class Charla {
     /** Si ese jugador puede hablar con ese NPC sin gritar. */
     public static boolean estanCerca(ServerPlayer jugador, Vecino uno) {
         double distancia = Ajustes.DISTANCIA_PARA_HABLAR.get();
-        return uno.cuerpo() != null && uno.cuerpo().isAlive() && uno.cuerpo().level() == jugador.level()
+        return uno.cuerpo() != null && uno.cuerpo().isAlive() && uno.cuerpo().animo() == Animo.TRANQUILO && uno.cuerpo().level() == jugador.level()
                 && uno.cuerpo().distanceToSqr(jugador) <= distancia * distancia;
     }
 }

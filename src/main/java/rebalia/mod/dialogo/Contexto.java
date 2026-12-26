@@ -32,6 +32,9 @@ public interface Contexto {
     /** Cuántos lleva de ese objeto o de esa «#etiqueta». */
     int cuantos(String objeto);
 
+    /** Si trae en la mano ese objeto o uno de esa «#etiqueta». */
+    boolean llevaEnLaMano(String objeto);
+
     /** El primer pedido que no puede entregar, contando que los anteriores ya los entregó. Null si le alcanza. */
     Pedido leFalta(List<Pedido> pedidos);
 
@@ -50,6 +53,9 @@ public interface Contexto {
     boolean estaCerca(String punto, double bloques);
 
     Actividad haciendo();
+
+    /** Si ese NPC murió y nadie ha llegado a ocupar su lugar. */
+    boolean murio(String npc);
 
     int nivel();
 
@@ -80,6 +86,9 @@ public interface Contexto {
     void sonar(String sonido, double volumen, double tono);
 
     void comando(String comando);
+
+    /** El NPC se vuelve su enemigo. */
+    void atacar();
 
     /** Una de cartas/, que tarda esos días del juego en llegar. */
     void enviarCarta(String carta, int dias);

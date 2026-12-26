@@ -72,6 +72,12 @@ public final class Mesa {
         });
     }
 
+    /** Para lo que cambia el propio servidor, sin un jugador que lo pida. */
+    static void enElEscritorio(Consumer<Guardador> tarea) {
+        var guardador = new Guardador(Archivador.carpeta(), Catalogo.incluido(), Ajustes.COPIAS_POR_ARCHIVO.get());
+        ESCRITORIO.execute(() -> tarea.accept(guardador));
+    }
+
     static void decir(ServerPlayer jugador, String texto, boolean esError) {
         mandar(jugador, new RedDelEditor.Noticia(texto, esError));
     }

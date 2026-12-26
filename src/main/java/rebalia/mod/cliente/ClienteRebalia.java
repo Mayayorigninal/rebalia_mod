@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -81,6 +82,12 @@ public final class ClienteRebalia {
         }
     }
 
+    /** La armadura de Minecraft no se dobla, así que quien la lleva tampoco. Un casco no estorba. */
+    private static boolean llevaArmadura(NpcEntity npc) {
+        return !npc.getItemBySlot(EquipmentSlot.CHEST).isEmpty() || !npc.getItemBySlot(EquipmentSlot.LEGS).isEmpty()
+                || !npc.getItemBySlot(EquipmentSlot.FEET).isEmpty();
+    }
+
     private void elegirQuienSeDibuja() {
         Minecraft juego = Minecraft.getInstance();
         if (juego.level == null || juego.player == null) {
@@ -111,7 +118,7 @@ public final class ClienteRebalia {
             double cuadrado = npc.distanceToSqr(camara);
             npc.seDibuja = i < maximo && cuadrado < distancia * distancia;
             double codos = AjustesDelCliente.CODOS.get() + (npc.presencia().conCodos ? MARGEN : 0);
-            npc.presencia().conCodos = AjustesDelCliente.CODOS.get() > 0 && cuadrado < codos * codos;
+            npc.presencia().conCodos = AjustesDelCliente.CODOS.get() > 0 && cuadrado < codos * codos && !llevaArmadura(npc);
         }
     }
 }

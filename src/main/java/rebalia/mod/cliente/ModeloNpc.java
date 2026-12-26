@@ -7,10 +7,13 @@ import java.util.Set;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.CrossbowItem;
 import rebalia.mod.apariencia.Andar;
 import rebalia.mod.apariencia.Compositor.Capa;
+import rebalia.mod.entidad.Animo;
 import rebalia.mod.entidad.Gesto;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.entidad.Presencia;
@@ -57,10 +60,17 @@ final class ModeloNpc extends PlayerModel<NpcEntity> {
     @Override
     public void setupAnim(NpcEntity npc, float paso, float rapidez, float edad, float giroCabeza, float inclinacion) {
         riding = npc.estaSentado();
+        rightArmPose = conLaDerecha(npc);
+        leftArmPose = npc.isBlocking() ? ArmPose.BLOCK : ArmPose.EMPTY;
         super.setupAnim(npc, paso, rapidez, edad, giroCabeza, inclinacion);
         head.zRot = 0;
         if (conCodos) {
             doblar(paso, rapidez);
+            if (npc.isUsingItem()) {
+                // Para tirar o cubrirse, los brazos van estirados.
+                partes[5].xRot = 0;
+                partes[6].xRot = 0;
+            }
         }
         inclinacion = 0;
         if (npc.getPose() != Pose.SLEEPING) {
@@ -82,6 +92,15 @@ final class ModeloNpc extends PlayerModel<NpcEntity> {
         for (int i = 0; i < ropa.length; i++) {
             ropa[i].copyFrom(partes[partes.length - ropa.length + i]);
         }
+    }
+
+    /** Cómo sostiene un arco o una ballesta. Lo demás que lleva no cambia cómo pone el brazo. */
+    private static ArmPose conLaDerecha(NpcEntity npc) {
+        boolean ballesta = npc.getMainHandItem().getItem() instanceof CrossbowItem;
+        if (npc.isUsingItem() && npc.getUsedItemHand() == InteractionHand.MAIN_HAND) {
+            return ballesta ? ArmPose.CROSSBOW_CHARGE : ArmPose.BOW_AND_ARROW;
+        }
+        return ballesta && npc.animo() == Animo.PELEA ? ArmPose.CROSSBOW_HOLD : ArmPose.EMPTY;
     }
 
     private void gesto(NpcEntity npc, Gesto gesto, float segundos, float fuerza) {

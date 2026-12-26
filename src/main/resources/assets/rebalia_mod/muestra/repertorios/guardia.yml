@@ -6,3 +6,10 @@ frases:
   - {si: {clima: [lluvia, tormenta]}, texto: Se me va a oxidar la espada.}
 charlas:
   - ["¿Novedades?", "Una gallina suelta.", "¿Peligrosa?", "Mucho."]
+sustos:
+  - {por: monstruo, texto: ["¡A mí!", "¡Atrás todos!", "¡De aquí no pasas!"]}
+  - {por: golpe, texto: ["¡Eso dolió!", "¡Mala idea!"]}
+  - {por: pelea, texto: ["¡Suéltalo!", "¡Alto ahí!"]}
+  - {por: muerte, texto: "¡Asesino!"}
+  - {por: explosion, texto: "¿Quién fue?"}
+  - {por: disparo, texto: "¡Baja esa arma, {jugador}!"}

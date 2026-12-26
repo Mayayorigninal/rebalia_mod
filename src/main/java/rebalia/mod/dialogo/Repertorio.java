@@ -7,9 +7,10 @@ import java.util.List;
  *
  * @param saludos se le dicen a quien pasa
  * @param frases  se dicen al aire
+ * @param sustos  se gritan cuando pasa algo
  */
 public record Repertorio(String id, String archivo, List<Frase> saludos, List<Frase> frases, List<Platica> charlas,
-                         Menciones menciones) implements Escrito {
+                         List<Susto> sustos, Menciones menciones) implements Escrito {
     /** En «repertorio», para alguien que no dice nada, ni lo que dicen todos. */
     public static final String NADA = "nada";
     /** El archivo que usan todos, además del suyo. */
@@ -24,6 +25,14 @@ public record Repertorio(String id, String archivo, List<Frase> saludos, List<Fr
     }
 
     public record Frase(Condicion si, String texto) implements Ocasion {
+        @Override
+        public String clave() {
+            return texto;
+        }
+    }
+
+    /** @param por con qué suceso, o null si con cualquiera */
+    public record Susto(Condicion si, Suceso por, String texto) implements Ocasion {
         @Override
         public String clave() {
             return texto;

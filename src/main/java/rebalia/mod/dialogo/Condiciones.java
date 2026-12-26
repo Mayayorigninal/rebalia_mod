@@ -10,6 +10,7 @@ import rebalia.mod.datos.Nodo;
 import rebalia.mod.datos.Parecidos;
 import rebalia.mod.dialogo.condiciones.Alguna;
 import rebalia.mod.dialogo.condiciones.Clima;
+import rebalia.mod.dialogo.condiciones.EnLaMano;
 import rebalia.mod.dialogo.condiciones.EnMision;
 import rebalia.mod.dialogo.condiciones.Equipo;
 import rebalia.mod.dialogo.condiciones.EsDia;
@@ -18,6 +19,7 @@ import rebalia.mod.dialogo.condiciones.Haciendo;
 import rebalia.mod.dialogo.condiciones.Horario;
 import rebalia.mod.dialogo.condiciones.Logro;
 import rebalia.mod.dialogo.condiciones.Marcador;
+import rebalia.mod.dialogo.condiciones.Murio;
 import rebalia.mod.dialogo.condiciones.Nivel;
 import rebalia.mod.dialogo.condiciones.No;
 import rebalia.mod.dialogo.condiciones.Recuerda;
@@ -32,6 +34,7 @@ public final class Condiciones {
             Map.entry("alguna", Alguna::leer),
             Map.entry("clima", Clima::leer),
             Map.entry("dia", EsDia::leer),
+            Map.entry("en_la_mano", EnLaMano::leer),
             Map.entry("equipo", Equipo::leer),
             Map.entry("etiqueta", Etiqueta::leer),
             Map.entry("haciendo", Haciendo::leer),
@@ -40,6 +43,7 @@ public final class Condiciones {
             Map.entry("marcador", Marcador::leer),
             Map.entry("mision", EnMision::leer),
             Map.entry("monedas", TieneMonedas::leer),
+            Map.entry("murio", Murio::leer),
             Map.entry("nivel", Nivel::leer),
             Map.entry("no", No::leer),
             Map.entry("recuerda", Recuerda::leer),

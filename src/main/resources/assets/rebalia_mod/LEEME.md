@@ -256,12 +256,14 @@ Van en `si`. Una opción que no la cumple no se ve; si tiene `motivo`, se ve blo
 | `{recuerda: clave}` | Se anotó. Con `hace: 2 dias`, si ya pasó ese tiempo. Con `minimo` o `maximo`, compara su número. Con `para: todos`, mira lo que es igual para todos los jugadores |
 | `{tiene: minecraft:bread, cantidad: 3}` | Lo lleva encima. Acepta etiquetas: `{tiene: "#minecraft:logs"}` |
 | `{mision: faro}` | Tiene activa esa [misión](#misiones). Con `estado: sin_empezar` o `completada`, si está así. Con `hace: 1 dia`, si lleva ese tiempo |
+| `{en_la_mano: "#minecraft:swords"}` | Trae ese objeto en la mano, a la vista de todos. Acepta etiquetas |
 | `{monedas: 50}` | Puede pagar esa cantidad, entre lo que lleva encima y su cuenta |
 | `{hora: 6:00-12:00}` | Es esa hora |
 | `{dia: mercado}` | Hoy toca ese día de `dias/`. |
 | `{clima: lluvia}` | `despejado`, `lluvia` o `tormenta` |
 | `{zona: plaza, radio: 8}` | El jugador está cerca de ese punto del mapa |
 | `{haciendo: trabajar}` | El NPC hace eso. De camino cuenta como `pasear` |
+| `{murio: marta}` | Ese NPC [murió](#combate) y todavía nadie ocupa su lugar |
 | `{nivel: 10}` | El jugador tiene al menos ese nivel de experiencia |
 | `{logro: minecraft:story/mine_diamond}` | Ya lo consiguió |
 | `{etiqueta: vip}`, `{equipo: rojo}` | Se las pusieron con `/tag` o `/team` |
@@ -286,6 +288,7 @@ Van en `hacer`, en una lista. Si algo de la lista no se puede quitar, la opción
 | `{abrir: tienda}` | Abre la tienda del NPC. También `cajero`, o el nombre de otra tienda |
 | `{anotar: clave}` | Lo recuerda. Con `valor: 5` guarda ese número y con `sumar: 1` lo aumenta. Con `para: todos`, es igual para todos los jugadores |
 | `{olvidar: clave}` | Lo borra |
+| `{atacar: sí}` | El NPC se lanza contra el jugador durante un minuto, y la charla se corta. Si no sabe [pelear](#combate), huye |
 | `{sonido: minecraft:block.bell.use}` | Suena en el NPC. También `volumen` y `tono` |
 | `{comando: "effect give {jugador} minecraft:speed 30"}` | Lo ejecuta el servidor. No puede usar los que piden ser operador, como `/op`, ni los de `comandos_bloqueados` en `ajustes.toml` |
 
@@ -436,14 +439,61 @@ charlas:
 - `saludos`: al ver de frente a un jugador a menos de 5 bloques. Saluda una vez a cada quien y espera un rato.
 - `frases`: de vez en cuando, si hay un jugador cerca.
 - `charlas`: con otro vecino que esté quieto a su lado. Hablan por turnos: empieza el dueño de la charla. Con `con`, solo la tiene con ese NPC, o con los de una lista.
+- `sustos`: cuando pasa algo cerca, como `{por: monstruo, texto: "¡Un monstruo!"}`. `por` puede ser `golpe`, `monstruo`, `explosion`, `disparo`, `pelea` (le pegan a otro), `muerte` (matan a otro) o `atacar`. Sin `por`, sirve para todo.
 - `si` lleva las mismas [condiciones](#condiciones) que los diálogos. **Gana la que cumple más**: si llueve, dice algo de la lluvia antes que algo que sirve siempre. Una charla se fija en el jugador más cercano.
 - En los textos, `{jugador}` y `{npc}` son sus nombres, `{cuenta:clave}` es un número anotado y, en las charlas, `{vecino}` es el nombre de quien escucha.
 - Nadie repite lo suyo antes de 10 minutos, ni lo que otro acaba de decir. Si no tiene nada nuevo, se queda callado: con unas diez frases por persona se siente natural.
 - Más de 90 letras no se alcanzan a leer al pasar.
 
-Se pueden juntar varios, como `repertorio: [pueblo, panadero]`, y escribir `saludos`, `frases` o `charlas` en el archivo de la persona para lo que solo dice ella. Lo que haya en `repertorios/todos.yml` lo dicen todos. Con `repertorio: nada`, no dice nada.
+Se pueden juntar varios, como `repertorio: [pueblo, panadero]`, y escribir `saludos`, `frases`, `charlas` o `sustos` en el archivo de la persona para lo que solo dice ella. Lo que haya en `repertorios/todos.yml` lo dicen todos. Con `repertorio: nada`, no dice nada.
 
 La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `ajustes.toml`. Cada jugador puede cambiar o quitar los globos, y bajar el volumen de los que trabajan, en `config/rebalia_mod/dibujo.toml`, dentro de su juego.
+
+## Combate
+
+A un NPC nada lo lastima, salvo que en su archivo diga `mortal: sí`. Y no pelea, salvo que lleve `combate`. Son dos cosas aparte: puede haber un guardia que nunca muere y una panadera que sí.
+
+| Campo del NPC | Qué hace |
+|---|---|
+| `mortal: sí` | Puede morir, pero solo si alguien lo mata. Una caída, el fuego o el agua no le hacen nada |
+| `al_morir` | `otro`, si no se dice: llega otra persona. `vuelve`: regresa la misma. `nadie`: su lugar queda vacío hasta que un administrador lo decida |
+| `vida` | De 1 a 1000. Si no se dice 20, como un jugador. Se cura solo |
+
+Así pelea un guardia:
+
+```yml
+nombre: Bruno Valle
+titulo: Guardia
+agenda: guardia
+mortal: sí
+combate:
+  arma: minecraft:iron_sword
+  escudo: sí
+  armadura: hierro
+  ataca: [monstruos]
+  cuida: 16
+```
+
+| En `combate` | Qué hace |
+|---|---|
+| `arma` | Se escribe como en `/give`. Con un arco o una ballesta pelea de lejos; con lo demás, de cerca. Sin arma, a puñetazos. Las armas de fuego de otros mods no las sabe usar |
+| `escudo: sí` | Se cubre con él. Solo si pelea de cerca |
+| `armadura` | `cuero`, `malla`, `hierro`, `oro`, `diamante` o `netherita`, o una lista de piezas, como `[minecraft:iron_helmet]` |
+| `ataca` | Contra quién se lanza sin que lo provoquen: `monstruos`, `jugadores`, una criatura como `minecraft:pillager` o una etiqueta como `"#minecraft:raiders"`. Sin esto, solo se defiende |
+| `si` | Si ataca a `jugadores`, a cuáles: las mismas [condiciones](#condiciones) que los diálogos, como `{equipo: rojo}` o `{en_la_mano: "#minecraft:swords"}` |
+| `cuida` | A cuántos bloques de donde le toca estar llega a pelear. Si no se dice, 16. Persigue 8 más y regresa. Quien patrulla lleva su puesto consigo |
+
+El arma la saca al pelear. Para que siempre se le vea, ponla también en `mano`; quien tiene la faena `vigilar` ya la lleva mientras trabaja.
+
+**Los demás huyen** si ven un monstruo a menos de 9 bloques, si algo explota o si les pegan. Corren, y si no tienen por dónde se agachan. Cuando pasa el peligro regresan a lo suyo. Un disparo o una pelea ajena los hace voltear y decir algo: escríbelo en [`sustos`](#saludos-frases-y-charlas).
+
+**Los monstruos atacan** a los NPCs que pelean y a los que pueden morir. A los creepers, al warden y a los jefes nadie los provoca, para que no destruyan el pueblo.
+
+**Si un jugador le pega a alguien**, los dos primeros golpes en un minuto se le perdonan. Al tercero, o si mata, quienes saben pelear y lo vieron van contra él durante un minuto, o hasta que muera. En creativo no lo persiguen.
+
+**Cuando alguien muere**, al siguiente amanecer llega otra persona a ocupar su lugar. Tiene su mismo id, oficio, casa, tienda y diálogo, pero otro nombre y otra cara. Como el id es el mismo, lo que ese puesto ya le dio a un jugador no se vuelve a dar. El cambio queda escrito en el archivo, y quien era antes, en `copias/`. En los diálogos usa `{npc}` en vez del nombre, para que siga sirviendo con quien llegue.
+
+Todo esto se ajusta en la parte `combate` de `ajustes.toml`: cuántos golpes se perdonan, cuántos días tarda en llegar alguien, si huyen, qué no se provoca.
 
 ## Comandos
 
@@ -456,6 +506,7 @@ La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `
 | `/rebalia npc dia marta` | Su día de hoy, hora por hora |
 | `/rebalia npc ir marta` | Te lleva con ella |
 | `/rebalia npc hablar marta` | Empieza su diálogo desde donde estés. Con el nombre de una parte, empieza ahí |
+| `/rebalia npc difuntos` | Quién murió y de qué. `revivir marta` lo trae de vuelta y `reemplazar marta` hace que llegue otra persona sin esperar |
 | `/rebalia dia` | Qué día es hoy y cuándo tocan los especiales. `anunciar fiesta 3` lo pone dentro de tres días y `cancelar fiesta 3` lo quita |
 | `/rebalia memoria Ana lista` | Qué recuerdan los NPCs de esa jugadora. Con `todos` en vez de su nombre, lo que es igual para todos |
 | `/rebalia memoria Ana anotar clave 3` | Anota algo a mano. También sirve como recompensa de otro mod, por ejemplo de FTB Quests |

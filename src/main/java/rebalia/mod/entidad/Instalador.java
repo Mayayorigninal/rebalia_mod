@@ -67,6 +67,7 @@ final class Instalador {
         deQueEs = nivel.getBlockState(apoyo).getBlock();
         npc.ponerActividad(tramo.actividad(), sentado);
         npc.tomar(tramo.actividad() == Actividad.DORMIR ? null : tramo.mano());
+        npc.vestirArmadura(tramo.actividad() != Actividad.DORMIR);
     }
 
     /** Si le quitaron la cama o el piso, se vuelve a acomodar. */

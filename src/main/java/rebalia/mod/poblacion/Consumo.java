@@ -18,7 +18,8 @@ public final class Consumo {
         REPARTIR("Decidir quién aparece"),
         APARECER("Aparecer y desaparecer"),
         RUTAS("Rodear obstáculos"),
-        HABLAR("Saludos, frases y charlas");
+        HABLAR("Saludos, frases y charlas"),
+        PELEAR("Vigilar y pelear");
 
         public final String nombre;
 

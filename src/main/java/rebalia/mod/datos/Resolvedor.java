@@ -86,7 +86,8 @@ final class Resolvedor {
                     + Parecidos.pista(leida.dialogo(), dialogos.keySet()) + ". Mientras tanto no contestará");
         }
         return new Ficha(npc.id(), leida.nombre(), leida.titulo(), mundos.iterator().next(), leida.velocidad(),
-                leida.mano(), leida.apariencia(), jornada, otras, dialogo, queDice(), tienda());
+                leida.mano(), leida.apariencia(), jornada, otras, dialogo, queDice(), tienda(),
+                leida.vida(), leida.combate());
     }
 
     private String tienda() {
@@ -138,11 +139,16 @@ final class Resolvedor {
             List<String> puntos = entrada.lugares().stream().map(this::punto).filter(uno -> uno != null).toList();
             Faena faena = entrada.faena() != null ? entrada.faena() : suya;
             String mano = entrada.mano() != null ? entrada.mano()
-                    : leida.mano() == null && entrada.actividad() == Actividad.TRABAJAR ? faena.herramienta() : leida.mano();
+                    : leida.mano() == null && entrada.actividad() == Actividad.TRABAJAR ? herramienta(faena) : leida.mano();
             pasos.add(new Ficha.Paso(entrada.hora(), entrada.actividad(), puntos, entrada.pausaMinima(), entrada.pausaMaxima(),
                     mano, faena, entrada.haciendo(), entrada.aunqueLlueva()));
         }
         return List.copyOf(pasos);
+    }
+
+    /** Quien vigila lleva su arma en la mano. */
+    private String herramienta(Faena faena) {
+        return faena == Faena.VIGILAR && leida.combate() != null ? leida.combate().arma() : faena.herramienta();
     }
 
     /** El punto del mapa al que se refiere la agenda, o null si no existe. */

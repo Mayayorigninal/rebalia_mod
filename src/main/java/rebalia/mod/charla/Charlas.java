@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.dialogo.Conversacion;
+import rebalia.mod.entidad.Animo;
 import rebalia.mod.poblacion.Vecino;
 
 /** Quién está hablando con quién en este momento. Cada jugador tiene una sola charla a la vez. */
@@ -18,6 +19,10 @@ public final class Charlas {
     /** El jugador hizo clic en ese NPC. */
     public void tocar(ServerPlayer jugador, Vecino vecino) {
         if (jugador.isSpectator() || vecino.ficha().dialogo() == null && vecino.ficha().tienda() == null) {
+            return;
+        }
+        if (vecino.cuerpo().animo() != Animo.TRANQUILO) {
+            jugador.displayClientMessage(Component.literal(vecino.ficha().nombre() + " no puede atenderte ahora"), true);
             return;
         }
         if (vecino.ficha().dialogo() == null) {

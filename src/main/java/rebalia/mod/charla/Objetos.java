@@ -68,6 +68,10 @@ public final class Objetos {
                         ? valor.equals(objeto.get(uno.getKey())) : !objeto.has(uno.getKey()));
     }
 
+    static boolean es(ItemStack objeto, String texto, HolderLookup.Provider registros) {
+        return filtro(texto, registros).test(objeto);
+    }
+
     /** Lo que lleva encima, sin contar la armadura puesta. Al final, lo que tiene nombre, encantos o desgaste. */
     private static List<ItemStack> mochila(ServerPlayer jugador) {
         List<ItemStack> todo = new ArrayList<>(jugador.getInventory().items);

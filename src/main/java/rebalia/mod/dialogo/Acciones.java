@@ -10,6 +10,7 @@ import rebalia.mod.datos.Campos;
 import rebalia.mod.datos.Nodo;
 import rebalia.mod.dialogo.acciones.Abrir;
 import rebalia.mod.dialogo.acciones.Anotar;
+import rebalia.mod.dialogo.acciones.Atacar;
 import rebalia.mod.dialogo.acciones.CambiarMision;
 import rebalia.mod.dialogo.acciones.Cobrar;
 import rebalia.mod.dialogo.acciones.Comando;
@@ -25,6 +26,7 @@ public final class Acciones {
     private static final Map<String, Function<Lectura, Accion>> TIPOS = new TreeMap<>(Map.ofEntries(
             Map.entry("abrir", Abrir::leer),
             Map.entry("anotar", Anotar::leer),
+            Map.entry("atacar", Atacar::leer),
             Map.entry("cobrar", Cobrar::leer),
             Map.entry("comando", Comando::leer),
             Map.entry("completar_mision", CambiarMision::completar),

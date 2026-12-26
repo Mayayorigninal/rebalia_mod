@@ -16,6 +16,8 @@ final class ContextoFalso implements Contexto {
     Actividad haciendo = Actividad.TRABAJAR;
     String clima = "despejado";
     String cerca = "";
+    String mano = "";
+    String muerto = "";
     String dia = "";
     int nivel;
     int azar;
@@ -65,6 +67,21 @@ final class ContextoFalso implements Contexto {
     @Override
     public int cuantos(String objeto) {
         return mochila.getOrDefault(objeto, 0);
+    }
+
+    @Override
+    public boolean llevaEnLaMano(String objeto) {
+        return mano.equals(objeto);
+    }
+
+    @Override
+    public boolean murio(String cual) {
+        return muerto.equals(cual);
+    }
+
+    @Override
+    public void atacar() {
+        hechos.add("atacar");
     }
 
     @Override

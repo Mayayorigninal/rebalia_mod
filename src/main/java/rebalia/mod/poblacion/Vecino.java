@@ -10,6 +10,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.phys.Vec3;
+import rebalia.mod.Ajustes;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Posicion;
 import rebalia.mod.datos.Semilla;
@@ -34,6 +36,11 @@ public final class Vecino {
     private boolean lluvia;
     private ServerPlayer oyente;
     private int oyenteHasta;
+    private Vec3 mira;
+    private int miraHasta;
+    /** Los puntos de vida que tenía al irse su cuerpo o al último golpe, y en qué tick. */
+    private float vida = Float.MAX_VALUE;
+    private int vidaDesde;
 
     Vecino(Poblacion poblacion, Ficha ficha) {
         this.poblacion = poblacion;
@@ -125,6 +132,36 @@ public final class Vecino {
             oyente = null;
         }
         return oyente;
+    }
+
+    /** Deja lo que hace un momento y voltea hacia allá. */
+    public void mirar(Vec3 hacia, int ticks) {
+        mira = hacia;
+        miraHasta = poblacion.servidor().getTickCount() + ticks;
+    }
+
+    /** Lo que le llamó la atención, o null. */
+    public Vec3 loQueMira() {
+        if (mira != null && poblacion.servidor().getTickCount() > miraHasta) {
+            mira = null;
+        }
+        return mira;
+    }
+
+    /** La vida que tiene ahora. Se cura solo, lo vea alguien o no. */
+    public float vida() {
+        int pasaron = poblacion.servidor().getTickCount() - vidaDesde;
+        return Math.min(ficha.vida().puntos(), vida + (float) pasaron / (Ajustes.SEGUNDOS_PARA_CURARSE.get() * 20));
+    }
+
+    public void ponerVida(float nueva) {
+        vida = nueva;
+        vidaDesde = poblacion.servidor().getTickCount();
+    }
+
+    /** Si murió y todavía no llega nadie a ocupar su lugar. */
+    public boolean falta() {
+        return poblacion.difuntos().tiene(ficha.id());
     }
 
     /** Nanosegundos que gastó su cuerpo en este tick. */

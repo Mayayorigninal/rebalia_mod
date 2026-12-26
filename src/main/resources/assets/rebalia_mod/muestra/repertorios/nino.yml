@@ -7,3 +7,6 @@ frases:
 charlas:
   - ["Te toca contar.", "Conté ayer.", "Contaste hasta tres."]
   - ["Mi papá es más fuerte.", "El mío tiene un burro."]
+sustos:
+  - {por: golpe, texto: "¡Le voy a decir a mi mamá!"}
+  - ¡Mamá!

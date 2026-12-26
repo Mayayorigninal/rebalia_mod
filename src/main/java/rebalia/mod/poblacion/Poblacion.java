@@ -36,6 +36,7 @@ public final class Poblacion {
     private final Consumo consumo = new Consumo();
     private final ColaDeRutas rutas = new ColaDeRutas();
     private final Portero portero;
+    private final Difuntos difuntos;
     private final Map<String, Vecino> vecinos = new TreeMap<>();
     private final Map<GlobalPos, Vecino> muebles = new HashMap<>();
     private final Map<ResourceKey<Level>, Long> horas = new HashMap<>();
@@ -50,6 +51,7 @@ public final class Poblacion {
     public Poblacion(MinecraftServer servidor) {
         this.servidor = servidor;
         this.portero = new Portero(servidor);
+        this.difuntos = Difuntos.de(servidor);
     }
 
     /** La hora del mundo contada desde el primer día, que es lo que usan los planes. */
@@ -81,6 +83,10 @@ public final class Poblacion {
 
     public Portero portero() {
         return portero;
+    }
+
+    public Difuntos difuntos() {
+        return difuntos;
     }
 
     public Collection<Vecino> vecinos() {
@@ -138,6 +144,7 @@ public final class Poblacion {
         consumo.sumar(Consumo.Parte.CAMINAR, antes - inicio);
         if (ticks % REPARTIR_CADA == 0) {
             mirarElCielo();
+            difuntos.revisar(this);
             repartir();
         }
         long mitad = System.nanoTime();
@@ -166,7 +173,7 @@ public final class Poblacion {
 
     /** Lleva su cuerpo a donde le toca. Si allá no hay nadie cerca, se queda sin cuerpo. */
     public void recolocar(Vecino vecino) {
-        if (vecino.cuerpo() == null) {
+        if (vecino.cuerpo() == null || !vecino.cuerpo().isAlive()) {
             return;
         }
         ServerLevel nivel = nivel(vecino);
@@ -205,6 +212,9 @@ public final class Poblacion {
                 // Su chunk se descargó o alguien lo borró. Volverá a aparecer cuando haga falta.
                 olvidarCuerpo(vecino);
                 cuerpo = null;
+            }
+            if (cuerpo == null && vecino.falta()) {
+                continue;
             }
             double distancia;
             BlockPos lugar;

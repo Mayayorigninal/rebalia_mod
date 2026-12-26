@@ -9,13 +9,13 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
 import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.charla.NombresDelJuego;
+import rebalia.mod.charla.Objetos;
 import rebalia.mod.charla.PuenteDeMisiones;
 import rebalia.mod.datos.Carpeta;
 import rebalia.mod.datos.Datos;
@@ -56,7 +56,7 @@ public final class Archivador {
         problemas.addAll(Revision.avisos(lectura.datos()));
         problemas.addAll(RevisionDeDialogos.avisos(lectura.datos()));
         problemas.addAll(RevisionDeTiendas.avisos(lectura.datos()));
-        problemas.addAll(objetosQueNoExisten(lectura.datos()));
+        problemas.addAll(objetosQueNoExisten(lectura.datos(), poblacion.servidor().registryAccess()));
         problemas.addAll(NombresDelJuego.avisos(lectura.datos(), poblacion.servidor()));
         problemas.addAll(PuenteDeMisiones.avisos(lectura.datos()));
         problemas.addAll(RevisionDelMercado.avisos(lectura.datos(), poblacion.servidor()));
@@ -67,7 +67,7 @@ public final class Archivador {
     }
 
     /** Depende de los mods instalados, así que solo se puede revisar con el servidor abierto. */
-    private static List<Problema> objetosQueNoExisten(Datos datos) {
+    private static List<Problema> objetosQueNoExisten(Datos datos, HolderLookup.Provider registros) {
         List<Problema> problemas = new ArrayList<>();
         for (Ficha ficha : datos.fichas().values()) {
             Set<String> objetos = new HashSet<>();
@@ -76,8 +76,7 @@ public final class Archivador {
             objetos.remove(null);
             objetos.remove(Ficha.NADA);
             for (String objeto : objetos) {
-                ResourceLocation id = ResourceLocation.tryParse(objeto);
-                if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
+                if (Objetos.leer(objeto, registros) == null) {
                     problemas.add(new Problema(datos.archivoDelNpc(ficha.id()), 0, "no existe el objeto «" + objeto + "»", false));
                 }
             }

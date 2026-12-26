@@ -22,7 +22,9 @@ import rebalia.mod.datos.Actividad;
 import rebalia.mod.dialogo.Contexto;
 import rebalia.mod.dialogo.Dichas;
 import rebalia.mod.dialogo.Repertorio;
+import rebalia.mod.dialogo.Suceso;
 import rebalia.mod.dialogo.Textos;
+import rebalia.mod.entidad.Animo;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.poblacion.Consumo;
 import rebalia.mod.poblacion.Poblacion;
@@ -45,6 +47,9 @@ public final class Ambiente {
     /** Ticks que alguien tarda en repetir algo suyo, y en decir algo que acaba de decir otro. */
     private static final int REPITE = 20 * 60 * 10;
     private static final int REPITE_OTRO = 20 * 60;
+    /** Ticks antes de que el mismo vuelva a gritar, y entre un grito y otro alrededor de un jugador. */
+    private static final int ENTRE_SUSTOS = 20 * 5;
+    private static final int ENTRE_GRITOS = 15;
 
     /** Lo que se recuerda de un NPC mientras el servidor está abierto. */
     private static final class Estado {
@@ -52,6 +57,7 @@ public final class Ambiente {
         final Map<UUID, Long> saludados = new HashMap<>();
         long vuelveAHablar;
         long ocupadoHasta;
+        long vuelveAGritar;
     }
 
     private final Poblacion poblacion;
@@ -59,6 +65,7 @@ public final class Ambiente {
     private final RandomSource azar = RandomSource.create();
     private final Map<Vecino, Estado> estados = new WeakHashMap<>();
     private final Map<UUID, Long> silencio = new HashMap<>();
+    private final Map<UUID, Long> gritos = new HashMap<>();
     private final Dichas dichasPorAlguien = new Dichas(REPITE_OTRO);
     private final List<EntreVecinos> platicas = new ArrayList<>();
     private long ahora;
@@ -84,6 +91,7 @@ public final class Ambiente {
         }
         MinecraftServer servidor = poblacion.servidor();
         silencio.values().removeIf(hasta -> hasta < ahora);
+        gritos.values().removeIf(hasta -> hasta < ahora);
         for (ServerPlayer jugador : servidor.getPlayerList().getPlayers()) {
             if (jugador.isAlive() && !jugador.isSpectator() && !silencio.containsKey(jugador.getUUID())
                     && !charlas.estaHablando(jugador) && !RebaliaMod.mercado().estaAtendiendo(jugador)) {
@@ -133,7 +141,7 @@ public final class Ambiente {
     }
 
     boolean estaLibre(Vecino vecino) {
-        return estaDespierto(vecino) && vecino.oyente() == null && estado(vecino).ocupadoHasta <= ahora;
+        return estaDespierto(vecino) && vecino.cuerpo().animo() == Animo.TRANQUILO && vecino.oyente() == null && estado(vecino).ocupadoHasta <= ahora;
     }
 
     static boolean estaDespierto(Vecino vecino) {
@@ -167,6 +175,39 @@ public final class Ambiente {
     private static boolean ve(NpcEntity cuerpo, ServerPlayer jugador) {
         float hacia = (float) (Mth.atan2(jugador.getZ() - cuerpo.getZ(), jugador.getX() - cuerpo.getX()) * Mth.RAD_TO_DEG) - 90;
         return Math.abs(Mth.wrapDegrees(hacia - cuerpo.getYRot())) < VE_DE_LADO && cuerpo.hasLineOfSight(jugador);
+    }
+
+    // ---- Sustos ----
+
+    /** Grita algo por lo que acaba de pasar, si alguien lo puede leer y no están gritando ya los demás. */
+    public void exclamar(Vecino vecino, Suceso suceso) {
+        NpcEntity cuerpo = vecino.cuerpo();
+        Estado estado = estado(vecino);
+        if (vecino.ficha().repertorios().isEmpty() || estado.vuelveAGritar > ahora || !estaDespierto(vecino)
+                || !(cuerpo.level().getNearestPlayer(cuerpo, SE_LEE) instanceof ServerPlayer jugador)
+                || gritos.getOrDefault(jugador.getUUID(), 0L) > ahora) {
+            return;
+        }
+        var contexto = new ContextoDelJuego(jugador, vecino);
+        var sustos = juntar(vecino, Repertorio::sustos);
+        var suyos = sustos.stream().filter(uno -> uno.por() == suceso).toList();
+        var susto = Dichas.elegir(suyos, contexto, una -> !dichasPorAlguien.recuerda(una.clave(), ahora));
+        if (susto == null) {
+            susto = Dichas.elegir(sustos.stream().filter(uno -> uno.por() == null).toList(), contexto, una -> true);
+        }
+        if (susto == null) {
+            susto = Dichas.elegir(suyos, contexto, una -> true);
+        }
+        if (susto != null) {
+            estado.vuelveAGritar = ahora + ENTRE_SUSTOS;
+            gritos.put(jugador.getUUID(), ahora + ENTRE_GRITOS);
+            decir(vecino, null, Red.Decir.FRASE, susto.clave(), Textos.llenar(susto.texto(), contexto));
+        }
+    }
+
+    /** Llegó otra persona en su lugar, que no ha saludado a nadie. */
+    public void olvidar(Vecino vecino) {
+        estados.remove(vecino);
     }
 
     // ---- Frases y charlas ----

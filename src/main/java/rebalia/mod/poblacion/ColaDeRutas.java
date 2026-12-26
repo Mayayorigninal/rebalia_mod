@@ -2,23 +2,27 @@ package rebalia.mod.poblacion;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
-import rebalia.mod.entidad.Marcha;
 
 /**
  * Buscar un camino entre los bloques es lo más caro que hace un NPC. Aquí hacen fila, y cada tick
  * se atiende solo a unos cuantos.
  */
 public final class ColaDeRutas {
-    private final Queue<Marcha> fila = new ArrayDeque<>();
+    /** Quien espera su turno. Devuelve false si ya no hacía falta buscar. */
+    public interface Pedido {
+        boolean buscar();
+    }
 
-    public void pedir(Marcha marcha) {
-        fila.add(marcha);
+    private final Queue<Pedido> fila = new ArrayDeque<>();
+
+    public void pedir(Pedido pedido) {
+        fila.add(pedido);
     }
 
     void atender(int cuantas) {
         for (int i = 0; i < cuantas && !fila.isEmpty(); i++) {
-            Marcha siguiente = fila.remove();
-            if (!siguiente.buscarRodeo()) {
+            Pedido siguiente = fila.remove();
+            if (!siguiente.buscar()) {
                 // Ya no la necesitaba: su lugar es para el siguiente.
                 i--;
             }

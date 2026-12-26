@@ -6,7 +6,8 @@ import java.util.stream.Stream;
 
 /** Los nombres de otras cosas que usa un diálogo o un repertorio, con su línea, para revisar después que existan. */
 public final class Menciones {
-    public enum Tipo { LEE, ANOTA, PUNTO, NPC, DIA, OBJETO, ETIQUETA_DE_OBJETO, SONIDO, COMANDO, LOGRO, TIENDA, PAGO, MISION, INICIA, CARTA }
+    public enum Tipo { LEE, ANOTA, PUNTO, NPC, DIA, OBJETO, ETIQUETA_DE_OBJETO, SONIDO, COMANDO, LOGRO, TIENDA, PAGO, MISION, INICIA, CARTA, CRIATURA,
+        ETIQUETA_DE_CRIATURA }
 
     public record Mencion(Tipo tipo, String nombre, int linea) {
     }

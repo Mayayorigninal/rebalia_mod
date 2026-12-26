@@ -27,7 +27,7 @@ public final class RevisionDeDialogos {
         return todos.values();
     }
 
-    /** Los diálogos, los repertorios, las tiendas y las cartas. */
+    /** Los diálogos, los repertorios, las tiendas, las cartas y a quién ataca cada NPC. */
     public static Collection<Escrito> escritos(Datos datos) {
         List<Escrito> escritos = new ArrayList<>(todos(datos));
         Map<String, Repertorio> repertorios = new TreeMap<>();
@@ -36,6 +36,7 @@ public final class RevisionDeDialogos {
         escritos.addAll(repertorios.values());
         escritos.addAll(datos.tiendas().values());
         escritos.addAll(datos.cartas().values());
+        datos.fichas().values().stream().filter(ficha -> ficha.combate() != null).forEach(ficha -> escritos.add(ficha.combate()));
         return escritos;
     }
 

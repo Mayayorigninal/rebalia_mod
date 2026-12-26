@@ -136,6 +136,15 @@ final class Habitantes {
         if (oficio.mano() != null) {
             texto.append("mano: minecraft:").append(oficio.mano()).append('\n');
         }
+        // Pueden morir los guardias y los que no tienen oficio. Los demás no, para que siempre haya quien venda pan.
+        if (dialogo.equals("guardia")) {
+            boolean arquero = numero % 20 == 18;
+            texto.append("mortal: sí\nvida: 30\ncombate:\n  arma: minecraft:").append(arquero ? "bow" : "iron_sword")
+                    .append(arquero ? "" : "\n  escudo: sí").append("\n  armadura: ").append(arquero ? "malla" : "hierro")
+                    .append("\n  ataca: [monstruos]\n  cuida: 20\n");
+        } else if (dialogo.equals("vecino") && trabajo == null) {
+            texto.append("mortal: sí\n");
+        }
         if (oficio.faena() != null) {
             texto.append("faena: ").append(oficio.faena()).append('\n');
         }

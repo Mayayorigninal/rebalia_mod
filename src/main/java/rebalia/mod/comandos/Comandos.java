@@ -62,6 +62,7 @@ public final class Comandos {
                 /rebalia editores: quién más puede usarla
                 /rebalia recargar: vuelve a leer los archivos de los NPCs
                 /rebalia npc lista, dia, ir, hablar: quién es quién, qué hace hoy, llegar con él y probar su diálogo
+                /rebalia npc difuntos, revivir, reemplazar: quién murió, traerlo de vuelta o que llegue otro
                 /rebalia dia: qué día es hoy, y anunciar uno especial como una fiesta
                 /rebalia memoria: lo que los NPCs recuerdan de un jugador
                 /rebalia mision: en qué va cada misión de un jugador, y cambiarlo

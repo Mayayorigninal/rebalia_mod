@@ -110,7 +110,7 @@ public final class Plantilla {
             var hoja = new Hoja(texto);
             hoja.quitar("id");
             hoja.escribir(nombre, "nombre");
-            vestir(hoja, suGenero, pedido.ropa);
+            vestir(hoja, original.apariencia(), suGenero, pedido.ropa);
             if (i < camas.size()) {
                 mudar(hoja, Partido.de(cama), Partido.de(camas.get(i)));
             }
@@ -122,8 +122,7 @@ public final class Plantilla {
     // ---- Cómo se ve ----
 
     /** De la apariencia del original se quita lo que lo hace único. Lo que falta sale al azar del id de cada quien. */
-    private void vestir(Hoja hoja, boolean mujer, Ropa ropa) {
-        Apariencia suya = original.apariencia();
+    static void vestir(Hoja hoja, Apariencia suya, boolean mujer, Ropa ropa) {
         boolean esNino = suya.estatura() < NINO;
         String estatura = hoja.texto("apariencia", "estatura");
         String andar = hoja.texto("apariencia", "andar");

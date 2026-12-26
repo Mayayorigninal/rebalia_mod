@@ -6,8 +6,9 @@ import java.util.Set;
 import java.util.function.Function;
 import rebalia.mod.datos.Campos;
 import rebalia.mod.datos.Nodo;
+import rebalia.mod.datos.Parecidos;
 
-/** Lee los campos «saludos», «frases» y «charlas» de un archivo de repertorios/ o de npcs/. */
+/** Lee los campos «saludos», «frases», «charlas» y «sustos» de un archivo de repertorios/ o de npcs/. */
 public final class LectorDeRepertorio {
     /** En una charla, el nombre de quien escucha. */
     public static final String VECINO = "{vecino}";
@@ -21,14 +22,15 @@ public final class LectorDeRepertorio {
         this.campos = campos;
     }
 
-    /** Lee esos tres campos y deja los demás a quien llama. Null si no hay ninguno. */
+    /** Lee esos campos y deja los demás a quien llama. Null si no hay ninguno. */
     public static Repertorio leer(String id, Campos campos) {
         var lector = new LectorDeRepertorio(campos);
         List<Repertorio.Frase> saludos = lector.lista("saludos", lector::frases);
         List<Repertorio.Frase> frases = lector.lista("frases", lector::frases);
         List<Repertorio.Platica> charlas = lector.lista("charlas", nodo -> List.of(lector.charla(nodo)));
-        return saludos.isEmpty() && frases.isEmpty() && charlas.isEmpty() ? null
-                : new Repertorio(id, campos.archivo(), saludos, frases, charlas, lector.menciones);
+        List<Repertorio.Susto> sustos = lector.lista("sustos", lector::sustos);
+        return saludos.isEmpty() && frases.isEmpty() && charlas.isEmpty() && sustos.isEmpty() ? null
+                : new Repertorio(id, campos.archivo(), saludos, frases, charlas, sustos, lector.menciones);
     }
 
     private <T> List<T> lista(String campo, Function<Nodo, List<T>> cada) {
@@ -47,17 +49,38 @@ public final class LectorDeRepertorio {
 
     /** Un texto a secas, o «{si: ..., texto: ...}». Varios textos con el mismo «si» son varias frases. */
     private List<Repertorio.Frase> frases(Nodo nodo) {
-        if (nodo.esTexto()) {
-            return List.of(new Repertorio.Frase(Condicion.SIEMPRE, revisar(nodo.texto(), nodo.linea(), false)));
-        }
-        Campos frase = campos.de(nodo);
+        return nodo.esTexto() ? List.of(new Repertorio.Frase(Condicion.SIEMPRE, revisar(nodo.texto(), nodo.linea(), false)))
+                : frases(campos.de(nodo), nodo.linea());
+    }
+
+    private List<Repertorio.Frase> frases(Campos frase, int linea) {
         Condicion si = new Lectura(frase, menciones).condicion("si");
         List<String> textos = frase.textos("texto");
         if (textos.isEmpty()) {
-            frase.error(nodo.linea(), "falta «texto», lo que dice");
+            frase.error(linea, "falta «texto», lo que dice");
         }
         frase.cerrar();
         return textos.stream().map(texto -> new Repertorio.Frase(si, revisar(texto, frase.linea("texto"), false))).toList();
+    }
+
+    /** Como una frase, y además «por», con lo que tuvo que pasar. */
+    private List<Repertorio.Susto> sustos(Nodo nodo) {
+        Suceso por = null;
+        List<Repertorio.Frase> frases;
+        if (nodo.esTexto()) {
+            frases = frases(nodo);
+        } else {
+            Campos susto = campos.de(nodo);
+            String escrito = susto.texto("por", null);
+            por = escrito == null ? null : Suceso.conNombre(escrito);
+            if (escrito != null && por == null) {
+                susto.error(susto.linea("por"), "«por» puede ser: " + String.join(", ", Suceso.nombres())
+                        + Parecidos.pista(escrito, Suceso.nombres()));
+            }
+            frases = frases(susto, nodo.linea());
+        }
+        Suceso suceso = por;
+        return frases.stream().map(una -> new Repertorio.Susto(una.si(), suceso, una.texto())).toList();
     }
 
     /** Una lista de textos, o «{si: ..., con: ..., lineas: [...]}». */

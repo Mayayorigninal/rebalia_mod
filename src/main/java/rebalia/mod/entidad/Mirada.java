@@ -28,6 +28,10 @@ final class Mirada {
             npc.yHeadRot = npc.getYRot();
             return;
         }
+        if (npc.animo() != Animo.TRANQUILO) {
+            // Mira a donde dice el servidor.
+            return;
+        }
         float giro = 0;
         boolean concentrado = npc.actividad() == Actividad.COMER || npc.actividad() == Actividad.TRABAJAR
                 && npc.faena() != Faena.VIGILAR && npc.faena() != Faena.ATENDER;

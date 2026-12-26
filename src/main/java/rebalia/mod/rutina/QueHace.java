@@ -10,7 +10,11 @@ public final class QueHace {
 
     /** @param camina si todavía va en camino */
     public static String de(Ficha ficha, Tramo tramo, boolean camina) {
-        String hace = camina ? enCamino(tramo) : enSuLugar(tramo);
+        return juntar(ficha, camina ? enCamino(tramo) : enSuLugar(tramo));
+    }
+
+    /** Su título y eso que hace, o solo uno de los dos. */
+    public static String juntar(Ficha ficha, String hace) {
         if (ficha.titulo().isEmpty()) {
             return hace.isEmpty() ? "" : Character.toUpperCase(hace.charAt(0)) + hace.substring(1);
         }

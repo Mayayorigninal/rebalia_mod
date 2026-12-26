@@ -14,7 +14,7 @@ import rebalia.mod.datos.Actividad;
  * @param datos   el primero es el principal
  */
 record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
-    enum Tipo { TEXTO, OBJETO, SONIDO, PUNTO, DIA, TIENDA, CARTA, ENTRE }
+    enum Tipo { TEXTO, OBJETO, SONIDO, PUNTO, DIA, TIENDA, CARTA, NPC, ENTRE }
 
     /** @param valores lo que se puede escoger, si es ENTRE */
     record Dato(String clave, String nombre, Tipo tipo, String pista, List<String> valores) {
@@ -31,12 +31,14 @@ record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
             de("mision", "Tiene la misión", "{mision: clave}", texto("mision", "", "clave"),
                     new Dato("estado", "Está", Tipo.ENTRE, "activa", List.of("sin_empezar", "completada")), texto("hace", "Hace", "1 dia")),
             de("tiene", "Lleva encima", "{tiene: minecraft:bread}", dato("tiene", Tipo.OBJETO), CANTIDAD),
+            de("en_la_mano", "Trae en la mano", "{en_la_mano: \"#minecraft:swords\"}", dato("en_la_mano", Tipo.OBJETO)),
             de("monedas", "Tiene monedas", "{monedas: 50}", texto("monedas", "", "50")),
             de("hora", "Es la hora", "{hora: 6:00-12:00}", texto("hora", "", "6:00-12:00")),
             de("dia", "Hoy es día de", "{dia: mercado}", dato("dia", Tipo.DIA)),
             de("clima", "El clima es", "{clima: lluvia}", entre("clima", "despejado", "lluvia", "tormenta")),
             de("zona", "Está cerca de", "{zona: plaza}", dato("zona", Tipo.PUNTO), texto("radio", "Bloques", "8")),
             de("haciendo", "El NPC está", "{haciendo: trabajar}", entre("haciendo", Actividad.nombres().toArray(String[]::new))),
+            de("murio", "Murió", "{murio: nadie}", dato("murio", Tipo.NPC)),
             de("nivel", "Nivel mínimo", "{nivel: 10}", texto("nivel", "", "10")),
             de("logro", "Tiene el logro", "{logro: minecraft:story/mine_diamond}", texto("logro", "", "minecraft:story/mine_diamond")),
             de("etiqueta", "Tiene la etiqueta", "{etiqueta: vip}", texto("etiqueta", "", "vip")),
@@ -57,6 +59,7 @@ record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
             de("anotar", "Recordar", "{anotar: clave}", texto("anotar", "", "clave"), texto("valor", "Valor", "1"),
                     texto("sumar", "Sumar", "1"), PARA),
             de("olvidar", "Olvidar", "{olvidar: clave}", texto("olvidar", "", "clave"), PARA),
+            de("atacar", "Atacar al jugador", "{atacar: sí}", entre("atacar", "sí")),
             de("sonido", "Sonar", "{sonido: minecraft:block.bell.use}", dato("sonido", Tipo.SONIDO), texto("volumen", "Volumen", "1"),
                     texto("tono", "Tono", "1")),
             de("comando", "Comando", "{comando: \"effect give {jugador} minecraft:speed 30\"}",

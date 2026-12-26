@@ -114,6 +114,19 @@ public final class Presencia {
         if (npc.getPose() == Pose.SLEEPING) {
             return Gesto.NINGUNO;
         }
+        switch (npc.animo()) {
+            case PELEA -> {
+                // Los brazos los mueve lo que lleva: la espada, el arco o el escudo.
+                return Gesto.NINGUNO;
+            }
+            case HUYE -> {
+                return Gesto.HUIR;
+            }
+            case SE_ESCONDE -> {
+                return Gesto.ESCONDERSE;
+            }
+            default -> { }
+        }
         if (dice() != null) {
             return saluda && npc.tickCount - empezoADecir < DURA_EL_SALUDO ? Gesto.SALUDAR : Gesto.HABLAR;
         }

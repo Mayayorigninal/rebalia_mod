@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Objects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.phys.Vec3;
 import rebalia.mod.Ajustes;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Caminos;
@@ -34,6 +34,8 @@ public final class Caminante {
     private final Instalador instalador;
     private final Marcha marcha;
     private Tramo tramo;
+    /** Lo que hace fuera de su rutina, o null si la está siguiendo. */
+    private Suelto aparte;
     /** Hacia dónde miraba antes de voltear a hablar, o NaN si no está hablando. */
     private float giroAntes = Float.NaN;
 
@@ -46,7 +48,7 @@ public final class Caminante {
 
     /** Si anda fuera de su ruta, con la física normal de Minecraft. */
     boolean vaSuelto() {
-        return marcha.vaSuelta();
+        return aparte != null || marcha.vaSuelta();
     }
 
     public Tramo tramo() {
@@ -54,7 +56,81 @@ public final class Caminante {
     }
 
     public boolean vaCaminando() {
-        return marcha.ruta() != null;
+        return aparte != null || marcha.ruta() != null;
+    }
+
+    /** Lo que hace fuera de su rutina, o null. */
+    public Suelto aparte() {
+        return aparte;
+    }
+
+    /** Deja su rutina para hacer eso. Al terminar regresa a donde le toque. */
+    public void apartar(Suelto nuevo) {
+        if (tramo == null) {
+            colocar();
+        }
+        if (aparte != null) {
+            aparte.terminar();
+        } else {
+            dejarDeAtender();
+            instalador.levantar();
+            instalador.salir();
+            marcha.terminar();
+        }
+        aparte = nuevo;
+        npc.ponerActividad(Actividad.PASEAR, false);
+        npc.vestirArmadura(true);
+        npc.ponerAnimo(nuevo.animo());
+        anunciar();
+    }
+
+    private void seguirAparte() {
+        if (aparte instanceof Regreso && vecino.oyente() != null) {
+            aparte.parar();
+            npc.voltear(vecino.oyente().position(), GIRO_AL_HABLAR);
+            return;
+        }
+        boolean sigue = aparte.tick();
+        if (aparte == null || npc.isRemoved()) {
+            return;
+        }
+        if (npc.animo() != aparte.animo()) {
+            npc.ponerAnimo(aparte.animo());
+            anunciar();
+        }
+        if (sigue) {
+            return;
+        }
+        if (aparte instanceof Regreso regreso) {
+            volverALaRutina(regreso.llegoA());
+        } else {
+            apartar(new Regreso(npc));
+        }
+    }
+
+    private void volverALaRutina(Punto desde) {
+        dejarLoAparte();
+        if (desde == null) {
+            vecino.poblacion().recolocar(vecino);
+            return;
+        }
+        long hora = Poblacion.hora(nivel());
+        tramo = vecino.plan(hora, Poblacion.ritmo(nivel())).tramo(hora);
+        if (desde.equals(tramo.destino())) {
+            instalarse();
+        } else {
+            seguir(Planificador.rutaEntre(caminos(), desde, tramo.destino()));
+        }
+    }
+
+    private void dejarLoAparte() {
+        if (aparte != null) {
+            aparte.terminar();
+            aparte = null;
+            npc.setTarget(null);
+            npc.setDeltaMovement(Vec3.ZERO);
+            npc.ponerAnimo(Animo.TRANQUILO);
+        }
     }
 
     private ServerLevel nivel() {
@@ -67,7 +143,9 @@ public final class Caminante {
 
     /** Actualiza lo que se lee bajo su nombre. */
     void anunciar() {
-        if (tramo != null) {
+        if (tramo != null && npc.animo() != Animo.TRANQUILO) {
+            npc.anunciar(tramo.paso().faena(), QueHace.juntar(vecino.ficha(), Ajustes.QUE_HACE.get() ? npc.animo().haciendo : ""));
+        } else if (tramo != null) {
             npc.anunciar(tramo.paso().faena(), Ajustes.QUE_HACE.get() ? QueHace.de(vecino.ficha(), tramo, vaCaminando())
                     : vecino.ficha().titulo());
         }
@@ -75,6 +153,7 @@ public final class Caminante {
 
     /** Lo pone donde le toca según la hora. Se usa al aparecer y cuando el tiempo da un salto. */
     public void colocar() {
+        dejarLoAparte();
         instalador.levantar();
         long hora = Poblacion.hora(nivel());
         Plan plan = vecino.plan(hora, Poblacion.ritmo(nivel()));
@@ -93,18 +172,17 @@ public final class Caminante {
     }
 
     void tick() {
-        ServerPlayer oyente = vecino.oyente();
-        if (oyente != null && tramo != null && (!marcha.vaSuelta() || npc.onGround())) {
-            atender(oyente);
+        if (aparte != null) {
+            seguirAparte();
             return;
         }
-        if (!Float.isNaN(giroAntes)) {
-            if (!vaCaminando() && estaDePie()) {
-                npc.girar(giroAntes);
-            }
-            giroAntes = Float.NaN;
-            npc.ponerAtencion(false);
+        ServerPlayer oyente = vecino.oyente();
+        Vec3 atiende = oyente != null ? oyente.position() : vecino.loQueMira();
+        if (atiende != null && tramo != null && (!marcha.vaSuelta() || npc.onGround())) {
+            atender(atiende, oyente != null);
+            return;
         }
+        dejarDeAtender();
         if (marcha.vaSuelta()) {
             marcha.rodear();
             return;
@@ -132,20 +210,27 @@ public final class Caminante {
         return npc.getPose() == Pose.STANDING && !npc.estaSentado();
     }
 
-    /** Se queda donde está y voltea a ver a quien le habla. Su plan sigue corriendo: después apura el paso. */
-    private void atender(ServerPlayer oyente) {
+    private void dejarDeAtender() {
+        if (!Float.isNaN(giroAntes)) {
+            if (!vaCaminando() && estaDePie()) {
+                npc.girar(giroAntes);
+            }
+            giroAntes = Float.NaN;
+            npc.ponerAtencion(false);
+        }
+    }
+
+    /** Se queda donde está y voltea hacia allá. Su plan sigue corriendo: después apura el paso. */
+    private void atender(Vec3 hacia, boolean leHablan) {
+        npc.ponerAtencion(leHablan);
         if (Float.isNaN(giroAntes)) {
             giroAntes = npc.getYRot();
-            npc.ponerAtencion(true);
             if (vaCaminando()) {
                 marcha.detenerse();
             }
         }
         if (estaDePie()) {
-            double dx = oyente.getX() - npc.getX();
-            double dz = oyente.getZ() - npc.getZ();
-            float hacia = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90;
-            npc.girar(Mth.approachDegrees(npc.getYRot(), hacia, GIRO_AL_HABLAR));
+            npc.voltear(hacia, GIRO_AL_HABLAR);
         }
     }
 
@@ -218,6 +303,7 @@ public final class Caminante {
         marcha.empezar(ruta, desde);
         npc.ponerActividad(Actividad.PASEAR, false);
         npc.tomar(tramo.mano());
+        npc.vestirArmadura(true);
         anunciar();
     }
 

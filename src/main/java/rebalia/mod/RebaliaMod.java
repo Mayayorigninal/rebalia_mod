@@ -27,6 +27,8 @@ import rebalia.mod.charla.Charlas;
 import rebalia.mod.charla.Red;
 import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.comandos.Comandos;
+import rebalia.mod.combate.Oidos;
+import rebalia.mod.combate.Vigilancia;
 import rebalia.mod.editor.Editores;
 import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.Acomodo;
@@ -44,6 +46,7 @@ public final class RebaliaMod {
     private static Charlas charlas;
     private static Ambiente ambiente;
     private static Mercado mercado;
+    private static Vigilancia vigilancia;
 
     public RebaliaMod(IEventBus busDelMod, ModContainer contenedor) {
         Registros.registrar(busDelMod);
@@ -67,6 +70,7 @@ public final class RebaliaMod {
                 Sesion.tick(jugador);
             }
         });
+        Oidos.registrar(juego);
         juego.addListener(Acomodo::alTocarUnBloque);
         juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> Sesion.cerrar((ServerPlayer) evento.getEntity()));
         juego.addListener((PlayerEvent.PlayerLoggedInEvent evento) -> enElMercado(evento, Mercado::alEntrar));
@@ -108,10 +112,21 @@ public final class RebaliaMod {
         return mercado;
     }
 
+    /** Lo que los NPCs dicen y hacen solos en ese servidor, o null. */
+    public static Ambiente ambiente() {
+        return ambiente;
+    }
+
+    /** Quién pelea y quién huye en ese servidor, o null. */
+    public static Vigilancia vigilancia() {
+        return vigilancia;
+    }
+
     private static void alIniciar(ServerStartedEvent evento) {
         charlas = new Charlas();
         poblacion = new Poblacion(evento.getServer());
         ambiente = new Ambiente(poblacion, charlas);
+        vigilancia = new Vigilancia(poblacion);
         mercado = new Mercado(evento.getServer());
         Archivador.cargar(poblacion);
     }
@@ -122,6 +137,7 @@ public final class RebaliaMod {
             poblacion = null;
             charlas = null;
             ambiente = null;
+            vigilancia = null;
         }
         if (mercado != null) {
             mercado.cerrarTodo();
@@ -135,6 +151,7 @@ public final class RebaliaMod {
             poblacion.tick();
             charlas.tick();
             ambiente.tick();
+            vigilancia.tick();
             mercado.tick();
             Cartero.tick(evento.getServer());
         }

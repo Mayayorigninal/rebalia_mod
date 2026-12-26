@@ -107,6 +107,12 @@ public final class ContextoDelJuego implements Contexto {
     }
 
     @Override
+    public boolean llevaEnLaMano(String objeto) {
+        return Objetos.es(jugador.getMainHandItem(), objeto, jugador.registryAccess())
+                || Objetos.es(jugador.getOffhandItem(), objeto, jugador.registryAccess());
+    }
+
+    @Override
     public Pedido leFalta(List<Pedido> pedidos) {
         return Objetos.leFalta(jugador, pedidos);
     }
@@ -159,6 +165,11 @@ public final class ContextoDelJuego implements Contexto {
         long hora = Poblacion.hora(nivel);
         var plan = vecino.plan(hora, Poblacion.ritmo(nivel));
         return plan.yaLlego(plan.tramo(hora), hora) ? plan.tramo(hora).actividad() : Actividad.PASEAR;
+    }
+
+    @Override
+    public boolean murio(String cual) {
+        return RebaliaMod.poblacion().difuntos().tiene(cual);
     }
 
     @Override
@@ -245,6 +256,13 @@ public final class ContextoDelJuego implements Contexto {
     @Override
     public void comando(String comando) {
         LimiteDeComandos.ejecutar(jugador, comando, origen);
+    }
+
+    @Override
+    public void atacar() {
+        if (vecino != null) {
+            RebaliaMod.vigilancia().provocar(vecino, jugador);
+        }
     }
 
     @Override

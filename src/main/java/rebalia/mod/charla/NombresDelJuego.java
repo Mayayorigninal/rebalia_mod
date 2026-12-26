@@ -8,6 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Problema;
 import rebalia.mod.dialogo.Escrito;
@@ -28,6 +29,13 @@ public final class NombresDelJuego {
                 ResourceLocation id = ResourceLocation.tryParse(nombre);
                 return id != null && BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, id)).isPresent() ? null
                         : "no existe la etiqueta de objetos «#" + nombre + "»";
+            });
+            revisar(avisos, dialogo, Menciones.Tipo.CRIATURA, nombre ->
+                    EntityType.byString(nombre).isPresent() ? null : "no existe la criatura «" + nombre + "»");
+            revisar(avisos, dialogo, Menciones.Tipo.ETIQUETA_DE_CRIATURA, nombre -> {
+                ResourceLocation id = ResourceLocation.tryParse(nombre);
+                return id != null && BuiltInRegistries.ENTITY_TYPE.getTag(TagKey.create(Registries.ENTITY_TYPE, id)).isPresent() ? null
+                        : "no existe la etiqueta de criaturas «#" + nombre + "»";
             });
             revisar(avisos, dialogo, Menciones.Tipo.SONIDO, nombre -> {
                 ResourceLocation id = ResourceLocation.tryParse(nombre);

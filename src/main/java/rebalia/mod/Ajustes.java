@@ -71,6 +71,30 @@ public final class Ajustes {
     public static final IntValue MINUTOS_ENTRE_SALUDOS = entero("frases.saludar_cada", 10, 0, 1440,
             "Minutos que un NPC tarda en volver a saludar al mismo jugador. Con 0 no saludan.");
 
+    public static final BooleanValue MONSTRUOS_ATACAN = HOJA
+            .comment("Si los monstruos atacan a los NPCs que pelean y a los que pueden morir.")
+            .define("combate.monstruos_atacan_npcs", true);
+    public static final ConfigValue<List<? extends String>> NUNCA_ATACAN = HOJA
+            .comment("Lo que un NPC con «ataca: [monstruos]» no provoca. Sigue pudiendo atacarlo si su archivo lo nombra. Un creeper "
+                    + "provocado explota en medio del pueblo.")
+            .defineListAllowEmpty("combate.nunca_atacan", List.of("minecraft:creeper", "minecraft:warden", "minecraft:wither",
+                    "minecraft:ender_dragon"), () -> "", valor -> valor instanceof String);
+    public static final BooleanValue HUYEN = HOJA
+            .comment("Si los NPCs que no pelean huyen del peligro. Con false solo miran.")
+            .define("combate.huyen", true);
+    public static final BooleanValue DEFIENDEN_DE_JUGADORES = HOJA
+            .comment("Si los NPCs que pelean atacan a un jugador que golpea a otro NPC, o a ellos.")
+            .define("combate.defienden_de_jugadores", true);
+    public static final IntValue GOLPES_PERDONADOS = entero("combate.golpes_perdonados", 2, 0, 100,
+            "Cuántos golpes puede dar un jugador en un minuto antes de que lo tomen por agresor. Si mata a alguien, no se le perdona.");
+    public static final IntValue SEGUNDOS_PARA_CURARSE = entero("combate.segundos_para_curarse", 4, 1, 3600,
+            "Cada cuántos segundos recupera un punto de vida un NPC herido. Medio corazón es un punto.");
+    public static final IntValue DIAS_SIN_REEMPLAZO = entero("combate.dias_sin_reemplazo", 1, 0, 1000,
+            "Cuántos amaneceres pasan antes de que alguien ocupe el lugar de un NPC muerto. Con 0 llega enseguida.");
+    public static final BooleanValue AVISAR_MUERTES = HOJA
+            .comment("Si los jugadores que están cerca leen en el chat que un NPC murió, y cómo.")
+            .define("combate.avisar_muertes", true);
+
     public static final ConfigValue<List<? extends String>> EDITORES = HOJA
             .comment("Nombres de los jugadores que pueden crear y cambiar NPCs con «/rebalia editar» sin administrar el servidor. "
                     + "También se cambia con «/rebalia editores». Un diálogo puede dar objetos y ejecutar comandos: anota solo a "
