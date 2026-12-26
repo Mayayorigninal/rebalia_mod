@@ -24,7 +24,7 @@ public final class PruebasDeMisiones {
                 texto: Se apagó el faro.
                 opciones:
                   - {texto: Voy, si: {mision: faro, estado: sin_empezar}, hacer: [{iniciar_mision: "#faro"}], ir_a: hola}
-                  - {texto: Toma, si: {mision: faro}, hacer: [{quitar: minecraft:coal}, {completar_mision: faro}, {pagar: 30, sin_tope: sí}], ir_a: hola}
+                  - {texto: Toma, si: {mision: faro}, hacer: [{quitar: "minecraft:coal[custom_data={faro:1b}]"}, {completar_mision: faro}, {pagar: 30, sin_tope: sí}], ir_a: hola}
                   - {texto: De nada, si: {mision: faro, estado: completada}, cerrar: sí}
             """;
 
@@ -52,7 +52,10 @@ public final class PruebasDeMisiones {
         var escenario = PruebasDelMercado.conTienda(prueba, DIALOGO);
         var ana = nuevo(escenario);
         var beto = nuevo(escenario);
-        ana.getInventory().add(new ItemStack(Items.COAL));
+        // El carbón que cuenta es el marcado, no cualquiera.
+        ana.server.getCommands().performPrefixedCommand(ana.createCommandSourceStack().withPermission(2).withSuppressedOutput(),
+                "/give @s minecraft:coal[custom_data={faro:1b},custom_name='\"Carbón del faro\"']");
+        beto.getInventory().add(new ItemStack(Items.COAL));
         prueba.runAfterDelay(20, () -> {
             ana.hablarCon(escenario.cuerpo("nora"));
             ana.elegir(0);
@@ -65,7 +68,7 @@ public final class PruebasDeMisiones {
             beto.hablarCon(escenario.cuerpo("nora"));
             prueba.assertValueEqual(estado(beto), Estado.SIN_EMPEZAR, "la misión de Beto");
             beto.elegir(0);
-            prueba.assertTrue(beto.ventana.opciones().getFirst().motivo().isPresent(), "La entrega sin carbón");
+            prueba.assertTrue(beto.ventana.opciones().getFirst().motivo().isPresent(), "La entrega con un carbón cualquiera");
             beto.elegir(0);
             prueba.assertValueEqual(estado(beto), Estado.ACTIVA, "la misión de Beto");
             // La completó en FTB Quests, y el NPC se entera.

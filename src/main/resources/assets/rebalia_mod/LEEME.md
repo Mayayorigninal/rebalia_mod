@@ -306,6 +306,8 @@ dialogo:
 
 Iniciar una que ya completó la empieza de nuevo. Para que se pueda repetir cada día, dásela con `si: {alguna: [{mision: faro, estado: sin_empezar}, {mision: faro, estado: completada, hace: 1 dia}]}`.
 
+Si solo debe servir un objeto especial, como lo que suelta un jefe, márcalo al darlo y pide la marca: `/give Ana minecraft:coal[custom_data={faro:1b}]` se entrega con `{quitar: "minecraft:coal[custom_data={faro:1b}]"}`. Un carbón cualquiera no sirve.
+
 ### Con FTB Quests
 
 Para que también salga en el libro de misiones, ponle a la misión de FTB Quests la misma palabra como etiqueta: al editarla, en «Tags», escribe `faro`. Usa una tarea que nadie pueda marcar solo, como un «Custom Task».
