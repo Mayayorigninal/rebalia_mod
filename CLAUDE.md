@@ -13,7 +13,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 ## Cómo funciona
 
-1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/` y `npcs/`. Son la única fuente de verdad; de los NPCs no se guarda nada en el mundo. `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
+1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/` y `npcs/`. Son la única fuente de verdad; de los NPCs no se guarda nada en el mundo. `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo. Antes `Agenda` escoge las horas según los `Dia` que toquen. La lluvia es lo único que cambia un plan a medio día: se corta en la próxima esquina, para que nadie salte, y quien no le teme conserva sus tramos.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
 4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
@@ -29,6 +29,9 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 14. Todo pago pasa por `Caja.hacer`: ensaya los pasos en una `Bolsa` (copia del inventario y del saldo), comprueba que el dinero cambie justo lo dicho y solo entonces lo pone en uso y lo anota en el `Libro`. Si algo falla devuelve el motivo y no cambia nada. **Nadie más mueve dinero.** La `Cuenta` está en el archivo del jugador, junto a su inventario, así que comprar, vender, depositar y retirar vuelven juntos si el servidor se cae.
 15. Mandar dinero toca dos archivos, y por eso va por pasos (`Envios`, donde se explica el orden): cada `Giro` lleva un número y quien lo recibe recuerda el último de cada quien, así que no se cobra dos veces. Espera en un `Buzon` con archivo propio hasta que se guardó el archivo de quien lo recibió.
 16. Al abrir una tienda o un cajero, `Mercado` manda la ventana ya calculada y otra vez cada que algo cambia. El cliente solo contesta «este renglón, tantas veces, a este precio» y el servidor vuelve a comprobar todo. `RevisionDeTiendas` y `RevisionDelMercado` (esta con las recetas de los mods) avisan si con los precios escritos se puede sacar dinero sin fin.
+17. Una misión es solo un nombre: cómo va (`Misiones`) se guarda en la `Memoria` del jugador, así que funciona sin FTB Quests. Al cambiar, `PuenteDeMisiones` corre `ftbquests change_progress @s … "#nombre"` **como el jugador** (no acepta su UUID) y así avanza la misión de FTB que tenga esa etiqueta; `nombre_inicio` es opcional y se completa al empezarla. De vuelta, FTB avisa con una recompensa de comando `/rebalia mision …`. FTB lleva el avance por equipo: sus premios automáticos les llegan a todos los conectados del equipo. Para que cobre solo quien entrega, paga desde el diálogo.
+18. `PremioDeMision` paga desde FTB: sin `repetible`, completo y una vez por jugador, para siempre; con `repetible`, cada vez pero dentro de los topes. Si el jugador está muerto, espera en su `Buzon`.
+19. Una `Carta` es un archivo de `cartas/`. `enviar_carta` guarda un `Sobre` (cuál, de quién y qué día llega) en el archivo del jugador (`CartasGuardadas`); el texto se lee al abrirla. `Cartero` avisa cuando llega y hace sus acciones la primera vez que se abre, una sola vez.
 
 ## Dónde está cada cosa
 
@@ -69,6 +72,12 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Agregar un campo a los NPCs**: léelo en `LectorDeFicha`, súmalo a `Leida` y a `Ficha`, y pásalo en `Carpeta.resolver`. Ponlo en `Hoja.ORDEN` y, si se debe cambiar desde el juego, en su pestaña: casi siempre es una línea `panel.campo("Título", new Campo(…))` como las de `Identidad`. La red no cambia. `Campos` avisa solo de los nombres mal escritos.
 
+**Cambiar las cartas**: el formato en `LectorDeCarta`, cuándo llegan en `Cartero`, la ventana en `cliente/VentanaDeCartas` y su pestaña en `cliente/editor/EscribirCarta`. Míralo con `herramientas/guiones/cartas.txt`, que hace una misión de principio a fin.
+
+**Probar misiones con FTB Quests**: `./gradlew runServer -PconFtb`. Sus archivos van en `run/config/ftbquests/quests`, con `tags: ["nombre"]` en la misión. Por consola, `/banco hablar <npc> <jugador>`, `/banco elegir <jugador> <opción>` y `/banco como <jugador> <comando>` hacen lo que haría cada jugador.
+
+**Cambiar cuánto pagan nuestras monedas en Selling Bin**: `src/main/resources/paquetes/selling_bin`. Es un paquete de datos que viene apagado, porque lo que paga no pasa por `Caja`.
+
 **Agregar un campo a las tiendas**: léelo en `LectorDeTienda`, súmalo a `Tienda` o a `Renglon`, úsalo en `Tratos`, ponlo en `cliente/editor/Tiendas` y en la tabla de «Tiendas» del `LEEME.md` de recursos. Si el jugador debe verlo, va también en `RedDelMercado.Oferta`.
 
 **Cobrar o pagar desde código nuevo** (una misión, una multa): `Caja.cobrar(jugador, cantidad, con, detalle)` y `Caja.pagar(…, tope)`. Devuelven null si se hizo. Si además se entrega o se quita algo, usa `Caja.hacer` con todos los pasos juntos. Si es un premio nuevo, el dueño del servidor lo aprueba antes. Después de tocar algo de `dinero` o `Caja`, prueba caídas de verdad: `/banco jugadores 6`, `/banco dinero`, `kill -9` al servidor, ábrelo otra vez, `/banco jugadores 6` y `/banco dinero contar`, que debe dar lo mismo. Necesita una tienda `banco` que venda y compre pan a 3 con `tope: 0`, y `tope_total = 0`.
@@ -105,7 +114,7 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Probar algo dentro del juego**: una `@GameTest` en `src/pruebas`, con su propio `batch`. `Escenario` escribe los archivos y `JugadorFalso` camina, hace clic (`hablarCon`), contesta (`elegir`) y guarda lo que le dicen. Para ver un caso a mano: `./gradlew runServer`, y por consola `/banco jugadores 1`, `/banco hablar id_del_npc`, `/banco cajero x y z` y `/execute as Falso0 run …`.
 
-**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo y el del `repertorio` como tal. Los `yml` son, en orden, el de `prendas/`, el de `dias/`, su agenda y el de `tiendas/`. Si cambias el ejemplo, debe seguir funcionando.
+**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo, el séptimo como el de las misiones y el octavo como repertorio. Los `yml` son, en orden, el de `prendas/`, el de `dias/`, su agenda, el de `cartas/` y el de `tiendas/`. Si cambias el ejemplo, debe seguir funcionando.
 
 ## Rendimiento
 

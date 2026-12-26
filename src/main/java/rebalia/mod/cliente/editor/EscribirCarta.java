@@ -58,6 +58,6 @@ final class EscribirCarta extends Pestana {
     }
 
     private void escribir(Hoja hoja, UnaryOperator<List<String>> cambio) {
-        hoja.escribir(String.join("\n", cambio.apply(parrafos())), TEXTO);
+        hoja.escribir(String.join("\n", cambio.apply(parrafos())) + "\n", TEXTO);
     }
 }

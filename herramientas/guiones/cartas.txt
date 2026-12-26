@@ -1,0 +1,78 @@
+# La misión del recado, de principio a fin: la da el panadero, la termina el tabernero y las gracias llegan por carta.
+opcion distancia 6
+opcion fov 60
+opcion escala 3
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando gamerule doDaylightCycle false
+comando time set 3000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 60 confirmar
+esperar 60
+comando gamemode survival
+comando rebalia npc ir prueba_011
+esperar 60
+comando rebalia npc hablar prueba_011 recado
+esperar 80
+foto 01_recado
+tecla 1
+esperar 40
+tecla esc
+comando rebalia npc ir prueba_022
+esperar 40
+comando rebalia npc hablar prueba_022 barra
+esperar 60
+foto 02_con_el_recado
+clic Traigo un recado del panadero.
+esperar 60
+foto 03_completada
+tecla esc
+comando time add 24000
+esperar 60
+foto 04_aviso
+comando rebalia carta Dev prueba_gracias
+esperar 50
+comando rebalia cartas
+esperar 10
+foto 05_cartas
+clic @80,42
+esperar 10
+foto 06_leida
+tecla esc
+comando give @a rebalia_mod:buzon
+comando give @a rebalia_mod:cajero
+comando fill -3 -60 -3 6 -56 6 air
+comando setblock 0 -60 3 rebalia_mod:buzon[facing=south]
+comando setblock 2 -60 3 rebalia_mod:buzon[facing=west]
+comando setblock 4 -60 3 rebalia_mod:buzon[facing=north]
+comando tp @a 2.5 -60 6 180 30
+esperar 40
+foto 07_buzon
+comando rebalia editar
+esperar 40
+clic Cartas
+esperar 5
+foto 08_lista
+clic ＋ Nuevo
+esperar 3
+escribir El faro
+clic Crear
+esperar 20
+clic ＋ Otro párrafo
+esperar 5
+clic ＋ Acción
+esperar 5
+foto 09_nueva
+escribir enviar
+esperar 5
+tecla enter
+esperar 5
+foto 10_mandar_otra
+clic Texto
+esperar 5
+foto 11_texto
+clic Carta
+esperar 5
+clic Volver
+esperar 20
+foto 12_al_volver

@@ -146,14 +146,17 @@ public final class Hoja {
 
     // ---- Cambiar ----
 
-    /** Escribe un texto, con comillas si le hacen falta. */
+    /** Escribe un texto, con comillas si le hacen falta. El que tiene varios renglones se escribe como tal, debajo de «|». */
     public void escribir(String texto, Object... ruta) {
-        poner(citar(texto), ruta);
+        poner(texto.contains("\n") ? new ScalarNode(Tag.STR, texto, ScalarStyle.LITERAL) : arbol(citar(texto)), ruta);
     }
 
     /** Escribe ahí un trozo de YAML. Si faltan los campos que lo contienen, los crea. */
     public void poner(String yaml, Object... ruta) {
-        Node nuevo = arbol(yaml);
+        poner(arbol(yaml), ruta);
+    }
+
+    private void poner(Node nuevo, Object... ruta) {
         if (nuevo == null) {
             throw new IllegalStateException("está vacío");
         }

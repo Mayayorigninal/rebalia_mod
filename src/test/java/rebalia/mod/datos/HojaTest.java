@@ -152,6 +152,32 @@ class HojaTest {
     }
 
     @Test
+    void losTextosLargosSeEscribenEnRenglones() {
+        var hoja = new Hoja("""
+                asunto: Hola # nota
+                texto: "Uno\\nDos"
+                hacer:
+                  - {dar: minecraft:bread}
+                """);
+        String carta = "Querido {jugador}:\n\n  Con sangría, y: *dos puntos* # sin nota\n6:00\n";
+        hoja.escribir(carta, "texto");
+        assertEquals("""
+                asunto: Hola # nota
+                texto: |
+                  Querido {jugador}:
+
+                    Con sangría, y: *dos puntos* # sin nota
+                  6:00
+                hacer:
+                  - {dar: minecraft:bread}
+                """, hoja.texto());
+        for (String texto : List.of(carta, "con espacio \nal final \n", "\n", "  empieza así\ny sigue", "uno\n\n\n", "a\n\n b")) {
+            hoja.escribir(texto, "texto");
+            assertEquals(texto, new Hoja(hoja.texto()).texto("texto"));
+        }
+    }
+
+    @Test
     void loRotoNoSeEdita() {
         assertThrows(IllegalStateException.class, () -> new Hoja("a: [1, 2"));
         assertThrows(IllegalStateException.class, () -> new Hoja("- a\n- b\n"));
