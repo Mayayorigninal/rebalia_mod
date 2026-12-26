@@ -39,9 +39,10 @@ final class Animacion {
      * @param suena    si es un sonido
      * @param fuerza   el volumen, o qué tan rápido salta
      * @param adelante a cuántos bloques de su cuerpo salta
+     * @param cuantas  partículas de una vez
      * @param altura   y a qué altura
      */
-    record Suceso(float segundo, String que, boolean suena, float fuerza, float adelante, float altura) {
+    record Suceso(float segundo, String que, boolean suena, float fuerza, float adelante, float altura, int cuantas) {
     }
 
     private final List<Pista> pistas = new ArrayList<>();
@@ -93,7 +94,8 @@ final class Animacion {
         for (var suceso : escrita.getAsJsonObject(campo).entrySet()) {
             JsonObject datos = suceso.getValue().getAsJsonObject();
             sucesos.add(new Suceso(Float.parseFloat(suceso.getKey()), datos.get("effect").getAsString(), suena,
-                    numero(datos, "fuerza", suena ? 0.4f : 0.5f), numero(datos, "adelante", 0.6f), numero(datos, "altura", 1)));
+                    numero(datos, "fuerza", suena ? 0.4f : 0.5f), numero(datos, "adelante", 0.6f), numero(datos, "altura", 1),
+                    (int) numero(datos, "cuantas", 4)));
         }
     }
 

@@ -132,28 +132,25 @@ public final class Planificador {
         List<Toca> hoy = loDeHoy();
         String casa = ancla.puntos().getFirst();
         actual = puesto(casa);
-        Tramo enCurso = null;
+        int siguiente = 0;
         if (anterior != null) {
-            // Lo que ya pasó no cambia.
-            enCurso = anterior.tramo(hora);
+            // Lo que ya pasó no cambia. Quien paseaba escoge otros lugares a partir de ahora; lo demás sigue igual.
+            Tramo enCurso = anterior.tramo(hora);
+            boolean cambia = teme(enCurso.paso());
             for (Tramo tramo : anterior.tramos()) {
-                if (tramo.inicio() < enCurso.inicio()) {
+                if (tramo.inicio() < enCurso.inicio() || !cambia && tramo.orden() <= enCurso.orden()) {
                     tramos.add(tramo);
                 }
             }
-            if (enCurso.paso().actividad() == Actividad.PASEAR && !anterior.yaLlego(enCurso, hora)) {
-                enCurso = hastaLaEsquina(enCurso, anterior.avance(enCurso, hora));
+            if (cambia) {
+                tramos.add(anterior.yaLlego(enCurso, hora) ? enCurso : hastaLaEsquina(enCurso, anterior.avance(enCurso, hora)));
             }
-            tramos.add(enCurso);
-            actual = enCurso.destino();
-            reloj = Math.max(anterior.fase(hora), enCurso.llegada());
+            siguiente = enCurso.orden() + (cambia ? 0 : 1);
+            actual = tramos.getLast().destino();
+            reloj = Math.max(anterior.fase(hora), tramos.getLast().llegada());
         }
-        for (orden = enCurso == null ? 0 : enCurso.orden(); orden < hoy.size(); orden++) {
+        for (orden = siguiente; orden < hoy.size(); orden++) {
             Toca toca = hoy.get(orden);
-            // Quien paseaba escoge otros lugares a partir de ahora; lo demás sigue igual.
-            if (enCurso != null && orden == enCurso.orden() && toca.paso().actividad() != Actividad.PASEAR) {
-                continue;
-            }
             boolean ultimo = orden + 1 == hoy.size();
             reloj = Math.max(reloj, toca.inicio());
             hacer(toca, ultimo ? Hora.DIA : hoy.get(orden + 1).inicio(), ultimo ? casa : null);
@@ -163,6 +160,11 @@ public final class Planificador {
             ir(casa, ancla, false);
         }
         return new Plan(comienzo, ciclo, ritmo, ficha.velocidad(), tramos.toArray(Tramo[]::new), jornada, lluvia);
+    }
+
+    /** Si la lluvia cambia dónde lo hace. */
+    private static boolean teme(Ficha.Paso paso) {
+        return paso.actividad() == Actividad.PASEAR && !paso.aunqueLlueva();
     }
 
     /** Ese tramo, pero sin pasar de la próxima esquina, para que ahí pueda tomar otro rumbo. */
@@ -178,7 +180,7 @@ public final class Planificador {
         Ficha.Paso paso = toca.paso();
         List<String> lugares = paso.puntos();
         boolean refugio = false;
-        if (lluvia && paso.actividad() == Actividad.PASEAR && !paso.aunqueLlueva()) {
+        if (lluvia && teme(paso)) {
             List<String> secos = bajoTecho(lugares);
             refugio = !secos.isEmpty() && !secos.equals(lugares);
             lugares = secos.isEmpty() ? lugares : secos;

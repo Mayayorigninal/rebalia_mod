@@ -131,6 +131,7 @@ public final class Guion {
                 midiendo = datos[0];
             }
             case "galeria" -> Galeria.escribir();
+            case "oficios" -> Galeria.oficios();
             case "platica" -> Galeria.platica();
             case "fin" -> juego.stop();
             default -> throw new IllegalArgumentException(linea);

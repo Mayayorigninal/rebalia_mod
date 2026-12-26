@@ -16,7 +16,6 @@ import rebalia.mod.entidad.NpcEntity;
  */
 final class Talleres {
     private static final double ALCANCE = 16;
-    private static final int PARTICULAS = 4;
 
     private Talleres() {
     }
@@ -52,7 +51,7 @@ final class Talleres {
             float estatura = npc.apariencia().estatura();
             double x = npc.getX() - Mth.sin(giro) * suceso.adelante() * estatura;
             double z = npc.getZ() + Mth.cos(giro) * suceso.adelante() * estatura;
-            for (int i = 0; i < PARTICULAS; i++) {
+            for (int i = 0; i < suceso.cuantas(); i++) {
                 npc.level().addParticle(particula, x + npc.getRandom().nextGaussian() * 0.08, npc.getY() + suceso.altura() * estatura,
                         z + npc.getRandom().nextGaussian() * 0.08, npc.getRandom().nextGaussian() * suceso.fuerza() * 0.1,
                         suceso.fuerza() * 0.1, npc.getRandom().nextGaussian() * suceso.fuerza() * 0.1);

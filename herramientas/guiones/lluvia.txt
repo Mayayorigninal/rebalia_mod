@@ -1,0 +1,20 @@
+# Un día de fiesta en el pueblo de prueba, hasta que empieza a llover.
+opcion distancia 6
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 60 confirmar
+esperar 60
+opcion fov 70
+comando gamemode spectator
+comando time set 6000
+comando tp @s 12 -50 14 135 35
+comando rebalia dia anunciar prueba_fiesta
+esperar 400
+foto 1_fiesta
+comando weather rain
+esperar 250
+foto 2_empieza
+esperar 600
+foto 3_lluvia
+fin

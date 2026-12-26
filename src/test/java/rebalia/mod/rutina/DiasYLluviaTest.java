@@ -1,5 +1,6 @@
 package rebalia.mod.rutina;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -208,7 +209,8 @@ class DiasYLluviaTest {
                 assertFalse(tramo.refugio() && !tramo.destino().techo(), quien);
             }
         }
-        assertTrue(Arrays.stream(plan("guardia", trabajando, true, null).tramos()).noneMatch(Tramo::refugio));
+        assertArrayEquals(plan("guardia", trabajando, false, null).tramos(),
+                plan("guardia", trabajando, true, plan("guardia", trabajando, false, null)).tramos());
     }
 
     @Test

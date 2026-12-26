@@ -1,0 +1,49 @@
+# Cada forma de trabajar y de andar, con lo que se lee bajo el nombre.
+opcion distancia 5
+opcion fov 45
+opcion interfaz 0
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doDaylightCycle true
+comando time set 3000
+comando gamemode creative
+comando tp @s -6.5 -60 7 180 4
+oficios
+comando rebalia recargar
+esperar 60
+foto izq_1
+esperar 8
+foto izq_2
+esperar 8
+foto izq_3
+esperar 8
+foto izq_4
+esperar 8
+comando tp @s 4.5 -60 7 180 4
+esperar 40
+foto der_1
+esperar 8
+foto der_2
+esperar 8
+foto der_3
+esperar 8
+foto der_4
+esperar 8
+comando tp @s 0.5 -58 -2 180 12
+esperar 40
+foto andar_1
+esperar 6
+foto andar_2
+esperar 6
+foto andar_3
+esperar 6
+foto andar_4
+esperar 6
+opcion interfaz 1
+comando tp @s -8.9 -60 4 180 0
+esperar 30
+foto nombre_1
+comando execute as @e[type=rebalia_mod:npc,name=firme] at @s run tp @p ~ ~ ~4 180 0
+esperar 5
+foto nombre_2
+fin

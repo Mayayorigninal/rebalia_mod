@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import rebalia.mod.apariencia.Andar;
+import rebalia.mod.datos.Faena;
 import rebalia.mod.entidad.Gesto;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.entidad.Presencia;
@@ -39,6 +41,38 @@ final class Galeria {
         Files.createDirectories(carpeta.resolve("caminos"));
         Files.writeString(carpeta.resolve("caminos/galeria.yml"), String.format(Locale.ROOT, puntos.toString()));
         abierta = true;
+    }
+
+    /** Una fila con cada forma de trabajar, y detrás seis personas que pasean, cada una con su forma de andar. */
+    static void oficios() throws IOException {
+        Path carpeta = Archivador.carpeta();
+        Files.createDirectories(carpeta.resolve("caminos"));
+        Files.createDirectories(carpeta.resolve("npcs/galeria"));
+        StringBuilder puntos = new StringBuilder("puntos:\n");
+        StringBuilder caminos = new StringBuilder("caminos:\n");
+        for (Faena faena : Faena.values()) {
+            int i = faena.ordinal();
+            puntos.append(String.format(Locale.ROOT, "  f%d: {en: [%s, -60, 0.5], mira: %d}%n", i, i * 1.6 - 10.5, i % 2 == 0 ? 35 : -35));
+            Files.writeString(carpeta.resolve("npcs/galeria/faena_" + i + ".yml"), """
+                    nombre: %s
+                    titulo: Oficio
+                    repertorio: nada
+                    faena: %s
+                    agenda: [{hora: 0:00, hacer: trabajar, en: f%d}]
+                    """.formatted(faena.nombre(), faena.nombre(), i));
+        }
+        for (Andar andar : Andar.values()) {
+            int i = andar.ordinal();
+            puntos.append("  a%d: [-12.5, -60, %d.5]%n  b%d: {en: [12.5, -60, %d.5], se_llama: el muelle}%n".formatted(i, -4 - i * 2, i, -4 - i * 2));
+            caminos.append("  - [a%d, b%d]%n".formatted(i, i));
+            Files.writeString(carpeta.resolve("npcs/galeria/andar_" + i + ".yml"), """
+                    nombre: %s
+                    repertorio: nada
+                    apariencia: {andar: %s%s}
+                    agenda: [{hora: 0:00, hacer: pasear, en: [a%d, b%d], pausa: 1}]
+                    """.formatted(andar.nombre(), andar.nombre(), andar == Andar.SALTARIN ? ", estatura: 0.65, ropa: nino" : "", i, i));
+        }
+        Files.writeString(carpeta.resolve("caminos/galeria.yml"), puntos.toString() + caminos);
     }
 
     /** Tres vecinos en rueda: dos platican y otro espera. */

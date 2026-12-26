@@ -1,0 +1,74 @@
+# Las pestañas nuevas: un tipo de día, una rutina que cambia ese día, cómo trabaja y cómo camina.
+opcion distancia 6
+opcion fov 60
+opcion escala 3
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando time set 3000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 30 confirmar
+esperar 60
+comando rebalia editar
+esperar 40
+clic Días
+esperar 5
+foto 01_dias
+clic ＋ Nuevo
+esperar 3
+escribir vendimia
+clic Crear
+esperar 10
+foto 02_dia_nuevo
+clic Guardar
+esperar 40
+foto 03_dia_guardado
+tecla esc
+esperar 5
+clic Rutinas
+esperar 5
+foto 04_rutinas
+tecla esc
+comando rebalia editar prueba_001
+esperar 40
+foto 05_identidad
+clic Rutina
+esperar 5
+clic Abrir
+esperar 40
+foto 06_oficio
+rueda 300,150 -60
+esperar 5
+foto 07_otros_dias
+clic ＋ Un día distinto
+esperar 5
+foto 08_que_dia
+escribir vendimia
+tecla enter
+esperar 10
+clic 9:…
+esperar 5
+foto 09_con_vendimia
+clic Guardar
+esperar 40
+foto 10_guardado
+clic Texto
+esperar 5
+rueda 300,150 -60
+foto 11_texto
+tecla esc
+esperar 5
+comando rebalia editar prueba_008
+esperar 40
+clic Cuerpo
+esperar 40
+foto 12_cuerpo
+clic saltarin
+esperar 5
+foto 13_andares
+tecla esc
+esperar 5
+tecla esc
+esperar 5
+tecla esc
+esperar 10
+fin

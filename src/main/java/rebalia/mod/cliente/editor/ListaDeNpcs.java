@@ -7,6 +7,7 @@ import java.util.function.Function;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
+import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.Indice;
 import rebalia.mod.datos.Nombres;
 import rebalia.mod.entidad.NpcEntity;
@@ -35,7 +36,7 @@ final class ListaDeNpcs extends PantallaDelEditor {
                 """),
         DIAS("Días", "dias", Indice::dias, 14, """
                 # Sin «cada» ni «probabilidad», solo toca cuando se anuncia con /rebalia dia anunciar.
-                nombre: Día de mercado
+                nombre: ESCRITO
                 cada: 7
                 """),
         FRASES("Frases", "repertorios", Indice::repertorios, 14, """
@@ -136,7 +137,8 @@ final class ListaDeNpcs extends PantallaDelEditor {
                 "Crear", escrito -> {
                     List<String> hay = suya.cuales.apply(Mostrador.indice()).stream().map(Indice.Suelto::id).toList();
                     String id = Nombres.id(escrito, hay::contains);
-                    minecraft.setScreen(new Editor(new Documento(suya.carpeta + "/" + id + ".yml", "", suya.nuevo), this));
+                    minecraft.setScreen(new Editor(new Documento(suya.carpeta + "/" + id + ".yml", "",
+                            suya.nuevo.replace("ESCRITO", Hoja.citar(escrito.strip()))), this));
                 });
     }
 

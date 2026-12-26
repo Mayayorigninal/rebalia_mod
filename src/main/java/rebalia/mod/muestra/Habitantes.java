@@ -27,17 +27,17 @@ final class Habitantes {
     }
 
     private static final Map<String, Oficio> OFICIOS = Map.ofEntries(
-            Map.entry("panadero", new Oficio("Panadería", "panadero")),
-            Map.entry("herrero", new Oficio("Herrería", "herrero")),
-            Map.entry("carpintero", new Oficio("Carpintería", "albanil")),
-            Map.entry("granjero", new Oficio("Granja", "granjero")),
-            Map.entry("pescador", new Oficio("Pesca", "pescador")),
-            Map.entry("pastor", new Oficio("Corral", "pastor", "shears", null)),
-            Map.entry("comerciante", new Oficio("Mercado", "carnicero", null, "atender")),
-            Map.entry("tabernero", new Oficio("Taberna", "ocioso", null, "mezclar")),
-            Map.entry("bibliotecario", new Oficio("Biblioteca", "bibliotecario")),
-            Map.entry("clerigo", new Oficio("Templo", "clerigo")),
-            Map.entry("armero", new Oficio("Armería", "armero")));
+            Map.entry("panadero", new Oficio("Panadero", "panadero")),
+            Map.entry("herrero", new Oficio("Herrero", "herrero")),
+            Map.entry("carpintero", new Oficio("Carpintero", "albanil")),
+            Map.entry("granjero", new Oficio("Granjero", "granjero")),
+            Map.entry("pescador", new Oficio("Pescador", "pescador")),
+            Map.entry("pastor", new Oficio("Pastor", "pastor", "shears", null)),
+            Map.entry("comerciante", new Oficio("Comerciante", "carnicero", null, "atender")),
+            Map.entry("tabernero", new Oficio("Tabernero", "ocioso", null, "mezclar")),
+            Map.entry("bibliotecario", new Oficio("Bibliotecario", "bibliotecario")),
+            Map.entry("clerigo", new Oficio("Clérigo", "clerigo")),
+            Map.entry("armero", new Oficio("Armero", "armero")));
 
     /** Los de assets/rebalia_mod/muestra/dialogos/. Un oficio que no está aquí usa «vecino». */
     private static final List<String> DIALOGOS =
@@ -117,7 +117,7 @@ final class Habitantes {
         }
         StringBuilder texto = new StringBuilder("nombre: " + nombre + "\n");
         if (!oficio.titulo().isEmpty()) {
-            texto.append("titulo: ").append(oficio.titulo()).append('\n');
+            texto.append("titulo: ").append(mujer ? oficio.titulo().replaceFirst("o$", "a").replaceFirst("or$", "ora") : oficio.titulo()).append('\n');
         }
         texto.append("agenda: ").append(agenda).append("\nlugares:\n  cama: ").append(cama)
                 .append("\n  mesa: ").append(mesa).append("\n  comedor: ").append(uno(lugares.comedores)).append('\n');

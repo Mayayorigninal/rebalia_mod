@@ -1,7 +1,6 @@
 package rebalia.mod.cliente;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -28,7 +27,8 @@ final class NpcRenderer extends LivingEntityRenderer<NpcEntity, ModeloNpc> {
     private static final float BAJA_AL_SENTARSE = 0.62f;
     private static final int PARPADEO = 90;
     /** Bloques que sube el nombre para dejar lugar a lo que hace, y el tamaño de ese renglón. */
-    private static final double RENGLON = 0.2;
+    private static final double RENGLON = 0.23;
+    private static final int COLOR_DE_LO_QUE_HACE = 0xf0dcb4;
     private static final float LETRA_CHICA = 0.75f;
 
     private final Guardarropa guardarropa;
@@ -123,7 +123,7 @@ final class NpcRenderer extends LivingEntityRenderer<NpcEntity, ModeloNpc> {
         pose.translate(0, altura, 0);
         pose.scale(LETRA_CHICA, LETRA_CHICA, LETRA_CHICA);
         pose.translate(0, -altura, 0);
-        super.renderNameTag(npc, Component.literal(hace).withStyle(ChatFormatting.GRAY), pose, buffers, luz, parcial);
+        super.renderNameTag(npc, Component.literal(hace).withColor(COLOR_DE_LO_QUE_HACE), pose, buffers, luz, parcial);
         pose.popPose();
     }
 
