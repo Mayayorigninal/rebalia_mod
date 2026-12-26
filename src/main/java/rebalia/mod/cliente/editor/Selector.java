@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphics;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Estilo;
 
 /** Un botón que enseña lo elegido y abre una lista para cambiarlo. */
 final class Selector extends Boton {

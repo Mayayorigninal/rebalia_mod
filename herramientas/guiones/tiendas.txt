@@ -1,0 +1,83 @@
+# Hace una tienda con el editor y se la da a un NPC, fotografiando cada paso.
+opcion distancia 6
+opcion fov 60
+opcion escala 3
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando gamerule doDaylightCycle false
+comando time set 3000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 40 confirmar
+esperar 60
+comando clear @a
+comando item replace entity @a weapon.mainhand with leather_helmet[custom_name='{"text":"Gorro verde"}',dyed_color=6192150]
+comando rebalia editar
+esperar 40
+clic Tiendas
+esperar 5
+foto 01_lista
+clic ＋ Nuevo
+esperar 3
+escribir La boina
+clic Crear
+esperar 20
+foto 02_nueva
+clic ＋ Lo que llevo en la mano
+esperar 5
+clic …
+esperar 5
+foto 03_detalles
+clic ＋ Condición
+esperar 5
+escribir monedas
+esperar 5
+tecla enter
+esperar 5
+foto 04_condicion
+clic 2:＋ Escoger una cosa
+esperar 5
+escribir leather
+esperar 5
+foto 05_escoger
+tecla enter
+esperar 5
+foto 06_compra
+clic Texto
+esperar 5
+foto 07_texto
+clic Guardar
+esperar 40
+foto 08_guardada
+clic Tienda
+esperar 5
+clic Volver
+esperar 20
+clic NPCs
+esperar 5
+escribir lidia
+esperar 5
+clic @200,65
+esperar 40
+clic Tienda
+esperar 5
+foto 09_npc
+clic prueba_sombreros
+esperar 5
+foto 10_cual
+escribir boina
+esperar 3
+tecla enter
+esperar 5
+clic Guardar
+esperar 40
+foto 11_puesta
+clic Diálogo
+esperar 5
+foto 12_dialogo
+clic Abrir
+esperar 40
+clic …
+esperar 5
+rueda 270,120 -4
+esperar 5
+foto 13_accion

@@ -4,6 +4,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.Nodo;
 import rebalia.mod.dialogo.Dialogo;

@@ -1,5 +1,7 @@
 package rebalia.mod.cliente.editor;
 
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.Problema;
 
 /** Lo que el servidor encontró mal en el archivo, con su renglón. */

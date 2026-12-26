@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.VarLong;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -23,6 +24,8 @@ import rebalia.mod.entidad.AparienciaEnRed;
 public final class RedDelMercado {
     /** Si un mensaje cambia, este número también. */
     private static final String VERSION = "1";
+    private static final StreamCodec<ByteBuf, List<Integer>> NUMEROS = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list());
+    private static final StreamCodec<ByteBuf, List<String>> NOMBRES = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list());
 
     /** Lo que se puede pedir al cajero. */
     public enum Orden {
@@ -38,14 +41,23 @@ public final class RedDelMercado {
      * @param nota   lo que contesta a lo último que se pidió, o vacío
      * @param sePudo si la nota es buena noticia
      */
-    public record Nota(String nota, boolean sePudo) {
+    public record Nota(Component nota, boolean sePudo) {
         public static final Nota NINGUNA = new Nota("", true);
-        static final StreamCodec<ByteBuf, Nota> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Nota::nota,
+        static final StreamCodec<RegistryFriendlyByteBuf, Nota> CODEC = StreamCodec.composite(ComponentSerialization.STREAM_CODEC, Nota::nota,
                 ByteBufCodecs.BOOL, Nota::sePudo, Nota::new);
+
+        public Nota(String nota, boolean sePudo) {
+            this(Component.literal(nota), sePudo);
+        }
+
+        public boolean dice() {
+            return !nota.getString().isEmpty();
+        }
     }
 
     /**
-     * @param objeto ya con la cantidad que va por ese precio
+     * @param objeto   uno solo
+     * @param cantidad cuántos van por ese precio
      * @param quedan veces, o -1 si no se acaba
      * @param puede  cuántas veces le alcanza ahora al jugador
      * @param motivo por qué no se ofrece, si es que no
@@ -69,9 +81,10 @@ public final class RedDelMercado {
      * Del servidor al jugador: lo que hay en la tienda. Llega otra vez cada que algo cambia.
      *
      * @param porPagarle cuánto le puede pagar todavía hoy, o -1 si no hay tope
+     * @param abre       si acaba de abrirla. Si no, y el jugador ya la cerró, no se vuelve a abrir
      */
     public record VerTienda(String nombre, String quien, Optional<Apariencia> apariencia, List<Oferta> ofertas, long encima, long saldo,
-                            long porPagarle, Nota nota) implements CustomPacketPayload {
+                            long porPagarle, Nota nota, boolean abre) implements CustomPacketPayload {
         static final Type<VerTienda> TIPO = tipo("ver_tienda");
         static final StreamCodec<RegistryFriendlyByteBuf, VerTienda> CODEC = StreamCodec.of((salida, una) -> {
             salida.writeUtf(una.nombre);
@@ -82,9 +95,10 @@ public final class RedDelMercado {
             salida.writeVarLong(una.saldo);
             salida.writeLong(una.porPagarle);
             Nota.CODEC.encode(salida, una.nota);
+            salida.writeBoolean(una.abre);
         }, entrada -> new VerTienda(entrada.readUtf(), entrada.readUtf(), AparienciaEnRed.CODEC.apply(ByteBufCodecs::optional).decode(entrada),
                 Oferta.CODEC.apply(ByteBufCodecs.list()).decode(entrada), entrada.readVarLong(), entrada.readVarLong(), entrada.readLong(),
-                Nota.CODEC.decode(entrada)));
+                Nota.CODEC.decode(entrada), entrada.readBoolean()));
 
         @Override
         public Type<VerTienda> type() {
@@ -97,13 +111,20 @@ public final class RedDelMercado {
      *
      * @param monedas   cuántas lleva encima de cada tier
      * @param conocidos a quién le puede mandar
+     * @param abre      si acaba de abrirlo
      */
-    public record VerCajero(List<Integer> monedas, long encima, long saldo, List<String> conocidos, Nota nota) implements CustomPacketPayload {
+    public record VerCajero(List<Integer> monedas, long encima, long saldo, List<String> conocidos, Nota nota,
+                            boolean abre) implements CustomPacketPayload {
         static final Type<VerCajero> TIPO = tipo("ver_cajero");
-        static final StreamCodec<ByteBuf, VerCajero> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), VerCajero::monedas, ByteBufCodecs.VAR_LONG, VerCajero::encima,
-                ByteBufCodecs.VAR_LONG, VerCajero::saldo, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), VerCajero::conocidos,
-                Nota.CODEC, VerCajero::nota, VerCajero::new);
+        static final StreamCodec<RegistryFriendlyByteBuf, VerCajero> CODEC = StreamCodec.of((salida, uno) -> {
+            NUMEROS.encode(salida, uno.monedas);
+            VarLong.write(salida, uno.encima);
+            VarLong.write(salida, uno.saldo);
+            NOMBRES.encode(salida, uno.conocidos);
+            Nota.CODEC.encode(salida, uno.nota);
+            salida.writeBoolean(uno.abre);
+        }, entrada -> new VerCajero(NUMEROS.decode(entrada), VarLong.read(entrada), VarLong.read(entrada), NOMBRES.decode(entrada),
+                Nota.CODEC.decode(entrada), entrada.readBoolean()));
 
         @Override
         public Type<VerCajero> type() {

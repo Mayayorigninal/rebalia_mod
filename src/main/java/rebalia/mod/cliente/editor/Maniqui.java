@@ -6,11 +6,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.network.chat.CommonComponents;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import rebalia.mod.apariencia.Apariencia;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.entidad.NpcEntity;
 
 /** El NPC como va quedando. Se gira arrastrándolo y se acerca con la rueda. */

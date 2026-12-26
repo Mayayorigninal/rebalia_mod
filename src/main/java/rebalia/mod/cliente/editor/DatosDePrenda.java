@@ -3,6 +3,9 @@ package rebalia.mod.cliente.editor;
 import java.util.Arrays;
 import java.util.List;
 import rebalia.mod.apariencia.Prenda;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Campo;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.Hoja;
 
 /** El nombre, el tipo y las etiquetas de una prenda que ya está en el servidor. Su dibujo no se cambia aquí. */

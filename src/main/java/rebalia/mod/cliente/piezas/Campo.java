@@ -1,4 +1,4 @@
-package rebalia.mod.cliente.editor;
+package rebalia.mod.cliente.piezas;
 
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
@@ -7,11 +7,11 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
 /** Un texto de un renglón. */
-final class Campo extends EditBox {
+public final class Campo extends EditBox {
     private static final int LARGO = 2000;
 
     /** @param pista lo que se ve mientras está vacío */
-    Campo(String texto, String pista, Consumer<String> alCambiar) {
+    public Campo(String texto, String pista, Consumer<String> alCambiar) {
         super(Boton.letra(), 0, 0, 0, Estilo.ALTO, Component.literal(pista));
         setBordered(false);
         setMaxLength(LARGO);
@@ -22,12 +22,12 @@ final class Campo extends EditBox {
         setResponder(alCambiar);
     }
 
-    Campo ancho(int cual) {
+    public Campo ancho(int cual) {
         width = cual;
         return this;
     }
 
-    Campo ayuda(String texto) {
+    public Campo ayuda(String texto) {
         setTooltip(Tooltip.create(Component.literal(texto)));
         return this;
     }

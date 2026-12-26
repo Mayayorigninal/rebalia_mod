@@ -1,4 +1,4 @@
-package rebalia.mod.cliente.editor;
+package rebalia.mod.cliente.piezas;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -8,51 +8,51 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
-/** Un botón del editor. Sin ancho propio, ocupa el que sobre en su renglón. */
-class Boton extends AbstractButton {
+/** Un botón. Sin ancho propio, ocupa el que sobre en su renglón. */
+public class Boton extends AbstractButton {
     private final Runnable alTocar;
     private int color = Estilo.TEXTO;
     private boolean encendido;
     private boolean aLaIzquierda;
 
-    Boton(String texto, Runnable alTocar) {
+    public Boton(String texto, Runnable alTocar) {
         super(0, 0, 0, Estilo.ALTO, Component.literal(texto));
         this.alTocar = alTocar;
     }
 
     /** Tan ancho como su texto. */
-    static Boton justo(String texto, Runnable alTocar) {
+    public static Boton justo(String texto, Runnable alTocar) {
         var boton = new Boton(texto, alTocar);
         boton.width = Math.max(Estilo.ALTO, letra().width(texto) + 10);
         return boton;
     }
 
-    static Font letra() {
+    public static Font letra() {
         return Minecraft.getInstance().font;
     }
 
-    Boton ayuda(String texto) {
+    public Boton ayuda(String texto) {
         setTooltip(Tooltip.create(Component.literal(texto)));
         return this;
     }
 
-    Boton color(int cual) {
+    public Boton color(int cual) {
         color = cual;
         return this;
     }
 
     /** Resaltado, como la pestaña que se está viendo. */
-    Boton encendido(boolean si) {
+    public Boton encendido(boolean si) {
         encendido = si;
         return this;
     }
 
-    Boton aLaIzquierda() {
+    public Boton aLaIzquierda() {
         aLaIzquierda = true;
         return this;
     }
 
-    Boton activo(boolean si) {
+    public Boton activo(boolean si) {
         active = si;
         return this;
     }

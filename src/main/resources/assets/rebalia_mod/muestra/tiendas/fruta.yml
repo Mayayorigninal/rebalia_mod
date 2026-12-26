@@ -1,0 +1,11 @@
+# Inventada, como sus precios. Paga poco por lo que se puede cosechar con máquinas, y no compra sin fin.
+nombre: Fruta fresca
+vende:
+  - {objeto: minecraft:apple, precio: 4}
+  - {objeto: minecraft:melon_slice, cantidad: 8, precio: 5}
+  - {objeto: minecraft:sweet_berries, cantidad: 8, precio: 6, hay: 20, surte: 10}
+  - {objeto: minecraft:golden_carrot, precio: 25, hay: 6}
+compra:
+  - {objeto: minecraft:wheat, cantidad: 32, paga: 3, hasta: 20}
+  - {objeto: minecraft:pumpkin, cantidad: 8, paga: 3, hasta: 10}
+  - {objeto: minecraft:honeycomb, cantidad: 4, paga: 6, hasta: 10}

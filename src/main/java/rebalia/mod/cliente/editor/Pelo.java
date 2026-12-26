@@ -8,6 +8,7 @@ import java.util.random.RandomGenerator;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.LectorDeApariencia;
 import rebalia.mod.apariencia.Prenda;
+import rebalia.mod.cliente.piezas.Boton;
 import rebalia.mod.datos.EscritorDeApariencia;
 
 /** Peinados completos, o armados por partes, y su color. */

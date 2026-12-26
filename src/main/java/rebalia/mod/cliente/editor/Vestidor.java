@@ -6,6 +6,8 @@ import java.util.random.RandomGenerator;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.apariencia.Prenda;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.EscritorDeApariencia;
 import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.VistaPrevia;

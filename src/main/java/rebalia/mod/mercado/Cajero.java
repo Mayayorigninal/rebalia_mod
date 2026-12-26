@@ -18,10 +18,11 @@ final class Cajero {
     private Cajero() {
     }
 
-    static RedDelMercado.VerCajero ver(ServerPlayer jugador, Bolsa bolsa, Buzon buzon, Nota nota) {
+    static RedDelMercado.VerCajero ver(ServerPlayer jugador, Bolsa bolsa, Buzon buzon, Nota nota, boolean abre) {
         List<String> otros = buzon.conocidos().entrySet().stream().filter(uno -> !uno.getKey().equals(jugador.getUUID()))
                 .map(uno -> uno.getValue()).sorted(String.CASE_INSENSITIVE_ORDER).limit(MAXIMO_DE_NOMBRES).toList();
-        return new RedDelMercado.VerCajero(IntStream.of(bolsa.monedasEncima()).boxed().toList(), bolsa.encima(), bolsa.saldo(), otros, nota);
+        return new RedDelMercado.VerCajero(IntStream.of(bolsa.monedasEncima()).boxed().toList(), bolsa.encima(), bolsa.saldo(), otros, nota,
+                abre);
     }
 
     /** @param cantidad de dinero, o qué tier si es para partir */

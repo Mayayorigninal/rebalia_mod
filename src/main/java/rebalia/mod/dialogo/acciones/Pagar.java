@@ -10,7 +10,8 @@ import rebalia.mod.dialogo.Lectura;
  */
 public record Pagar(long cantidad, boolean sinTope) implements Accion {
     public static Accion leer(Lectura lectura) {
-        return new Pagar(lectura.dinero("pagar"), lectura.campos().siNo("sin_tope", false));
+        boolean sinTope = lectura.campos().siNo("sin_tope", false);
+        return new Pagar(sinTope ? lectura.dinero("pagar") : lectura.pagoConTope("pagar"), sinTope);
     }
 
     @Override

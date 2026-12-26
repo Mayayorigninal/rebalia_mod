@@ -8,6 +8,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -113,6 +114,8 @@ public final class Guion {
                             ? GLFW.GLFW_KEY_ESCAPE : resto.charAt(0), 0, 0);
                 }
             }
+            // Clic derecho en lo que se está mirando.
+            case "usar" -> KeyMapping.click(juego.options.keyUse.getKey());
             case "clic" -> Raton.clic(juego, resto);
             case "escribir" -> Raton.escribir(juego.screen, resto);
             case "rueda" -> Raton.rueda(juego.screen, resto);

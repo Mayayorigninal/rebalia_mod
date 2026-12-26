@@ -1,6 +1,8 @@
 package rebalia.mod.cliente.editor;
 
 import net.minecraft.client.Minecraft;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Campo;
 import rebalia.mod.datos.Dia;
 
 /** Cada cuánto toca un tipo de día, como el de mercado. Qué hace la gente ese día se dice en cada rutina. */

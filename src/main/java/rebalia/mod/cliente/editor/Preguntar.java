@@ -7,6 +7,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.lwjgl.glfw.GLFW;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Campo;
+import rebalia.mod.cliente.piezas.Estilo;
 
 /** Pide un nombre, o que se escoja entre dos o tres botones. */
 final class Preguntar extends Emergente {

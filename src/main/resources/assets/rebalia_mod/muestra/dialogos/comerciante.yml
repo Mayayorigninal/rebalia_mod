@@ -1,8 +1,9 @@
-# Un regalo que se puede pedir una vez por día del juego.
+# Su tienda, y un regalo que se puede pedir una vez por día del juego.
 dialogo:
   puesto:
-    texto: "¡Fruta fresca! Bueno, fresca de ayer."
+    texto: "¡Pásele, pásele! Todo recién llegado. Bueno, de ayer."
     opciones:
+      - {texto: "¿Qué vendes?", hacer: [{abrir: tienda}], cerrar: sí}
       - texto: "¿Tienes una muestra?"
         una_vez: muestra_de_{npc}
         cada: 1 dia

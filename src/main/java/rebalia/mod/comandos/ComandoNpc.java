@@ -65,6 +65,10 @@ final class ComandoNpc {
         Vecino vecino = vecino(contexto);
         Dialogo dialogo = vecino.ficha().dialogo();
         String nombre = vecino.ficha().nombre();
+        if (dialogo == null && vecino.ficha().tienda() != null && parte == null) {
+            RebaliaMod.mercado().abrir(contexto.getSource().getPlayerOrException(), vecino, vecino.ficha().tienda(), true);
+            return 1;
+        }
         if (dialogo == null) {
             throw Comandos.ERROR.create(nombre + " no tiene diálogo. Escribe el campo «dialogo» en su archivo");
         }

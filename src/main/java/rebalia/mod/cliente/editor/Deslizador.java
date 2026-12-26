@@ -6,6 +6,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Estilo;
 
 /** Un número que se elige deslizando. */
 final class Deslizador extends AbstractSliderButton {

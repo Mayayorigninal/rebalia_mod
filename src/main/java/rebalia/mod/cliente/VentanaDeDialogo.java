@@ -1,21 +1,17 @@
 package rebalia.mod.cliente;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
-import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.charla.Red;
-import rebalia.mod.entidad.NpcEntity;
+import rebalia.mod.cliente.piezas.Retratos;
 
 /**
  * La conversación con un NPC: abajo, quién habla y lo que dice; encima, lo que se le puede contestar. El mundo sigue
@@ -23,11 +19,9 @@ import rebalia.mod.entidad.NpcEntity;
  */
 final class VentanaDeDialogo extends Screen {
     private static final ResourceLocation PANEL = BotonDeOpcion.marco("panel");
-    private static final ResourceLocation RETRATO = BotonDeOpcion.marco("retrato");
     private static final int ANCHO_MAXIMO = 380;
     private static final int ALTO = 72;
     private static final int MARGEN = 8;
-    private static final int LADO_DEL_RETRATO = 56;
     private static final int RENGLONES = 4;
     private static final int ALTO_DEL_RENGLON = 10;
 
@@ -37,7 +31,7 @@ final class VentanaDeDialogo extends Screen {
 
     private Red.Mostrar mensaje;
     private final List<Pagina> paginas = new ArrayList<>();
-    private final Map<Apariencia, NpcEntity> retratos = new HashMap<>();
+    private final Retratos retratos = new Retratos();
     private final List<BotonDeOpcion> botones = new ArrayList<>();
     private int pagina;
     private double letras;
@@ -110,7 +104,7 @@ final class VentanaDeDialogo extends Screen {
     }
 
     private static int inicioDelTexto(Red.Hablante hablante) {
-        return hablante.apariencia().isPresent() ? MARGEN * 2 + LADO_DEL_RETRATO : MARGEN + 4;
+        return hablante.apariencia().isPresent() ? MARGEN * 2 + Retratos.LADO : MARGEN + 4;
     }
 
     /** Pone las opciones cuando ya terminó de hablar, y las quita mientras no. */
@@ -205,7 +199,7 @@ final class VentanaDeDialogo extends Screen {
 
     @Override
     public void tick() {
-        retratos.values().forEach(npc -> npc.tickCount++);
+        retratos.tick();
         if (!terminoDeEscribir()) {
             int rapidez = AjustesDelCliente.LETRAS_POR_SEGUNDO.get();
             letras = rapidez == 0 ? Double.MAX_VALUE : letras + rapidez / 20.0;
@@ -257,7 +251,8 @@ final class VentanaDeDialogo extends Screen {
         // Sin oscurecer ni desenfocar: el NPC se sigue viendo.
         Pagina actual = paginas.get(pagina);
         dibujo.blitSprite(PANEL, izquierda, arriba, ancho, ALTO);
-        actual.hablante().apariencia().ifPresent(apariencia -> retrato(dibujo, apariencia));
+        actual.hablante().apariencia().ifPresent(apariencia ->
+                retratos.dibujar(dibujo, apariencia, izquierda + MARGEN, arriba + MARGEN, Retratos.LADO));
         int x = izquierda + inicioDelTexto(actual.hablante());
         int y = arriba + MARGEN;
         dibujo.drawString(font, actual.hablante().nombre(), x, y, 0xe0b05c, false);
@@ -276,17 +271,6 @@ final class VentanaDeDialogo extends Screen {
             String pista = esElFinal ? "Terminar ▶" : "Seguir ▶";
             dibujo.drawString(font, pista, izquierda + ancho - font.width(pista) - 6, arriba + ALTO - 12, 0xa5783c, false);
         }
-    }
-
-    private void retrato(GuiGraphics dibujo, Apariencia apariencia) {
-        NpcEntity npc = retratos.computeIfAbsent(apariencia, cual -> NpcEntity.deAdorno(minecraft.level, cual));
-        int x = izquierda + MARGEN;
-        int y = arriba + MARGEN;
-        dibujo.blitSprite(RETRATO, x, y, LADO_DEL_RETRATO, LADO_DEL_RETRATO);
-        // De la cintura para arriba, del mismo tamaño sea niño o adulto.
-        float alto = npc.getBbHeight();
-        InventoryScreen.renderEntityInInventoryFollowsAngle(dibujo, x + 2, y + 2, x + LADO_DEL_RETRATO - 2,
-                y + LADO_DEL_RETRATO - 2, Math.round(85 / alto), alto * 0.27f, -0.4f, 0, npc);
     }
 
     private static int contar(FormattedCharSequence renglon) {

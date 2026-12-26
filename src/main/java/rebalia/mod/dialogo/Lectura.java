@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.regex.Pattern;
 import rebalia.mod.datos.Campos;
 import rebalia.mod.datos.Nodo;
+import rebalia.mod.datos.Parecidos;
 import rebalia.mod.dinero.Monedas;
 import rebalia.mod.dinero.Reservados;
-import rebalia.mod.datos.Parecidos;
 
 /** Lo que una condición o una acción necesita para leerse de su archivo. */
 public record Lectura(Campos campos, Menciones menciones) {
@@ -87,6 +87,13 @@ public record Lectura(Campos campos, Menciones menciones) {
             campos.error(campos.linea(campo), "«" + campo + "» debe ser un número entero de monedas");
         }
         return (long) valor;
+    }
+
+    /** Un pago que cuenta para los topes, para revisar después que quepa. */
+    public long pagoConTope(String campo) {
+        long pago = dinero(campo);
+        menciones.agregar(Menciones.Tipo.PAGO, Long.toString(pago), campos.linea(campo));
+        return pago;
     }
 
     /** Las monedas no se dan ni se quitan como cualquier objeto: así quedan en el registro y respetan los topes. */

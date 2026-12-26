@@ -6,6 +6,8 @@ import rebalia.mod.apariencia.Andar;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.apariencia.LectorDeApariencia;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Campo;
 import rebalia.mod.datos.EscritorDeApariencia;
 
 /** Género, medidas, piel y ojos. */

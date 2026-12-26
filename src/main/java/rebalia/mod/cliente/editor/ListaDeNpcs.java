@@ -8,6 +8,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import rebalia.mod.apariencia.Prenda;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Campo;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.Indice;
 import rebalia.mod.datos.Nombres;
@@ -44,6 +47,11 @@ final class ListaDeNpcs extends PantallaDelEditor {
                 saludos:
                   - ¡Buenas!
                 """),
+        TIENDAS("Tiendas", "tiendas", Indice::tiendas, 14, """
+                nombre: ESCRITO
+                vende:
+                  - {objeto: minecraft:bread, precio: 3}
+                """),
         ROPA("Ropa", "prendas", null, 24, ""),
         APARIENCIAS("Apariencias", "apariencias", null, 24, """
                 nombre: ESCRITO
@@ -71,6 +79,7 @@ final class ListaDeNpcs extends PantallaDelEditor {
 
     private Clase clase = Clase.NPCS;
     private String buscado = "";
+    private Campo buscador;
     private List<Renglon> renglones = List.of();
     private double desplazo;
     private int izquierda;
@@ -103,7 +112,7 @@ final class ListaDeNpcs extends PantallaDelEditor {
             addRenderableWidget(boton);
         }
         var nuevo = Boton.justo(clase == Clase.NPCS ? "＋ NPC aquí" : clase == Clase.ROPA ? "＋ Subir" : "＋ Nuevo", this::nuevo).color(Estilo.DORADO);
-        var buscador = new Campo(buscado, "Buscar", texto -> {
+        buscador = new Campo(buscado, "Buscar", texto -> {
             desplazo = 0;
             buscar(texto);
         }).ancho(ancho - nuevo.getWidth() - Estilo.ESPACIO);
@@ -203,7 +212,12 @@ final class ListaDeNpcs extends PantallaDelEditor {
     public boolean mouseClicked(double x, double y, int boton) {
         int cual = en(x, y);
         if (cual < 0) {
-            return super.mouseClicked(x, y, boton);
+            boolean hecho = super.mouseClicked(x, y, boton);
+            if (!children().contains(getFocused())) {
+                // Al cambiar de lista, el botón que se tocó ya no existe. Se sigue escribiendo en el buscador.
+                setFocused(buscador);
+            }
+            return hecho;
         }
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
         Renglon elegido = renglones.get(cual);

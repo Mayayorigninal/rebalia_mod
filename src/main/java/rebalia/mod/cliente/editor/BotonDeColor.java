@@ -3,6 +3,7 @@ package rebalia.mod.cliente.editor;
 import java.util.List;
 import java.util.function.IntConsumer;
 import net.minecraft.client.gui.GuiGraphics;
+import rebalia.mod.cliente.piezas.Boton;
 
 /** Enseña un color y al tocarlo deja cambiarlo. */
 final class BotonDeColor extends Boton {

@@ -3,6 +3,8 @@ package rebalia.mod.cliente.editor;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Campo;
 import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.Indice;
 import rebalia.mod.datos.Nodo;

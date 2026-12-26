@@ -1,5 +1,9 @@
 package rebalia.mod.cliente.editor;
 
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Campo;
+import rebalia.mod.cliente.piezas.Estilo;
+
 
 /** Cómo se llama y otras cosas que no se ven en su cuerpo. */
 final class Identidad extends Pestana {

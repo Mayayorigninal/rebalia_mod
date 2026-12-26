@@ -1,6 +1,7 @@
 package rebalia.mod.cliente.editor;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
@@ -8,6 +9,8 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
+import rebalia.mod.cliente.piezas.Campo;
+import rebalia.mod.cliente.piezas.Estilo;
 
 /** Una lista para escoger algo, con buscador. */
 final class Escoger extends Emergente {
@@ -70,6 +73,8 @@ final class Escoger extends Emergente {
     private void buscar(String texto) {
         buscado = texto;
         vistas = new ArrayList<>(todas.stream().filter(una -> una.tiene(texto)).toList());
+        // Primero lo que se llama justo así: «leather» es el cuero, no el casco de cuero.
+        vistas.sort(Comparator.comparing(una -> !Buscar.esIgual(texto, una.texto) && !Buscar.esIgual(texto, una.detalle)));
         String exacto = texto.strip();
         if (seVaLoEscrito && !exacto.isEmpty() && todas.stream().noneMatch(una -> una.valor.equals(exacto))) {
             vistas.add(new Opcion(exacto, "Usar «" + exacto + "»", ""));

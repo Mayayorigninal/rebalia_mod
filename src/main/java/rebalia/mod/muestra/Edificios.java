@@ -6,7 +6,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import rebalia.mod.Registros;
 
 /** Dibuja los edificios del pueblo de muestra, cada uno dentro de su lote. */
 final class Edificios {
@@ -198,6 +200,7 @@ final class Edificios {
         }
         banca(lote, 2, 9);
         banca(lote, 7, 9);
+        lote.poner(5, 0, 6, Registros.CAJERO.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
     }
 
     private static void banca(Lote lote, int x, int z) {

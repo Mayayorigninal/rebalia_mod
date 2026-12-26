@@ -5,6 +5,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Estilo;
 
 /** Un texto largo. Crece con lo que lleva, salvo si es el archivo entero. */
 final class Area extends MultiLineEditBox {

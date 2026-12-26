@@ -2,7 +2,7 @@
 
 Mod de NPCs para Minecraft 1.21.1 con NeoForge: diálogos, rutinas, familia, oficios y economía, pensado para servidores de rol.
 
-**Estado: 0.5.0, en construcción.** Ya hay NPCs con rutina, diálogos, gestos y charlas entre ellos, y un editor dentro del juego que acepta ropa y skins propias. Faltan la moneda, las misiones, el combate y la familia.
+**Estado: 0.6.0, en construcción.** Ya hay NPCs con rutina, diálogos, gestos y charlas entre ellos, un editor dentro del juego que acepta ropa y skins propias, y monedas, tiendas y cajeros. Faltan las misiones, el combate y la familia.
 
 ## Qué hace hoy
 
@@ -15,6 +15,7 @@ Mod de NPCs para Minecraft 1.21.1 con NeoForge: diálogos, rutinas, familia, ofi
 - Se sube ropa, peinados y skins desde el juego, y todos los ven sin instalar nada. De un NPC se sacan hasta cincuenta, cada uno con su nombre, su cara y su cama.
 - Hay días distintos, como el de mercado o una fiesta que se anuncia. Si llueve, quien puede busca techo.
 - Se les nota el oficio: el herrero martilla y suena, el panadero amasa, la gente barre, pesca o cosecha. Un anciano no camina como un niño, y bajo el nombre se lee qué hace cada quien.
+- Venden y compran, con existencias que se acaban o no. Hay cuatro monedas, una cuenta por jugador y un cajero para guardar, cambiar y mandar dinero. Cada pago queda anotado, lo que pagan los NPCs tiene un tope por día, y si el servidor se cae el dinero ni se pierde ni se duplica.
 - Los caminos se marcan caminando, con `/rebalia camino`.
 - Cuerpo, ojos, ropa y pelo se combinan por partes. Los dibujos son de [Minecraft Comes Alive Reborn](https://github.com/Luke100000/minecraft-comes-alive).
 

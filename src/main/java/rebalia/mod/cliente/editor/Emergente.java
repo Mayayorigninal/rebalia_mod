@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import rebalia.mod.cliente.piezas.Estilo;
 
 /** Una ventana chica encima de otra. Se cierra con Escape o con un clic afuera. */
 abstract class Emergente extends Screen {

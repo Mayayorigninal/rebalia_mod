@@ -6,6 +6,7 @@ import java.util.random.RandomGenerator;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.apariencia.Prenda;
+import rebalia.mod.cliente.piezas.Boton;
 
 /** La galería de ropa, puesta en el NPC que se edita. */
 final class Ropa extends Vestidor {

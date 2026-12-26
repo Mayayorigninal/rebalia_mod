@@ -1,0 +1,77 @@
+# Compra, vende y usa el cajero en el pueblo de prueba, y fotografía las ventanas.
+opcion distancia 6
+opcion fov 60
+opcion escala 3
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando gamerule doDaylightCycle false
+comando time set 3000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 60 confirmar
+esperar 60
+comando gamemode survival
+comando clear @a
+comando give @a rebalia_mod:moneda_t1 37
+comando give @a rebalia_mod:moneda_t2 12
+comando give @a rebalia_mod:moneda_t3 6
+comando give @a rebalia_mod:moneda_t4 1
+comando give @a leather 9
+comando give @a wheat 70
+comando rebalia dinero poner Dev 2340
+esperar 5
+comando rebalia npc ir prueba_015
+esperar 60
+comando execute as @e[type=rebalia_mod:npc,name="Lidia Hierro"] at @s run tp @a ^ ^ ^2.4 facing entity @s feet
+esperar 20
+comando rebalia npc hablar prueba_015
+esperar 80
+foto 01_dialogo
+tecla 1
+esperar 20
+foto 02_tienda
+clic Comprar 1 por 150 monedas
+esperar 10
+foto 03_comprado
+clic Máx.
+foto 04_maximo
+clic Vender
+esperar 10
+foto 05_vender
+clic Máx.
+clic Vender 8 por 10 monedas
+esperar 10
+foto 06_vendido
+opcion escala 4
+esperar 5
+foto 07_escala_grande
+opcion escala 2
+esperar 5
+foto 08_escala_chica
+opcion escala 3
+tecla esc
+esperar 5
+comando setblock 7 -60 7 rebalia_mod:cajero[facing=south]
+comando tp @p 7.5 -60 9.6 facing 7.5 -61 7.5
+esperar 40
+foto 09_bloque
+usar
+esperar 10
+foto 10_cajero
+clic ¿Cuánto?
+escribir 500
+foto 11_cantidad
+clic Depositar
+esperar 10
+clic ¿A quién?
+escribir Dev2
+foto 12_mandar
+clic Mandar 500 de tu cuenta
+esperar 5
+foto 13_seguro
+clic ¿Seguro? Toca otra vez
+esperar 10
+foto 14_nadie
+clic Juntar
+esperar 10
+foto 15_juntar
+tecla esc

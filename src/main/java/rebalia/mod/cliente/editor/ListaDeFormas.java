@@ -5,8 +5,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.client.gui.components.AbstractWidget;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Campo;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.Nodo;
+import rebalia.mod.dinero.LectorDeTienda;
 
 /** Los renglones para cambiar un «si» o un «hacer»: cada condición o acción con sus campos. */
 final class ListaDeFormas {
@@ -114,6 +118,10 @@ final class ListaDeFormas {
             case PUNTO -> Selector.de("Qué lugar", actual, "Escoger", Listas::puntos, true, elegido -> pestana.poner(elegido, ruta));
             case DIA -> Selector.de("Qué día", actual, "Escoger", () -> Listas.compartidos(Mostrador.indice().dias()), true,
                     elegido -> pestana.poner(elegido, ruta));
+            case TIENDA -> Selector.entre("Qué abre", actual, Listas.con(List.of(
+                    new Escoger.Opcion(LectorDeTienda.LA_SUYA, "Su tienda", "la que dice en la pestaña «Tienda»"),
+                    new Escoger.Opcion(LectorDeTienda.CAJERO, "El cajero", "")), Listas.compartidos(Mostrador.indice().tiendas())),
+                    elegida -> pestana.poner(elegida, ruta));
             case ENTRE -> {
                 List<Escoger.Opcion> opciones = Listas.simples(dato.valores());
                 if (!dato.pista().isEmpty()) {

@@ -43,6 +43,7 @@ public final class Banco {
     private static long comienzo;
     private static String nombre;
     private static Vigilante vigilante;
+    private static BancoDeDinero dinero;
 
     private Banco() {
     }
@@ -58,6 +59,8 @@ public final class Banco {
                         .executes(c -> bloques(c.getSource(), BlockPosArgument.getBlockPos(c, "lugar")))))
                 .then(Commands.literal("hablar").then(Commands.argument("npc", StringArgumentType.word())
                         .executes(c -> hablar(c.getSource(), StringArgumentType.getString(c, "npc")))))
+                .then(Commands.literal("dinero").executes(c -> dinero(c.getSource()))
+                        .then(Commands.literal("contar").executes(c -> contar(c.getSource()))))
                 .then(Commands.literal("vigilar").executes(c -> vigilar(c.getSource())))
                 .then(Commands.literal("medir").then(Commands.argument("ticks", IntegerArgumentType.integer(1))
                         .then(Commands.argument("nombre", StringArgumentType.word()).executes(c -> medir(c.getSource(),
@@ -143,6 +146,21 @@ public final class Banco {
         return 1;
     }
 
+    /** La primera vez empiezan a mover dinero; la segunda se detienen. */
+    private static int dinero(CommandSourceStack quien) {
+        String texto = dinero == null ? "Moviendo dinero" : "Hicieron " + dinero.hechos() + " cosas";
+        dinero = dinero == null ? new BancoDeDinero() : null;
+        quien.sendSuccess(() -> Component.literal(texto), false);
+        return 1;
+    }
+
+    private static int contar(CommandSourceStack quien) {
+        long total = BancoDeDinero.total(JUGADORES);
+        quien.sendSuccess(() -> Component.literal("TOTAL " + total + " entre " + JUGADORES.size()
+                + ", hechos " + (dinero == null ? 0 : dinero.hechos())), false);
+        return 1;
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void antes(ServerTickEvent.Pre evento) {
         comienzo = System.nanoTime();
@@ -153,6 +171,9 @@ public final class Banco {
         long tardo = System.nanoTime() - comienzo;
         if (vigilante != null) {
             vigilante.revisar(RebaliaMod.poblacion());
+        }
+        if (dinero != null) {
+            dinero.tick(JUGADORES);
         }
         if (ticks == null) {
             return;

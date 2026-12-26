@@ -114,7 +114,7 @@ public final class Mercado {
             }
         }
         abiertas.put(ventana.jugador.getUUID(), ventana);
-        mostrar(ventana, Nota.NINGUNA);
+        mostrar(ventana, Nota.NINGUNA, true);
     }
 
     public void cerrar(ServerPlayer jugador) {
@@ -165,9 +165,10 @@ public final class Mercado {
             return;
         }
         int cuantos = renglon.cantidad() * pedido.veces();
-        String que = cuantos + " × " + tratos.muestra(jugador, renglon).getHoverName().getString();
-        String dinero = Dinero.texto(renglon.precio() * pedido.veces());
-        mostrar(ventana, new Nota(renglon.seVende() ? "Compraste " + que + " por " + dinero : "Vendiste " + que + " por " + dinero, true));
+        // El nombre viaja sin traducir, para que cada quien lo lea en su idioma.
+        mostrar(ventana, new Nota(Component.literal((renglon.seVende() ? "Compraste " : "Vendiste ") + cuantos + " × ")
+                .append(tratos.muestra(jugador, renglon).getHoverName())
+                .append(" por " + Dinero.texto(renglon.precio() * pedido.veces())), true));
     }
 
     public void usarCajero(ServerPlayer jugador, RedDelMercado.UsarCajero pedido) {
@@ -181,15 +182,20 @@ public final class Mercado {
     // ---- Lo que ve ----
 
     private void mostrar(Ventana ventana, Nota nota) {
+        mostrar(ventana, nota, false);
+    }
+
+    private void mostrar(Ventana ventana, Nota nota, boolean abre) {
         ServerPlayer jugador = ventana.jugador;
         var bolsa = new Bolsa(jugador);
-        var mensaje = ventana.esCajero() ? Cajero.ver(jugador, bolsa, correo.buzon(), nota) : ver(ventana, bolsa, nota);
+        var mensaje = ventana.esCajero() ? Cajero.ver(jugador, bolsa, correo.buzon(), nota, abre)
+                : ver(ventana, bolsa, nota, abre);
         abiertas.put(jugador.getUUID(), new Ventana(jugador, ventana.vecino, ventana.bloque, ventana.tienda, ventana.deLejos,
                 resumen(mensaje)));
         PacketDistributor.sendToPlayer(jugador, mensaje);
     }
 
-    private RedDelMercado.VerTienda ver(Ventana ventana, Bolsa bolsa, Nota nota) {
+    private RedDelMercado.VerTienda ver(Ventana ventana, Bolsa bolsa, Nota nota, boolean abre) {
         ServerPlayer jugador = ventana.jugador;
         Tienda tienda = tienda(ventana);
         Contexto contexto = new ContextoDelJuego(jugador, ventana.vecino);
@@ -209,7 +215,7 @@ public final class Mercado {
         var ficha = ventana.vecino.ficha();
         return new RedDelMercado.VerTienda(tienda.nombre() == null ? ficha.nombre() : tienda.nombre(), ficha.nombre(),
                 Optional.of(ficha.apariencia()), ofertas, bolsa.encima(), bolsa.saldo(),
-                tienda.compra().isEmpty() || queda == Long.MAX_VALUE ? -1 : queda, nota);
+                tienda.compra().isEmpty() || queda == Long.MAX_VALUE ? -1 : queda, nota, abre);
     }
 
     /** Lo que puede cambiar solo, para saber si hay que mandarlo otra vez. */
@@ -249,7 +255,8 @@ public final class Mercado {
             return;
         }
         var bolsa = new Bolsa(ventana.jugador);
-        var ahora = ventana.esCajero() ? Cajero.ver(ventana.jugador, bolsa, correo.buzon(), Nota.NINGUNA) : ver(ventana, bolsa, Nota.NINGUNA);
+        var ahora = ventana.esCajero() ? Cajero.ver(ventana.jugador, bolsa, correo.buzon(), Nota.NINGUNA, false)
+                : ver(ventana, bolsa, Nota.NINGUNA, false);
         if (!resumen(ahora).equals(ventana.vista)) {
             mostrar(ventana, Nota.NINGUNA);
         }

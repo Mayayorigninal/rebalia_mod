@@ -14,7 +14,7 @@ import rebalia.mod.datos.Actividad;
  * @param datos   el primero es el principal
  */
 record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
-    enum Tipo { TEXTO, OBJETO, SONIDO, PUNTO, DIA, ENTRE }
+    enum Tipo { TEXTO, OBJETO, SONIDO, PUNTO, DIA, TIENDA, ENTRE }
 
     /** @param valores lo que se puede escoger, si es ENTRE */
     record Dato(String clave, String nombre, Tipo tipo, String pista, List<String> valores) {
@@ -29,6 +29,7 @@ record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
             de("recuerda", "Se anotó", "{recuerda: clave}", texto("recuerda", "", "clave"), texto("hace", "Hace", "2 dias"), MINIMO,
                     MAXIMO, PARA),
             de("tiene", "Lleva encima", "{tiene: minecraft:bread}", dato("tiene", Tipo.OBJETO), CANTIDAD),
+            de("monedas", "Tiene monedas", "{monedas: 50}", texto("monedas", "", "50")),
             de("hora", "Es la hora", "{hora: 6:00-12:00}", texto("hora", "", "6:00-12:00")),
             de("dia", "Hoy es día de", "{dia: mercado}", dato("dia", Tipo.DIA)),
             de("clima", "El clima es", "{clima: lluvia}", entre("clima", "despejado", "lluvia", "tormenta")),
@@ -43,6 +44,10 @@ record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
     static final List<Forma> ACCIONES = List.of(
             de("dar", "Dar", "{dar: minecraft:bread}", dato("dar", Tipo.OBJETO), CANTIDAD),
             de("quitar", "Quitar", "{quitar: minecraft:wheat}", dato("quitar", Tipo.OBJETO), CANTIDAD),
+            de("cobrar", "Cobrar", "{cobrar: 10}", texto("cobrar", "", "10")),
+            de("pagar", "Pagar", "{pagar: 10}", texto("pagar", "", "10"),
+                    new Dato("sin_tope", "Tope", Tipo.ENTRE, "cuenta para lo del día", List.of("sí"))),
+            de("abrir", "Abrir", "{abrir: tienda}", dato("abrir", Tipo.TIENDA)),
             de("anotar", "Recordar", "{anotar: clave}", texto("anotar", "", "clave"), texto("valor", "Valor", "1"),
                     texto("sumar", "Sumar", "1"), PARA),
             de("olvidar", "Olvidar", "{olvidar: clave}", texto("olvidar", "", "clave"), PARA),

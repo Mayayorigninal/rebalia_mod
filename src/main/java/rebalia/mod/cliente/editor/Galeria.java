@@ -10,6 +10,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import rebalia.mod.apariencia.Apariencia;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.entidad.NpcEntity;
 
 /** Una cuadrícula donde el mismo NPC se prueba cada cosa que se puede escoger. */

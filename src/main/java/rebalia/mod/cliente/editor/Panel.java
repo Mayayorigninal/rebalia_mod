@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.CommonComponents;
 import org.lwjgl.glfw.GLFW;
+import rebalia.mod.cliente.piezas.Estilo;
 
 /**
  * Una columna de renglones que se desplaza con la rueda. En cada renglón, lo que trae su propio ancho lo conserva y lo

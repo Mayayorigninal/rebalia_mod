@@ -22,6 +22,7 @@ import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Problema;
 import rebalia.mod.dialogo.RevisionDeDialogos;
 import rebalia.mod.dinero.RevisionDeTiendas;
+import rebalia.mod.mercado.RevisionDelMercado;
 import rebalia.mod.rutina.Revision;
 
 /** Lee config/rebalia_mod/ y se lo entrega a la población. */
@@ -56,6 +57,7 @@ public final class Archivador {
         problemas.addAll(RevisionDeTiendas.avisos(lectura.datos()));
         problemas.addAll(objetosQueNoExisten(lectura.datos()));
         problemas.addAll(NombresDelJuego.avisos(lectura.datos(), poblacion.servidor()));
+        problemas.addAll(RevisionDelMercado.avisos(lectura.datos(), poblacion.servidor()));
         problemas.forEach(problema -> REGISTRO.warn("{}", problema));
         REGISTRO.info("{} NPCs, {} agendas, {} diálogos y {} puntos leídos de {}", lectura.datos().fichas().size(),
                 lectura.datos().agendas().size(), RevisionDeDialogos.todos(lectura.datos()).size(), lectura.datos().caminos().puntos().size(), carpeta());

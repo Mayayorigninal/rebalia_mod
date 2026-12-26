@@ -4,6 +4,7 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import rebalia.mod.cliente.piezas.Estilo;
 
 /** Lo que comparten la lista de NPCs y la ventana para editar uno: el fondo, las noticias y a dónde se vuelve. */
 abstract class PantallaDelEditor extends Screen {

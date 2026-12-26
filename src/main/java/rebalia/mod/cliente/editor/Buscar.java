@@ -12,6 +12,10 @@ final class Buscar {
         return Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 
+    static boolean esIgual(String buscado, String esto) {
+        return simple(buscado).strip().equals(simple(esto));
+    }
+
     /** Si cada palabra buscada está en alguno de esos textos. */
     static boolean coincide(String buscado, String... donde) {
         String todo = simple(String.join(" ", donde));

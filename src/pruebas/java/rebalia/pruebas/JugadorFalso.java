@@ -129,13 +129,13 @@ final class JugadorFalso extends ServerPlayer {
     String tratar(String clave, int veces, long precio) {
         RebaliaMod.mercado().tratar(this, new RedDelMercado.Tratar(clave, veces, precio));
         leerPaquetes();
-        return tienda == null ? null : tienda.nota().nota();
+        return tienda == null ? null : tienda.nota().nota().getString();
     }
 
     String usarCajero(RedDelMercado.Orden orden, long cantidad, String para) {
         RebaliaMod.mercado().usarCajero(this, new RedDelMercado.UsarCajero(orden.ordinal(), cantidad, para));
         leerPaquetes();
-        return cajero == null ? null : cajero.nota().nota();
+        return cajero == null ? null : cajero.nota().nota().getString();
     }
 
     /** Lo primero que dice el NPC en su ventana. */

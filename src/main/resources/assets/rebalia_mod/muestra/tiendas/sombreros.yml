@@ -1,0 +1,10 @@
+# Inventada, como sus precios. Vende gorros de cuero de colores, y uno solo para gente con experiencia.
+nombre: Sombreros a la medida
+vende:
+  - {objeto: "minecraft:leather_helmet[dyed_color=11546150,custom_name='{\"text\":\"Gorro rojo\",\"italic\":false}']", precio: 150}
+  - {objeto: "minecraft:leather_helmet[dyed_color=3949738,custom_name='{\"text\":\"Gorro azul\",\"italic\":false}']", precio: 150}
+  - {objeto: minecraft:carved_pumpkin, precio: 60, hay: 8, surte: 4}
+  - {objeto: minecraft:turtle_helmet, precio: 1200, hay: 1}
+  - {objeto: minecraft:golden_helmet, precio: 800, si: {nivel: 10}, motivo: "Para gente de nivel 10 o más"}
+compra:
+  - {objeto: minecraft:leather, cantidad: 4, paga: 5, hasta: 10}

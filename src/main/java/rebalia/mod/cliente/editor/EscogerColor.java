@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.function.IntConsumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Campo;
+import rebalia.mod.cliente.piezas.Estilo;
 
 /** Elige un color: de los sugeridos, en el cuadro o escribiéndolo. Se ve puesto mientras se elige. */
 final class EscogerColor extends Emergente {

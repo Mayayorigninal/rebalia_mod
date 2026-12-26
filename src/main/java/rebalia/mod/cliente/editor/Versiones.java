@@ -1,5 +1,7 @@
 package rebalia.mod.cliente.editor;
 
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.Copias;
 
 /** Cómo estaba el archivo antes de cada cambio, y borrarlo. */

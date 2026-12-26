@@ -1,6 +1,7 @@
 package rebalia.mod.cliente.editor;
 
 import java.util.List;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.Problema;
 
 /** El archivo tal cual, para lo que no tiene su botón. */

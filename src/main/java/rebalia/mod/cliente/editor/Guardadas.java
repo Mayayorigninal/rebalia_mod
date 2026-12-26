@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Dibujo;
 import rebalia.mod.cliente.Partes;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.EscritorDeApariencia;
 import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.Indice;

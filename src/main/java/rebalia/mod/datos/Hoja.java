@@ -34,7 +34,7 @@ import org.snakeyaml.engine.v2.serializer.Serializer;
 public final class Hoja {
     /** En qué orden van los campos de un NPC, para que un archivo hecho con el editor se lea como los escritos a mano. */
     private static final List<String> ORDEN = List.of("id", "nombre", "titulo", "agenda", "lugares", "mano", "faena", "velocidad", "tienda",
-            "apariencia", "repertorio", "saludos", "frases", "charlas", "mostrar", "entrada", "dialogo", "tope", "vende",
+            "apariencia", "repertorio", "saludos", "frases", "charlas", "mostrar", "entrada", "dialogo", "si", "cerrada", "tope", "vende",
             "compra");
     /** Se escriben sin comillas porque no hay forma de confundirlos. */
     private static final Pattern PALABRAS = Pattern.compile("[\\p{L}\\d_][\\p{L}\\d_./-]*( [\\p{L}\\d_./-]+)*");

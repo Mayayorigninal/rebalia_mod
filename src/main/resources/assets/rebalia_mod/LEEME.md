@@ -160,7 +160,7 @@ apariencia:
   ropa: panadero
 ```
 
-Solo hacen falta `nombre` y `agenda`. También acepta `faena`, para que siempre trabaje de esa forma, y `velocidad`, en bloques por tick. Lo que no digas de la apariencia se elige al azar, y siempre sale igual para el mismo id.
+Solo hacen falta `nombre` y `agenda`. También acepta `faena`, para que siempre trabaje de esa forma, `velocidad`, en bloques por tick, y `tienda`, con el nombre de una de [`tiendas/`](#dinero-y-tiendas) o `cajero`. Lo que no digas de la apariencia se elige al azar, y siempre sale igual para el mismo id.
 
 | En `apariencia` | Qué acepta |
 |---|---|
@@ -305,6 +305,8 @@ compra:
 ```
 
 Si el NPC no tiene diálogo, al hacerle clic se abre su tienda. Si tiene, agrégale una opción con `hacer: [{abrir: tienda}]`. Varios NPCs pueden atender la misma, y comparten lo que hay.
+
+En el juego, `/rebalia editar` tiene la lista «Tiendas». Su botón «Lo que llevo en la mano» agrega ese objeto con todo y su nombre, sus encantos y su color.
 
 | Campo | Qué hace |
 |---|---|

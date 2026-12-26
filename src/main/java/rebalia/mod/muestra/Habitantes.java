@@ -40,6 +40,9 @@ final class Habitantes {
     /** Los de assets/rebalia_mod/muestra/repertorios/. */
     private static final List<String> REPERTORIOS =
             List.of("pueblo", "panadero", "guardia", "tabernero", "comerciante", "campo", "nino");
+
+    /** Los de assets/rebalia_mod/muestra/tiendas/. Se reparten por turno entre los comerciantes. */
+    private static final List<String> TIENDAS = List.of("sombreros", "fruta");
     private static final List<String> DEL_CAMPO = List.of("granjero", "pastor");
 
     private final Pueblo.Lugares lugares;
@@ -47,12 +50,13 @@ final class Habitantes {
     private final Map<String, String> archivos = new LinkedHashMap<>();
     /** El primero que haya, para la escena de la taberna. */
     private String panadero;
+    private int comerciantes;
 
     Habitantes(Pueblo.Lugares lugares) {
         this.lugares = lugares;
     }
 
-    /** Los archivos de agendas/, dias/, dialogos/, repertorios/ y npcs/, con su ruta y su contenido. */
+    /** Los archivos de agendas/, dias/, dialogos/, repertorios/, tiendas/ y npcs/, con su ruta y su contenido. */
     Map<String, String> archivos(int cantidad) {
         agendas();
         List<Pueblo.Trabajo> vacantes = new ArrayList<>();
@@ -72,6 +76,7 @@ final class Habitantes {
         }
         copiar("dialogos", DIALOGOS);
         copiar("repertorios", REPERTORIOS);
+        copiar("tiendas", TIENDAS);
         return archivos;
     }
 
@@ -122,6 +127,9 @@ final class Habitantes {
         }
         texto.append("dialogo: prueba_").append(DIALOGOS.contains(dialogo) ? dialogo : "vecino").append('\n');
         texto.append("repertorio: ").append(repertorio(dialogo)).append('\n');
+        if (dialogo.equals("comerciante")) {
+            texto.append("tienda: prueba_").append(TIENDAS.get(comerciantes++ % TIENDAS.size())).append('\n');
+        }
         if (oficio.mano() != null) {
             texto.append("mano: minecraft:").append(oficio.mano()).append('\n');
         }

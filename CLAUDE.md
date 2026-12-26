@@ -13,7 +13,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 ## Cómo funciona
 
-1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/` y `npcs/`. Son la única fuente de verdad; en el mundo no se guarda nada. `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
+1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/` y `npcs/`. Son la única fuente de verdad; de los NPCs no se guarda nada en el mundo. `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo. Antes `Agenda` escoge las horas según los `Dia` que toquen. La lluvia es lo único que cambia un plan a medio día: se corta en la próxima esquina, para que nadie salte, y quien no le teme conserva sus tramos.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
 4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
@@ -26,6 +26,9 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 11. La ropa del servidor la lee `Ropero` y su parte se llama `propia/<id>/<huella>`. `Partes` busca cada dibujo: los del mod en el `.jar` y los propios se los pide al servidor (`RedDePrendas`), una vez y solo si va a dibujarlos. Como el nombre lleva la huella, cambiar el PNG cambia la apariencia y todos lo vuelven a pedir. Nada que venga de fuera se guarda tal cual: `Dibujo` mira la cabecera, lee los píxeles y escribe un PNG nuevo, en la computadora de quien sube y otra vez en el servidor (`MesaDePrendas`).
 12. `Plantilla` saca varios NPCs de uno: decide nombre, cara, cama y mesa, y `Guardador.guardarJuntos` escribe todos o ninguno.
 13. Cómo trabaja alguien es su `Faena` (viaja como un número) y cómo camina, su `Andar`. El movimiento está en `npc.json`; `Talleres` pone el sonido y las partículas en los segundos que ahí se dicen, solo en el cliente.
+14. Todo pago pasa por `Caja.hacer`: ensaya los pasos en una `Bolsa` (copia del inventario y del saldo), comprueba que el dinero cambie justo lo dicho y solo entonces lo pone en uso y lo anota en el `Libro`. Si algo falla devuelve el motivo y no cambia nada. **Nadie más mueve dinero.** La `Cuenta` está en el archivo del jugador, junto a su inventario, así que comprar, vender, depositar y retirar vuelven juntos si el servidor se cae.
+15. Mandar dinero toca dos archivos, y por eso va por pasos (`Envios`, donde se explica el orden): cada `Giro` lleva un número y quien lo recibe recuerda el último de cada quien, así que no se cobra dos veces. Espera en un `Buzon` con archivo propio hasta que se guardó el archivo de quien lo recibió.
+16. Al abrir una tienda o un cajero, `Mercado` manda la ventana ya calculada y otra vez cada que algo cambia. El cliente solo contesta «este renglón, tantas veces, a este precio» y el servidor vuelve a comprobar todo. `RevisionDeTiendas` y `RevisionDelMercado` (esta con las recetas de los mods) avisan si con los precios escritos se puede sacar dinero sin fin.
 
 ## Dónde está cada cosa
 
@@ -35,12 +38,16 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 | `rutina` | El plan del día | No |
 | `apariencia` | Catálogo de partes, dibujos de fuera, formas de caminar y mezcla de texturas | No |
 | `dialogo` | Diálogos y repertorios: lectura, condiciones, acciones, memoria y el paso de una parte a otra | No |
+| `dinero` | Las reglas del dinero: valores, cobrar con cambio, cuentas, envíos, topes, existencias y lectura de `tiendas/` | No |
+| `mercado` | Las monedas y el cajero como objetos, `Caja`, comprar y vender, ventanas abiertas, red (`RedDelMercado`) y registro | Sí |
 | `editor` | Lo que el servidor hace con el editor: permiso, red (`RedDelEditor`), guardar (`Mesa`), subir ropa (`MesaDePrendas`) y sacar varios (`MesaDePlantillas`) | Sí |
 | `consola` | `./gradlew validar` | No |
 | `poblacion` | Quién existe, quién tiene cuerpo y cuánto cuesta | Sí |
 | `entidad` | El cuerpo: caminar, puertas, camas, asientos, obstáculos, miradas y qué gesto toca | Sí |
 | `charla` | Hablar dentro del juego: quién habla con quién, ventana, chat, red, objetos y comandos. También lo que dicen solos | Sí |
 | `cliente/editor` | La ventana del editor: una clase por pestaña y sus piezas (`Panel`, `Campo`, `Selector`, `Galeria`…) | Sí |
+| `cliente/mercado` | Las ventanas de la tienda y del cajero | Sí |
+| `cliente/piezas` | Botones, campos y colores que comparten las ventanas | Sí |
 | `cliente` | El dibujo, las animaciones, los globos y la ventana de diálogo. Solo se carga en el juego, no en el servidor | Sí |
 | `caminos`, `comandos` | `/rebalia` y marcar caminos caminando | Sí |
 | `muestra` | El pueblo de prueba | Sí |
@@ -62,6 +69,12 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Agregar un campo a los NPCs**: léelo en `LectorDeFicha`, súmalo a `Leida` y a `Ficha`, y pásalo en `Carpeta.resolver`. Ponlo en `Hoja.ORDEN` y, si se debe cambiar desde el juego, en su pestaña: casi siempre es una línea `panel.campo("Título", new Campo(…))` como las de `Identidad`. La red no cambia. `Campos` avisa solo de los nombres mal escritos.
 
+**Agregar un campo a las tiendas**: léelo en `LectorDeTienda`, súmalo a `Tienda` o a `Renglon`, úsalo en `Tratos`, ponlo en `cliente/editor/Tiendas` y en la tabla de «Tiendas» del `LEEME.md` de recursos. Si el jugador debe verlo, va también en `RedDelMercado.Oferta`.
+
+**Cobrar o pagar desde código nuevo** (una misión, una multa): `Caja.cobrar(jugador, cantidad, con, detalle)` y `Caja.pagar(…, tope)`. Devuelven null si se hizo. Si además se entrega o se quita algo, usa `Caja.hacer` con todos los pasos juntos. Si es un premio nuevo, el dueño del servidor lo aprueba antes. Después de tocar algo de `dinero` o `Caja`, prueba caídas de verdad: `/banco jugadores 6`, `/banco dinero`, `kill -9` al servidor, ábrelo otra vez, `/banco jugadores 6` y `/banco dinero contar`, que debe dar lo mismo. Necesita una tienda `banco` que venda y compre pan a 3 con `tope: 0`, y `tope_total = 0`.
+
+**Cambiar las ventanas del dinero**: `cliente/mercado`. Míralas con `herramientas/guiones/mercado.txt`, y la pestaña del editor con `tiendas.txt`.
+
 **Cambiar el editor**: copia un campo parecido. `escribir(texto, ruta)` es para lo que se teclea y `cambiar(hoja -> …)` para lo que agrega o quita renglones. Una pestaña nueva extiende `Pestana` y se anota en `Editor`. En un `Panel`, una pieza con ancho 0 ocupa lo que sobre. Míralo con `./gradlew runClient -Pguion=herramientas/guiones/editor.txt`: hace clic en los botones por su texto y toma capturas. Borra antes `run-cliente/config/rebalia_mod` para empezar de cero.
 
 **Cambiar cómo se mueve un gesto**: edita `assets/rebalia_mod/animaciones/npc.json`. Los huesos son `head`, `rightArm`, `rightElbow`, `leftArm`, `leftElbow`, `rightLeg`, `rightKnee`, `leftLeg` y `leftKnee`, en grados. Si de lejos, sin codos, se ve mal, agrega otra que termine en `_de_lejos`. Míralo con `./gradlew runClient -Pguion=herramientas/guiones/gestos.txt`; `platica.txt` muestra un saludo, una charla y la lluvia. En el juego abierto, F3+T vuelve a leer el archivo.
@@ -76,6 +89,8 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Agregar un tipo de día**: no lleva código, es un archivo en `dias/`. Cuándo toca lo decide `Dia`.
 
+**Cambiar el nombre o el dibujo de una moneda**: el nombre está en `lang/`, el dibujo en `herramientas/dibujar_monedas.py`, y cómo se llama el dinero en los mensajes, en `Ajustes`. No cambies `moneda_t1` a `moneda_t4`: con ese nombre están guardadas en los mundos.
+
 **Agregar frases al pueblo de prueba**: `assets/rebalia_mod/muestra/repertorios`. Un archivo nuevo se anota en `Habitantes`.
 
 **Agregar un ajuste**: una constante en `Ajustes` (servidor) o `AjustesDelCliente` (cada jugador), con su explicación.
@@ -86,11 +101,11 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Cambiar cómo se ve la ventana**: colores en `herramientas/dibujar_ventana.py`, medidas en `VentanaDeDialogo`. Míralo con `./gradlew runClient -Pguion=herramientas/guiones/dialogos.txt`; sin pantalla, con `xvfb-run -a` delante. Las capturas quedan en `run-cliente/screenshots`.
 
-**Cambiar algo del pueblo de prueba**: edificios en `muestra/Pueblo` y `Edificios`, gente en `Habitantes`, diálogos en `assets/rebalia_mod/muestra/dialogos`.
+**Cambiar algo del pueblo de prueba**: edificios en `muestra/Pueblo` y `Edificios`, gente en `Habitantes`, diálogos y tiendas en `assets/rebalia_mod/muestra`.
 
 **Probar algo dentro del juego**: una `@GameTest` en `src/pruebas`, con su propio `batch`. `Escenario` escribe los archivos y `JugadorFalso` camina, hace clic (`hablarCon`), contesta (`elegir`) y guarda lo que le dicen. Para ver un caso a mano: `./gradlew runServer`, y por consola `/banco jugadores 1`, `/banco hablar id_del_npc` y `/execute as Falso0 run …`.
 
-**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo y el del `repertorio` como tal. Los `yml` son, en orden, el de `prendas/`, el de `dias/` y su agenda. Si cambias el ejemplo, debe seguir funcionando.
+**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo y el del `repertorio` como tal. Los `yml` son, en orden, el de `prendas/`, el de `dias/`, su agenda y el de `tiendas/`. Si cambias el ejemplo, debe seguir funcionando.
 
 ## Rendimiento
 

@@ -7,6 +7,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Prenda;
 import rebalia.mod.cliente.Partes;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Campo;
+import rebalia.mod.cliente.piezas.Estilo;
 
 /** Para subir ropa, un peinado o una skin al servidor: se elige el dibujo, se ve puesto y se le pone nombre. */
 final class SubirPrenda extends Emergente {

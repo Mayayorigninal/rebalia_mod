@@ -1,6 +1,8 @@
 package rebalia.mod.cliente.editor;
 
 import java.util.List;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.Plantilla;
 
 /** Pregunta cuántos NPCs como ese se quieren y qué tanto se parecen. */

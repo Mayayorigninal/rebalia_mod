@@ -23,9 +23,13 @@ import rebalia.mod.RebaliaMod;
 import rebalia.mod.Registros;
 import rebalia.mod.charla.Red;
 import rebalia.mod.cliente.editor.Mostrador;
+import rebalia.mod.cliente.mercado.VentanaDeCajero;
+import rebalia.mod.cliente.mercado.VentanaDeTienda;
+import rebalia.mod.cliente.mercado.VentanaDelMercado;
 import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.entidad.RedDePrendas;
+import rebalia.mod.mercado.RedDelMercado;
 
 /** La parte del mod que solo existe en la computadora de cada jugador. */
 @Mod(value = RebaliaMod.ID, dist = Dist.CLIENT)
@@ -57,6 +61,9 @@ public final class ClienteRebalia {
         Red.alDecir = Globos::decir;
         RedDelEditor.alLlegar = Mostrador::recibir;
         RedDePrendas.alLlegar = Partes::recibir;
+        RedDelMercado.alVerTienda = VentanaDeTienda::mostrar;
+        RedDelMercado.alVerCajero = VentanaDeCajero::mostrar;
+        RedDelMercado.alCerrar = VentanaDelMercado::terminar;
 
         IEventBus juego = NeoForge.EVENT_BUS;
         juego.addListener((RenderFrameEvent.Pre evento) -> guardarropa.nuevoCuadro());

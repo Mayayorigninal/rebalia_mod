@@ -6,6 +6,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Prenda;
+import rebalia.mod.cliente.piezas.Boton;
+import rebalia.mod.cliente.piezas.Estilo;
 
 /** Lo que ha subido la gente del servidor, como se ofrece en las pestañas de ropa y de pelo. */
 final class Prendas {
