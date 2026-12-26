@@ -93,8 +93,17 @@ public final class PruebasDeCombate {
 
     @GameTest(template = PATIO, batch = "arquera", timeoutTicks = 900)
     public static void laArqueraNoLeDaAQuienEstaEnMedio(GameTestHelper prueba) {
+        dispara(prueba, "minecraft:bow");
+    }
+
+    @GameTest(template = PATIO, batch = "ballesta", timeoutTicks = 900)
+    public static void conBallestaTampoco(GameTestHelper prueba) {
+        dispara(prueba, "minecraft:crossbow");
+    }
+
+    private static void dispara(GameTestHelper prueba, String arma) {
         var escenario = deNoche(prueba);
-        vecino(escenario, "nora", "Nora", "lejos", "combate: {arma: minecraft:bow, ataca: ['minecraft:zombie'], cuida: 20}\n");
+        vecino(escenario, "nora", "Nora", "lejos", "combate: {arma: " + arma + ", ataca: ['minecraft:zombie'], cuida: 20}\n");
         escenario.cargar();
         // Alguien que podría recibir la flecha, justo en la línea de tiro.
         var ana = escenario.jugador(11.5, 7.5);
