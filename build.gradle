@@ -49,6 +49,10 @@ neoForge {
             if (project.hasProperty('guion')) {
                 systemProperty 'rebalia.guion', file(project.property('guion')).absolutePath
             }
+            // En un servidor abierto aparte, en vez de un mundo nuevo: -Pservidor=localhost
+            if (project.hasProperty('servidor')) {
+                systemProperty 'rebalia.servidor', project.property('servidor')
+            }
         }
         server {
             server()

@@ -5,12 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -264,14 +266,17 @@ class CarpetaTest {
         assertEquals(List.of(), lectura.problemas());
         assertEquals("Marta Olmo", lectura.datos().fichas().get("marta").nombre());
 
-        List<String> deDias = Pattern.compile("```yml\n(.*?)```", Pattern.DOTALL).matcher(leeme).results()
+        List<String> otros = Pattern.compile("```yml\n(.*?)```", Pattern.DOTALL).matcher(leeme).results()
                 .map(resultado -> resultado.group(1)).toList();
-        escribir("dias/mercado.yml", deDias.get(0));
+        escribir("prendas/vestido_azul.yml", otros.get(0));
+        ImageIO.write(new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB), "png", raiz.resolve("prendas/vestido_azul.png").toFile());
+        escribir("dias/mercado.yml", otros.get(1));
         escribir("dias/fiesta.yml", "nombre: Fiesta\n");
         escribir("agendas/agenda_de_fiesta.yml", ejemplos.get(1));
-        escribir("agendas/panadero.yml", deDias.get(1));
+        escribir("agendas/panadero.yml", otros.get(2));
         lectura = leer();
         assertEquals(List.of(), lectura.problemas());
+        assertEquals("Vestido azul", lectura.datos().prendas().todas().get("vestido_azul").nombre());
         assertEquals("mercado", lectura.datos().fichas().get("marta").jornadaDe(14).dia().id());
         assertNull(lectura.datos().fichas().get("marta").jornadaDe(15).dia());
         for (String oficio : Catalogo.incluido().oficios()) {

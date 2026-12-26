@@ -194,6 +194,23 @@ class DiasYLluviaTest {
         }
     }
 
+    /** El cuerpo tarda unos ticks en enterarse: si la esquina estuviera más cerca, la pasaría y tendría que volver. */
+    @Test
+    void siLlueveNadieDoblaEnUnaEsquinaQueYaTieneEncima() {
+        Ficha ana = datos.fichas().get("ana");
+        int cambios = 0;
+        for (long empieza = a(normal(), "13:30"); empieza < a(normal(), "18:00"); empieza += 3) {
+            Plan seco = plan("ana", empieza, false, null);
+            Tramo antes = seco.tramo(empieza);
+            Tramo ahora = plan("ana", empieza, true, seco).tramo(empieza);
+            if (!seco.yaLlego(antes, empieza) && !ahora.destino().equals(antes.destino())) {
+                cambios++;
+                assertTrue(ahora.ruta().largo() - seco.avance(antes, empieza) >= 10 * ana.velocidad(), Hora.deTicks(empieza));
+            }
+        }
+        assertTrue(cambios > 20, "Solo cambió de rumbo " + cambios + " veces");
+    }
+
     @Test
     void laLluviaNoCambiaLoQueNoEsPasear() {
         long trabajando = a(normal(), "11:00");

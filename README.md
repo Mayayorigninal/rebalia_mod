@@ -2,7 +2,7 @@
 
 Mod de NPCs para Minecraft 1.21.1 con NeoForge: diálogos, rutinas, familia, oficios y economía, pensado para servidores de rol.
 
-**Estado: 0.4.0, en construcción.** Ya hay NPCs con rutina, diálogos, gestos y charlas entre ellos, y un editor dentro del juego. Faltan subir ropa propia, la moneda, las misiones, el combate y la familia.
+**Estado: 0.5.0, en construcción.** Ya hay NPCs con rutina, diálogos, gestos y charlas entre ellos, y un editor dentro del juego que acepta ropa y skins propias. Faltan la moneda, las misiones, el combate y la familia.
 
 ## Qué hace hoy
 
@@ -12,6 +12,9 @@ Mod de NPCs para Minecraft 1.21.1 con NeoForge: diálogos, rutinas, familia, ofi
 - Al hacerles clic hablan, en una ventana o en el chat. Las opciones pueden depender de la hora, del clima, de lo que llevas o de lo que hiciste antes. Dan y piden objetos, y recuerdan a cada jugador aunque el servidor se reinicie.
 - Saludan al pasar, platican entre ellos y comentan la hora o el clima en un globo sobre su cabeza. Mientras esperan cruzan los brazos o se rascan la cabeza, y se cubren de la lluvia.
 - Se crean y se cambian dentro del juego, con `/rebalia editar`: cuerpo, ropa y pelo en una galería, rutina, diálogos y frases. Guarda los mismos archivos de texto, sin perder lo escrito a mano, y una copia de cada versión.
+- Se sube ropa, peinados y skins desde el juego, y todos los ven sin instalar nada. De un NPC se sacan hasta cincuenta, cada uno con su nombre, su cara y su cama.
+- Hay días distintos, como el de mercado o una fiesta que se anuncia. Si llueve, quien puede busca techo.
+- Se les nota el oficio: el herrero martilla y suena, el panadero amasa, la gente barre, pesca o cosecha. Un anciano no camina como un niño, y bajo el nombre se lee qué hace cada quien.
 - Los caminos se marcan caminando, con `/rebalia camino`.
 - Cuerpo, ojos, ropa y pelo se combinan por partes. Los dibujos son de [Minecraft Comes Alive Reborn](https://github.com/Luke100000/minecraft-comes-alive).
 

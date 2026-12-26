@@ -25,6 +25,9 @@ import rebalia.mod.datos.Semilla;
  * la de un día cualquiera, también en los especiales: por eso el de mercado puede seguir a uno normal.
  */
 public final class Planificador {
+    /** El cuerpo se entera de un cambio hasta medio segundo después. A menos de estos bloques, ya habría pasado la esquina. */
+    private static final double ALCANZA_A_DOBLAR = 2;
+
     private final Ficha ficha;
     private final Caminos caminos;
     private final Puestos puestos;
@@ -170,7 +173,7 @@ public final class Planificador {
     /** Ese tramo, pero sin pasar de la próxima esquina, para que ahí pueda tomar otro rumbo. */
     private Tramo hastaLaEsquina(Tramo tramo, double avance) {
         Ruta ruta = tramo.ruta();
-        int esquina = Math.min(ruta.tramo(avance) + 1, ruta.puntos().size() - 1);
+        int esquina = Math.min(ruta.tramo(avance + ALCANZA_A_DOBLAR) + 1, ruta.puntos().size() - 1);
         Ruta corta = new Ruta(ruta.puntos().subList(0, esquina + 1));
         return new Tramo(tramo.inicio(), tramo.inicio() + duracion(corta), corta, corta.fin(), tramo.paso(), tramo.orden(),
                 tramo.refugio());

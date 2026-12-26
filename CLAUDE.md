@@ -13,8 +13,8 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 ## Cómo funciona
 
-1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dialogos/`, `repertorios/` y `npcs/`. Son la única fuente de verdad; en el mundo no se guarda nada. `Carpeta` los lee y da un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
-2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo.
+1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/` y `npcs/`. Son la única fuente de verdad; en el mundo no se guarda nada. `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
+2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo. Antes `Agenda` escoge las horas según los `Dia` que toquen. La lluvia es lo único que cambia un plan a medio día: se corta en la próxima esquina, para que nadie salte, y quien no le teme conserva sus tramos.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
 4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
 5. Al hacerle clic a un NPC, `Charlas` abre una `Charla`: una `Conversacion` (qué se dice y qué se puede contestar, sin Minecraft) más una `Pantalla` (`EnVentana` o `EnElChat`). La computadora del jugador solo manda «turno 41, opción 2»; el servidor vuelve a comprobar todo. Mientras dura, `Vecino.atender` detiene al NPC tick por tick, así que nunca se queda parado de más.
@@ -23,6 +23,9 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 8. Los gestos no los manda el servidor: `Presencia` los saca del reloj del mundo y del UUID, así que todos ven lo mismo. `Animaciones` lee sus movimientos de `animaciones/npc.json` (formato de Blockbench) y `ModeloNpc` los aplica. Solo a menos de 12 bloques usa `CuerpoDoblado`, con codos y rodillas.
 9. El editor (`cliente/editor`) cambia el **texto del archivo**, no objetos: `Documento` lleva el texto y cómo deshacer, y `Hoja` lo cambia por rutas (`hoja.escribir("Marta", "nombre")`) sin tocar comentarios, comillas ni orden. Al guardar manda el texto completo; `Mesa` comprueba el permiso (`Editores`) y `Guardador` lee la carpeta entera con el cambio puesto, guarda una copia y escribe. Todo eso va en un hilo aparte y solo se pone en uso en el del servidor. La `huella` dice si alguien más lo cambió mientras tanto.
 10. En el cliente, `Guardarropa` pinta cada persona en una celda de una sola textura (`Atlas`), para que cien NPCs se dibujen juntos.
+11. La ropa del servidor la lee `Ropero` y su parte se llama `propia/<id>/<huella>`. `Partes` busca cada dibujo: los del mod en el `.jar` y los propios se los pide al servidor (`RedDePrendas`), una vez y solo si va a dibujarlos. Como el nombre lleva la huella, cambiar el PNG cambia la apariencia y todos lo vuelven a pedir. Nada que venga de fuera se guarda tal cual: `Dibujo` mira la cabecera, lee los píxeles y escribe un PNG nuevo, en la computadora de quien sube y otra vez en el servidor (`MesaDePrendas`).
+12. `Plantilla` saca varios NPCs de uno: decide nombre, cara, cama y mesa, y `Guardador.guardarJuntos` escribe todos o ninguno.
+13. Cómo trabaja alguien es su `Faena` (viaja como un número) y cómo camina, su `Andar`. El movimiento está en `npc.json`; `Talleres` pone el sonido y las partículas en los segundos que ahí se dicen, solo en el cliente.
 
 ## Dónde está cada cosa
 
@@ -30,9 +33,9 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 |---|---|---|
 | `datos` | Lectura de los archivos, mapa de caminos, y cambiarlos: `Hoja`, `Guardador`, `Copias` y `HojaDeCaminos` | No |
 | `rutina` | El plan del día | No |
-| `apariencia` | Catálogo de partes y mezcla de texturas | No |
+| `apariencia` | Catálogo de partes, dibujos de fuera, formas de caminar y mezcla de texturas | No |
 | `dialogo` | Diálogos y repertorios: lectura, condiciones, acciones, memoria y el paso de una parte a otra | No |
-| `editor` | Lo que el servidor hace con el editor: permiso, red (`RedDelEditor`) y guardar (`Mesa`) | Sí |
+| `editor` | Lo que el servidor hace con el editor: permiso, red (`RedDelEditor`), guardar (`Mesa`), subir ropa (`MesaDePrendas`) y sacar varios (`MesaDePlantillas`) | Sí |
 | `consola` | `./gradlew validar` | No |
 | `poblacion` | Quién existe, quién tiene cuerpo y cuánto cuesta | Sí |
 | `entidad` | El cuerpo: caminar, puertas, camas, asientos, obstáculos, miradas y qué gesto toca | Sí |
@@ -65,6 +68,14 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Agregar un gesto**: un valor en `Gesto`, su animación con el mismo nombre en minúsculas en `npc.json`, y cuándo se hace en `Presencia.toca`.
 
+**Agregar una forma de trabajar o de caminar**: un valor al final de `Faena` o de `Andar` (su orden viaja por la red). La faena lleva además su animación en `npc.json`, con `sound_effects` y `particle_effects` si suena o salta algo. Míralas con `herramientas/guiones/oficios.txt`.
+
+**Agregar un campo a las prendas**: léelo en `Ropero`, súmalo a `Prenda`, ponlo en `SubirPrenda` y `DatosDePrenda`, y en `RedDelEditor.Subir` si se escribe al subirla. Míralo con `herramientas/guiones/prendas.txt`; `dibujos` crea los PNG de prueba y `soltar` hace como si se arrastraran a la ventana.
+
+**Probar con el juego conectado a un servidor aparte**, que es como lo usa la gente: abre `./gradlew runServer` y luego `./gradlew runClient -Pservidor=localhost -Pguion=…`. En cuanto entre, dale permiso desde la consola con `op Dev`.
+
+**Agregar un tipo de día**: no lleva código, es un archivo en `dias/`. Cuándo toca lo decide `Dia`.
+
 **Agregar frases al pueblo de prueba**: `assets/rebalia_mod/muestra/repertorios`. Un archivo nuevo se anota en `Habitantes`.
 
 **Agregar un ajuste**: una constante en `Ajustes` (servidor) o `AjustesDelCliente` (cada jugador), con su explicación.
@@ -79,7 +90,7 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Probar algo dentro del juego**: una `@GameTest` en `src/pruebas`, con su propio `batch`. `Escenario` escribe los archivos y `JugadorFalso` camina, hace clic (`hablarCon`), contesta (`elegir`) y guarda lo que le dicen. Para ver un caso a mano: `./gradlew runServer`, y por consola `/banco jugadores 1`, `/banco hablar id_del_npc` y `/execute as Falso0 run …`.
 
-**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo y el del `repertorio` como tal. Si cambias el ejemplo, debe seguir funcionando.
+**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo y el del `repertorio` como tal. Los `yml` son, en orden, el de `prendas/`, el de `dias/` y su agenda. Si cambias el ejemplo, debe seguir funcionando.
 
 ## Rendimiento
 

@@ -10,6 +10,9 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
@@ -38,11 +41,14 @@ import rebalia.pruebas.Banco;
  * <p>Cada línea es un paso: «esperar 100» ticks, «comando time set noon», «opcion fov 70», «foto nombre»,
  * «tecla 1», «tecla enter», «tecla esc», «clic Guardar», «escribir Marta» o «rueda 200,100 -3» en la ventana abierta, «cuadros nombre 200» para medir cuánto tarda cada cuadro,
  * «galeria» para poner a un NPC con cada gesto, «platica» para dos que charlan, y «fin».
+ *
+ * <p>Con -Pservidor=localhost entra a ese servidor en vez de crear un mundo. Antes hay que darle permiso: «op Dev».
  */
 @EventBusSubscriber(modid = Banco.MOD, value = Dist.CLIENT)
 public final class Guion {
     private static final Logger REGISTRO = LogUtils.getLogger();
     private static final String ARCHIVO = System.getProperty("rebalia.guion");
+    private static final String SERVIDOR = System.getProperty("rebalia.servidor");
 
     private static Deque<String> pasos;
     private static int espera = 40;
@@ -63,7 +69,12 @@ public final class Guion {
         }
         if (pasos == null) {
             pasos = new ArrayDeque<>(Files.readAllLines(Path.of(ARCHIVO)));
-            crearMundo(juego);
+            if (SERVIDOR == null) {
+                crearMundo(juego);
+            } else {
+                ConnectScreen.startConnecting(juego.screen, juego, ServerAddress.parseString(SERVIDOR),
+                        new ServerData("guion", SERVIDOR, ServerData.Type.OTHER), false, null);
+            }
             return;
         }
         if (juego.level == null || juego.player == null) {
@@ -89,6 +100,10 @@ public final class Guion {
             case "esperar" -> espera = Integer.parseInt(resto);
             case "comando" -> {
                 var servidor = juego.getSingleplayerServer();
+                if (servidor == null) {
+                    juego.player.connection.sendCommand(resto);
+                    return;
+                }
                 servidor.execute(() -> servidor.getCommands().performPrefixedCommand(
                         servidor.getPlayerList().getPlayers().getFirst().createCommandSourceStack().withPermission(4), resto));
             }

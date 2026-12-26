@@ -10,6 +10,8 @@ Todo lo que hacen los NPCs está en esta carpeta, en archivos de texto. Se puede
 | `dialogos/` | Lo que alguien dice y lo que se le puede contestar |
 | `repertorios/` | Lo que alguien dice sin que le hablen: saludos, frases sueltas y charlas con otros vecinos |
 | `npcs/` | Una persona por archivo: su nombre, su agenda, sus lugares, su diálogo, su repertorio y cómo se ve |
+| `prendas/` | Ropa, peinados y skins que suben ustedes |
+| `apariencias/` | Apariencias guardadas, para volver a usarlas en otro NPC |
 | `copias/` | Cómo estaba cada archivo antes de cada cambio hecho dentro del juego |
 | `ajustes.toml` | Distancias, cantidades y límites del servidor |
 
@@ -17,9 +19,10 @@ Puedes hacer subcarpetas, por ejemplo `npcs/puerto/`. Para verlo funcionando, en
 
 ## Editar dentro del juego
 
-`/rebalia editar` abre la lista de NPCs, diálogos, rutinas, días y frases. También puedes agacharte y hacer clic derecho en un NPC para abrir el suyo.
+`/rebalia editar` abre la lista de NPCs, diálogos, rutinas, días, frases, ropa y apariencias. También puedes agacharte y hacer clic derecho en un NPC para abrir el suyo.
 
-- **NPC aquí** crea uno donde estás parado. **Copiar** hace otro igual con otro nombre: así salen veinte ciudadanos de uno solo.
+- **NPC aquí** crea uno donde estás parado. **Copiar** hace otro igual con otro nombre.
+- **Sacar varios** hace hasta 50 de uno solo. Trabajan y hablan como él, pero cada quien tiene su nombre, su cara y su cama. Si su cama es `casa_1_cama`, a los demás les toca una libre que se llame igual salvo el número: `casa_2_cama`, `casa_3_cama`. Si no hay camas para todos, avisa y no crea a nadie. Si no te gustan, **Borrarlos** los quita.
 - Las pestañas cambian su nombre, su cuerpo, su ropa, su pelo, su rutina, su diálogo y sus frases. Arrastra el dibujo para girarlo y usa la rueda para acercarlo.
 - **Texto** es el archivo tal cual. Lo que cambies en las otras pestañas conserva tus comentarios y el orden de lo que escribiste a mano.
 - **Guardar** revisa todo antes de escribir. Si algo está mal, no se guarda y dice qué corregir. Si está bien, se ve al momento, sin recargar.
@@ -27,6 +30,29 @@ Puedes hacer subcarpetas, por ejemplo `npcs/puerto/`. Para verlo funcionando, en
 - Si dos personas cambian el mismo archivo a la vez, la segunda recibe un aviso y elige con cuál quedarse.
 
 Puede editar quien administra el servidor y quien esté en la lista: `/rebalia editores agregar Ana`. Un mod de permisos también puede darlo con `rebalia_mod.editar`. Un diálogo puede dar objetos y ejecutar comandos, así que agrega solo a gente de confianza.
+
+### Subir ropa, peinados y skins
+
+En las pestañas **Ropa** y **Pelo**, **＋ Subir** acepta un PNG de tu computadora, uno arrastrado a la ventana o un enlace. Tiene que medir 64×64 y estar dibujado como una skin de Minecraft: lo que no sea ropa va transparente. También sirven las antiguas de 64×32 y las de brazos delgados.
+
+- **Ropa** se pone sobre la piel del NPC. **Pelo** reemplaza su peinado; si está dibujado en grises toma el color de pelo de cada quien. **Skin** cubre todo el cuerpo.
+- Antes de subirla la ves puesta. Después aparece en la sección «De Rebalia» y cualquiera que edite puede usarla.
+- Las **etiquetas** sirven para vestir a muchos: con `ropa: gala`, a cada NPC le toca al azar una prenda con esa etiqueta. Si la etiqueta es un oficio, como `panadero`, quien la lleve también trabaja así.
+- Una prenda no se puede borrar mientras alguien la use. El aviso dice quién.
+
+Sube solo dibujos que puedas usar: cada jugador que vea al NPC los descarga.
+
+En **Cuerpo**, **Usar guardada** abre las apariencias guardadas. Ahí también se guarda la del NPC que estás editando. **Exportar skin** la saca como un PNG que puede usar un jugador. Ponérsela a otro la copia: si después cambias la guardada, él sigue igual.
+
+A mano es lo mismo. El dibujo va en `prendas/vestido_azul.png` y junto a él `prendas/vestido_azul.yml`. Sin ese segundo archivo, el dibujo es ropa para todos.
+
+```yml
+nombre: Vestido azul
+tipo: ropa        # ropa, pelo o skin
+genero: mujer     # mujer, hombre o todos
+etiquetas: [gala, fiesta]
+autor: Ana
+```
 
 ## Marcar caminos
 
@@ -143,8 +169,9 @@ Solo hacen falta `nombre` y `agenda`. También acepta `faena`, para que siempre 
 | `piel` | `{oscuro: 0.4, rojizo: 0.2}`, de 0 a 1, o `{color: "#c68642"}` |
 | `ojos` | `{dibujo: 3, color: "#5a8bb0"}`. Con `color_izquierdo`, uno de cada color |
 | `andar` | `normal`, `anciano`, `saltarin`, `firme`, `cansado` o `apurado`. Los niños van saltarines y los guardias, firmes |
-| `ropa` | Un oficio, como `herrero`, o una prenda exacta, como `herrero/2` |
-| `pelo` | `{peinado: 12, color: castano}`, o por partes: `atras`, `base`, `flequillo`, `frente`, `extra` |
+| `ropa` | Un oficio, como `herrero`; una prenda exacta, como `herrero/2`; una de `prendas/`, como `propia/vestido_azul`, o una etiqueta de ellas, como `gala` |
+| `pelo` | `{peinado: 12, color: castano}`, o por partes: `base`, `atras`, `flequillo`, `frente`, `extra`. También `{peinado: propia/trenza}` |
+| `skin` | Una skin completa de `prendas/`, como `propia/robot`. Con ella no se ven la piel, los ojos, la ropa ni el pelo |
 
 Ropa: albanil, armero, arquero, bebe, bibliotecario, carnicero, cartografo, civil, clerigo, cultista, espadero, flechero, granjero, guardia, herrero, minero, nino, ocioso, panadero, pastor, peletero, pequeno y pescador.
 
