@@ -51,7 +51,7 @@ final class Equipo {
         if (!ItemStack.isSameItemSameComponents(npc.getItemBySlot(parte), objeto)) {
             npc.setItemSlot(parte, objeto);
             // Lo que lleva se anuncia a los jugadores dentro del tick completo.
-            npc.pedirTickCompleto();
+            npc.pedirTicksCompletos(1);
         }
     }
 }

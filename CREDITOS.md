@@ -25,11 +25,11 @@ Todavía no hay nada de esto en el repositorio. Cada proyecto pasará a la tabla
 | [Easy NPC](https://github.com/MarkusBordihn/BOs-Easy-NPC) | MIT (solo el código) | Condiciones y acciones |
 | [StoryNPCs](https://github.com/DurdeuVlad/dwurdys-storynpcs) | MIT (sin sus construcciones) | Diálogos en archivos |
 | [BRNTalk](https://github.com/JasdewStarfield/BRNTalk) | MIT | Conversaciones que se pausan |
-| [Guard Villagers](https://github.com/seymourimadeit/guardvillagers) | MIT (solo el código) | Combate de guardias |
 | [Lightman's Currency](https://github.com/Lightman314/LightmansCurrency) | Apache-2.0 | Orden de una venta y precios |
 
 ## Lo que no contiene
 
+- Código de [Guard Villagers](https://github.com/seymourimadeit/guardvillagers). Lo leímos para aprender cómo pelean sus guardias; nuestro combate se escribió aparte.
 - Código de FTB Quests ni de FTB Library. Es cerrado, así que el mod se comunica con ellos solo por comandos.
 - Texturas o sonidos de Minecraft. El mod usa los que ya tiene instalados cada jugador.
 - Prendas del catálogo en línea de MCA. Pertenecen a quienes las subieron.

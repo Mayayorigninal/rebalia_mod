@@ -37,6 +37,8 @@ final class Golpes {
         boolean aguanto = !leDio && quien != null && !vecino.ficha().vida().mortal() && npc.tickCount - ultimo >= ENTRE_GOLPES;
         if (leDio) {
             vecino.ponerVida(npc.getHealth());
+            // Sobre rieles casi no hay ticks completos, y sin ellos nunca se le pasaría el medio segundo en que nada lo lastima.
+            npc.pedirTicksCompletos(npc.invulnerableTime);
         } else if (aguanto) {
             ultimo = npc.tickCount;
             npc.level().broadcastDamageEvent(npc, origen);

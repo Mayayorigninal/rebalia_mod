@@ -203,8 +203,8 @@ public final class NpcEntity extends PathfinderMob {
         equipo.tomar(objeto);
     }
 
-    void pedirTickCompleto() {
-        ticksCompletos = Math.max(ticksCompletos, 1);
+    void pedirTicksCompletos(int cuantos) {
+        ticksCompletos = Math.max(ticksCompletos, cuantos);
     }
 
     @Override

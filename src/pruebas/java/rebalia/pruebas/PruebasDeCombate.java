@@ -202,6 +202,26 @@ public final class PruebasDeCombate {
         });
     }
 
+    @GameTest(template = PATIO, batch = "dosgolpes", timeoutTicks = 200)
+    public static void cadaGolpeCuentaAunqueNoSeMueva(GameTestHelper prueba) {
+        var escenario = deNoche(prueba);
+        vecino(escenario, "marta", "Marta", "uno", "mortal: sí\n");
+        escenario.cargar();
+        var ana = escenario.jugador(9.5, 6.5);
+        ana.setGameMode(GameType.SURVIVAL);
+        for (int golpe = 0; golpe < 2; golpe++) {
+            int cual = golpe;
+            prueba.runAfterDelay(40 + golpe * 25L, () -> {
+                NpcEntity marta = escenario.cuerpo("marta");
+                prueba.assertTrue(marta.hurt(escenario.nivel.damageSources().playerAttack(ana), 3), "No le dolió el golpe " + cual);
+                prueba.assertValueEqual(marta.animo(), Animo.TRANQUILO, "Marta");
+                if (cual == 1) {
+                    prueba.succeed();
+                }
+            });
+        }
+    }
+
     @GameTest(template = PATIO, batch = "provocado", timeoutTicks = 600)
     public static void unDialogoPuedeAcabarMal(GameTestHelper prueba) {
         var escenario = deNoche(prueba);
