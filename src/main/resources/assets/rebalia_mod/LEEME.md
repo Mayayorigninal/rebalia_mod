@@ -312,11 +312,11 @@ Para que también salga en el libro de misiones, ponle a la misión de FTB Quest
 |---|---|
 | la inicia | se completa la que tenga la etiqueta `faro_inicio`, si hay una. Haz que la de `faro` dependa de ella y aparecerá en ese momento |
 | la completa | se completa la que tenga la etiqueta `faro` |
-| la reinicia, o la inicia por segunda vez | las dos vuelven a empezar, y sus premios se pueden cobrar otra vez |
+| la reinicia, o la inicia por segunda vez | las dos vuelven a empezar para todo el equipo, y sus premios se pueden cobrar otra vez |
 
 Si la misión se cumple en FTB Quests, por ejemplo al matar a un jefe, avísale a los NPCs con un premio de comando («Command Reward») que diga `/rebalia mision completar {p} faro`, con permiso de nivel 2 y cobro automático.
 
-FTB Quests lleva las misiones por equipo: si uno la completa, queda completa para todos. Lo que cada quien entrega y cobra con un NPC sigue siendo suyo.
+FTB Quests lleva las misiones por equipo: si uno la completa, queda completa para todos, y un premio con cobro automático le llega a cada uno que esté conectado. Con los NPCs, en cambio, cada quien entrega y cobra lo suyo. Si quieres que solo cobre quien hizo el trabajo, paga con `pagar` en el diálogo y no con un premio de FTB Quests.
 
 ### Premios en dinero
 
@@ -367,6 +367,16 @@ Para que nadie saque dinero sin fin, una tienda le paga a cada jugador hasta 300
 ### Cajero
 
 Sirve para depositar, retirar, cambiar unas monedas por otras y mandar dinero a otro jugador, aunque no esté conectado. Puede ser el bloque `rebalia_mod:cajero`, que solo se pone y se quita en creativo, o un NPC con `tienda: cajero`.
+
+### Selling Bin
+
+Si está instalado, puede pagar con estas monedas. Viene apagado, porque **lo que pague no pasa por los topes ni queda en el registro**. Para encenderlo:
+
+```
+/datapack enable "mod/rebalia_mod:paquetes/selling_bin"
+```
+
+Selling Bin cuenta en puntos, y una moneda de tier 1 vale 10. Un objeto de 25 puntos paga 2 monedas y guarda lo que sobra. Para que pague menos por todo, baja el multiplicador en los ajustes de Selling Bin. Si otro mod ya le puso esmeraldas, el jugador escoge con qué le pagan; para quitarlas, usa `/datapack disable` con ese paquete, por ejemplo `"mod/starcatcher:compat/selling_bin_emeralds"`.
 
 ### Registro
 

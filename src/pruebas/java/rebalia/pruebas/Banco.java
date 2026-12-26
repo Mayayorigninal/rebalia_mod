@@ -58,7 +58,15 @@ public final class Banco {
                 .then(Commands.literal("bloques").then(Commands.argument("lugar", BlockPosArgument.blockPos())
                         .executes(c -> bloques(c.getSource(), BlockPosArgument.getBlockPos(c, "lugar")))))
                 .then(Commands.literal("hablar").then(Commands.argument("npc", StringArgumentType.word())
-                        .executes(c -> hablar(c.getSource(), StringArgumentType.getString(c, "npc")))))
+                        .executes(c -> hablar(c.getSource(), StringArgumentType.getString(c, "npc"), 0))
+                        .then(Commands.argument("jugador", IntegerArgumentType.integer(0)).executes(c -> hablar(c.getSource(),
+                                StringArgumentType.getString(c, "npc"), IntegerArgumentType.getInteger(c, "jugador"))))))
+                .then(Commands.literal("elegir").then(Commands.argument("jugador", IntegerArgumentType.integer(0))
+                        .then(Commands.argument("opcion", IntegerArgumentType.integer(0)).executes(c -> elegir(c.getSource(),
+                                IntegerArgumentType.getInteger(c, "jugador"), IntegerArgumentType.getInteger(c, "opcion"))))))
+                .then(Commands.literal("como").then(Commands.argument("jugador", IntegerArgumentType.integer(0))
+                        .then(Commands.argument("comando", StringArgumentType.greedyString()).executes(c -> como(c.getSource(),
+                                IntegerArgumentType.getInteger(c, "jugador"), StringArgumentType.getString(c, "comando"))))))
                 .then(Commands.literal("cajero").then(Commands.argument("lugar", BlockPosArgument.blockPos())
                         .executes(c -> cajero(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "lugar")))))
                 .then(Commands.literal("dinero").executes(c -> dinero(c.getSource()))
@@ -88,9 +96,9 @@ public final class Banco {
         return cuantos;
     }
 
-    /** El primer jugador falso va con ese NPC, le hace clic y se anota qué le contesta. */
-    private static int hablar(CommandSourceStack quien, String id) {
-        var jugador = JUGADORES.getFirst();
+    /** Un jugador falso va con ese NPC, le hace clic y se anota qué le contesta. */
+    private static int hablar(CommandSourceStack quien, String id, int cual) {
+        var jugador = JUGADORES.get(cual);
         var npc = RebaliaMod.poblacion().vecino(id).cuerpo();
         if (npc == null) {
             quien.sendFailure(Component.literal(id + " no tiene cuerpo: acerca antes al jugador"));
@@ -100,7 +108,31 @@ public final class Banco {
         jugador.ventana = null;
         jugador.llevar(npc.getX() + 1, npc.getY(), npc.getZ());
         jugador.hablarCon(npc);
-        quien.sendSuccess(() -> Component.literal("Le dice: " + jugador.leDicen() + ". Mensajes: " + jugador.mensajes), false);
+        return contar(quien, jugador);
+    }
+
+    /** Hay comandos que solo aceptan a un jugador, y con «/execute as» no se dejan. */
+    private static int como(CommandSourceStack quien, int cual, String comando) {
+        var jugador = JUGADORES.get(cual);
+        jugador.mensajes.clear();
+        quien.getServer().getCommands().performPrefixedCommand(jugador.createCommandSourceStack(), comando);
+        quien.sendSuccess(() -> Component.literal("Mensajes: " + jugador.mensajes), false);
+        return 1;
+    }
+
+    /** Ese jugador falso contesta. Las opciones se cuentan desde 0. */
+    private static int elegir(CommandSourceStack quien, int cual, int opcion) {
+        var jugador = JUGADORES.get(cual);
+        jugador.mensajes.clear();
+        jugador.elegir(opcion);
+        return contar(quien, jugador);
+    }
+
+    private static int contar(CommandSourceStack quien, JugadorFalso jugador) {
+        String opciones = jugador.ventana == null ? "" : jugador.ventana.opciones().stream()
+                .map(una -> una.texto().getString() + (una.motivo().isPresent() ? " (no puede)" : "")).toList().toString();
+        quien.sendSuccess(() -> Component.literal("Le dice: " + jugador.leDicen() + ". Opciones: " + opciones + ". Mensajes: "
+                + jugador.mensajes), false);
         return jugador.ventana == null ? 0 : 1;
     }
 

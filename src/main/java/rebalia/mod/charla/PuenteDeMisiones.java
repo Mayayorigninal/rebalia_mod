@@ -55,15 +55,21 @@ public final class PuenteDeMisiones {
     }
 
     private static void cambiar(ServerPlayer jugador, String que, String etiqueta, boolean debeExistir) {
-        // Sin las comillas, Minecraft no acepta el «#».
-        String comando = "ftbquests change_progress %s %s \"#%s\"".formatted(jugador.getStringUUID(), que, etiqueta);
-        var quien = jugador.server.createCommandSourceStack().withPermission(Commands.LEVEL_GAMEMASTERS).withSuppressedOutput()
+        // «@s» es el jugador: FTB Quests no acepta su UUID, y un nombre raro se entendería como otra cosa. Las comillas
+        // son para que Minecraft acepte el «#».
+        String comando = "ftbquests change_progress @s " + que + " \"#" + etiqueta + "\"";
+        var quien = jugador.createCommandSourceStack().withPermission(Commands.LEVEL_GAMEMASTERS).withSuppressedOutput()
                 .withCallback((bien, resultado) -> {
                     if (!bien && debeExistir) {
-                        REGISTRO.warn("FTB Quests no pudo hacer «{}». ¿Alguna misión tiene la etiqueta «{}»?", comando, etiqueta);
+                        REGISTRO.warn("FTB Quests no pudo cambiar una misión. ¿Alguna tiene la etiqueta «{}»?", etiqueta);
                     }
                 });
-        jugador.server.getCommands().performPrefixedCommand(quien, comando);
+        var leido = jugador.server.getCommands().getDispatcher().parse(comando, quien);
+        if (Commands.getParseException(leido) != null) {
+            REGISTRO.warn("Esta versión de FTB Quests no entiende «{}»: {}", comando, Commands.getParseException(leido).getMessage());
+            return;
+        }
+        jugador.server.getCommands().performCommand(leido, comando);
     }
 
     /** Las misiones que nombran los diálogos y que no están en FTB Quests. Cada una se avisa una vez. */
@@ -78,8 +84,8 @@ public final class PuenteDeMisiones {
             escrito.menciones().de(Menciones.Tipo.MISION).filter(una -> !hay.contains(una.nombre())).forEach(una ->
                     faltan.computeIfAbsent(una.nombre(), nombre -> {
                         var problema = new Problema(escrito.archivo(), una.linea(), "ninguna misión de FTB Quests tiene la etiqueta «"
-                                + nombre + "»" + Parecidos.pista(nombre, hay) + ". Se pone al editar la misión, en «Tags». "
-                                + "Si no debe salir en su libro, ignora este aviso", false);
+                                + nombre + "», que se pone al editarla, en «Tags». Si no debe salir en su libro, ignora este aviso"
+                                + Parecidos.pista(nombre, hay), false);
                         avisos.add(problema);
                         return problema;
                     }));

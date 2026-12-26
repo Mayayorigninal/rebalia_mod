@@ -1,12 +1,19 @@
 package rebalia.mod;
 
 import java.util.function.BiConsumer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -42,6 +49,7 @@ public final class RebaliaMod {
         busDelMod.addListener(RedDelEditor::registrar);
         busDelMod.addListener(RedDePrendas::registrar);
         busDelMod.addListener(RedDelMercado::registrar);
+        busDelMod.addListener(RebaliaMod::ofrecerPaquetes);
         contenedor.registerConfig(ModConfig.Type.SERVER, Ajustes.ESPECIFICACION, ID + "/ajustes.toml");
 
         String version = contenedor.getModInfo().getVersion().toString();
@@ -61,6 +69,18 @@ public final class RebaliaMod {
         juego.addListener((PlayerEvent.PlayerLoggedInEvent evento) -> enElMercado(evento, Mercado::alEntrar));
         juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> enElMercado(evento, Mercado::alSalir));
         juego.addListener((PlayerEvent.SaveToFile evento) -> enElMercado(evento, Mercado::alGuardar));
+    }
+
+    /**
+     * Las monedas en Selling Bin. Queda apagado hasta que alguien lo encienda con /datapack: lo que paga ese mod no pasa
+     * por los topes ni por el registro.
+     */
+    private static void ofrecerPaquetes(AddPackFindersEvent evento) {
+        if (evento.getPackType() == PackType.SERVER_DATA && ModList.get().isLoaded("selling_bin")) {
+            evento.addPackFinders(ResourceLocation.fromNamespaceAndPath(ID, "paquetes/selling_bin"), PackType.SERVER_DATA,
+                    Component.literal("Monedas de Rebalia Mod en Selling Bin"), PackSource.create(nombre -> nombre, false), false,
+                    Pack.Position.TOP);
+        }
     }
 
     private static void enElMercado(PlayerEvent evento, BiConsumer<Mercado, ServerPlayer> hacer) {
