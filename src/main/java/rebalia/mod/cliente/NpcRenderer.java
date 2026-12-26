@@ -27,12 +27,16 @@ final class NpcRenderer extends LivingEntityRenderer<NpcEntity, ModeloNpc> {
     private final Guardarropa guardarropa;
     private final ModeloNpc normal;
     private final ModeloNpc delgado;
+    private final ModeloNpc normalConCodos;
+    private final ModeloNpc delgadoConCodos;
 
-    NpcRenderer(EntityRendererProvider.Context contexto, Guardarropa guardarropa) {
-        super(contexto, new ModeloNpc(contexto.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
+    NpcRenderer(EntityRendererProvider.Context contexto, Guardarropa guardarropa, Animaciones animaciones) {
+        super(contexto, new ModeloNpc(contexto.bakeLayer(ModelLayers.PLAYER), false, animaciones), 0.5f);
         this.guardarropa = guardarropa;
         this.normal = model;
-        this.delgado = new ModeloNpc(contexto.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        this.delgado = new ModeloNpc(contexto.bakeLayer(ModelLayers.PLAYER_SLIM), true, animaciones);
+        this.normalConCodos = new ModeloNpc(CuerpoDoblado.crear(false), false, animaciones);
+        this.delgadoConCodos = new ModeloNpc(CuerpoDoblado.crear(true), true, animaciones);
         addLayer(new HumanoidArmorLayer<>(this,
                 new HumanoidArmorModel<>(contexto.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
                 new HumanoidArmorModel<>(contexto.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
@@ -53,13 +57,15 @@ final class NpcRenderer extends LivingEntityRenderer<NpcEntity, ModeloNpc> {
             // Todavía se está vistiendo.
             return;
         }
-        model = apariencia.brazosDelgados() ? delgado : normal;
+        model = npc.presencia().conCodos ? apariencia.brazosDelgados() ? delgadoConCodos : normalConCodos
+                : apariencia.brazosDelgados() ? delgado : normal;
         model.ponerse(vestido);
         pose.pushPose();
         if (npc.estaSentado()) {
             pose.translate(0, -BAJA_AL_SENTARSE * apariencia.estatura(), 0);
         }
         super.render(npc, giro, parcial, pose, buffers, luz);
+        Globos.dibujar(npc, parcial, pose, buffers, entityRenderDispatcher.cameraOrientation(), luz, shouldShowName(npc));
         pose.popPose();
     }
 

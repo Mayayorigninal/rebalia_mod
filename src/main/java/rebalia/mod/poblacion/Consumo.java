@@ -17,7 +17,8 @@ public final class Consumo {
         CAMINAR("Mover los cuerpos"),
         REPARTIR("Decidir quién aparece"),
         APARECER("Aparecer y desaparecer"),
-        RUTAS("Rodear obstáculos");
+        RUTAS("Rodear obstáculos"),
+        HABLAR("Saludos, frases y charlas");
 
         public final String nombre;
 

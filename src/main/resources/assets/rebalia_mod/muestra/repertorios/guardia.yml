@@ -1,0 +1,8 @@
+saludos: ["Circulando.", "Todo en orden, {jugador}."]
+frases:
+  - Aquí no pasa nada. Y así me gusta.
+  - Me aprieta el casco.
+  - {si: {hora: 19:00-5:00}, texto: ["¿Quién anda ahí? Ah, un gato.", "Falta mucho para que amanezca."]}
+  - {si: {clima: [lluvia, tormenta]}, texto: Se me va a oxidar la espada.}
+charlas:
+  - ["¿Novedades?", "Una gallina suelta.", "¿Peligrosa?", "Mucho."]

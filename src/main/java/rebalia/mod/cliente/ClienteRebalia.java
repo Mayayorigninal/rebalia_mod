@@ -28,19 +28,27 @@ import rebalia.mod.entidad.NpcEntity;
 public final class ClienteRebalia {
     private static final int REVISAR_CADA = 10;
 
+    /** Cuánto más debe alejarse alguien para perder los codos, y que no cambie a cada paso en el borde. */
+    private static final double MARGEN = 2;
+
     private final Guardarropa guardarropa = new Guardarropa();
+    private final Animaciones animaciones = new Animaciones();
     private int ticks;
 
     public ClienteRebalia(IEventBus busDelMod, ModContainer contenedor) {
         contenedor.registerConfig(ModConfig.Type.CLIENT, AjustesDelCliente.ESPECIFICACION, RebaliaMod.ID + "/dibujo.toml");
         busDelMod.addListener((EntityRenderersEvent.RegisterRenderers evento) ->
-                evento.registerEntityRenderer(Registros.NPC.get(), contexto -> new NpcRenderer(contexto, guardarropa)));
+                evento.registerEntityRenderer(Registros.NPC.get(), contexto -> new NpcRenderer(contexto, guardarropa, animaciones)));
         busDelMod.addListener((RegisterRenderBuffersEvent evento) -> evento.registerRenderBuffer(Atlas.TIPO));
         busDelMod.addListener((RegisterClientReloadListenersEvent evento) -> evento.registerReloadListener(
-                (ResourceManagerReloadListener) recursos -> guardarropa.vaciar()));
+                (ResourceManagerReloadListener) recursos -> {
+                    guardarropa.vaciar();
+                    animaciones.leer(recursos);
+                }));
 
         Red.alMostrar = VentanaDeDialogo::mostrar;
         Red.alTerminar = VentanaDeDialogo::terminar;
+        Red.alDecir = Globos::decir;
 
         IEventBus juego = NeoForge.EVENT_BUS;
         juego.addListener((RenderFrameEvent.Pre evento) -> guardarropa.nuevoCuadro());
@@ -57,10 +65,14 @@ public final class ClienteRebalia {
 
     private void elegirQuienSeDibuja() {
         Minecraft juego = Minecraft.getInstance();
-        if (juego.level == null || juego.player == null || ++ticks % REVISAR_CADA != 0) {
+        if (juego.level == null || juego.player == null) {
             return;
         }
         Entity camara = juego.getCameraEntity() == null ? juego.player : juego.getCameraEntity();
+        Globos.tick(camara);
+        if (++ticks % REVISAR_CADA != 0) {
+            return;
+        }
         List<NpcEntity> npcs = new ArrayList<>();
         for (Entity criatura : juego.level.entitiesForRendering()) {
             if (criatura instanceof NpcEntity npc) {
@@ -73,7 +85,11 @@ public final class ClienteRebalia {
             npcs.sort(Comparator.comparingDouble(npc -> npc.distanceToSqr(camara)));
         }
         for (int i = 0; i < npcs.size(); i++) {
-            npcs.get(i).seDibuja = i < maximo && npcs.get(i).distanceToSqr(camara) < distancia * distancia;
+            NpcEntity npc = npcs.get(i);
+            double cuadrado = npc.distanceToSqr(camara);
+            npc.seDibuja = i < maximo && cuadrado < distancia * distancia;
+            double codos = AjustesDelCliente.CODOS.get() + (npc.presencia().conCodos ? MARGEN : 0);
+            npc.presencia().conCodos = AjustesDelCliente.CODOS.get() > 0 && cuadrado < codos * codos;
         }
     }
 }

@@ -36,7 +36,7 @@ public final class Muestra {
 
     /** Quita a los habitantes de prueba. El pueblo se queda en el mundo. */
     public static void borrarArchivos(Path carpeta) throws IOException {
-        for (String lugar : new String[] {"caminos", "agendas", "dialogos", "npcs/" + NOMBRE}) {
+        for (String lugar : new String[] {"caminos", "agendas", "dialogos", "repertorios", "npcs/" + NOMBRE}) {
             Path dentro = carpeta.resolve(lugar);
             if (!Files.isDirectory(dentro)) {
                 continue;

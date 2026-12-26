@@ -1,0 +1,3 @@
+frases:
+  - {si: {haciendo: trabajar}, texto: ["La tierra está dura hoy.", "Otro surco y descanso.", "Me duele la espalda desde el martes."]}
+  - {si: [{haciendo: trabajar}, {clima: lluvia}], texto: ["Por fin. El trigo ya la pedía.", "Esta agua vale oro."]}

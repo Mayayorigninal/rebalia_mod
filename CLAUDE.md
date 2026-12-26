@@ -13,13 +13,15 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 ## Cómo funciona
 
-1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dialogos/` y `npcs/`. Son la única fuente de verdad; en el mundo no se guarda nada. `Carpeta` los lee y da un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
+1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dialogos/`, `repertorios/` y `npcs/`. Son la única fuente de verdad; en el mundo no se guarda nada. `Carpeta` los lee y da un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
 4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
 5. Al hacerle clic a un NPC, `Charlas` abre una `Charla`: una `Conversacion` (qué se dice y qué se puede contestar, sin Minecraft) más una `Pantalla` (`EnVentana` o `EnElChat`). La computadora del jugador solo manda «turno 41, opción 2»; el servidor vuelve a comprobar todo. Mientras dura, `Vecino.atender` detiene al NPC tick por tick, así que nunca se queda parado de más.
 6. Lo que los NPCs recuerdan de un jugador (`Memoria`) se guarda en el archivo del jugador, junto a su inventario: si el servidor se cae, los dos vuelven al mismo momento y ningún premio se duplica.
-7. En el cliente, `Guardarropa` pinta cada persona en una celda de una sola textura (`Atlas`), para que cien NPCs se dibujen juntos.
+7. `Ambiente` decide dos veces por segundo quién saluda, suelta una frase o empieza una charla (`EntreVecinos`). Las frases están en `Repertorio` y usan las mismas condiciones que los diálogos; gana la que cumple más (`Condicion.peso`) y `Dichas` evita que se repitan. El servidor solo manda el texto ya elegido (`Red.Decir`), para que nadie lea en su computadora frases que aún no le tocan.
+8. Los gestos no los manda el servidor: `Presencia` los saca del reloj del mundo y del UUID, así que todos ven lo mismo. `Animaciones` lee sus movimientos de `animaciones/npc.json` (formato de Blockbench) y `ModeloNpc` los aplica. Solo a menos de 12 bloques usa `CuerpoDoblado`, con codos y rodillas.
+9. En el cliente, `Guardarropa` pinta cada persona en una celda de una sola textura (`Atlas`), para que cien NPCs se dibujen juntos.
 
 ## Dónde está cada cosa
 
@@ -28,12 +30,12 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 | `datos` | Lectura de los archivos, mapa de caminos, edición de `caminos/` | No |
 | `rutina` | El plan del día | No |
 | `apariencia` | Catálogo de partes y mezcla de texturas | No |
-| `dialogo` | Diálogos: lectura, condiciones, acciones, memoria y el paso de una parte a otra | No |
+| `dialogo` | Diálogos y repertorios: lectura, condiciones, acciones, memoria y el paso de una parte a otra | No |
 | `consola` | `./gradlew validar` | No |
 | `poblacion` | Quién existe, quién tiene cuerpo y cuánto cuesta | Sí |
-| `entidad` | El cuerpo: caminar, puertas, camas, asientos, obstáculos | Sí |
-| `charla` | Hablar dentro del juego: quién habla con quién, ventana, chat, red, objetos y comandos | Sí |
-| `cliente` | El dibujo y la ventana de diálogo. Solo se carga en el juego, no en el servidor | Sí |
+| `entidad` | El cuerpo: caminar, puertas, camas, asientos, obstáculos, miradas y qué gesto toca | Sí |
+| `charla` | Hablar dentro del juego: quién habla con quién, ventana, chat, red, objetos y comandos. También lo que dicen solos | Sí |
+| `cliente` | El dibujo, las animaciones, los globos y la ventana de diálogo. Solo se carga en el juego, no en el servidor | Sí |
 | `caminos`, `comandos` | `/rebalia` y marcar caminos caminando | Sí |
 | `muestra` | El pueblo de prueba | Sí |
 
@@ -53,6 +55,12 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Agregar un campo a los NPCs**: léelo en `LectorDeFicha`, súmalo a `Leida` y a `Ficha`, y pásalo en `Carpeta.resolver`. `Campos` avisa solo de los nombres mal escritos.
 
+**Cambiar cómo se mueve un gesto**: edita `assets/rebalia_mod/animaciones/npc.json`. Los huesos son `head`, `rightArm`, `rightElbow`, `leftArm`, `leftElbow`, `rightLeg`, `rightKnee`, `leftLeg` y `leftKnee`, en grados. Si de lejos, sin codos, se ve mal, agrega otra que termine en `_de_lejos`. Míralo con `./gradlew runClient -Pguion=herramientas/guiones/gestos.txt`; `platica.txt` muestra un saludo, una charla y la lluvia. En el juego abierto, F3+T vuelve a leer el archivo.
+
+**Agregar un gesto**: un valor en `Gesto`, su animación con el mismo nombre en minúsculas en `npc.json`, y cuándo se hace en `Presencia.toca`.
+
+**Agregar frases al pueblo de prueba**: `assets/rebalia_mod/muestra/repertorios`. Un archivo nuevo se anota en `Habitantes`.
+
 **Agregar un ajuste**: una constante en `Ajustes` (servidor) o `AjustesDelCliente` (cada jugador), con su explicación.
 
 **Agregar un comando**: un archivo `Comando…` y su línea en `Comandos.registrar` y en `Comandos.ayuda`.
@@ -65,7 +73,7 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Probar algo dentro del juego**: una `@GameTest` en `src/pruebas`, con su propio `batch`. `Escenario` escribe los archivos y `JugadorFalso` camina, hace clic (`hablarCon`), contesta (`elegir`) y guarda lo que le dicen. Para ver un caso a mano: `./gradlew runServer`, y por consola `/banco jugadores 1`, `/banco hablar id_del_npc` y `/execute as Falso0 run …`.
 
-**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, y el cuarto como diálogo. Si cambias el ejemplo, debe seguir funcionando.
+**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo y el del `repertorio` como tal. Si cambias el ejemplo, debe seguir funcionando.
 
 ## Rendimiento
 

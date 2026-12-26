@@ -1,0 +1,44 @@
+# Cuánto cuestan los codos y los globos, a la altura de los ojos en la plaza llena. Compara los números entre sí.
+opcion distancia 8
+opcion interfaz 0
+opcion fov 70
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando gamerule doDaylightCycle false
+comando time set 12000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 100 confirmar
+comando gamemode adventure
+comando tp @s 0.5 -59 8 180 5
+esperar 300
+foto 40_plaza
+esperar 20
+cuadros normal_1 150
+ajuste npcs.codos 0
+ajuste globos.maximo 0
+esperar 40
+cuadros sin_codos_ni_globos_1 150
+ajuste npcs.codos 12
+ajuste globos.maximo 3
+esperar 40
+cuadros normal_2 150
+ajuste npcs.codos 0
+ajuste globos.maximo 0
+esperar 40
+cuadros sin_codos_ni_globos_2 150
+ajuste npcs.codos 64
+esperar 40
+cuadros codos_en_todos 150
+ajuste npcs.codos 12
+ajuste globos.maximo 3
+esperar 60
+foto 41_plaza
+comando weather rain
+esperar 160
+foto 42_lluvia
+comando weather clear
+comando time set 13500
+comando rebalia npc ir prueba_020
+esperar 60
+foto 43_sentado
+fin

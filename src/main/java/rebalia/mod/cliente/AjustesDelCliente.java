@@ -17,6 +17,13 @@ final class AjustesDelCliente {
             .comment("Qué tan rápido se escribe lo que dice un NPC. Con 0 aparece todo de una vez.")
             .defineInRange("dialogos.letras_por_segundo", 60, 0, 1000);
 
+    static final ModConfigSpec.IntValue CODOS = HOJA
+            .comment("Hasta cuántos bloques se dibujan con codos y rodillas que se doblan. Con 0, nunca.")
+            .defineInRange("npcs.codos", 12, 0, 64);
+    static final ModConfigSpec.IntValue GLOBOS = HOJA
+            .comment("Cuántos globos con lo que dicen se ven a la vez, los de los NPCs más cercanos. Con 0, ninguno.")
+            .defineInRange("globos.maximo", 3, 0, 20);
+
     static final ModConfigSpec ESPECIFICACION = HOJA.build();
 
     private AjustesDelCliente() {

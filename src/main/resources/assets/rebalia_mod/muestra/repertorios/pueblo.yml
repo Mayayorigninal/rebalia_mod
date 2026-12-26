@@ -1,0 +1,28 @@
+# Lo que dice cualquier adulto del pueblo. Cada oficio tiene además lo suyo.
+saludos:
+  - ¡Buenas!
+  - Hola, {jugador}.
+  - {si: {hora: 5:00-11:00}, texto: ["¡Buenos días!", "Qué temprano, {jugador}."]}
+  - {si: {hora: 19:00-5:00}, texto: ["Buenas noches.", "¿Tan tarde y en la calle?"]}
+  - {si: {clima: [lluvia, tormenta]}, texto: ["¡Métete, que te mojas!", "Vaya día para salir, {jugador}."]}
+  # Solo a quien ya platicó con este vecino.
+  - {si: [{recuerda: "conoce_a_{npc}"}, {hora: 5:00-19:00}], texto: ["¡{jugador}! ¿Qué tal todo?", "Mira quién anda por aquí."]}
+
+frases:
+  - Me hacen falta unas botas nuevas.
+  - "*Tararea algo.*"
+  - Juraría que dejé las llaves aquí.
+  - {si: {hora: 5:00-9:00}, texto: ["Cinco minutos más y no me levanto.", "Huele a pan."]}
+  - {si: {hora: 11:30-14:00}, texto: ["Ya hace hambre.", "¿Qué habrá de comer?"]}
+  - {si: {hora: 17:30-20:00}, texto: ["Por fin baja el sol.", "Un rato más y a casa."]}
+  - {si: {clima: lluvia}, texto: ["¡Y yo con la ropa tendida!", "Esto no para hasta mañana.", "Ya tengo mojadas hasta las medias."]}
+  - {si: {clima: tormenta}, texto: ["¡Ay, ese cayó cerca!", "No me gusta nada ese cielo."]}
+
+charlas:
+  - ["Te ves cansado, {vecino}.", "Dormí junto a la herrería.", "¿Y pudiste?", "No."]
+  - ["¿Ya viste el precio de la fruta?", "Ni la miro.", "Haces bien."]
+  - ["¿Oíste el ruido de anoche?", "Era mi gato.", "¿Tienes gato?", "Ya no sé qué tengo."]
+  - ["Mi primo dice que se va al mar.", "Tu primo le teme a los charcos.", "Por eso lo digo."]
+  - {si: {clima: [lluvia, tormenta]}, lineas: ["¿Cuánto llevamos de lluvia?", "Desde que tendí la ropa.", "Entonces fue tu culpa."]}
+  - {si: {hora: 11:30-14:00}, lineas: ["¿Comemos juntos?", "Si invitas tú.", "Mejor cada quien lo suyo."]}
+  - {si: {hora: 18:00-21:00}, lineas: ["¿Vas a la taberna?", "Solo una.", "Eso dijiste ayer, {vecino}."]}

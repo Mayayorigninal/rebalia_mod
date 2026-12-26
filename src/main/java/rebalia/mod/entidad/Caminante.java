@@ -93,6 +93,7 @@ public final class Caminante {
                 npc.girar(giroAntes);
             }
             giroAntes = Float.NaN;
+            npc.ponerAtencion(false);
         }
         if (marcha.vaSuelta()) {
             marcha.rodear();
@@ -125,6 +126,7 @@ public final class Caminante {
     private void atender(ServerPlayer oyente) {
         if (Float.isNaN(giroAntes)) {
             giroAntes = npc.getYRot();
+            npc.ponerAtencion(true);
             if (vaCaminando()) {
                 marcha.detenerse();
             }

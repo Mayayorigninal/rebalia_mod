@@ -8,7 +8,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
 import rebalia.mod.datos.Campos;
 import rebalia.mod.datos.Nodo;
 import rebalia.mod.datos.Parecidos;
@@ -152,18 +151,8 @@ public final class LectorDeDialogo {
         return frases.stream().map(frase -> revisar(frase, donde.linea("texto"))).toList();
     }
 
-    /** Avisa de los huecos que no existen y anota los recuerdos que se muestran. */
     private String revisar(String texto, int linea) {
-        Matcher huecos = Textos.HUECO.matcher(texto);
-        while (huecos.find()) {
-            String hueco = huecos.group(1);
-            if (hueco.startsWith(Textos.CUENTA)) {
-                menciones.agregar(Menciones.Tipo.LEE, hueco.substring(Textos.CUENTA.length()), linea);
-            } else if (!hueco.equals("jugador") && !hueco.equals("npc")) {
-                campos.aviso(linea, "no conozco «" + huecos.group() + "». Puede ser: {jugador}, {npc} o {cuenta:clave}");
-            }
-        }
-        return texto;
+        return Textos.revisar(texto, linea, campos, menciones, Set.of("jugador", "npc"));
     }
 
     private List<Dialogo.Entrada> alEntrar(Campos parte) {

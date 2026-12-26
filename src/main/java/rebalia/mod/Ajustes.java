@@ -34,6 +34,15 @@ public final class Ajustes {
             .defineListAllowEmpty("dialogos.comandos_bloqueados", List.of("gamemode", "defaultgamemode"), () -> "",
                     valor -> valor instanceof String);
 
+    public static final IntValue DISTANCIA_DE_FRASES = entero("frases.distancia", 8, 3, 32,
+            "A cuántos bloques de un jugador los NPCs dicen algo sin que les hablen.");
+    public static final IntValue PAUSA_ENTRE_FRASES = entero("frases.pausa", 40, 0, 3600,
+            "Segundos que un NPC tarda, más o menos, en volver a decir algo. Con 0 no dicen frases ni platican.");
+    public static final IntValue SILENCIO = entero("frases.silencio", 5, 0, 600,
+            "Segundos de silencio alrededor de un jugador después de cada frase, para que no hablen todos a la vez.");
+    public static final IntValue MINUTOS_ENTRE_SALUDOS = entero("frases.saludar_cada", 10, 0, 1440,
+            "Minutos que un NPC tarda en volver a saludar al mismo jugador. Con 0 no saludan.");
+
     static final ModConfigSpec ESPECIFICACION = HOJA.build();
 
     private Ajustes() {

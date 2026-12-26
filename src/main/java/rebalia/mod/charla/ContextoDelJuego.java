@@ -31,7 +31,7 @@ final class ContextoDelJuego implements Contexto {
     ContextoDelJuego(ServerPlayer jugador, Vecino vecino) {
         this.jugador = jugador;
         this.vecino = vecino;
-        this.dialogo = vecino.ficha().dialogo().id();
+        this.dialogo = vecino.ficha().dialogo() == null ? "" : vecino.ficha().dialogo().id();
     }
 
     @Override

@@ -17,10 +17,10 @@ import rebalia.mod.RebaliaMod;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.entidad.AparienciaEnRed;
 
-/** Lo que el servidor y la computadora del jugador se dicen durante una charla en ventana. */
+/** Lo que el servidor y la computadora del jugador se dicen cuando un NPC habla. */
 public final class Red {
     /** Si el mensaje cambia, este número también, para que un juego con otra versión del mod no entre a medias. */
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     /** En {@link Responder}: el jugador cerró la ventana. */
     public static final int CERRAR = -1;
 
@@ -82,9 +82,34 @@ public final class Red {
         }
     }
 
-    /** Quién dibuja la ventana. En el servidor nadie; en el juego lo pone ClienteRebalia. */
+    /**
+     * Del servidor a quienes estén cerca: un NPC dice algo sin que le hablen.
+     *
+     * @param quien  número de su cuerpo en el mundo
+     * @param aQuien el de quien lo escucha, sea un jugador u otro NPC, o {@link #NADIE}
+     * @param ticks  cuánto tarda en decirlo
+     */
+    public record Decir(int quien, int aQuien, int como, int ticks, Component texto) implements CustomPacketPayload {
+        public static final int NADIE = -1;
+        public static final int FRASE = 0;
+        public static final int SALUDO = 1;
+        public static final int CHARLA = 2;
+
+        static final Type<Decir> TIPO = tipo("decir");
+        static final StreamCodec<RegistryFriendlyByteBuf, Decir> CODEC = StreamCodec.composite(
+                ByteBufCodecs.INT, Decir::quien, ByteBufCodecs.INT, Decir::aQuien, ByteBufCodecs.VAR_INT, Decir::como,
+                ByteBufCodecs.VAR_INT, Decir::ticks, ComponentSerialization.STREAM_CODEC, Decir::texto, Decir::new);
+
+        @Override
+        public Type<Decir> type() {
+            return TIPO;
+        }
+    }
+
+    /** Quién dibuja la ventana y los globos. En el servidor nadie; en el juego lo pone ClienteRebalia. */
     public static Consumer<Mostrar> alMostrar = mensaje -> { };
     public static Runnable alTerminar = () -> { };
+    public static Consumer<Decir> alDecir = mensaje -> { };
 
     private Red() {
     }
@@ -97,6 +122,7 @@ public final class Red {
         evento.registrar(VERSION)
                 .playToClient(Mostrar.TIPO, Mostrar.CODEC, (mensaje, contexto) -> alMostrar.accept(mensaje))
                 .playToClient(Terminar.TIPO, Terminar.CODEC, (mensaje, contexto) -> alTerminar.run())
+                .playToClient(Decir.TIPO, Decir.CODEC, (mensaje, contexto) -> alDecir.accept(mensaje))
                 .playToServer(Responder.TIPO, Responder.CODEC, (mensaje, contexto) ->
                         contestar((ServerPlayer) contexto.player(), mensaje));
     }

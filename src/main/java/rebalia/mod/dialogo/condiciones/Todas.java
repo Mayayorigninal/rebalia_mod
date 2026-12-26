@@ -20,4 +20,9 @@ public record Todas(List<Condicion> condiciones) implements Condicion {
     public boolean esParaDormidos() {
         return condiciones.stream().anyMatch(Condicion::esParaDormidos);
     }
+
+    @Override
+    public int peso() {
+        return condiciones.stream().mapToInt(Condicion::peso).sum();
+    }
 }

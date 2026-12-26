@@ -2,23 +2,40 @@ package rebalia.mod.cliente;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import java.util.Set;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import rebalia.mod.apariencia.Compositor.Capa;
+import rebalia.mod.entidad.Gesto;
 import rebalia.mod.entidad.NpcEntity;
+import rebalia.mod.entidad.Presencia;
 
-/** El cuerpo de un jugador, con las posturas de lo que hace cada NPC. */
+/** El cuerpo de un jugador, con los gestos de cada NPC. Puede tener codos y rodillas, o no. */
 final class ModeloNpc extends PlayerModel<NpcEntity> {
-    /** Un ciclo de trabajo: unos segundos moviendo el brazo y otros de descanso. */
-    private static final float CICLO = 130;
-    private static final float TRABAJA = 85;
-
+    private final Animaciones animaciones;
+    /** En el orden de {@link Animacion#PARTES}. */
+    private final ModelPart[] partes;
+    /** La ropa de encima de codos y rodillas, en el mismo orden que ellos. */
+    private final ModelPart[] ropa;
+    private final boolean conCodos;
     private Guardarropa.Vestido vestido;
 
-    ModeloNpc(ModelPart raiz, boolean brazosDelgados) {
+    ModeloNpc(ModelPart raiz, boolean brazosDelgados, Animaciones animaciones) {
         super(raiz, brazosDelgados);
+        this.animaciones = animaciones;
+        this.conCodos = rightArm.hasChild(CuerpoDoblado.PUNTA);
+        this.partes = conCodos ? new ModelPart[] {head, rightArm, leftArm, rightLeg, leftLeg,
+            punta(rightArm), punta(leftArm), punta(rightLeg), punta(leftLeg)}
+                : new ModelPart[] {head, rightArm, leftArm, rightLeg, leftLeg};
+        this.ropa = conCodos ? new ModelPart[] {punta(rightSleeve), punta(leftSleeve), punta(rightPants), punta(leftPants)}
+                : new ModelPart[0];
+    }
+
+    private static ModelPart punta(ModelPart miembro) {
+        return miembro.getChild(CuerpoDoblado.PUNTA);
     }
 
     /** Lo que se va a dibujar enseguida. Las capas vacías no se mandan a la tarjeta de video. */
@@ -37,33 +54,57 @@ final class ModeloNpc extends PlayerModel<NpcEntity> {
     public void setupAnim(NpcEntity npc, float paso, float rapidez, float edad, float giroCabeza, float inclinacion) {
         riding = npc.estaSentado();
         super.setupAnim(npc, paso, rapidez, edad, giroCabeza, inclinacion);
-        float tiempo = edad + npc.getId() * 37;
-        switch (npc.actividad()) {
-            case TRABAJAR -> trabajar(tiempo);
-            case COMER -> comer(tiempo);
-            default -> { }
+        head.zRot = 0;
+        if (conCodos) {
+            doblar(paso, rapidez);
         }
+        Presencia presencia = npc.presencia();
+        float entrada = presencia.entrada(edad);
+        if (entrada < 1) {
+            gesto(npc, presencia.gestoAnterior(), presencia.segundosDelAnterior(edad), 1 - entrada);
+        }
+        gesto(npc, presencia.gesto(), presencia.segundos(edad), entrada);
+        cabeza(npc.apariencia().estatura());
         rightSleeve.copyFrom(rightArm);
         leftSleeve.copyFrom(leftArm);
-        cabeza(npc.apariencia().estatura());
-    }
-
-    private void trabajar(float tiempo) {
-        float momento = tiempo % CICLO;
-        if (momento < TRABAJA) {
-            // Empieza y termina despacio, para que el brazo no brinque.
-            float fuerza = Mth.clamp(Math.min(momento, TRABAJA - momento) / 8, 0, 1);
-            rightArm.xRot = Mth.lerp(fuerza, rightArm.xRot, -0.9f + Mth.sin(tiempo * 0.35f) * 0.45f);
-            rightArm.yRot = -0.15f * fuerza;
+        rightPants.copyFrom(rightLeg);
+        leftPants.copyFrom(leftLeg);
+        for (int i = 0; i < ropa.length; i++) {
+            ropa[i].copyFrom(partes[partes.length - ropa.length + i]);
         }
     }
 
-    private void comer(float tiempo) {
-        float momento = tiempo % CICLO;
-        if (momento < TRABAJA) {
-            float fuerza = Mth.clamp(Math.min(momento, TRABAJA - momento) / 8, 0, 1);
-            rightArm.xRot = Mth.lerp(fuerza, rightArm.xRot, -1.75f + Mth.sin(tiempo * 0.9f) * 0.1f);
-            rightArm.yRot = -0.5f * fuerza;
+    private void gesto(NpcEntity npc, Gesto gesto, float segundos, float fuerza) {
+        Animacion animacion = animaciones.de(gesto, conCodos);
+        if (animacion != null) {
+            // Lo que trae en la derecha no se mueve al saludar o rascarse: usa la otra mano.
+            boolean conLaOtra = !npc.getMainHandItem().isEmpty() && gesto != Gesto.TRABAJAR && gesto != Gesto.COMER;
+            animacion.aplicar(partes, segundos, fuerza, conLaOtra);
+        }
+    }
+
+    /** Lo que hacen codos y rodillas al caminar, al sentarse y al estar quieto. */
+    private void doblar(float paso, float rapidez) {
+        ModelPart codoDerecho = partes[5];
+        ModelPart codoIzquierdo = partes[6];
+        ModelPart rodillaDerecha = partes[7];
+        ModelPart rodillaIzquierda = partes[8];
+        for (int i = 5; i < 9; i++) {
+            partes[i].setRotation(0, 0, 0);
+        }
+        codoDerecho.xRot = -0.12f - rapidez * 0.5f;
+        codoIzquierdo.xRot = codoDerecho.xRot;
+        if (riding) {
+            // Los muslos al frente y las pantorrillas colgando.
+            rightLeg.setRotation(-1.5f, 0.05f, 0);
+            leftLeg.setRotation(-1.5f, -0.05f, 0);
+            rodillaDerecha.xRot = 1.5f;
+            rodillaIzquierda.xRot = 1.5f;
+        } else {
+            // Se dobla la pierna que va hacia adelante, como al dar un paso de verdad.
+            float cuanto = Math.min(rapidez, 1) * 1.1f;
+            rodillaDerecha.xRot = cuanto * Math.max(0, Mth.sin(paso * 0.6662f + 0.4f + Mth.PI));
+            rodillaIzquierda.xRot = cuanto * Math.max(0, Mth.sin(paso * 0.6662f + 0.4f));
         }
     }
 
@@ -74,6 +115,20 @@ final class ModeloNpc extends PlayerModel<NpcEntity> {
         head.yScale = tamano;
         head.zScale = tamano;
         hat.copyFrom(head);
+    }
+
+    /** Lo que trae en la mano se mueve con el antebrazo. */
+    @Override
+    public void translateToHand(HumanoidArm lado, PoseStack pose) {
+        super.translateToHand(lado, pose);
+        if (conCodos) {
+            ModelPart codo = partes[lado == HumanoidArm.RIGHT ? 5 : 6];
+            pose.translate(codo.x / 16, codo.y / 16, codo.z / 16);
+            pose.mulPose(Axis.ZP.rotation(codo.zRot));
+            pose.mulPose(Axis.YP.rotation(codo.yRot));
+            pose.mulPose(Axis.XP.rotation(codo.xRot));
+            pose.translate(-codo.x / 16, -codo.y / 16, -codo.z / 16);
+        }
     }
 
     @Override

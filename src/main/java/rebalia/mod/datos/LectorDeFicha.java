@@ -9,6 +9,8 @@ import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.apariencia.LectorDeApariencia;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.LectorDeDialogo;
+import rebalia.mod.dialogo.LectorDeRepertorio;
+import rebalia.mod.dialogo.Repertorio;
 
 /** Lee los campos de un archivo de npcs/. */
 final class LectorDeFicha {
@@ -19,9 +21,12 @@ final class LectorDeFicha {
      * @param agendaPropia  la agenda escrita dentro del mismo archivo, o null si solo dice un nombre
      * @param dialogo       el nombre de un archivo de dialogos/, o null
      * @param dialogoPropio el diálogo escrito dentro del mismo archivo, o null
+     * @param repertorios   nombres de archivos de repertorios/
+     * @param frasesPropias lo que dice sin que le hablen, si está en el mismo archivo, o null
      */
     record Leida(String nombre, String titulo, String agenda, Agenda agendaPropia, Map<String, String> lugares,
-                 String mano, double velocidad, Apariencia apariencia, String dialogo, Dialogo dialogoPropio) {
+                 String mano, double velocidad, Apariencia apariencia, String dialogo, Dialogo dialogoPropio,
+                 List<String> repertorios, Repertorio frasesPropias) {
     }
 
     private final Campos campos;
@@ -69,9 +74,11 @@ final class LectorDeFicha {
             avisarDondeVan("mostrar", dialogo);
             avisarDondeVan("entrada", dialogo);
         }
+        List<String> repertorios = campos.textos("repertorio");
+        Repertorio frasesPropias = LectorDeRepertorio.leer(id, campos);
         campos.cerrar();
         return new Leida(nombre, titulo, agenda, propia, Map.copyOf(lugares), mano, velocidad, vista, dialogo,
-                dialogoPropio);
+                dialogoPropio, repertorios, frasesPropias);
     }
 
     /** Esos campos acompañan a las partes del diálogo, que no están en este archivo. */

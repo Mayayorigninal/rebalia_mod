@@ -1,0 +1,3 @@
+saludos: ["¡Mire, mire, sin compromiso!", "Para ti, {jugador}, precio de amigo."]
+frases:
+  - {si: {haciendo: trabajar}, texto: ["¡Manzanas! ¡Casi todas buenas!", "¡Que se acaban!", "Hoy no se vende ni la sombra."]}

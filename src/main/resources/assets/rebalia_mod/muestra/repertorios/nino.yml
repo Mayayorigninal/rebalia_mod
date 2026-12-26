@@ -1,0 +1,9 @@
+saludos: ["¡Hola!", "¡Eres {jugador}!", "¿Esa espada es de verdad?"]
+frases:
+  - No me van a encontrar.
+  - "Uno, dos, tres... ¿qué sigue?"
+  - Si piso la raya, pierdo.
+  - {si: {clima: lluvia}, texto: ["¡Charcos!", "¡Mira, me cabe en la boca!"]}
+charlas:
+  - ["Te toca contar.", "Conté ayer.", "Contaste hasta tres."]
+  - ["Mi papá es más fuerte.", "El mío tiene un burro."]

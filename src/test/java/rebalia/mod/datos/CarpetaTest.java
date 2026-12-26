@@ -239,6 +239,14 @@ class CarpetaTest {
         escribir("dialogos/puesto.yml", "dialogo:\n  a:\n    texto: x\n    opciones:\n" + ejemplos.get(5));
         lectura = leer();
         assertEquals(List.of("nada lleva a la parte «pleito»"), lectura.problemas().stream().map(Problema::mensaje).toList());
+
+        Files.delete(raiz.resolve("dialogos/puesto.yml"));
+        Files.delete(raiz.resolve("dialogos/panaderia.yml"));
+        escribir("repertorios/panadero.yml", ejemplos.get(6));
+        escribir("npcs/marta.yml", ejemplos.get(2) + "\nrepertorio: panadero\n");
+        lectura = leer();
+        assertEquals(List.of(), lectura.problemas());
+        assertEquals(2, lectura.datos().fichas().get("marta").repertorios().getFirst().charlas().size());
     }
 
     /** Lo que está en las tablas de diálogos del LEEME se puede copiar tal cual, y no falta nada. */

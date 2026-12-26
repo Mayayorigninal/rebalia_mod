@@ -48,7 +48,9 @@ public final class NpcEntity extends PathfinderMob {
     private static final EntityDataAccessor<Byte> ACTIVIDAD =
             SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.BYTE);
 
+    /** Van en el mismo número que la actividad, para mandar un solo aviso. */
     private static final int SENTADO = 0x40;
+    private static final int ATIENDE = 0x20;
 
     private Vecino vecino;
     private Caminante caminante;
@@ -56,6 +58,8 @@ public final class NpcEntity extends PathfinderMob {
     /** Solo en el cliente: si está entre los más cercanos que se dibujan. */
     public boolean seDibuja = true;
     private final Pasos pasos = new Pasos();
+    private final Presencia presencia = new Presencia(this);
+    private final Mirada mirada = new Mirada();
 
     public NpcEntity(EntityType<? extends NpcEntity> tipo, Level nivel) {
         super(tipo, nivel);
@@ -123,7 +127,22 @@ public final class NpcEntity extends PathfinderMob {
 
     /** Lo que está haciendo en su lugar. Mientras camina es {@link Actividad#PASEAR}. */
     public Actividad actividad() {
-        return Actividad.conNumero(entityData.get(ACTIVIDAD) & ~SENTADO);
+        return Actividad.conNumero(entityData.get(ACTIVIDAD) & ~(SENTADO | ATIENDE));
+    }
+
+    /** Si un jugador habla con él. */
+    public boolean atiende() {
+        return (entityData.get(ACTIVIDAD) & ATIENDE) != 0;
+    }
+
+    void ponerAtencion(boolean atiende) {
+        int resto = entityData.get(ACTIVIDAD) & ~ATIENDE;
+        entityData.set(ACTIVIDAD, (byte) (atiende ? resto | ATIENDE : resto));
+    }
+
+    /** Sus gestos y lo que dice. Solo cambia en el cliente. */
+    public Presencia presencia() {
+        return presencia;
     }
 
     public boolean estaSentado() {
@@ -153,7 +172,8 @@ public final class NpcEntity extends PathfinderMob {
     public void tick() {
         if (level().isClientSide) {
             super.tick();
-            Mirada.tick(this);
+            presencia.tick();
+            mirada.tick(this);
             pasos.tick(this);
             return;
         }
@@ -269,7 +289,7 @@ public final class NpcEntity extends PathfinderMob {
             @Override
             public void clientTick() {
                 // El cuerpo mira a donde dice el servidor. La cabeza la mueve Mirada.
-                yBodyRot = getYRot();
+                yBodyRot = getYRot() + presencia.giro();
             }
         };
     }

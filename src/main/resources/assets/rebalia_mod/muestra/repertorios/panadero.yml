@@ -1,0 +1,5 @@
+saludos:
+  - {si: {hora: 5:00-12:00}, texto: ["¡Recién salido, {jugador}!", "¡Buenos días! ¿Dulce o salado?"]}
+frases:
+  - {si: {haciendo: trabajar}, texto: ["A este le falta un minuto.", "¿Dónde puse la levadura?", "*Sopla la harina de la mesa.*"]}
+  - {si: [{haciendo: trabajar}, {clima: [lluvia, tormenta]}], texto: Con esta humedad la masa no sube.}

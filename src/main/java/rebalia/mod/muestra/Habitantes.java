@@ -40,6 +40,11 @@ final class Habitantes {
     private static final List<String> DIALOGOS =
             List.of("panadero", "guardia", "tabernero", "comerciante", "nino", "vecino");
 
+    /** Los de assets/rebalia_mod/muestra/repertorios/. */
+    private static final List<String> REPERTORIOS =
+            List.of("pueblo", "panadero", "guardia", "tabernero", "comerciante", "campo", "nino");
+    private static final List<String> DEL_CAMPO = List.of("granjero", "pastor");
+
     private final Pueblo.Lugares lugares;
     private final Random azar = new Random(11);
     private final Map<String, String> archivos = new LinkedHashMap<>();
@@ -50,7 +55,7 @@ final class Habitantes {
         this.lugares = lugares;
     }
 
-    /** Los archivos de agendas/, dialogos/ y npcs/, con su ruta y su contenido. */
+    /** Los archivos de agendas/, dialogos/, repertorios/ y npcs/, con su ruta y su contenido. */
     Map<String, String> archivos(int cantidad) {
         agendas();
         List<Pueblo.Trabajo> vacantes = new ArrayList<>();
@@ -68,16 +73,18 @@ final class Habitantes {
             habitante(i, casa + "_mesa_" + cuarto, casa + "_cama_" + cuarto,
                     i % 10 < 7 && !vacantes.isEmpty() ? vacantes.removeFirst() : null);
         }
-        dialogos();
+        copiar("dialogos", DIALOGOS);
+        copiar("repertorios", REPERTORIOS);
         return archivos;
     }
 
     /** Copia los de ejemplo, que están escritos en los recursos del mod. */
-    private void dialogos() {
-        for (String cual : DIALOGOS) {
-            try (InputStream texto = Habitantes.class.getResourceAsStream("/assets/rebalia_mod/muestra/dialogos/" + cual + ".yml")) {
+    private void copiar(String carpeta, List<String> cuales) {
+        for (String cual : cuales) {
+            String ejemplo = "/assets/rebalia_mod/muestra/" + carpeta + "/" + cual + ".yml";
+            try (InputStream texto = Habitantes.class.getResourceAsStream(ejemplo)) {
                 // En un pueblo con muy poca gente no hay panadero, y su papel lo dice una voz.
-                archivos.put("dialogos/prueba_" + cual + ".yml", new String(texto.readAllBytes(), StandardCharsets.UTF_8)
+                archivos.put(carpeta + "/prueba_" + cual + ".yml", new String(texto.readAllBytes(), StandardCharsets.UTF_8)
                         .replace("quien: PANADERO", panadero == null ? "como: Alguien" : "quien: " + panadero));
             } catch (IOException error) {
                 throw new UncheckedIOException(error);
@@ -117,6 +124,7 @@ final class Habitantes {
             texto.append("  banca: ").append(uno(lugares.bancas)).append('\n');
         }
         texto.append("dialogo: prueba_").append(DIALOGOS.contains(dialogo) ? dialogo : "vecino").append('\n');
+        texto.append("repertorio: ").append(repertorio(dialogo)).append('\n');
         if (oficio.mano() != null) {
             texto.append("mano: minecraft:").append(oficio.mano()).append('\n');
         }
@@ -126,6 +134,13 @@ final class Habitantes {
             texto.append("  estatura: 0.65\n");
         }
         archivos.put("npcs/prueba/" + id + ".yml", texto.toString());
+    }
+
+    /** Los niños solo dicen cosas de niños. Los demás, lo de su oficio y lo que dice todo el pueblo. */
+    private static String repertorio(String oficio) {
+        String suyo = DEL_CAMPO.contains(oficio) ? "campo" : oficio;
+        return suyo.equals("nino") ? "prueba_nino"
+                : REPERTORIOS.contains(suyo) ? "[prueba_" + suyo + ", prueba_pueblo]" : "prueba_pueblo";
     }
 
     private <T> T uno(T[] opciones) {

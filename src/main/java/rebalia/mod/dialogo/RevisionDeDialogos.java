@@ -11,7 +11,7 @@ import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Parecidos;
 import rebalia.mod.datos.Problema;
 
-/** Busca en los diálogos nombres de otros archivos que no existen, y recuerdos que nadie anota. */
+/** Busca en los diálogos y repertorios nombres de otros archivos que no existen, y recuerdos que nadie anota. */
 public final class RevisionDeDialogos {
     private RevisionDeDialogos() {
     }
@@ -25,12 +25,22 @@ public final class RevisionDeDialogos {
         return todos.values();
     }
 
+    /** Los diálogos y los repertorios. */
+    public static Collection<Escrito> escritos(Datos datos) {
+        List<Escrito> escritos = new ArrayList<>(todos(datos));
+        Map<String, Repertorio> repertorios = new TreeMap<>();
+        datos.repertorios().values().forEach(uno -> repertorios.put(uno.archivo(), uno));
+        datos.fichas().values().forEach(ficha -> ficha.repertorios().forEach(uno -> repertorios.put(uno.archivo(), uno)));
+        escritos.addAll(repertorios.values());
+        return escritos;
+    }
+
     public static List<Problema> avisos(Datos datos) {
-        Collection<Dialogo> dialogos = todos(datos);
-        Set<String> anotadas = dialogos.stream().flatMap(uno -> uno.menciones().de(Menciones.Tipo.ANOTA))
+        Collection<Escrito> escritos = escritos(datos);
+        Set<String> anotadas = escritos.stream().flatMap(uno -> uno.menciones().de(Menciones.Tipo.ANOTA))
                 .map(Menciones.Mencion::nombre).collect(Collectors.toSet());
         List<Problema> avisos = new ArrayList<>();
-        for (Dialogo dialogo : dialogos) {
+        for (Escrito dialogo : escritos) {
             faltan(avisos, dialogo, Menciones.Tipo.NPC, datos.fichas().keySet(), "no existe el NPC «%s»%s");
             faltan(avisos, dialogo, Menciones.Tipo.PUNTO, datos.caminos().nombres(), "no existe el punto «%s»%s");
             faltan(avisos, dialogo, Menciones.Tipo.LEE, anotadas,
@@ -39,7 +49,7 @@ public final class RevisionDeDialogos {
         return avisos;
     }
 
-    private static void faltan(List<Problema> avisos, Dialogo dialogo, Menciones.Tipo tipo, Collection<String> validos,
+    private static void faltan(List<Problema> avisos, Escrito dialogo, Menciones.Tipo tipo, Collection<String> validos,
                                String mensaje) {
         dialogo.menciones().de(tipo).filter(mencion -> !validos.contains(mencion.nombre())).forEach(mencion ->
                 avisos.add(new Problema(dialogo.archivo(), mencion.linea(),

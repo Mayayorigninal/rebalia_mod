@@ -1,0 +1,28 @@
+# Una fila con un NPC haciendo cada gesto, de frente y de lado.
+opcion distancia 4
+opcion fov 40
+opcion interfaz 0
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doDaylightCycle false
+comando time set 5000
+comando gamemode creative
+comando tp @s 0.2 -60 12.5 180 3
+galeria
+comando rebalia recargar
+opcion fov 50
+esperar 40
+comando tp @s -3 -60 5 180 3
+esperar 30
+foto 01_mitad
+esperar 7
+foto 02_mitad
+comando tp @s 4 -60 5 180 3
+esperar 55
+foto 03_mitad
+esperar 9
+foto 04_mitad
+comando tp @s 0.2 -60 14.5 180 3
+esperar 30
+foto 05_lejos
+fin

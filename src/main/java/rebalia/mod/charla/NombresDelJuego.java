@@ -10,7 +10,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
 import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Problema;
-import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.Escrito;
 import rebalia.mod.dialogo.Menciones;
 import rebalia.mod.dialogo.RevisionDeDialogos;
 
@@ -21,7 +21,7 @@ public final class NombresDelJuego {
 
     public static List<Problema> avisos(Datos datos, MinecraftServer servidor) {
         List<Problema> avisos = new ArrayList<>();
-        for (Dialogo dialogo : RevisionDeDialogos.todos(datos)) {
+        for (Escrito dialogo : RevisionDeDialogos.escritos(datos)) {
             revisar(avisos, dialogo, Menciones.Tipo.OBJETO, nombre ->
                     Objetos.leer(nombre, servidor.registryAccess()) != null ? null : "no existe el objeto «" + nombre + "»");
             revisar(avisos, dialogo, Menciones.Tipo.ETIQUETA_DE_OBJETO, nombre -> {
@@ -46,7 +46,7 @@ public final class NombresDelJuego {
         return avisos;
     }
 
-    private static void revisar(List<Problema> avisos, Dialogo dialogo, Menciones.Tipo tipo, Function<String, String> queTieneDeMalo) {
+    private static void revisar(List<Problema> avisos, Escrito dialogo, Menciones.Tipo tipo, Function<String, String> queTieneDeMalo) {
         dialogo.menciones().de(tipo).forEach(mencion -> {
             String mensaje = queTieneDeMalo.apply(mencion.nombre());
             if (mensaje != null) {

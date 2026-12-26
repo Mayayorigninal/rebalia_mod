@@ -1,0 +1,50 @@
+# Dos vecinos que charlan y otro que saluda.
+opcion distancia 4
+opcion fov 60
+opcion escala 2
+opcion interfaz 0
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doDaylightCycle false
+comando gamerule doWeatherCycle false
+comando time set 5000
+comando gamemode adventure
+comando tp @s 1.8 -60 4.3 180 3
+platica
+comando rebalia recargar
+esperar 22
+foto 01
+esperar 22
+foto 02
+esperar 22
+foto 03
+esperar 22
+foto 04
+esperar 22
+foto 05
+esperar 22
+foto 06
+esperar 22
+foto 07
+esperar 22
+foto 08
+esperar 22
+foto 09
+esperar 22
+foto 10
+esperar 22
+foto 11
+esperar 22
+foto 12
+esperar 22
+foto 13
+esperar 22
+foto 14
+esperar 22
+foto 15
+esperar 22
+foto 16
+comando weather rain
+esperar 160
+foto 17
+fin

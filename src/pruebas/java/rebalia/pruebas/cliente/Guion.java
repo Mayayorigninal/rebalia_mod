@@ -21,17 +21,22 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.config.ModConfigs;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
+import rebalia.mod.RebaliaMod;
 import rebalia.pruebas.Banco;
 
 /**
  * Maneja el juego solo, siguiendo un archivo: ./gradlew runClient -Pguion=herramientas/guiones/pueblo.txt
  *
  * <p>Cada línea es un paso: «esperar 100» ticks, «comando time set noon», «opcion fov 70», «foto nombre»,
- * «tecla 1», «tecla enter» o «tecla esc» en la ventana abierta, «cuadros nombre 200» para medir cuánto tarda cada cuadro, y «fin».
+ * «tecla 1», «tecla enter» o «tecla esc» en la ventana abierta, «cuadros nombre 200» para medir cuánto tarda cada cuadro,
+ * «galeria» para poner a un NPC con cada gesto, «platica» para dos que charlan, y «fin».
  */
 @EventBusSubscriber(modid = Banco.MOD, value = Dist.CLIENT)
 public final class Guion {
@@ -60,7 +65,11 @@ public final class Guion {
             crearMundo(juego);
             return;
         }
-        if (juego.level == null || juego.player == null || --espera > 0 || midiendo != null) {
+        if (juego.level == null || juego.player == null) {
+            return;
+        }
+        Galeria.posar();
+        if (--espera > 0 || midiendo != null) {
             return;
         }
         if (juego.screen != null && !juego.screen.getClass().getName().startsWith("rebalia.")) {
@@ -72,7 +81,7 @@ public final class Guion {
         }
     }
 
-    private static void hacer(Minecraft juego, String linea) {
+    private static void hacer(Minecraft juego, String linea) throws IOException {
         String[] partes = linea.split(" ", 2);
         String resto = partes.length > 1 ? partes[1] : "";
         switch (partes[0]) {
@@ -102,6 +111,13 @@ public final class Guion {
                     default -> throw new IllegalArgumentException(linea);
                 }
             }
+            case "ajuste" -> {
+                // De dibujo.toml, como «ajuste npcs.codos 0».
+                String[] ajuste = resto.split(" ");
+                var hoja = (ModConfigSpec) ModConfigs.getModConfigs(RebaliaMod.ID).stream()
+                        .filter(una -> una.getType() == ModConfig.Type.CLIENT).findFirst().orElseThrow().getSpec();
+                hoja.getValues().<ModConfigSpec.IntValue>get(ajuste[0]).set(Integer.parseInt(ajuste[1]));
+            }
             case "foto" -> Screenshot.grab(juego.gameDirectory, resto + ".png", juego.getMainRenderTarget(),
                     aviso -> REGISTRO.info("GUION foto {}", resto));
             case "cuadros" -> {
@@ -111,6 +127,8 @@ public final class Guion {
                 suma = 0;
                 midiendo = datos[0];
             }
+            case "galeria" -> Galeria.escribir();
+            case "platica" -> Galeria.platica();
             case "fin" -> juego.stop();
             default -> throw new IllegalArgumentException(linea);
         }

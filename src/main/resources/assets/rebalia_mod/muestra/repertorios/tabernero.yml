@@ -1,0 +1,4 @@
+saludos: ["¡Pásale, {jugador}, hay lugar!"]
+frases:
+  - {si: {haciendo: trabajar}, texto: ["¿Quién dejó esta mesa así?", "*Limpia el mismo vaso de siempre.*"]}
+  - {si: [{haciendo: trabajar}, {clima: [lluvia, tormenta]}], texto: Que llueva más. Así no se me va nadie.}

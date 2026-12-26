@@ -13,6 +13,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import rebalia.mod.caminos.Sesion;
+import rebalia.mod.charla.Ambiente;
 import rebalia.mod.charla.Charlas;
 import rebalia.mod.charla.Red;
 import rebalia.mod.comandos.Comandos;
@@ -26,6 +27,7 @@ public final class RebaliaMod {
 
     private static Poblacion poblacion;
     private static Charlas charlas;
+    private static Ambiente ambiente;
 
     public RebaliaMod(IEventBus busDelMod, ModContainer contenedor) {
         Registros.registrar(busDelMod);
@@ -60,6 +62,7 @@ public final class RebaliaMod {
     private static void alIniciar(ServerStartedEvent evento) {
         charlas = new Charlas();
         poblacion = new Poblacion(evento.getServer());
+        ambiente = new Ambiente(poblacion, charlas);
         Archivador.cargar(poblacion);
     }
 
@@ -68,6 +71,7 @@ public final class RebaliaMod {
             poblacion.retirarATodos();
             poblacion = null;
             charlas = null;
+            ambiente = null;
         }
         Sesion.cerrarTodas();
     }
@@ -76,6 +80,7 @@ public final class RebaliaMod {
         if (poblacion != null) {
             poblacion.tick();
             charlas.tick();
+            ambiente.tick();
         }
     }
 }

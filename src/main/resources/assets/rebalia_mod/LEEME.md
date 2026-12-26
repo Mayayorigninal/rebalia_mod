@@ -7,7 +7,8 @@ Todo lo que hacen los NPCs está en esta carpeta, en archivos de texto. Se puede
 | `caminos/` | Los lugares con nombre y por dónde se camina entre ellos |
 | `agendas/` | Qué hace alguien a cada hora del día |
 | `dialogos/` | Lo que alguien dice y lo que se le puede contestar |
-| `npcs/` | Una persona por archivo: su nombre, su agenda, sus lugares, su diálogo y cómo se ve |
+| `repertorios/` | Lo que alguien dice sin que le hablen: saludos, frases sueltas y charlas con otros vecinos |
+| `npcs/` | Una persona por archivo: su nombre, su agenda, sus lugares, su diálogo, su repertorio y cómo se ve |
 | `ajustes.toml` | Distancias, cantidades y límites del servidor |
 
 Puedes hacer subcarpetas, por ejemplo `npcs/puerto/`. Para verlo funcionando, en un mundo plano de prueba escribe `/rebalia prueba poblado 40 confirmar` y mira los archivos que aparecen aquí.
@@ -197,6 +198,37 @@ Van en `hacer`, en una lista. Si algo de la lista no se puede quitar, la opción
 | `{olvidar: clave}` | Lo borra |
 | `{sonido: minecraft:block.bell.use}` | Suena en el NPC. También `volumen` y `tono` |
 | `{comando: "effect give {jugador} minecraft:speed 30"}` | Lo ejecuta el servidor. No puede usar los que piden ser operador, como `/op`, ni los de `comandos_bloqueados` en `ajustes.toml` |
+
+## Saludos, frases y charlas
+
+Es lo que los NPCs dicen sin que les hagan clic. Sale en un globo sobre su cabeza, nunca en el chat, y no da premios. En el archivo de la persona, `repertorio: panadero` usa `repertorios/panadero.yml`:
+
+```yaml
+saludos:
+  - ¡Buenas!
+  - {si: {hora: 5:00-11:00}, texto: ["¡Buenos días!", "Qué temprano, {jugador}."]}
+  - {si: {recuerda: pan_regalado}, texto: "¿Qué tal estuvo el pan?"}
+
+frases:
+  - Este horno calienta más de un lado.
+  - {si: {clima: lluvia}, texto: "¡Y yo con la ropa tendida!"}
+
+charlas:
+  - ["Te ves cansado, {vecino}.", "Dormí junto a la herrería.", "¿Y pudiste?", "No."]
+  - {si: {hora: 18:00-21:00}, con: marta, lineas: ["¿Te quedó pan?", "Para ti, siempre."]}
+```
+
+- `saludos`: al ver de frente a un jugador a menos de 5 bloques. Saluda una vez a cada quien y espera un rato.
+- `frases`: de vez en cuando, si hay un jugador cerca.
+- `charlas`: con otro vecino que esté quieto a su lado. Hablan por turnos: empieza el dueño de la charla. Con `con`, solo la tiene con ese NPC, o con los de una lista.
+- `si` lleva las mismas [condiciones](#condiciones) que los diálogos. **Gana la que cumple más**: si llueve, dice algo de la lluvia antes que algo que sirve siempre. Una charla se fija en el jugador más cercano.
+- En los textos, `{jugador}` y `{npc}` son sus nombres, `{cuenta:clave}` es un número anotado y, en las charlas, `{vecino}` es el nombre de quien escucha.
+- Nadie repite lo suyo antes de 10 minutos, ni lo que otro acaba de decir. Si no tiene nada nuevo, se queda callado: con unas diez frases por persona se siente natural.
+- Más de 90 letras no se alcanzan a leer al pasar.
+
+Se pueden juntar varios, como `repertorio: [pueblo, panadero]`, y escribir `saludos`, `frases` o `charlas` en el archivo de la persona para lo que solo dice ella. Lo que haya en `repertorios/todos.yml` lo dicen todos. Con `repertorio: nada`, no dice nada.
+
+La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `ajustes.toml`. Cada jugador puede cambiar o quitar los globos en `config/rebalia_mod/dibujo.toml`, dentro de su juego.
 
 ## Comandos
 

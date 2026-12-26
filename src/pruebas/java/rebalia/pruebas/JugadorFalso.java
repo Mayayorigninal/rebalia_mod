@@ -49,6 +49,8 @@ final class JugadorFalso extends ServerPlayer {
     final List<String> mensajes = new ArrayList<>();
     /** Lo que haría un clic en cada mensaje que lo permite. */
     final List<String> clics = new ArrayList<>();
+    /** Lo que los NPCs dijeron cerca sin que les hablara. */
+    final List<Red.Decir> oidos = new ArrayList<>();
     /** Lo que se ve en su ventana de diálogo, o null si está cerrada. */
     Red.Mostrar ventana;
     private final EmbeddedChannel canal;
@@ -150,6 +152,8 @@ final class JugadorFalso extends ServerPlayer {
                     ventana = mostrar;
                 } else if (propio.payload() instanceof Red.Terminar) {
                     ventana = null;
+                } else if (propio.payload() instanceof Red.Decir decir) {
+                    oidos.add(decir);
                 }
             }
             if (paquete instanceof ClientboundChunkBatchFinishedPacket) {

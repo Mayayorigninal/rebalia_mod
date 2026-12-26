@@ -3,6 +3,7 @@ package rebalia.mod.datos;
 import java.util.List;
 import java.util.Map;
 import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.Repertorio;
 
 /**
  * Todo lo que se leyó de la carpeta del servidor. No cambia: al recargar se crea otro.
@@ -10,8 +11,8 @@ import rebalia.mod.dialogo.Dialogo;
  * @param archivos lo leído de cada archivo sano, para seguir usándolo si después alguien lo rompe
  */
 public record Datos(Caminos caminos, Map<String, Agenda> agendas, Map<String, Dialogo> dialogos,
-                    Map<String, Ficha> fichas, Puestos puestos, Map<String, Object> archivos) {
-    public static final Datos VACIOS = new Datos(Caminos.VACIOS, Map.of(), Map.of(), Map.of(),
+                    Map<String, Repertorio> repertorios, Map<String, Ficha> fichas, Puestos puestos, Map<String, Object> archivos) {
+    public static final Datos VACIOS = new Datos(Caminos.VACIOS, Map.of(), Map.of(), Map.of(), Map.of(),
             new Puestos(Map.of()), Map.of());
 
     /** En qué archivo de caminos/ está escrito ese punto, o null si no existe. */

@@ -13,7 +13,7 @@ import java.util.Map;
  * @param menciones nombres de puntos, objetos y otros que usa
  */
 public record Dialogo(String id, String archivo, boolean enChat, List<Regla> entrada, Map<String, Parte> partes,
-                      Menciones menciones) {
+                      Menciones menciones) implements Escrito {
     /** En «ir_a»: vuelve a elegir por dónde empezar. */
     public static final String INICIO = "inicio";
 
