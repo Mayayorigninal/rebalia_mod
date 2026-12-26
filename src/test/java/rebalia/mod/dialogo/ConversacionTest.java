@@ -1,0 +1,263 @@
+package rebalia.mod.dialogo;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import rebalia.mod.datos.Actividad;
+import rebalia.mod.datos.Campos;
+import rebalia.mod.datos.LectorYaml;
+import rebalia.mod.datos.Problema;
+
+/** Charlas completas con un jugador de mentiras. */
+class ConversacionTest {
+    private static final String PAN = "minecraft:bread";
+    private final ContextoFalso ana = new ContextoFalso();
+
+    private Conversacion con(String texto) {
+        List<Problema> problemas = new ArrayList<>();
+        var campos = new Campos("x.yml", LectorYaml.leer("x.yml", texto, problemas::add), problemas::add);
+        Dialogo dialogo = LectorDeDialogo.leer("x", campos);
+        campos.cerrar();
+        assertEquals(List.of(), problemas);
+        return new Conversacion(dialogo, ana);
+    }
+
+    /** Si esa condición se cumple ahora. */
+    private boolean seCumple(String condicion) {
+        return con("dialogo: {a: {texto: x, opciones: [{texto: y, si: %s}]}}".formatted(condicion))
+                .empezar(false).respuestas().size() == 1;
+    }
+
+    private static String dice(Conversacion charla) {
+        return charla.turno().dichos().getFirst().texto();
+    }
+
+    private static final String PANADERA = """
+            entrada:
+              - si: {recuerda: pan_regalado}
+                ir_a: otra_vez
+              - ir_a: saludo
+            dialogo:
+              saludo:
+                texto: "Hola, {jugador}. Soy {npc}."
+                opciones:
+                  - {texto: "¿Me regalas uno?", ir_a: regalo}
+                  - {texto: "Adiós.", cerrar: sí}
+              regalo:
+                texto: "Toma."
+                al_entrar: {una_vez: pan_regalado, hacer: [{dar: minecraft:bread, cantidad: 2}]}
+                opciones:
+                  - {texto: "¿Otro?", ir_a: regalo}
+                  - {texto: "Volvamos a empezar.", ir_a: inicio}
+              otra_vez:
+                texto: "Ya te di uno."
+            """;
+
+    @Test
+    void regalaElPanUnaSolaVez() {
+        var charla = con(PANADERA);
+        var saludo = charla.empezar(false);
+        assertEquals("Hola, Ana. Soy Marta Olmo.", dice(charla));
+        var regalo = charla.elegir(saludo.numero(), 0);
+        assertEquals(2, ana.cuantos(PAN));
+        // Repetir el mismo clic, o insistir, no da otro.
+        charla.elegir(saludo.numero(), 0);
+        var otra = charla.elegir(regalo.numero(), 0);
+        assertEquals(2, ana.cuantos(PAN));
+        assertTrue(charla.elegir(otra.numero(), 1).respuestas().isEmpty());
+        assertEquals("Ya te di uno.", dice(charla));
+        charla.empezar(false);
+        assertEquals("Ya te di uno.", dice(charla));
+    }
+
+    @Test
+    void despedirseTerminaLaCharla() {
+        var charla = con(PANADERA);
+        assertNull(charla.elegir(charla.empezar(false).numero(), 1));
+        assertNull(charla.elegir(1, 0));
+    }
+
+    @Test
+    void unTruequeCobraTodoONada() {
+        var charla = con("""
+                dialogo:
+                  a:
+                    texto: x
+                    opciones:
+                      - texto: Trueque
+                        hacer:
+                          - {dar: minecraft:bread}
+                          - {quitar: minecraft:wheat, cantidad: 3}
+                          - {quitar: minecraft:wheat, cantidad: 2}
+                          - {quitar: minecraft:egg}
+                        ir_a: a
+                """);
+        ana.mochila.put("minecraft:wheat", 4);
+        ana.mochila.put("minecraft:egg", 1);
+        var turno = charla.empezar(false);
+        assertEquals(new Pedido("minecraft:wheat", 2), turno.respuestas().getFirst().falta());
+        assertSame(turno, charla.elegir(turno.numero(), 0));
+        assertEquals(4, ana.cuantos("minecraft:wheat"));
+
+        // Consigue lo que falta con la ventana abierta: su clic vale sin volver a empezar.
+        ana.mochila.put("minecraft:wheat", 6);
+        var otro = charla.elegir(turno.numero(), 0);
+        assertEquals(1, ana.cuantos("minecraft:wheat"));
+        assertEquals(0, ana.cuantos("minecraft:egg"));
+        assertEquals(1, ana.cuantos(PAN));
+        assertEquals(new Pedido("minecraft:wheat", 3), otro.respuestas().getFirst().falta());
+    }
+
+    @Test
+    void siAlgoCambiaAntesDelClicSeBloquea() {
+        var charla = con("""
+                dialogo:
+                  a:
+                    texto: x
+                    opciones:
+                      - {texto: Vender, hacer: [{quitar: minecraft:egg}, {dar: minecraft:bread}]}
+                """);
+        ana.mochila.put("minecraft:egg", 1);
+        var turno = charla.empezar(false);
+        ana.mochila.clear();
+        var nuevo = charla.elegir(turno.numero(), 0);
+        assertNotEquals(turno.numero(), nuevo.numero());
+        assertTrue(nuevo.dichos().isEmpty() && nuevo.respuestas().getFirst().estaBloqueada());
+        assertEquals(0, ana.cuantos(PAN));
+    }
+
+    @Test
+    void lasOpcionesSeEscondenOSeBloqueanConMotivo() {
+        var charla = con("""
+                dialogo:
+                  a:
+                    texto: x
+                    opciones:
+                      - {texto: Escondida, si: {nivel: 10}}
+                      - {texto: Bloqueada, si: {nivel: 10}, motivo: "Necesitas nivel 10"}
+                      - {texto: Libre}
+                """);
+        var turno = charla.empezar(false);
+        assertEquals(List.of(1, 2), turno.respuestas().stream().map(Conversacion.Respuesta::opcion).toList());
+        assertEquals("Necesitas nivel 10", turno.respuestas().getFirst().motivo());
+        // Una opción escondida no se puede elegir aunque alguien mande su número.
+        assertSame(turno, charla.elegir(turno.numero(), 0));
+        assertSame(turno, charla.elegir(turno.numero(), 1));
+        ana.nivel = 10;
+        assertEquals(3, charla.empezar(false).respuestas().size());
+    }
+
+    @Test
+    void unaVezAlDia() {
+        var charla = con("""
+                dialogo:
+                  a:
+                    texto: "Llevas {cuenta:panes_{npc}}."
+                    opciones:
+                      - texto: Pan
+                        una_vez: pan_de_hoy
+                        cada: 1 dia
+                        motivo: Vuelve mañana
+                        hacer: [{dar: minecraft:bread}, {anotar: "panes_{npc}", sumar: 1}]
+                        ir_a: a
+                """);
+        ana.ahora = new Instante(23_000, 23_000, 0);
+        charla.elegir(charla.empezar(false).numero(), 0);
+        assertEquals("Llevas 1.", dice(charla));
+        assertEquals("Vuelve mañana", charla.turno().respuestas().getFirst().motivo());
+        assertEquals(1, ana.memoria.valor("panes_marta"));
+        // Al amanecer ya es otro día, aunque no hayan pasado 24 horas.
+        ana.ahora = new Instante(24_100, 24_100, 0);
+        assertFalse(charla.empezar(false).respuestas().getFirst().estaBloqueada());
+        // Si alguien atrasa el reloj, cuentan los ticks que de verdad pasaron.
+        ana.ahora = new Instante(1000, 30_000, 0);
+        assertTrue(charla.empezar(false).respuestas().getFirst().estaBloqueada());
+        ana.ahora = new Instante(1000, 47_000, 0);
+        assertFalse(charla.empezar(false).respuestas().getFirst().estaBloqueada());
+    }
+
+    @Test
+    void lasCondiciones() {
+        ana.mochila.put(PAN, 2);
+        ana.clima = "lluvia";
+        ana.cerca = "plaza";
+        ana.nivel = 5;
+        ana.memoria.anotar("visitas", 3, new Instante(0, 0, 0));
+        ana.deTodos.anotar("puente", 1, ana.ahora);
+        ana.ahora = new Instante(17_000, 17_000, 3_600_000);
+        for (String si : List.of("{tiene: minecraft:bread, cantidad: 2}", "{clima: [lluvia, tormenta]}", "{zona: plaza}",
+                "{nivel: 5}", "{recuerda: visitas}", "{recuerda: visitas, minimo: 3, maximo: 3}",
+                "{recuerda: nada, maximo: 2}", "{recuerda: puente, para: todos}", "{recuerda: visitas, hace: 17 horas}",
+                "{recuerda: visitas, hace: 60 minutos reales}", "{hora: 22:00-5:00}", "{hora: 23:00-23:01}",
+                "{haciendo: trabajar}", "{no: {nivel: 6}}", "{alguna: [{nivel: 6}, {nivel: 5}]}",
+                "[{nivel: 5}, {clima: lluvia}]")) {
+            assertTrue(seCumple(si), si);
+        }
+        for (String no : List.of("{tiene: minecraft:bread, cantidad: 3}", "{clima: despejado}", "{zona: muelle}",
+                "{nivel: 6}", "{recuerda: puente}", "{recuerda: visitas, minimo: 4}", "{recuerda: visitas, hace: 1 dia}",
+                "{recuerda: nada, hace: 1 hora}", "{recuerda: visitas, hace: 2 horas reales}", "{hora: 6:00-12:00}",
+                "{haciendo: [dormir, comer]}", "{no: [{nivel: 5}, {clima: lluvia}]}", "{todas: [{nivel: 5}, {nivel: 6}]}")) {
+            assertFalse(seCumple(no), no);
+        }
+    }
+
+    @Test
+    void quienDuermeSoloContestaSiSuEntradaLoDice() {
+        assertNull(con(PANADERA).empezar(true));
+        ana.haciendo = Actividad.DORMIR;
+        var charla = con("""
+                entrada:
+                  - {si: {haciendo: dormir}, ir_a: suenos}
+                  - ir_a: dia
+                dialogo:
+                  suenos: {texto: "zzz…"}
+                  dia: {texto: Hola}
+                """);
+        charla.empezar(true);
+        assertEquals("zzz…", dice(charla));
+    }
+
+    @Test
+    void variasVocesYFrasesAlAzar() {
+        ana.azar = 1;
+        var charla = con("""
+                dialogo:
+                  a:
+                    lineas:
+                      - "¿Otra vez tarde?"
+                      - {quien: tomas, texto: [Perdón, "El horno no prendía."]}
+                      - {como: "Una voz", texto: "¡{jugador}!"}
+                      - {si: {nivel: 99}, texto: "Esto no se dice"}
+                    ir_a: b
+                  b:
+                    texto: Fin
+                """);
+        var turno = charla.empezar(false);
+        assertEquals(List.of(new Conversacion.Dicho(null, null, "¿Otra vez tarde?"),
+                new Conversacion.Dicho("tomas", null, "El horno no prendía."),
+                new Conversacion.Dicho(null, "Una voz", "¡Ana!")), turno.dichos());
+        assertEquals("", turno.respuestas().getFirst().texto());
+        assertEquals("Fin", charla.elegir(turno.numero(), 0).dichos().getFirst().texto());
+    }
+
+    @Test
+    void losComandosNoConfundenLlavesConHuecos() {
+        var charla = con("""
+                dialogo:
+                  a:
+                    texto: x
+                    opciones:
+                      - texto: y
+                        hacer: [{comando: '/tellraw {jugador} {"text":"{npc}"}'}, {sonido: minecraft:block.bell.use}]
+                """);
+        charla.elegir(charla.empezar(false).numero(), 0);
+        assertEquals(List.of("tellraw Ana {\"text\":\"marta\"}", "sonido minecraft:block.bell.use"), ana.hechos);
+    }
+}

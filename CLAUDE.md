@@ -13,11 +13,13 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 ## Cómo funciona
 
-1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/` y `npcs/`. Son la única fuente de verdad; en el mundo no se guarda nada. `Carpeta` los lee y da un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
+1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dialogos/` y `npcs/`. Son la única fuente de verdad; en el mundo no se guarda nada. `Carpeta` los lee y da un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
 4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
-5. En el cliente, `Guardarropa` pinta cada persona en una celda de una sola textura (`Atlas`), para que cien NPCs se dibujen juntos.
+5. Al hacerle clic a un NPC, `Charlas` abre una `Charla`: una `Conversacion` (qué se dice y qué se puede contestar, sin Minecraft) más una `Pantalla` (`EnVentana` o `EnElChat`). La computadora del jugador solo manda «turno 41, opción 2»; el servidor vuelve a comprobar todo. Mientras dura, `Vecino.atender` detiene al NPC tick por tick, así que nunca se queda parado de más.
+6. Lo que los NPCs recuerdan de un jugador (`Memoria`) se guarda en el archivo del jugador, junto a su inventario: si el servidor se cae, los dos vuelven al mismo momento y ningún premio se duplica.
+7. En el cliente, `Guardarropa` pinta cada persona en una celda de una sola textura (`Atlas`), para que cien NPCs se dibujen juntos.
 
 ## Dónde está cada cosa
 
@@ -26,14 +28,44 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 | `datos` | Lectura de los archivos, mapa de caminos, edición de `caminos/` | No |
 | `rutina` | El plan del día | No |
 | `apariencia` | Catálogo de partes y mezcla de texturas | No |
+| `dialogo` | Diálogos: lectura, condiciones, acciones, memoria y el paso de una parte a otra | No |
 | `consola` | `./gradlew validar` | No |
 | `poblacion` | Quién existe, quién tiene cuerpo y cuánto cuesta | Sí |
 | `entidad` | El cuerpo: caminar, puertas, camas, asientos, obstáculos | Sí |
-| `cliente` | El dibujo. Solo se carga en el juego, no en el servidor | Sí |
+| `charla` | Hablar dentro del juego: quién habla con quién, ventana, chat, red, objetos y comandos | Sí |
+| `cliente` | El dibujo y la ventana de diálogo. Solo se carga en el juego, no en el servidor | Sí |
 | `caminos`, `comandos` | `/rebalia` y marcar caminos caminando | Sí |
 | `muestra` | El pueblo de prueba | Sí |
 
 Lo que no usa Minecraft se prueba en `src/test` (JUnit, segundos). Lo demás, en `src/pruebas` (GameTest), que es un mod aparte, `rebalia_pruebas`, y también trae el banco de medición. Nada de eso va en el `.jar`.
+
+## Pasos para los cambios más comunes
+
+Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un solo lugar.
+
+**Agregar una condición o una acción de los diálogos**
+1. Copia un archivo de `dialogo/condiciones` o `dialogo/acciones` (`Nivel` y `Sonido` son los más simples). `leer` valida y `seCumple` o `hacer` lo usa.
+2. Anótala en `Condiciones` o `Acciones`, en orden alfabético.
+3. Si necesita algo nuevo del juego, agrega un método a `Contexto` y complétalo en `ContextoDelJuego` y en `ContextoFalso` (pruebas).
+4. Si nombra algo que debe existir, usa `lectura.nombre(campo, Menciones.Tipo.…)`. Lo revisa `RevisionDeDialogos` si está en los archivos, o `NombresDelJuego` si depende de los mods.
+5. Si algo se cobra, `pide()` debe decirlo, para que la lista entera se haga o no se haga.
+6. Pruébala en `ConversacionTest.lasCondiciones` y agrégala a la tabla del `LEEME.md` de recursos.
+
+**Agregar un campo a los NPCs**: léelo en `LectorDeFicha`, súmalo a `Leida` y a `Ficha`, y pásalo en `Carpeta.resolver`. `Campos` avisa solo de los nombres mal escritos.
+
+**Agregar un ajuste**: una constante en `Ajustes` (servidor) o `AjustesDelCliente` (cada jugador), con su explicación.
+
+**Agregar un comando**: un archivo `Comando…` y su línea en `Comandos.registrar` y en `Comandos.ayuda`.
+
+**Mandar algo nuevo por la red**: un `record` en `charla/Red` con su `CODEC`, y sube `VERSION`. Lo que llega del jugador no se cree: se comprueba.
+
+**Cambiar cómo se ve la ventana**: colores en `herramientas/dibujar_ventana.py`, medidas en `VentanaDeDialogo`. Míralo con `./gradlew runClient -Pguion=herramientas/guiones/dialogos.txt`; sin pantalla, con `xvfb-run -a` delante. Las capturas quedan en `run-cliente/screenshots`.
+
+**Cambiar algo del pueblo de prueba**: edificios en `muestra/Pueblo` y `Edificios`, gente en `Habitantes`, diálogos en `assets/rebalia_mod/muestra/dialogos`.
+
+**Probar algo dentro del juego**: una `@GameTest` en `src/pruebas`, con su propio `batch`. `Escenario` escribe los archivos y `JugadorFalso` camina, hace clic (`hablarCon`), contesta (`elegir`) y guarda lo que le dicen. Para ver un caso a mano: `./gradlew runServer`, y por consola `/banco jugadores 1`, `/banco hablar id_del_npc` y `/execute as Falso0 run …`.
+
+**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, y el cuarto como diálogo. Si cambias el ejemplo, debe seguir funcionando.
 
 ## Rendimiento
 

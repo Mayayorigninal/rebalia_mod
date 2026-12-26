@@ -1,0 +1,78 @@
+package rebalia.mod.dialogo;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Function;
+import rebalia.mod.datos.Campos;
+import rebalia.mod.datos.Nodo;
+import rebalia.mod.datos.Parecidos;
+import rebalia.mod.dialogo.condiciones.Alguna;
+import rebalia.mod.dialogo.condiciones.Clima;
+import rebalia.mod.dialogo.condiciones.Equipo;
+import rebalia.mod.dialogo.condiciones.Etiqueta;
+import rebalia.mod.dialogo.condiciones.Haciendo;
+import rebalia.mod.dialogo.condiciones.Horario;
+import rebalia.mod.dialogo.condiciones.Logro;
+import rebalia.mod.dialogo.condiciones.Marcador;
+import rebalia.mod.dialogo.condiciones.Nivel;
+import rebalia.mod.dialogo.condiciones.No;
+import rebalia.mod.dialogo.condiciones.Recuerda;
+import rebalia.mod.dialogo.condiciones.Tiene;
+import rebalia.mod.dialogo.condiciones.Todas;
+import rebalia.mod.dialogo.condiciones.Zona;
+
+/** Todas las condiciones que se pueden escribir en «si». Para agregar una, escribe su archivo y anótala aquí. */
+public final class Condiciones {
+    private static final Map<String, Function<Lectura, Condicion>> TIPOS = new TreeMap<>(Map.ofEntries(
+            Map.entry("alguna", Alguna::leer),
+            Map.entry("clima", Clima::leer),
+            Map.entry("equipo", Equipo::leer),
+            Map.entry("etiqueta", Etiqueta::leer),
+            Map.entry("haciendo", Haciendo::leer),
+            Map.entry("hora", Horario::leer),
+            Map.entry("logro", Logro::leer),
+            Map.entry("marcador", Marcador::leer),
+            Map.entry("nivel", Nivel::leer),
+            Map.entry("no", No::leer),
+            Map.entry("recuerda", Recuerda::leer),
+            Map.entry("tiene", Tiene::leer),
+            Map.entry("todas", Todas::leer),
+            Map.entry("zona", Zona::leer)));
+
+    private Condiciones() {
+    }
+
+    public static Set<String> nombres() {
+        return TIPOS.keySet();
+    }
+
+    /** Una condición, o una lista en la que se deben cumplir todas. */
+    static Condicion leer(Campos padre, Nodo nodo, Menciones menciones) {
+        if (nodo.esLista()) {
+            List<Condicion> todas = nodo.lista().stream().map(una -> leer(padre, una, menciones)).toList();
+            return todas.size() == 1 ? todas.getFirst() : new Todas(todas);
+        }
+        Campos campos = padre.de(nodo);
+        Condicion condicion = unaDe(TIPOS, campos, menciones, "condición");
+        return condicion == null ? Condicion.SIEMPRE : condicion;
+    }
+
+    /** Lee lo que diga ese mapa, que debe llevar justo uno de esos nombres. */
+    static <T> T unaDe(Map<String, Function<Lectura, T>> tipos, Campos campos, Menciones menciones, String queEs) {
+        List<String> cuales = campos.nombres().stream().filter(tipos::containsKey).toList();
+        if (cuales.size() != 1) {
+            String escrito = campos.nombres().stream().findFirst().orElse("");
+            campos.error(campos.linea(), cuales.size() > 1
+                    ? "aquí hay dos cosas, «" + cuales.get(0) + "» y «" + cuales.get(1) + "»: escribe cada una en su "
+                            + "propia línea de una lista, con «- » al principio"
+                    : "no conozco la " + queEs + " «" + escrito + "». Puede ser: " + String.join(", ", tipos.keySet())
+                            + Parecidos.pista(escrito, tipos.keySet()));
+            return null;
+        }
+        T leida = tipos.get(cuales.getFirst()).apply(new Lectura(campos, menciones));
+        campos.cerrar();
+        return leida;
+    }
+}

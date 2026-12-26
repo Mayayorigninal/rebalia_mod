@@ -1,6 +1,8 @@
 package rebalia.mod;
 
+import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
 
 /** Valores del servidor que se cambian en config/rebalia_mod/ajustes.toml, sin tocar el código. */
@@ -21,6 +23,16 @@ public final class Ajustes {
             "Cuántos NPCs aparecen como máximo en cada tick, para no trabar al llegar a un pueblo.");
     public static final IntValue RUTAS_POR_TICK = entero("npcs.rutas_por_tick", 2, 1, 50,
             "Cuántas rutas se buscan como máximo por tick cuando un camino está tapado.");
+
+    public static final IntValue DISTANCIA_PARA_HABLAR = entero("dialogos.distancia", 8, 3, 64,
+            "A cuántos bloques del NPC se corta la conversación.");
+    public static final IntValue ESPERA_DE_RESPUESTA = entero("dialogos.espera", 120, 10, 3600,
+            "Cuántos segundos espera un NPC a que le contesten antes de seguir con su día.");
+    public static final ConfigValue<List<? extends String>> COMANDOS_BLOQUEADOS = HOJA
+            .comment("Comandos que ningún diálogo puede usar, sin la diagonal. Los que piden permiso 3 o más, como op, ban "
+                    + "o stop, nunca se pueden usar, estén aquí o no.")
+            .defineListAllowEmpty("dialogos.comandos_bloqueados", List.of("gamemode", "defaultgamemode"), () -> "",
+                    valor -> valor instanceof String);
 
     static final ModConfigSpec ESPECIFICACION = HOJA.build();
 

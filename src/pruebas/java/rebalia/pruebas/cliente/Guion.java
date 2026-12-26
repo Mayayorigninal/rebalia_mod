@@ -9,6 +9,7 @@ import java.util.Deque;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -22,6 +23,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import rebalia.pruebas.Banco;
 
@@ -29,7 +31,7 @@ import rebalia.pruebas.Banco;
  * Maneja el juego solo, siguiendo un archivo: ./gradlew runClient -Pguion=herramientas/guiones/pueblo.txt
  *
  * <p>Cada línea es un paso: «esperar 100» ticks, «comando time set noon», «opcion fov 70», «foto nombre»,
- * «cuadros nombre 200» para medir cuánto tarda cada cuadro, y «fin».
+ * «tecla 1», «tecla enter» o «tecla esc» en la ventana abierta, «cuadros nombre 200» para medir cuánto tarda cada cuadro, y «fin».
  */
 @EventBusSubscriber(modid = Banco.MOD, value = Dist.CLIENT)
 public final class Guion {
@@ -61,7 +63,7 @@ public final class Guion {
         if (juego.level == null || juego.player == null || --espera > 0 || midiendo != null) {
             return;
         }
-        if (juego.screen != null) {
+        if (juego.screen != null && !juego.screen.getClass().getName().startsWith("rebalia.")) {
             juego.setScreen(null);
         }
         String linea = pasos.isEmpty() ? "fin" : pasos.remove().strip();
@@ -80,6 +82,12 @@ public final class Guion {
                 servidor.execute(() -> servidor.getCommands().performPrefixedCommand(
                         servidor.getPlayerList().getPlayers().getFirst().createCommandSourceStack().withPermission(4), resto));
             }
+            case "tecla" -> {
+                if (juego.screen != null) {
+                    juego.screen.keyPressed(resto.equals("enter") ? GLFW.GLFW_KEY_ENTER : resto.equals("esc")
+                            ? GLFW.GLFW_KEY_ESCAPE : resto.charAt(0), 0, 0);
+                }
+            }
             case "opcion" -> {
                 String[] opcion = resto.split(" ");
                 int valor = Integer.parseInt(opcion[1]);
@@ -87,6 +95,10 @@ public final class Guion {
                     case "fov" -> juego.options.fov().set(valor);
                     case "distancia" -> juego.options.renderDistance().set(valor);
                     case "interfaz" -> juego.options.hideGui = valor == 0;
+                    case "escala" -> {
+                        juego.options.guiScale().set(valor);
+                        juego.resizeDisplay();
+                    }
                     default -> throw new IllegalArgumentException(linea);
                 }
             }
@@ -120,6 +132,7 @@ public final class Guion {
 
     private static void crearMundo(Minecraft juego) {
         juego.options.pauseOnLostFocus = false;
+        juego.options.tutorialStep = TutorialSteps.NONE;
         juego.options.framerateLimit().set(260);
         juego.options.enableVsync().set(false);
         var ajustes = new LevelSettings("guion", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(),

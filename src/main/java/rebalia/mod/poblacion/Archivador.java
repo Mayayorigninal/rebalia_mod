@@ -15,10 +15,12 @@ import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.apariencia.Catalogo;
+import rebalia.mod.charla.NombresDelJuego;
 import rebalia.mod.datos.Carpeta;
 import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Problema;
+import rebalia.mod.dialogo.RevisionDeDialogos;
 import rebalia.mod.rutina.Revision;
 
 /** Lee config/rebalia_mod/ y se lo entrega a la población. */
@@ -40,10 +42,12 @@ public final class Archivador {
         poblacion.usar(lectura.datos());
         List<Problema> problemas = new ArrayList<>(lectura.problemas());
         problemas.addAll(Revision.avisos(lectura.datos()));
+        problemas.addAll(RevisionDeDialogos.avisos(lectura.datos()));
         problemas.addAll(objetosQueNoExisten(lectura.datos()));
+        problemas.addAll(NombresDelJuego.avisos(lectura.datos(), poblacion.servidor()));
         problemas.forEach(problema -> REGISTRO.warn("{}", problema));
-        REGISTRO.info("{} NPCs, {} agendas y {} puntos leídos de {}", lectura.datos().fichas().size(),
-                lectura.datos().agendas().size(), lectura.datos().caminos().puntos().size(), carpeta());
+        REGISTRO.info("{} NPCs, {} agendas, {} diálogos y {} puntos leídos de {}", lectura.datos().fichas().size(),
+                lectura.datos().agendas().size(), RevisionDeDialogos.todos(lectura.datos()).size(), lectura.datos().caminos().puntos().size(), carpeta());
         return problemas;
     }
 
@@ -70,7 +74,7 @@ public final class Archivador {
     private static void prepararCarpeta() {
         Path explicacion = carpeta().resolve(EXPLICACION);
         try (InputStream texto = Archivador.class.getResourceAsStream("/assets/rebalia_mod/" + EXPLICACION)) {
-            for (String nombre : new String[] {"caminos", "agendas", "npcs"}) {
+            for (String nombre : new String[] {"caminos", "agendas", "dialogos", "npcs"}) {
                 Files.createDirectories(carpeta().resolve(nombre));
             }
             if (texto != null && !Files.exists(explicacion)) {

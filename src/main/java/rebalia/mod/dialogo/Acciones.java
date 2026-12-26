@@ -1,0 +1,63 @@
+package rebalia.mod.dialogo;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Function;
+import rebalia.mod.datos.Campos;
+import rebalia.mod.datos.Nodo;
+import rebalia.mod.dialogo.acciones.Anotar;
+import rebalia.mod.dialogo.acciones.Comando;
+import rebalia.mod.dialogo.acciones.Dar;
+import rebalia.mod.dialogo.acciones.Olvidar;
+import rebalia.mod.dialogo.acciones.Quitar;
+import rebalia.mod.dialogo.acciones.Sonido;
+
+/** Todas las acciones que se pueden escribir en «hacer». Para agregar una, escribe su archivo y anótala aquí. */
+public final class Acciones {
+    private static final Map<String, Function<Lectura, Accion>> TIPOS = new TreeMap<>(Map.of(
+            "anotar", Anotar::leer,
+            "comando", Comando::leer,
+            "dar", Dar::leer,
+            "olvidar", Olvidar::leer,
+            "quitar", Quitar::leer,
+            "sonido", Sonido::leer));
+
+    private Acciones() {
+    }
+
+    public static Set<String> nombres() {
+        return TIPOS.keySet();
+    }
+
+    /** Una acción o una lista de ellas. */
+    static List<Accion> leer(Campos padre, Nodo nodo, Menciones menciones) {
+        if (nodo.esLista()) {
+            return nodo.lista().stream().flatMap(una -> leer(padre, una, menciones).stream()).toList();
+        }
+        Accion accion = Condiciones.unaDe(TIPOS, padre.de(nodo), menciones, "acción");
+        return accion == null ? List.of() : List.of(accion);
+    }
+
+    /** Lo primero que el jugador no puede entregar de esa lista, o null si le alcanza para todo. */
+    static Pedido leFalta(List<Accion> acciones, Contexto contexto) {
+        List<Pedido> pedidos = acciones.stream().map(Accion::pide).filter(Objects::nonNull).toList();
+        return pedidos.isEmpty() ? null : contexto.leFalta(pedidos);
+    }
+
+    /** Primero cobra y al final entrega, para que un error a medias nunca regale nada. */
+    static void hacer(List<Accion> acciones, Contexto contexto) {
+        for (Accion accion : acciones) {
+            if (accion.pide() != null) {
+                accion.hacer(contexto);
+            }
+        }
+        for (Accion accion : acciones) {
+            if (accion.pide() == null) {
+                accion.hacer(contexto);
+            }
+        }
+    }
+}

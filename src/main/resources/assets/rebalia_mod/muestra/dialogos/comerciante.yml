@@ -1,0 +1,15 @@
+# Un regalo que se puede pedir una vez por día del juego.
+dialogo:
+  puesto:
+    texto: "¡Fruta fresca! Bueno, fresca de ayer."
+    opciones:
+      - texto: "¿Tienes una muestra?"
+        una_vez: muestra_de_{npc}
+        cada: 1 dia
+        motivo: "Vuelve mañana"
+        hacer: [{dar: minecraft:apple}]
+        ir_a: muestra
+      - {texto: "Solo estoy mirando.", cerrar: sí}
+
+  muestra:
+    texto: "Una al día, que si no me quiebras."

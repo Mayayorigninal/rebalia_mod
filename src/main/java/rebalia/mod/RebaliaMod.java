@@ -13,6 +13,8 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import rebalia.mod.caminos.Sesion;
+import rebalia.mod.charla.Charlas;
+import rebalia.mod.charla.Red;
 import rebalia.mod.comandos.Comandos;
 import rebalia.mod.entidad.Acomodo;
 import rebalia.mod.poblacion.Archivador;
@@ -23,9 +25,11 @@ public final class RebaliaMod {
     public static final String ID = "rebalia_mod";
 
     private static Poblacion poblacion;
+    private static Charlas charlas;
 
     public RebaliaMod(IEventBus busDelMod, ModContainer contenedor) {
         Registros.registrar(busDelMod);
+        busDelMod.addListener(Red::registrar);
         contenedor.registerConfig(ModConfig.Type.SERVER, Ajustes.ESPECIFICACION, ID + "/ajustes.toml");
 
         String version = contenedor.getModInfo().getVersion().toString();
@@ -48,7 +52,13 @@ public final class RebaliaMod {
         return poblacion;
     }
 
+    /** Las conversaciones de ese servidor, o null. */
+    public static Charlas charlas() {
+        return charlas;
+    }
+
     private static void alIniciar(ServerStartedEvent evento) {
+        charlas = new Charlas();
         poblacion = new Poblacion(evento.getServer());
         Archivador.cargar(poblacion);
     }
@@ -57,6 +67,7 @@ public final class RebaliaMod {
         if (poblacion != null) {
             poblacion.retirarATodos();
             poblacion = null;
+            charlas = null;
         }
         Sesion.cerrarTodas();
     }
@@ -64,6 +75,7 @@ public final class RebaliaMod {
     private static void enCadaTick(ServerTickEvent.Post evento) {
         if (poblacion != null) {
             poblacion.tick();
+            charlas.tick();
         }
     }
 }

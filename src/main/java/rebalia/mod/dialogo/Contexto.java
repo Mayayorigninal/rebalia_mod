@@ -1,0 +1,66 @@
+package rebalia.mod.dialogo;
+
+import java.util.List;
+import rebalia.mod.datos.Actividad;
+
+/** Lo que las condiciones y las acciones pueden ver y hacer. En las pruebas es uno de mentiras. */
+public interface Contexto {
+    /** El nombre del jugador. */
+    String jugador();
+
+    /** Su nombre o, si lleva signos que un comando entendería como otra cosa, su UUID. */
+    String jugadorEnComandos();
+
+    /** El id del NPC con el que habla. */
+    String npc();
+
+    String nombreDelNpc();
+
+    /** Lo que se recuerda de este jugador. */
+    Memoria memoria();
+
+    /** Lo que se recuerda igual para todos los jugadores. */
+    Memoria memoriaDeTodos();
+
+    Instante ahora();
+
+    /** Un número al azar desde 0 hasta uno menos que ese. */
+    int azar(int cuantos);
+
+    // ---- Lo que se puede preguntar ----
+
+    /** Cuántos lleva de ese objeto o de esa «#etiqueta». */
+    int cuantos(String objeto);
+
+    /** El primer pedido que no puede entregar, contando que los anteriores ya los entregó. Null si le alcanza. */
+    Pedido leFalta(List<Pedido> pedidos);
+
+    /** «despejado», «lluvia» o «tormenta». */
+    String clima();
+
+    boolean estaCerca(String punto, double bloques);
+
+    Actividad haciendo();
+
+    int nivel();
+
+    /** El equipo de Minecraft del jugador, o null. */
+    String equipo();
+
+    boolean tieneEtiqueta(String etiqueta);
+
+    /** Sus puntos en ese marcador; 0 si no tiene. */
+    int puntos(String marcador);
+
+    boolean tieneLogro(String logro);
+
+    // ---- Lo que se puede hacer ----
+
+    void dar(String objeto, int cantidad);
+
+    void quitar(String objeto, int cantidad);
+
+    void sonar(String sonido, double volumen, double tono);
+
+    void comando(String comando);
+}

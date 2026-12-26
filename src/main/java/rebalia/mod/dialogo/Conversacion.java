@@ -1,0 +1,132 @@
+package rebalia.mod.dialogo;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Una charla en marcha entre un jugador y un NPC. Lo que se elige se vuelve a comprobar aquí, así que da igual lo
+ * que mande la computadora del jugador.
+ */
+public final class Conversacion {
+    /** Nunca se repiten: una opción vieja del chat no puede contestar una pregunta nueva. */
+    private static final AtomicInteger NUMEROS = new AtomicInteger();
+
+    /** @param quien id del NPC que lo dice, o null si es el de siempre */
+    public record Dicho(String quien, String como, String texto) {
+    }
+
+    /**
+     * @param opcion su lugar en la lista del archivo, que es lo que se manda al elegirla
+     * @param texto  vacío si solo es para seguir
+     * @param motivo por qué está bloqueada, o null
+     * @param falta  lo que le falta entregar para elegirla, o null
+     */
+    public record Respuesta(int opcion, String texto, String motivo, Pedido falta) {
+        public boolean estaBloqueada() {
+            return motivo != null || falta != null;
+        }
+    }
+
+    /**
+     * Lo que se le muestra al jugador de una vez. Sin respuestas, es lo último.
+     *
+     * @param dichos vacío si solo cambiaron las respuestas
+     */
+    public record Turno(int numero, List<Dicho> dichos, List<Respuesta> respuestas) {
+    }
+
+    private final Dialogo dialogo;
+    private final Contexto contexto;
+    private Dialogo.Parte parte;
+    private Turno turno;
+    private boolean dormido;
+
+    public Conversacion(Dialogo dialogo, Contexto contexto) {
+        this.dialogo = dialogo;
+        this.contexto = contexto;
+    }
+
+    public Turno turno() {
+        return turno;
+    }
+
+    /** @return lo primero que dice, o null si ahora no tiene nada que decir */
+    public Turno empezar(boolean estaDormido) {
+        dormido = estaDormido;
+        turno = null;
+        for (Dialogo.Regla regla : dialogo.entrada()) {
+            if ((!dormido || regla.si().esParaDormidos()) && regla.si().seCumple(contexto)) {
+                return irA(regla.irA());
+            }
+        }
+        return null;
+    }
+
+    /** Va directo a esa parte, sin mirar «entrada». */
+    public Turno irA(String nombre) {
+        parte = dialogo.partes().get(nombre);
+        if (parte == null) {
+            // Es «inicio», y el lector ya revisó que ninguna regla de entrada lleve ahí.
+            return empezar(dormido);
+        }
+        for (Dialogo.Entrada entrada : parte.alEntrar()) {
+            if (entrada.si().seCumple(contexto) && Acciones.leFalta(entrada.hacer(), contexto) == null) {
+                Acciones.hacer(entrada.hacer(), contexto);
+            }
+        }
+        List<Dicho> dichos = new ArrayList<>();
+        for (Dialogo.Linea linea : parte.lineas()) {
+            if (linea.si().seCumple(contexto)) {
+                String frase = linea.alternativas().get(contexto.azar(linea.alternativas().size()));
+                dichos.add(new Dicho(linea.quien(), linea.como() == null ? null : Textos.llenar(linea.como(), contexto),
+                        Textos.llenar(frase, contexto)));
+            }
+        }
+        if (dichos.isEmpty()) {
+            dichos.add(new Dicho(null, null, "…"));
+        }
+        turno = new Turno(NUMEROS.incrementAndGet(), dichos, respuestas());
+        return turno;
+    }
+
+    /**
+     * Contesta con esa opción.
+     *
+     * @return lo que sigue; el mismo turno si esa opción ya no vale; o null si la charla terminó
+     */
+    public Turno elegir(int numero, int opcion) {
+        if (turno == null || turno.numero() != numero || turno.respuestas().stream().noneMatch(r -> r.opcion() == opcion)) {
+            return turno;
+        }
+        List<Respuesta> ahora = respuestas();
+        if (ahora.stream().noneMatch(respuesta -> respuesta.opcion() == opcion && !respuesta.estaBloqueada())) {
+            // Algo cambió desde que la vio: ya no tiene el objeto, o pasó la hora.
+            if (!ahora.equals(turno.respuestas())) {
+                turno = new Turno(NUMEROS.incrementAndGet(), List.of(), ahora);
+            }
+            return turno;
+        }
+        Dialogo.Opcion elegida = parte.opciones().get(opcion);
+        Acciones.hacer(elegida.hacer(), contexto);
+        if (elegida.irA() == null) {
+            turno = null;
+            return null;
+        }
+        return irA(elegida.irA());
+    }
+
+    private List<Respuesta> respuestas() {
+        List<Respuesta> respuestas = new ArrayList<>();
+        for (int i = 0; i < parte.opciones().size(); i++) {
+            Dialogo.Opcion opcion = parte.opciones().get(i);
+            boolean puede = opcion.si().seCumple(contexto);
+            if (puede || opcion.motivo() != null) {
+                respuestas.add(new Respuesta(i, Textos.llenar(opcion.texto(), contexto),
+                        puede ? null : Textos.llenar(opcion.motivo(), contexto),
+                        puede ? Acciones.leFalta(opcion.hacer(), contexto) : null));
+            }
+        }
+        return List.copyOf(respuestas);
+    }
+}

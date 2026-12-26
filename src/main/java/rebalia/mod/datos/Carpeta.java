@@ -15,9 +15,11 @@ import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import rebalia.mod.apariencia.Catalogo;
+import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.LectorDeDialogo;
 
 /**
- * Lee la carpeta del servidor: caminos/, agendas/ y npcs/. No usa nada de Minecraft, así que también
+ * Lee la carpeta del servidor: caminos/, agendas/, dialogos/ y npcs/. No usa nada de Minecraft, así que también
  * funciona desde la terminal (ver {@link Validador}).
  */
 public final class Carpeta {
@@ -48,6 +50,14 @@ public final class Carpeta {
                 Archivos.agenda(archivo, nombreCorto(archivo), nodo, problemas::add));
         leidas.forEach(agenda -> agendas.put(agenda.id(), agenda));
 
+        Map<String, Dialogo> dialogos = new TreeMap<>();
+        for (Dialogo dialogo : leerTodos("dialogos", this::dialogo)) {
+            Dialogo otro = dialogos.putIfAbsent(dialogo.id(), dialogo);
+            if (otro != null) {
+                problemas.add(new Problema(dialogo.archivo(), 0, "ya hay un diálogo con ese nombre en " + otro.archivo()));
+            }
+        }
+
         List<Archivos.Npc> npcs = leerTodos("npcs", this::npc);
         Map<String, Ficha> fichas = new TreeMap<>();
         Map<String, String> dueno = new HashMap<>();
@@ -57,12 +67,12 @@ public final class Carpeta {
                 problemas.add(new Problema(npc.archivo(), 0, "el id «" + npc.id() + "» ya lo usa " + otro));
                 continue;
             }
-            Ficha ficha = resolver(npc, caminos, agendas);
+            Ficha ficha = resolver(npc, caminos, agendas, dialogos);
             if (ficha != null) {
                 fichas.put(ficha.id(), ficha);
             }
         }
-        var datos = new Datos(caminos, agendas, fichas, Puestos.repartir(caminos, fichas.values()), archivos);
+        var datos = new Datos(caminos, agendas, dialogos, fichas, Puestos.repartir(caminos, fichas.values()), archivos);
         return new Datos.Lectura(datos, List.copyOf(problemas));
     }
 
@@ -146,6 +156,13 @@ public final class Carpeta {
         return new Caminos(puntos.values(), calles);
     }
 
+    private Dialogo dialogo(String archivo, Nodo raizNodo) {
+        Campos campos = new Campos(archivo, raizNodo, problemas::add);
+        Dialogo dialogo = LectorDeDialogo.leer(nombreCorto(archivo), campos);
+        campos.cerrar();
+        return dialogo;
+    }
+
     private Archivos.Npc npc(String archivo, Nodo raizNodo) {
         // Se lee para anotar sus errores; se vuelve a leer al unirlo con su agenda y sus lugares.
         Campos campos = new Campos(archivo, raizNodo, problemas::add);
@@ -158,7 +175,8 @@ public final class Carpeta {
     }
 
     /** Une un NPC con su agenda y sus lugares. Devuelve null si algo no existe. */
-    private Ficha resolver(Archivos.Npc npc, Caminos caminos, Map<String, Agenda> agendas) {
+    private Ficha resolver(Archivos.Npc npc, Caminos caminos, Map<String, Agenda> agendas,
+                           Map<String, Dialogo> dialogos) {
         // Sus errores propios ya se anotaron al leer el archivo.
         Campos campos = new Campos(npc.archivo(), npc.raiz(), problema -> { });
         LectorDeFicha.Leida leida = new LectorDeFicha(campos, catalogo, npc.id()).leer(problema -> { });
@@ -201,8 +219,13 @@ public final class Carpeta {
             return null;
         }
         revisarRutas(npc, caminos, pasos);
+        Dialogo dialogo = leida.dialogo() == null ? leida.dialogoPropio() : dialogos.get(leida.dialogo());
+        if (dialogo == null && leida.dialogo() != null) {
+            problemas.add(new Problema(npc.archivo(), campos.linea("dialogo"), "no existe el diálogo «" + leida.dialogo()
+                    + "»" + Parecidos.pista(leida.dialogo(), dialogos.keySet()) + ". Mientras tanto no contestará", false));
+        }
         return new Ficha(npc.id(), leida.nombre(), leida.titulo(), mundos.iterator().next(), leida.velocidad(),
-                leida.mano(), leida.apariencia(), agenda.variacion(), List.copyOf(pasos));
+                leida.mano(), leida.apariencia(), agenda.variacion(), List.copyOf(pasos), dialogo);
     }
 
     private void revisarRutas(Archivos.Npc npc, Caminos caminos, List<Ficha.Paso> pasos) {

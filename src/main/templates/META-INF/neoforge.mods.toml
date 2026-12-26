@@ -9,7 +9,7 @@ displayName="${mod_name}"
 authors="Mayayorigninal; código escrito con Claude"
 credits="Ver CREDITOS.md y procedencia.csv, incluidos en META-INF/rebalia dentro del .jar."
 description='''
-NPCs con diálogos, rutinas, familia, oficios y economía para servidores de rol.
+NPCs con rutina propia y diálogos, escritos en archivos de texto, para servidores de rol.
 '''
 
 [[dependencies.${mod_id}]]

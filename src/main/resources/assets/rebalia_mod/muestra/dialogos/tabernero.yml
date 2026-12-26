@@ -1,0 +1,34 @@
+# Una escena entre dos personas: quien habla cambia, y con él el nombre y el retrato.
+entrada:
+  - {si: {recuerda: pleito_del_pan}, ir_a: barra}
+  - ir_a: pleito
+
+dialogo:
+  pleito:
+    lineas:
+      - "¡Que te pago el viernes, te digo!"
+      - {quien: PANADERO, texto: "¿Este viernes o el que viene? Porque ya van tres."}
+      - "Ehm. *Te mira.* ¡{jugador}! Qué bueno que llegas. ¿Tú qué opinas?"
+    opciones:
+      - {texto: "Que pagues lo que debes.", hacer: [{anotar: pleito_del_pan, valor: 1}], ir_a: con_el_pan}
+      - {texto: "Que los amigos no se cobran.", hacer: [{anotar: pleito_del_pan, valor: 2}], ir_a: con_la_taberna}
+      - {texto: "Yo solo vine a sentarme.", cerrar: sí}
+
+  con_el_pan:
+    lineas:
+      - {quien: PANADERO, texto: "¿Oíste? Alguien con sentido común."}
+      - "Bueno, bueno. Mañana sin falta."
+
+  con_la_taberna:
+    lineas:
+      - "¡Eso! Una ronda para {jugador}."
+      - {quien: PANADERO, texto: "Me voy a acordar de esto."}
+
+  barra:
+    texto: ["¿Lo de siempre?", "Siéntate donde quieras, menos en la barra."]
+    opciones:
+      - {texto: "¿Ya pagaste el pan?", si: {recuerda: pleito_del_pan, maximo: 1}, ir_a: ya_pague}
+      - {texto: "Aquí estoy bien.", cerrar: sí}
+
+  ya_pague:
+    texto: "*Tose.* Mañana. Sin falta."

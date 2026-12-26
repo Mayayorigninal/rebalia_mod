@@ -2,6 +2,7 @@ package rebalia.mod.datos;
 
 import java.util.List;
 import rebalia.mod.apariencia.Apariencia;
+import rebalia.mod.dialogo.Dialogo;
 
 /**
  * Un NPC tal como lo describe su archivo, con los lugares de su agenda ya cambiados por puntos del mapa.
@@ -9,9 +10,10 @@ import rebalia.mod.apariencia.Apariencia;
  * @param velocidad bloques por tick al caminar
  * @param mano      objeto que lleva cuando su agenda no dice otro, o null
  * @param pasos     su día, ordenado por hora; nunca está vacío
+ * @param dialogo   lo que dice al hablarle, o null si no contesta
  */
 public record Ficha(String id, String nombre, String titulo, String mundo, double velocidad, String mano,
-                    Apariencia apariencia, int variacion, List<Paso> pasos) {
+                    Apariencia apariencia, int variacion, List<Paso> pasos, Dialogo dialogo) {
     /** En «mano», para que suelte lo que llevaba. */
     public static final String NADA = "nada";
 

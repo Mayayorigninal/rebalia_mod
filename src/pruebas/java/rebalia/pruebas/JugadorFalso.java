@@ -14,8 +14,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
 import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +28,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.registration.ChannelAttributes;
+import rebalia.mod.RebaliaMod;
+import rebalia.mod.charla.Red;
+import rebalia.mod.entidad.NpcEntity;
 
 /**
  * Un jugador conectado sin computadora detrás. Para el servidor es como cualquier otro: carga chunks y recibe
@@ -42,6 +47,10 @@ final class JugadorFalso extends ServerPlayer {
 
     /** Lo que el servidor le escribió, en el chat o sobre la barra de objetos. */
     final List<String> mensajes = new ArrayList<>();
+    /** Lo que haría un clic en cada mensaje que lo permite. */
+    final List<String> clics = new ArrayList<>();
+    /** Lo que se ve en su ventana de diálogo, o null si está cerrada. */
+    Red.Mostrar ventana;
     private final EmbeddedChannel canal;
     private double[][] recorrido;
     private double avance;
@@ -67,6 +76,9 @@ final class JugadorFalso extends ServerPlayer {
     @Override
     public void sendSystemMessage(Component mensaje, boolean sobreLaBarra) {
         mensajes.add(mensaje.getString());
+        if (mensaje.getStyle().getClickEvent() != null) {
+            clics.add(mensaje.getStyle().getClickEvent().getValue());
+        }
         super.sendSystemMessage(mensaje, sobreLaBarra);
     }
 
@@ -74,6 +86,28 @@ final class JugadorFalso extends ServerPlayer {
     void tocar(BlockPos bloque) {
         gameMode.useItemOn(this, level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
                 new BlockHitResult(bloque.getCenter(), Direction.UP, bloque, false));
+    }
+
+    /**
+     * Hace clic derecho en un NPC, con las dos manos. Manda el mismo mensaje que el juego, para que también lo revisen
+     * los mods que protegen terrenos.
+     */
+    void hablarCon(NpcEntity npc) {
+        for (InteractionHand mano : InteractionHand.values()) {
+            connection.handleInteract(ServerboundInteractPacket.createInteractionPacket(npc, false, mano, Vec3.ZERO));
+        }
+        leerPaquetes();
+    }
+
+    /** Elige esa opción de su ventana, contando desde 0 las que se ven. */
+    void elegir(int cual) {
+        RebaliaMod.charlas().contestar(this, ventana.turno(), ventana.opciones().get(cual).numero());
+        leerPaquetes();
+    }
+
+    /** Lo primero que dice el NPC en su ventana. */
+    String leDicen() {
+        return ventana == null ? null : ventana.frases().getFirst().texto().getString();
     }
 
     boolean dijeron(String texto) {
@@ -105,7 +139,19 @@ final class JugadorFalso extends ServerPlayer {
         if (recorrido != null) {
             caminar();
         }
+        leerPaquetes();
+    }
+
+    private void leerPaquetes() {
+        connection.getConnection().flushChannel();
         for (Object paquete = canal.readOutbound(); paquete != null; paquete = canal.readOutbound()) {
+            if (paquete instanceof ClientboundCustomPayloadPacket propio) {
+                if (propio.payload() instanceof Red.Mostrar mostrar) {
+                    ventana = mostrar;
+                } else if (propio.payload() instanceof Red.Terminar) {
+                    ventana = null;
+                }
+            }
             if (paquete instanceof ClientboundChunkBatchFinishedPacket) {
                 // Sin esta respuesta el servidor deja de mandarle chunks y criaturas.
                 connection.handleChunkBatchReceived(new ServerboundChunkBatchReceivedPacket(64));

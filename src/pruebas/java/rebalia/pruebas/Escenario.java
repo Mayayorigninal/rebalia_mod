@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -112,6 +113,14 @@ final class Escenario {
         }
     }
 
+    void escribirAlFinal(String archivo, String texto) {
+        try {
+            Files.writeString(Archivador.carpeta().resolve(archivo), texto, StandardOpenOption.APPEND);
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
+    }
+
     /** Pone en uso los archivos. No debe haber ninguno mal escrito. */
     void cargar() {
         List<Problema> problemas = Archivador.cargar(poblacion());
@@ -132,7 +141,16 @@ final class Escenario {
     }
 
     JugadorFalso jugador(Vec3 lugar) {
-        var jugador = JugadorFalso.conectar(nivel, "Falso" + JUGADORES.size(), lugar.x, lugar.y, lugar.z);
+        return conectar("Falso" + JUGADORES.size(), lugar);
+    }
+
+    /** Uno que ya se había desconectado, con lo que tenía. */
+    JugadorFalso jugadorQueVuelve(String nombre, double x, double z) {
+        return conectar(nombre, en(x, z));
+    }
+
+    private JugadorFalso conectar(String nombre, Vec3 lugar) {
+        var jugador = JugadorFalso.conectar(nivel, nombre, lugar.x, lugar.y, lugar.z);
         JUGADORES.add(jugador);
         return jugador;
     }

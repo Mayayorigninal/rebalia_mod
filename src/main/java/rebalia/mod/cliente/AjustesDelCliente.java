@@ -13,6 +13,10 @@ final class AjustesDelCliente {
             .comment("A cuántos bloques se dejan de dibujar.")
             .defineInRange("npcs.distancia", 64, 16, 256);
 
+    static final ModConfigSpec.IntValue LETRAS_POR_SEGUNDO = HOJA
+            .comment("Qué tan rápido se escribe lo que dice un NPC. Con 0 aparece todo de una vez.")
+            .defineInRange("dialogos.letras_por_segundo", 60, 0, 1000);
+
     static final ModConfigSpec ESPECIFICACION = HOJA.build();
 
     private AjustesDelCliente() {

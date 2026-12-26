@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Pose;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Caminos;
 import rebalia.mod.datos.Punto;
@@ -22,12 +25,15 @@ public final class Caminante {
     private static final int PENSAR_CADA = 10;
     /** De lejos se mueve cada 3 ticks, que es cada cuánto Minecraft avisa a los jugadores. */
     private static final int PASO_LEJOS = 3;
+    private static final float GIRO_AL_HABLAR = 15;
 
     private final NpcEntity npc;
     private final Vecino vecino;
     private final Instalador instalador;
     private final Marcha marcha;
     private Tramo tramo;
+    /** Hacia dónde miraba antes de voltear a hablar, o NaN si no está hablando. */
+    private float giroAntes = Float.NaN;
 
     Caminante(NpcEntity npc, Vecino vecino) {
         this.npc = npc;
@@ -77,6 +83,17 @@ public final class Caminante {
     }
 
     void tick() {
+        ServerPlayer oyente = vecino.oyente();
+        if (oyente != null && tramo != null && (!marcha.vaSuelta() || npc.onGround())) {
+            atender(oyente);
+            return;
+        }
+        if (!Float.isNaN(giroAntes)) {
+            if (!vaCaminando() && estaDePie()) {
+                npc.girar(giroAntes);
+            }
+            giroAntes = Float.NaN;
+        }
         if (marcha.vaSuelta()) {
             marcha.rodear();
             return;
@@ -97,6 +114,26 @@ public final class Caminante {
         }
         if (marcha.avanzar(ticks)) {
             instalarse();
+        }
+    }
+
+    private boolean estaDePie() {
+        return npc.getPose() == Pose.STANDING && !npc.estaSentado();
+    }
+
+    /** Se queda donde está y voltea a ver a quien le habla. Su plan sigue corriendo: después apura el paso. */
+    private void atender(ServerPlayer oyente) {
+        if (Float.isNaN(giroAntes)) {
+            giroAntes = npc.getYRot();
+            if (vaCaminando()) {
+                marcha.detenerse();
+            }
+        }
+        if (estaDePie()) {
+            double dx = oyente.getX() - npc.getX();
+            double dz = oyente.getZ() - npc.getZ();
+            float hacia = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90;
+            npc.girar(Mth.approachDegrees(npc.getYRot(), hacia, GIRO_AL_HABLAR));
         }
     }
 

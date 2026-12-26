@@ -5,15 +5,21 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Hora;
+import rebalia.mod.datos.Parecidos;
 import rebalia.mod.datos.Posicion;
+import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.poblacion.Poblacion;
 import rebalia.mod.poblacion.Vecino;
 import rebalia.mod.rutina.Plan;
@@ -27,6 +33,9 @@ final class ComandoNpc {
     static LiteralArgumentBuilder<CommandSourceStack> crear() {
         return Commands.literal("npc").requires(Comandos::administra)
                 .then(Commands.literal("lista").executes(contexto -> lista(contexto.getSource())))
+                .then(Commands.literal("hablar").then(quien().executes(contexto -> hablar(contexto, null))
+                        .then(Commands.argument("parte", StringArgumentType.word()).suggests(ComandoNpc::partes)
+                                .executes(contexto -> hablar(contexto, StringArgumentType.getString(contexto, "parte"))))))
                 .then(Commands.literal("dia").then(quien().executes(contexto -> dia(contexto.getSource(), vecino(contexto)))))
                 .then(Commands.literal("ir").then(quien().executes(contexto -> ir(contexto.getSource(), vecino(contexto)))));
     }
@@ -43,6 +52,33 @@ final class ComandoNpc {
             throw Comandos.ERROR.create("No hay ningún NPC con el id «" + id + "»");
         }
         return vecino;
+    }
+
+    private static CompletableFuture<Suggestions> partes(CommandContext<CommandSourceStack> contexto,
+                                                         SuggestionsBuilder opciones) throws CommandSyntaxException {
+        Dialogo dialogo = vecino(contexto).ficha().dialogo();
+        return SharedSuggestionProvider.suggest(dialogo == null ? Set.of() : dialogo.partes().keySet(), opciones);
+    }
+
+    /** Empieza su diálogo desde donde sea, y si se dice una parte, justo en ella. */
+    private static int hablar(CommandContext<CommandSourceStack> contexto, String parte) throws CommandSyntaxException {
+        Vecino vecino = vecino(contexto);
+        Dialogo dialogo = vecino.ficha().dialogo();
+        String nombre = vecino.ficha().nombre();
+        if (dialogo == null) {
+            throw Comandos.ERROR.create(nombre + " no tiene diálogo. Escribe el campo «dialogo» en su archivo");
+        }
+        if (parte != null && !dialogo.partes().containsKey(parte)) {
+            throw Comandos.ERROR.create("El diálogo «" + dialogo.id() + "» no tiene la parte «" + parte + "»"
+                    + Parecidos.pista(parte, dialogo.partes().keySet()));
+        }
+        if (vecino.poblacion().nivel(vecino) == null) {
+            throw Comandos.ERROR.create("Su mundo no existe");
+        }
+        if (!RebaliaMod.charlas().hablarDeLejos(contexto.getSource().getPlayerOrException(), vecino, parte)) {
+            throw Comandos.ERROR.create("Ahora no se cumple ninguna regla de su «entrada»");
+        }
+        return 1;
     }
 
     private static Tramo ahora(Vecino vecino) {

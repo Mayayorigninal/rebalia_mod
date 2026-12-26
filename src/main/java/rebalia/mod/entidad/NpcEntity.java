@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import rebalia.mod.RebaliaMod;
 import rebalia.mod.Registros;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.datos.Actividad;
@@ -71,6 +73,14 @@ public final class NpcEntity extends PathfinderMob {
         this.caminante = new Caminante(this, vecino);
         setUUID(vecino.uuid());
         vestir();
+    }
+
+    /** Uno que no está en ningún lado, solo para dibujar su retrato. */
+    public static NpcEntity deAdorno(Level nivel, Apariencia apariencia) {
+        NpcEntity npc = new NpcEntity(Registros.NPC.get(), nivel);
+        npc.entityData.set(APARIENCIA, apariencia);
+        npc.refreshDimensions();
+        return npc;
     }
 
     public static AttributeSupplier.Builder atributos() {
@@ -166,11 +176,15 @@ public final class NpcEntity extends PathfinderMob {
     /** Lo coloca sin física, con el cuerpo y la cabeza hacia el mismo lado. */
     void poner(double x, double y, double z, float giro) {
         setPos(x, y, z);
+        girar(giro);
+        setOnGround(true);
+    }
+
+    void girar(float giro) {
         setYRot(giro);
         setXRot(0);
         yBodyRot = giro;
         yHeadRot = giro;
-        setOnGround(true);
     }
 
     @Override
@@ -212,6 +226,9 @@ public final class NpcEntity extends PathfinderMob {
     @Override
     public InteractionResult interactAt(Player jugador, Vec3 lugar, InteractionHand mano) {
         // El clic se atiende aquí y no llega a lo que Minecraft hace con un animal: una etiqueta no lo renombra.
+        if (mano == InteractionHand.MAIN_HAND && vecino != null && jugador instanceof ServerPlayer quien) {
+            RebaliaMod.charlas().tocar(quien, vecino);
+        }
         return InteractionResult.CONSUME;
     }
 

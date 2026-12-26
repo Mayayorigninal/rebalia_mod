@@ -65,6 +65,10 @@ public final class Poblacion {
         return datos;
     }
 
+    public MinecraftServer servidor() {
+        return servidor;
+    }
+
     public Consumo consumo() {
         return consumo;
     }

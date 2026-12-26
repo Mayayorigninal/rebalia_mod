@@ -6,11 +6,14 @@ import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import rebalia.mod.apariencia.Apariencia;
+import rebalia.mod.charla.MemoriaGuardada;
+import rebalia.mod.dialogo.Memoria;
 import rebalia.mod.entidad.AparienciaEnRed;
 import rebalia.mod.entidad.NpcEntity;
 
@@ -31,12 +34,21 @@ public final class Registros {
     public static final Supplier<EntityDataSerializer<Apariencia>> APARIENCIA = SERIALIZADORES.register("apariencia",
             () -> EntityDataSerializer.forValueType(AparienciaEnRed.CODEC));
 
+    private static final DeferredRegister<AttachmentType<?>> DATOS_ANEXOS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, RebaliaMod.ID);
+
+    /** Lo que los NPCs recuerdan de cada jugador. */
+    public static final Supplier<AttachmentType<Memoria>> MEMORIA = DATOS_ANEXOS.register("memoria",
+            () -> AttachmentType.builder(() -> new Memoria())
+                    .serialize(MemoriaGuardada.DE_UN_JUGADOR, memoria -> !memoria.todo().isEmpty()).copyOnDeath().build());
+
     private Registros() {
     }
 
     static void registrar(IEventBus busDelMod) {
         ENTIDADES.register(busDelMod);
         SERIALIZADORES.register(busDelMod);
+        DATOS_ANEXOS.register(busDelMod);
         busDelMod.addListener((EntityAttributeCreationEvent evento) ->
                 evento.put(NPC.get(), NpcEntity.atributos().build()));
     }

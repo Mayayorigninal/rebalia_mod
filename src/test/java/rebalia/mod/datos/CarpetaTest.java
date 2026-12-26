@@ -9,10 +9,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import rebalia.mod.apariencia.Catalogo;
+import rebalia.mod.dialogo.Acciones;
+import rebalia.mod.dialogo.Condiciones;
+import rebalia.mod.dialogo.RevisionDeDialogos;
 
 /** Un pueblo inventado en una carpeta temporal: se carga bien, y cada error se señala con su línea. */
 class CarpetaTest {
@@ -78,6 +82,39 @@ class CarpetaTest {
         assertEquals(List.of("pelo/base/1", "pelo/flequillo/7"), marta.apariencia().pelo());
         assertEquals(35.0, lectura.datos().caminos().ruta("plaza", "horno").largo());
         assertTrue(lectura.datos().caminos().punto("cuarto").estrecho());
+    }
+
+    @Test
+    void elDialogoVaEnSuArchivoOEnElDelNpc() throws IOException {
+        Files.writeString(raiz.resolve("npcs/marta.yml"), "dialogo: panaderia\n", java.nio.file.StandardOpenOption.APPEND);
+        assertProblema(leer(), "npcs/marta.yml", 9, "no existe el diálogo «panaderia»");
+        escribir("dialogos/panaderia.yml", "dialogo: {hola: {texto: Hola}}\n");
+        escribir("npcs/teo.yml", """
+                nombre: Teo
+                agenda: panadero
+                lugares: {trabajo: horno, casa: cuarto}
+                mostrar: chat
+                dialogo:
+                  hola:
+                    lineas: [{quien: marta, texto: Hola}, {quien: martha, texto: Hola}]
+                    opciones: [{texto: x, si: {zona: plasa}}, {texto: y, si: {recuerda: algo}}]
+                """);
+        var lectura = leer();
+        assertEquals(List.of(), lectura.problemas());
+        assertEquals("panaderia", lectura.datos().fichas().get("marta").dialogo().id());
+        assertTrue(lectura.datos().fichas().get("teo").dialogo().enChat());
+        assertEquals(List.of("no existe el NPC «martha». ¿Quisiste decir «marta»?", "no existe el punto «plasa». ¿Quisiste "
+                + "decir «plaza»?", "ningún diálogo anota «algo». Si lo anota un comando, ignora este aviso"),
+                RevisionDeDialogos.avisos(lectura.datos()).stream().map(Problema::mensaje).toList());
+
+        // Un diálogo roto se queda con su última versión buena.
+        escribir("dialogos/panaderia.yml", "dialogo: {hola: {texto: }}\n");
+        lectura = Carpeta.leer(raiz, Catalogo.incluido(), lectura.datos());
+        assertProblema(lectura, "dialogos/panaderia.yml", 1, "falta «texto»");
+        assertEquals("panaderia", lectura.datos().fichas().get("marta").dialogo().id());
+
+        escribir("npcs/teo.yml", "nombre: Teo\nagenda: panadero\nentrada: []\ndialogo: panaderia\n");
+        assertProblema(leer(), "npcs/teo.yml", 3, "«entrada» va en dialogos/panaderia.yml");
     }
 
     @Test
@@ -197,5 +234,32 @@ class CarpetaTest {
         for (String oficio : Catalogo.incluido().oficios()) {
             assertTrue(leeme.contains(oficio), "El LEEME no menciona la ropa de " + oficio);
         }
+
+        escribir("dialogos/panaderia.yml", ejemplos.get(3) + ejemplos.get(4));
+        escribir("dialogos/puesto.yml", "dialogo:\n  a:\n    texto: x\n    opciones:\n" + ejemplos.get(5));
+        lectura = leer();
+        assertEquals(List.of("nada lleva a la parte «pleito»"), lectura.problemas().stream().map(Problema::mensaje).toList());
+    }
+
+    /** Lo que está en las tablas de diálogos del LEEME se puede copiar tal cual, y no falta nada. */
+    @Test
+    void lasTablasDelLeemeEstanCompletas() throws IOException {
+        String leeme = Files.readString(Path.of("src/main/resources/assets/rebalia_mod/LEEME.md"));
+        String condiciones = ejemplosDeLaTabla(leeme, "### Condiciones");
+        String acciones = ejemplosDeLaTabla(leeme, "### Acciones");
+        escribir("dialogos/tablas.yml", "dialogo:\n  a:\n    texto: x\n    opciones:\n      - texto: y\n        si:\n"
+                + condiciones + "        hacer:\n" + acciones);
+        assertEquals(List.of(), leer().problemas());
+        Condiciones.nombres().forEach(una -> assertTrue(condiciones.contains("{" + una + ":"), "Falta la condición " + una));
+        Acciones.nombres().forEach(una -> assertTrue(acciones.contains("{" + una + ":"), "Falta la acción " + una));
+    }
+
+    /** Lo escrito como `{...}` en la primera columna, un ejemplo por línea. */
+    private static String ejemplosDeLaTabla(String leeme, String titulo) {
+        String seccion = leeme.substring(leeme.indexOf(titulo) + titulo.length()).split("\n##", 2)[0];
+        String primeras = seccion.lines().filter(renglon -> renglon.startsWith("| `")).map(renglon -> renglon.split(" \\| ")[0])
+                .collect(Collectors.joining("\n"));
+        return Pattern.compile("`(\\{.*?})`").matcher(primeras).results().map(uno -> "          - " + uno.group(1)
+                .replace("[...]", "[{nivel: 1}]").replace("{...}", "{nivel: 1}") + "\n").collect(Collectors.joining());
     }
 }

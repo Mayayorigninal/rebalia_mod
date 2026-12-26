@@ -11,10 +11,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Problema;
+import rebalia.mod.dialogo.RevisionDeDialogos;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
 
-/** Todo lo que se escribe después de /rebalia. Salvo «version», es para quien administra el servidor. */
+/** Todo lo que se escribe después de /rebalia. Salvo «version» y «responder», es para quien administra el servidor. */
 public final class Comandos {
     static final DynamicCommandExceptionType ERROR =
             new DynamicCommandExceptionType(mensaje -> Component.literal(mensaje.toString()));
@@ -25,6 +26,7 @@ public final class Comandos {
 
     public static void registrar(CommandDispatcher<CommandSourceStack> despachador, String version) {
         despachador.register(Commands.literal("rebalia")
+                .executes(contexto -> ayuda(contexto.getSource()))
                 .then(Commands.literal("version").executes(contexto -> {
                     // El texto de respaldo sirve a quien entra sin tener el mod instalado.
                     contexto.getSource().sendSuccess(() -> Component.translatableWithFallback(
@@ -35,8 +37,28 @@ public final class Comandos {
                         .executes(contexto -> recargar(contexto.getSource())))
                 .then(ComandoConsumo.crear())
                 .then(ComandoNpc.crear())
+                .then(ComandoMemoria.crear())
+                .then(ComandoResponder.crear())
                 .then(ComandoCamino.crear())
                 .then(ComandoPrueba.crear()));
+    }
+
+    /** Lo que ese jugador puede escribir, con una línea por comando. */
+    private static int ayuda(CommandSourceStack quien) {
+        if (!administra(quien)) {
+            decir(quien, "/rebalia version: qué versión del mod tiene el servidor");
+            return 1;
+        }
+        decir(quien, """
+                /rebalia recargar: vuelve a leer los archivos de los NPCs
+                /rebalia npc lista, dia, ir, hablar: quién es quién, qué hace hoy, llegar con él y probar su diálogo
+                /rebalia memoria: lo que los NPCs recuerdan de un jugador
+                /rebalia camino: marcar por dónde caminan
+                /rebalia consumo: cuánto tiempo del servidor usan
+                /rebalia prueba: un pueblo inventado, para un mundo de prueba
+                /rebalia version
+                Cómo se escriben los archivos: config/rebalia_mod/LEEME.md""");
+        return 1;
     }
 
     static boolean administra(CommandSourceStack quien) {
@@ -71,8 +93,8 @@ public final class Comandos {
             decir(quien, "… y " + (problemas.size() - PROBLEMAS_VISIBLES) + " más. Están todos en el registro del servidor.");
         }
         var datos = poblacion.datos();
-        decir(quien, Component.literal(datos.fichas().size() + " NPCs, " + datos.agendas().size() + " agendas y "
-                + datos.caminos().puntos().size() + " puntos" + (problemas.isEmpty() ? ", sin errores" : ""))
+        decir(quien, Component.literal(datos.fichas().size() + " NPCs, " + datos.agendas().size() + " agendas, "
+                + RevisionDeDialogos.todos(datos).size() + " diálogos y " + datos.caminos().puntos().size() + " puntos" + (problemas.isEmpty() ? ", sin errores" : ""))
                 .withStyle(ChatFormatting.GREEN));
         return datos.fichas().size();
     }

@@ -1,0 +1,311 @@
+package rebalia.mod.cliente;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+import rebalia.mod.apariencia.Apariencia;
+import rebalia.mod.charla.Red;
+import rebalia.mod.entidad.NpcEntity;
+
+/**
+ * La conversación con un NPC: abajo, quién habla y lo que dice; encima, lo que se le puede contestar. El mundo sigue
+ * a la vista y no se detiene. Se maneja con el ratón o con Enter y las teclas del 1 al 9.
+ */
+final class VentanaDeDialogo extends Screen {
+    private static final ResourceLocation PANEL = BotonDeOpcion.marco("panel");
+    private static final ResourceLocation RETRATO = BotonDeOpcion.marco("retrato");
+    private static final int ANCHO_MAXIMO = 380;
+    private static final int ALTO = 72;
+    private static final int MARGEN = 8;
+    private static final int LADO_DEL_RETRATO = 56;
+    private static final int RENGLONES = 4;
+    private static final int ALTO_DEL_RENGLON = 10;
+
+    /** Lo que cabe de una frase. Una muy larga ocupa varias. */
+    private record Pagina(Red.Hablante hablante, List<FormattedCharSequence> renglones, int letras) {
+    }
+
+    private Red.Mostrar mensaje;
+    private final List<Pagina> paginas = new ArrayList<>();
+    private final Map<Apariencia, NpcEntity> retratos = new HashMap<>();
+    private final List<BotonDeOpcion> botones = new ArrayList<>();
+    private int pagina;
+    private double letras;
+    /** Ya contestó y el servidor todavía no dice qué sigue. */
+    private boolean esperando;
+    private int izquierda;
+    private int arriba;
+    private int ancho;
+    /** Cuánto subió la lista de opciones con la rueda, si no caben todas. */
+    private int desplazo;
+
+    private VentanaDeDialogo(Red.Mostrar mensaje) {
+        super(Component.literal("Conversación"));
+        this.mensaje = mensaje;
+    }
+
+    // ---- Lo que manda el servidor ----
+
+    static void mostrar(Red.Mostrar mensaje) {
+        if (Minecraft.getInstance().screen instanceof VentanaDeDialogo ventana) {
+            ventana.seguir(mensaje);
+        } else if (!mensaje.frases().isEmpty()) {
+            Minecraft.getInstance().setScreen(new VentanaDeDialogo(mensaje));
+        }
+    }
+
+    static void terminar() {
+        if (Minecraft.getInstance().screen instanceof VentanaDeDialogo) {
+            Minecraft.getInstance().setScreen(null);
+        }
+    }
+
+    private void seguir(Red.Mostrar nuevo) {
+        esperando = false;
+        if (nuevo.frases().isEmpty()) {
+            // Dice lo mismo, pero ya no se puede contestar igual.
+            mensaje = new Red.Mostrar(nuevo.turno(), mensaje.hablantes(), mensaje.frases(), nuevo.opciones());
+            acomodarOpciones();
+            return;
+        }
+        mensaje = nuevo;
+        pagina = 0;
+        letras = 0;
+        paginar();
+        acomodarOpciones();
+    }
+
+    // ---- Acomodo ----
+
+    @Override
+    protected void init() {
+        ancho = Math.min(width - 12, ANCHO_MAXIMO);
+        izquierda = (width - ancho) / 2;
+        arriba = height - ALTO - 2;
+        paginar();
+        acomodarOpciones();
+    }
+
+    private void paginar() {
+        paginas.clear();
+        for (Red.Frase frase : mensaje.frases()) {
+            Red.Hablante hablante = mensaje.hablantes().get(frase.hablante());
+            List<FormattedCharSequence> todos = font.split(frase.texto(), ancho - inicioDelTexto(hablante) - MARGEN);
+            for (int i = 0; i < todos.size(); i += RENGLONES) {
+                List<FormattedCharSequence> suyos = todos.subList(i, Math.min(i + RENGLONES, todos.size()));
+                paginas.add(new Pagina(hablante, suyos, suyos.stream().mapToInt(VentanaDeDialogo::contar).sum()));
+            }
+        }
+        pagina = Math.clamp(pagina, 0, paginas.size() - 1);
+    }
+
+    private static int inicioDelTexto(Red.Hablante hablante) {
+        return hablante.apariencia().isPresent() ? MARGEN * 2 + LADO_DEL_RETRATO : MARGEN + 4;
+    }
+
+    /** Pone las opciones cuando ya terminó de hablar, y las quita mientras no. */
+    private void acomodarOpciones() {
+        botones.forEach(this::removeWidget);
+        botones.clear();
+        if (!terminoDeHablar() || soloSigue() || esperando) {
+            return;
+        }
+        // Tan angostas como se pueda y a la derecha, para no taparle la cara al NPC, que está en el centro.
+        int justo = mensaje.opciones().stream().mapToInt(opcion -> BotonDeOpcion.anchoJusto(font, opcion)).max().orElse(0);
+        int suyo = Math.clamp(justo, 110, ancho * 3 / 4);
+        for (Red.Opcion opcion : mensaje.opciones()) {
+            var boton = new BotonDeOpcion(font, suyo, botones.size() + 1, opcion, () -> contestar(opcion.numero()));
+            botones.add(boton);
+            addRenderableWidget(boton);
+        }
+        desplazo = 0;
+        colocarOpciones();
+    }
+
+    private int altoDeLasOpciones() {
+        return botones.stream().mapToInt(boton -> boton.getHeight() + 2).sum();
+    }
+
+    private void colocarOpciones() {
+        // Si no caben, se ven las primeras y las demás salen con la rueda del ratón.
+        int y = Math.max(arriba - 2 - altoDeLasOpciones(), 4) - desplazo;
+        for (BotonDeOpcion boton : botones) {
+            boton.setPosition(izquierda + ancho - boton.getWidth(), y);
+            y += boton.getHeight() + 2;
+            boton.visible = y <= arriba;
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double deLado, double deAlto) {
+        int sobra = Math.max(0, altoDeLasOpciones() - (arriba - 6));
+        desplazo = Math.clamp(desplazo - (long) (deAlto * 12), 0, sobra);
+        colocarOpciones();
+        return true;
+    }
+
+    // ---- Avanzar y contestar ----
+
+    private boolean terminoDeEscribir() {
+        return letras >= paginas.get(pagina).letras();
+    }
+
+    private boolean terminoDeHablar() {
+        return pagina == paginas.size() - 1 && terminoDeEscribir();
+    }
+
+    /** Si lo único que se puede hacer es pasar a lo siguiente. */
+    private boolean soloSigue() {
+        return mensaje.opciones().size() == 1 && mensaje.opciones().getFirst().texto().getString().isEmpty();
+    }
+
+    private void avanzar() {
+        if (!terminoDeEscribir()) {
+            letras = Double.MAX_VALUE;
+            alTerminarDeEscribir();
+        } else if (pagina < paginas.size() - 1) {
+            pagina++;
+            letras = 0;
+        } else if (mensaje.opciones().isEmpty()) {
+            onClose();
+        } else if (soloSigue()) {
+            contestar(mensaje.opciones().getFirst().numero());
+        }
+    }
+
+    private void alTerminarDeEscribir() {
+        if (terminoDeHablar()) {
+            acomodarOpciones();
+        }
+    }
+
+    private void contestar(int opcion) {
+        if (!esperando) {
+            esperando = true;
+            PacketDistributor.sendToServer(new Red.Responder(mensaje.turno(), opcion));
+            botones.forEach(boton -> boton.active = false);
+        }
+    }
+
+    @Override
+    public void onClose() {
+        PacketDistributor.sendToServer(new Red.Responder(mensaje.turno(), Red.CERRAR));
+        super.onClose();
+    }
+
+    @Override
+    public void tick() {
+        retratos.values().forEach(npc -> npc.tickCount++);
+        if (!terminoDeEscribir()) {
+            int rapidez = AjustesDelCliente.LETRAS_POR_SEGUNDO.get();
+            letras = rapidez == 0 ? Double.MAX_VALUE : letras + rapidez / 20.0;
+            if (terminoDeEscribir()) {
+                alTerminarDeEscribir();
+            }
+        }
+    }
+
+    @Override
+    public boolean keyPressed(int tecla, int codigo, int modificadores) {
+        if (tecla >= GLFW.GLFW_KEY_1 && tecla <= GLFW.GLFW_KEY_9 || tecla >= GLFW.GLFW_KEY_KP_1 && tecla <= GLFW.GLFW_KEY_KP_9) {
+            int cual = tecla >= GLFW.GLFW_KEY_KP_1 ? tecla - GLFW.GLFW_KEY_KP_1 : tecla - GLFW.GLFW_KEY_1;
+            if (cual < botones.size() && botones.get(cual).active) {
+                botones.get(cual).playDownSound(minecraft.getSoundManager());
+                botones.get(cual).onPress();
+            }
+            return true;
+        }
+        boolean aceptar = tecla == GLFW.GLFW_KEY_ENTER || tecla == GLFW.GLFW_KEY_KP_ENTER || tecla == GLFW.GLFW_KEY_SPACE;
+        if (aceptar && !(getFocused() instanceof BotonDeOpcion)) {
+            avanzar();
+            return true;
+        }
+        return super.keyPressed(tecla, codigo, modificadores);
+    }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int boton) {
+        if (super.mouseClicked(x, y, boton)) {
+            return true;
+        }
+        if (boton == GLFW.GLFW_MOUSE_BUTTON_LEFT && y >= arriba) {
+            avanzar();
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    // ---- Dibujo ----
+
+    @Override
+    public void renderBackground(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {
+        // Sin oscurecer ni desenfocar: el NPC se sigue viendo.
+        Pagina actual = paginas.get(pagina);
+        dibujo.blitSprite(PANEL, izquierda, arriba, ancho, ALTO);
+        actual.hablante().apariencia().ifPresent(apariencia -> retrato(dibujo, apariencia));
+        int x = izquierda + inicioDelTexto(actual.hablante());
+        int y = arriba + MARGEN;
+        dibujo.drawString(font, actual.hablante().nombre(), x, y, 0xe0b05c, false);
+        if (!actual.hablante().titulo().isEmpty()) {
+            dibujo.drawString(font, actual.hablante().titulo(), x + font.width(actual.hablante().nombre()) + 6, y, 0x9a8c78, false);
+        }
+        y += 14;
+        int quedan = (int) Math.min(letras, actual.letras());
+        for (FormattedCharSequence renglon : actual.renglones()) {
+            dibujo.drawString(font, primeras(renglon, quedan), x, y, 0xf0e8da, false);
+            quedan -= Math.min(quedan, contar(renglon));
+            y += ALTO_DEL_RENGLON;
+        }
+        if (terminoDeEscribir() && botones.isEmpty() && !esperando) {
+            boolean esElFinal = pagina == paginas.size() - 1 && mensaje.opciones().isEmpty();
+            String pista = esElFinal ? "Terminar ▶" : "Seguir ▶";
+            dibujo.drawString(font, pista, izquierda + ancho - font.width(pista) - 6, arriba + ALTO - 12, 0xa5783c, false);
+        }
+    }
+
+    private void retrato(GuiGraphics dibujo, Apariencia apariencia) {
+        NpcEntity npc = retratos.computeIfAbsent(apariencia, cual -> NpcEntity.deAdorno(minecraft.level, cual));
+        int x = izquierda + MARGEN;
+        int y = arriba + MARGEN;
+        dibujo.blitSprite(RETRATO, x, y, LADO_DEL_RETRATO, LADO_DEL_RETRATO);
+        // De la cintura para arriba, del mismo tamaño sea niño o adulto.
+        float alto = npc.getBbHeight();
+        InventoryScreen.renderEntityInInventoryFollowsAngle(dibujo, x + 2, y + 2, x + LADO_DEL_RETRATO - 2,
+                y + LADO_DEL_RETRATO - 2, Math.round(85 / alto), alto * 0.27f, -0.4f, 0, npc);
+    }
+
+    private static int contar(FormattedCharSequence renglon) {
+        int[] letras = {0};
+        renglon.accept((lugar, estilo, letra) -> ++letras[0] > 0);
+        return letras[0];
+    }
+
+    private static FormattedCharSequence primeras(FormattedCharSequence renglon, int cuantas) {
+        return destino -> {
+            int[] van = {0};
+            return renglon.accept((lugar, estilo, letra) -> van[0]++ >= cuantas || destino.accept(lugar, estilo, letra));
+        };
+    }
+
+    @Override
+    public Component getNarrationMessage() {
+        Pagina actual = paginas.get(pagina);
+        return Component.literal(actual.hablante().nombre() + ": ").append(mensaje.frases().stream()
+                .map(Red.Frase::texto).reduce((a, b) -> a.copy().append(" ").append(b)).orElse(Component.empty()));
+    }
+}

@@ -8,6 +8,7 @@ import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.datos.Carpeta;
 import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Problema;
+import rebalia.mod.dialogo.RevisionDeDialogos;
 import rebalia.mod.rutina.Revision;
 
 /** Revisa una carpeta sin abrir Minecraft: ./gradlew validar -Pcarpeta=ruta/a/config/rebalia_mod */
@@ -24,10 +25,11 @@ public final class Validador {
         Datos.Lectura lectura = Carpeta.leer(carpeta, Catalogo.incluido(), Datos.VACIOS);
         List<Problema> problemas = new ArrayList<>(lectura.problemas());
         problemas.addAll(Revision.avisos(lectura.datos()));
+        problemas.addAll(RevisionDeDialogos.avisos(lectura.datos()));
         problemas.forEach(System.out::println);
-        System.out.printf("%d NPCs, %d agendas y %d puntos cargados. %d errores y %d avisos.%n",
+        System.out.printf("%d NPCs, %d agendas, %d diálogos y %d puntos cargados. %d errores y %d avisos.%n",
                 lectura.datos().fichas().size(), lectura.datos().agendas().size(),
-                lectura.datos().caminos().puntos().size(), lectura.graves(), problemas.size() - lectura.graves());
+                RevisionDeDialogos.todos(lectura.datos()).size(), lectura.datos().caminos().puntos().size(), lectura.graves(), problemas.size() - lectura.graves());
         System.exit(lectura.graves() > 0 ? 1 : 0);
     }
 }

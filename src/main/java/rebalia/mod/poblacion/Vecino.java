@@ -5,6 +5,7 @@ import java.util.UUID;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Posicion;
@@ -27,6 +28,8 @@ public final class Vecino {
     private NpcEntity cuerpo;
     private Nivel nivel = Nivel.LEJOS;
     private long gasto;
+    private ServerPlayer oyente;
+    private int oyenteHasta;
 
     Vecino(Poblacion poblacion, Ficha ficha) {
         this.poblacion = poblacion;
@@ -90,6 +93,23 @@ public final class Vecino {
 
     void ponerNivel(Nivel nuevo) {
         nivel = nuevo;
+    }
+
+    /** Se queda con ese jugador hasta el próximo tick. Una charla lo pide en cada uno, así nunca se queda parado de más. */
+    public void atender(ServerPlayer jugador) {
+        int ahora = jugador.server.getTickCount();
+        if (oyente == null || oyente == jugador || ahora > oyenteHasta) {
+            oyente = jugador;
+            oyenteHasta = ahora + 1;
+        }
+    }
+
+    /** Con quién habla, o null si sigue con su día. */
+    public ServerPlayer oyente() {
+        if (oyente != null && oyente.server.getTickCount() > oyenteHasta) {
+            oyente = null;
+        }
+        return oyente;
     }
 
     /** Nanosegundos que gastó su cuerpo en este tick. */

@@ -265,6 +265,12 @@ public final class Marcha {
 
     // ---- Obstáculos ----
 
+    /** Se detiene a hablar. Si iba rodeando algo, buscará de nuevo por dónde al terminar. */
+    void detenerse() {
+        rodeo.cancelar();
+        celdaDelante = NINGUNA;
+    }
+
     private void esperarHueco(int ticks) {
         // De lejos nadie distingue si dio la vuelta. De cerca es el último recurso, para no quedarse atorado.
         if (vecino.nivel() == Vecino.Nivel.LEJOS || tiempoTapado > TIEMPO_PARA_COLARSE) {

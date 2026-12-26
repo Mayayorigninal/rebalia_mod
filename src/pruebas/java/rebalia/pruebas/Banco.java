@@ -56,6 +56,8 @@ public final class Banco {
                         .executes(c -> aldeanos(c.getSource(), IntegerArgumentType.getInteger(c, "cuantos")))))
                 .then(Commands.literal("bloques").then(Commands.argument("lugar", BlockPosArgument.blockPos())
                         .executes(c -> bloques(c.getSource(), BlockPosArgument.getBlockPos(c, "lugar")))))
+                .then(Commands.literal("hablar").then(Commands.argument("npc", StringArgumentType.word())
+                        .executes(c -> hablar(c.getSource(), StringArgumentType.getString(c, "npc")))))
                 .then(Commands.literal("vigilar").executes(c -> vigilar(c.getSource())))
                 .then(Commands.literal("medir").then(Commands.argument("ticks", IntegerArgumentType.integer(1))
                         .then(Commands.argument("nombre", StringArgumentType.word()).executes(c -> medir(c.getSource(),
@@ -79,6 +81,22 @@ public final class Banco {
             JUGADORES.add(jugador);
         }
         return cuantos;
+    }
+
+    /** El primer jugador falso va con ese NPC, le hace clic y se anota qué le contesta. */
+    private static int hablar(CommandSourceStack quien, String id) {
+        var jugador = JUGADORES.getFirst();
+        var npc = RebaliaMod.poblacion().vecino(id).cuerpo();
+        if (npc == null) {
+            quien.sendFailure(Component.literal(id + " no tiene cuerpo: acerca antes al jugador"));
+            return 0;
+        }
+        jugador.mensajes.clear();
+        jugador.ventana = null;
+        jugador.llevar(npc.getX() + 1, npc.getY(), npc.getZ());
+        jugador.hablarCon(npc);
+        quien.sendSuccess(() -> Component.literal("Le dice: " + jugador.leDicen() + ". Mensajes: " + jugador.mensajes), false);
+        return jugador.ventana == null ? 0 : 1;
     }
 
     private static int aldeanos(CommandSourceStack quien, int cuantos) {

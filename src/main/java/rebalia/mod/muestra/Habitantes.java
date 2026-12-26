@@ -1,5 +1,9 @@
 package rebalia.mod.muestra;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,15 +36,21 @@ final class Habitantes {
             Map.entry("clerigo", new Oficio("Templo", "clerigo", "book")),
             Map.entry("armero", new Oficio("Armería", "armero", "iron_sword")));
 
+    /** Los de assets/rebalia_mod/muestra/dialogos/. Un oficio que no está aquí usa «vecino». */
+    private static final List<String> DIALOGOS =
+            List.of("panadero", "guardia", "tabernero", "comerciante", "nino", "vecino");
+
     private final Pueblo.Lugares lugares;
     private final Random azar = new Random(11);
     private final Map<String, String> archivos = new LinkedHashMap<>();
+    /** El primero que haya, para la escena de la taberna. */
+    private String panadero;
 
     Habitantes(Pueblo.Lugares lugares) {
         this.lugares = lugares;
     }
 
-    /** Los archivos de agendas/ y npcs/, con su ruta y su contenido. */
+    /** Los archivos de agendas/, dialogos/ y npcs/, con su ruta y su contenido. */
     Map<String, String> archivos(int cantidad) {
         agendas();
         List<Pueblo.Trabajo> vacantes = new ArrayList<>();
@@ -58,7 +68,21 @@ final class Habitantes {
             habitante(i, casa + "_mesa_" + cuarto, casa + "_cama_" + cuarto,
                     i % 10 < 7 && !vacantes.isEmpty() ? vacantes.removeFirst() : null);
         }
+        dialogos();
         return archivos;
+    }
+
+    /** Copia los de ejemplo, que están escritos en los recursos del mod. */
+    private void dialogos() {
+        for (String cual : DIALOGOS) {
+            try (InputStream texto = Habitantes.class.getResourceAsStream("/assets/rebalia_mod/muestra/dialogos/" + cual + ".yml")) {
+                // En un pueblo con muy poca gente no hay panadero, y su papel lo dice una voz.
+                archivos.put("dialogos/prueba_" + cual + ".yml", new String(texto.readAllBytes(), StandardCharsets.UTF_8)
+                        .replace("quien: PANADERO", panadero == null ? "como: Alguien" : "quien: " + panadero));
+            } catch (IOException error) {
+                throw new UncheckedIOException(error);
+            }
+        }
     }
 
     private void habitante(int numero, String mesa, String cama, Pueblo.Trabajo trabajo) {
@@ -76,6 +100,11 @@ final class Habitantes {
                 : agenda.equals("prueba_nino") ? new Oficio("", "nino", null)
                 : agenda.equals("prueba_paseante") ? new Oficio("", "civil", null)
                 : new Oficio("Guardia", "guardia", "iron_sword");
+        String dialogo = trabajo != null ? trabajo.oficio() : agenda.equals("prueba_nino") ? "nino"
+                : agenda.equals("prueba_paseante") ? "vecino" : "guardia";
+        if (dialogo.equals("panadero") && panadero == null) {
+            panadero = id;
+        }
         StringBuilder texto = new StringBuilder("nombre: " + nombre + "\n");
         if (!oficio.titulo().isEmpty()) {
             texto.append("titulo: ").append(oficio.titulo()).append('\n');
@@ -87,6 +116,7 @@ final class Habitantes {
         } else if (agenda.equals("prueba_paseante")) {
             texto.append("  banca: ").append(uno(lugares.bancas)).append('\n');
         }
+        texto.append("dialogo: prueba_").append(DIALOGOS.contains(dialogo) ? dialogo : "vecino").append('\n');
         if (oficio.mano() != null) {
             texto.append("mano: minecraft:").append(oficio.mano()).append('\n');
         }

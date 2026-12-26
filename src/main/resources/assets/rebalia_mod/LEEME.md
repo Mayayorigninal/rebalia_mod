@@ -6,8 +6,9 @@ Todo lo que hacen los NPCs está en esta carpeta, en archivos de texto. Se puede
 |---|---|
 | `caminos/` | Los lugares con nombre y por dónde se camina entre ellos |
 | `agendas/` | Qué hace alguien a cada hora del día |
-| `npcs/` | Una persona por archivo: su nombre, su agenda, sus lugares y cómo se ve |
-| `ajustes.toml` | Distancias y cantidades del servidor |
+| `dialogos/` | Lo que alguien dice y lo que se le puede contestar |
+| `npcs/` | Una persona por archivo: su nombre, su agenda, sus lugares, su diálogo y cómo se ve |
+| `ajustes.toml` | Distancias, cantidades y límites del servidor |
 
 Puedes hacer subcarpetas, por ejemplo `npcs/puerto/`. Para verlo funcionando, en un mundo plano de prueba escribe `/rebalia prueba poblado 40 confirmar` y mira los archivos que aparecen aquí.
 
@@ -96,6 +97,107 @@ Ropa: albanil, armero, arquero, bebe, bibliotecario, carnicero, cartografo, civi
 
 Colores de pelo con nombre: negro, castano_oscuro, castano, castano_claro, rubio_oscuro, rubio, pelirrojo, rojizo, gris y blanco.
 
+## Diálogos
+
+En el archivo de la persona, `dialogo: panaderia` usa `dialogos/panaderia.yml`. Varios NPCs pueden compartir el mismo. También se puede escribir ahí mismo, con estos campos dentro del archivo de `npcs/`.
+
+```yaml
+entrada:
+  - si: {recuerda: pan_regalado}
+    ir_a: otra_vez
+  - ir_a: saludo
+
+dialogo:
+  saludo:
+    texto: "¡Buenos días, {jugador}!"
+    opciones:
+      - {texto: "¿Me regalas un pan?", ir_a: regalo}
+      - texto: "Te cambio trigo."
+        hacer:
+          - {quitar: minecraft:wheat, cantidad: 3}
+          - {dar: minecraft:bread}
+        ir_a: saludo
+      - {texto: "Adiós.", cerrar: sí}
+
+  regalo:
+    texto: "Toma. **Solo uno**, ¿eh?"
+    al_entrar: {una_vez: pan_regalado, hacer: [{dar: minecraft:bread}]}
+
+  otra_vez:
+    texto: ["Ya te di uno.", "*Niega con la cabeza.*"]
+```
+
+Un diálogo está hecho de **partes** con nombre. Cada una dice algo y ofrece opciones, y cada opción lleva a otra parte.
+
+- `entrada` decide por dónde empieza: gana la primera regla que se cumpla. Sin `entrada`, empieza en la primera parte.
+- `texto` es una frase, o una lista para elegir una al azar.
+- `ir_a: inicio` vuelve a mirar `entrada`. Una opción sin `ir_a` termina la conversación.
+- `ir_a` en una parte sin opciones sigue solo con «Seguir».
+- `mostrar: chat`, al principio del archivo, lo escribe en el chat en vez de abrir una ventana.
+- En los textos, `{jugador}` y `{npc}` son sus nombres y `{cuenta:clave}` es un número que se anotó. `*Así*` sale en cursiva y `**así**` en negrita.
+- Si un texto lleva `:` o empieza con `*`, `{`, `[` o `#`, va entre comillas.
+
+Para que hablen varias personas, usa `lineas` en vez de `texto`:
+
+```yaml
+  pleito:
+    lineas:
+      - "¡Que te pago el viernes!"
+      - {quien: marta, texto: "Ya van tres viernes."}
+      - {como: Una voz, texto: "¡Silencio!"}
+```
+
+`quien` es el id de otro NPC. `como` es un nombre cualquiera.
+
+### Cosas que pasan una sola vez
+
+`una_vez: clave` recuerda por jugador que algo ya pasó, también después de reiniciar o morir. Con `cada: 1 dia` se puede repetir. Va en `al_entrar` o en una opción, junto a `hacer`:
+
+```yaml
+      - texto: "¿Tienes una muestra?"
+        una_vez: muestra
+        cada: 1 dia
+        motivo: "Vuelve mañana"
+        hacer: [{dar: minecraft:apple}]
+```
+
+Los tiempos son del juego, como `1 dia` o `6 horas`, o de verdad, como `20 horas reales` o `10 minutos reales`. Un día del juego cambia al amanecer.
+
+La misma clave en dos diálogos es el mismo recuerdo. Para que cada NPC lleve su propia cuenta, escribe `{npc}` dentro de la clave, entre comillas: `una_vez: "muestra_de_{npc}"`.
+
+### Condiciones
+
+Van en `si`. Una opción que no la cumple no se ve; si tiene `motivo`, se ve bloqueada con esa explicación. Una lista pide que se cumplan todas: `si: [{nivel: 5}, {clima: lluvia}]`.
+
+| Condición | Se cumple si |
+|---|---|
+| `{recuerda: clave}` | Se anotó. Con `hace: 2 dias`, si ya pasó ese tiempo. Con `minimo` o `maximo`, compara su número. Con `para: todos`, mira lo que es igual para todos los jugadores |
+| `{tiene: minecraft:bread, cantidad: 3}` | Lo lleva encima. Acepta etiquetas: `{tiene: "#minecraft:logs"}` |
+| `{hora: 6:00-12:00}` | Es esa hora |
+| `{clima: lluvia}` | `despejado`, `lluvia` o `tormenta` |
+| `{zona: plaza, radio: 8}` | El jugador está cerca de ese punto del mapa |
+| `{haciendo: trabajar}` | El NPC hace eso. De camino cuenta como `pasear` |
+| `{nivel: 10}` | El jugador tiene al menos ese nivel de experiencia |
+| `{logro: minecraft:story/mine_diamond}` | Ya lo consiguió |
+| `{etiqueta: vip}`, `{equipo: rojo}` | Se las pusieron con `/tag` o `/team` |
+| `{marcador: puntos, minimo: 5}` | Sus puntos de `/scoreboard`. También `maximo` |
+| `{no: {...}}`, `{alguna: [{...}, {...}]}`, `{todas: [...]}` | Lo contrario, al menos una, o todas |
+
+Quien duerme no contesta, salvo que su `entrada` tenga una regla con `{haciendo: dormir}`.
+
+### Acciones
+
+Van en `hacer`, en una lista. Si algo de la lista no se puede quitar, la opción sale bloqueada y no pasa nada de lo demás.
+
+| Acción | Qué hace |
+|---|---|
+| `{dar: minecraft:bread, cantidad: 2}` | Se escribe como en `/give`, así que puede llevar nombre o encantos. Queda anotado en el registro del servidor |
+| `{quitar: minecraft:wheat, cantidad: 3}` | Primero toma los que no tienen nombre ni encantos. Nunca la armadura puesta |
+| `{anotar: clave}` | Lo recuerda. Con `valor: 5` guarda ese número y con `sumar: 1` lo aumenta. Con `para: todos`, es igual para todos los jugadores |
+| `{olvidar: clave}` | Lo borra |
+| `{sonido: minecraft:block.bell.use}` | Suena en el NPC. También `volumen` y `tono` |
+| `{comando: "effect give {jugador} minecraft:speed 30"}` | Lo ejecuta el servidor. No puede usar los que piden ser operador, como `/op`, ni los de `comandos_bloqueados` en `ajustes.toml` |
+
 ## Comandos
 
 | Comando | Qué hace |
@@ -104,4 +206,16 @@ Colores de pelo con nombre: negro, castano_oscuro, castano, castano_claro, rubio
 | `/rebalia npc lista` | Quién es quién y qué hace ahora |
 | `/rebalia npc dia marta` | Su día de hoy, hora por hora |
 | `/rebalia npc ir marta` | Te lleva con ella |
+| `/rebalia npc hablar marta` | Empieza su diálogo desde donde estés. Con el nombre de una parte, empieza ahí |
+| `/rebalia memoria Ana lista` | Qué recuerdan los NPCs de esa jugadora. Con `todos` en vez de su nombre, lo que es igual para todos |
+| `/rebalia memoria Ana anotar clave 3` | Anota algo a mano. También sirve como recompensa de otro mod, por ejemplo de FTB Quests |
+| `/rebalia memoria Ana olvidar clave` | Lo borra, por ejemplo para volver a probar un regalo |
 | `/rebalia consumo` | Cuánto tiempo del servidor usan los NPCs |
+
+## En un terreno reclamado
+
+Los mods que protegen terrenos también detienen los clics a los NPCs. Con Open Parties and Claims, los jugadores ven «You are not allowed to interact with this entity» al querer hablar con ellos en tierra de otro. Para permitirlo, agrega `anything$rebalia_mod:npc` en `config/openpartiesandclaims-server.toml` y reinicia el servidor:
+
+```toml
+forcedEntityProtectionExceptionList = ["minecraft:minecart", "anything$rebalia_mod:npc"]
+```

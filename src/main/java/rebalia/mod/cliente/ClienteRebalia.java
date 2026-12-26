@@ -20,6 +20,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.Registros;
+import rebalia.mod.charla.Red;
 import rebalia.mod.entidad.NpcEntity;
 
 /** La parte del mod que solo existe en la computadora de cada jugador. */
@@ -37,6 +38,9 @@ public final class ClienteRebalia {
         busDelMod.addListener((RegisterRenderBuffersEvent evento) -> evento.registerRenderBuffer(Atlas.TIPO));
         busDelMod.addListener((RegisterClientReloadListenersEvent evento) -> evento.registerReloadListener(
                 (ResourceManagerReloadListener) recursos -> guardarropa.vaciar()));
+
+        Red.alMostrar = VentanaDeDialogo::mostrar;
+        Red.alTerminar = VentanaDeDialogo::terminar;
 
         IEventBus juego = NeoForge.EVENT_BUS;
         juego.addListener((RenderFrameEvent.Pre evento) -> guardarropa.nuevoCuadro());

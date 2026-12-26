@@ -1,0 +1,55 @@
+# Habla con la gente del pueblo de prueba y fotografía las ventanas.
+opcion distancia 6
+opcion fov 60
+opcion escala 3
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando gamerule doDaylightCycle false
+comando gamerule doLimitedCrafting true
+comando time set 3000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 60 confirmar
+esperar 60
+comando gamemode adventure
+comando rebalia npc ir prueba_011
+esperar 60
+comando execute as @e[type=rebalia_mod:npc,name="Flora Fuentes"] at @s run tp @a ^ ^ ^2.4 facing entity @s feet
+esperar 20
+comando rebalia npc hablar prueba_011
+esperar 80
+foto 01_opciones
+tecla 1
+esperar 60
+foto 02_regalo
+tecla esc
+comando rebalia npc hablar prueba_011 trueque
+esperar 60
+foto 03_sin_trigo
+tecla esc
+opcion escala 4
+esperar 5
+comando rebalia npc hablar prueba_011
+esperar 90
+foto 04_escala_grande
+tecla esc
+opcion escala 3
+esperar 5
+comando rebalia npc ir prueba_022
+esperar 60
+comando execute as @e[type=rebalia_mod:npc,name="Saul Naranjo"] at @s run tp @a ^ ^ ^2.4 facing entity @s feet
+esperar 20
+comando rebalia npc hablar prueba_022
+esperar 40
+tecla enter
+esperar 60
+foto 05_escena
+tecla enter
+esperar 90
+foto 06_escena_opciones
+tecla esc
+comando rebalia npc ir prueba_008
+esperar 60
+comando execute as @e[type=rebalia_mod:npc,name="Ciro Duna"] at @s run tp @a ^ ^ ^2.4 facing entity @s feet
+comando rebalia npc hablar prueba_008
+esperar 40
+foto 07_chat

@@ -1,0 +1,30 @@
+# Lo comparten todos los que no tienen algo propio que decir. «{npc}» hace que cada quien te recuerde por separado.
+entrada:
+  - {si: {haciendo: dormir}, ir_a: dormido}
+  - {si: {clima: [lluvia, tormenta]}, ir_a: lluvia}
+  - {si: {recuerda: "conoce_a_{npc}"}, ir_a: conocido}
+  - ir_a: desconocido
+
+dialogo:
+  desconocido:
+    texto: "No te había visto por aquí. Soy {npc}."
+    al_entrar: {una_vez: "conoce_a_{npc}", hacer: [{anotar: vecinos_conocidos, sumar: 1}]}
+    opciones:
+      - {texto: "Mucho gusto. Yo soy {jugador}.", ir_a: gusto}
+      - {texto: "Tengo prisa.", cerrar: sí}
+
+  gusto:
+    texto: "Pues ya conoces a {cuenta:vecinos_conocidos} de nosotros."
+
+  conocido:
+    texto:
+      - "¡{jugador}! ¿Cómo te trata el pueblo?"
+      - "Qué días tan largos, ¿no?"
+      - "Dicen que en la taberna hay pleito otra vez."
+      - "Si vas al mercado, no compres la fruta de ayer."
+
+  lluvia:
+    texto: ["Buen día para quedarse en casa.", "Con esta lluvia no hay quien trabaje."]
+
+  dormido:
+    texto: "*Ronca.*"

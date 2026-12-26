@@ -1,0 +1,26 @@
+# Una opción que se ve bloqueada hasta tener nivel 5, y otra que solo aparece de noche.
+dialogo:
+  alto:
+    texto: "Circulando, {jugador}. ¿Algún problema?"
+    opciones:
+      - {texto: "¿Dónde queda la panadería?", ir_a: camino}
+      - texto: "Quiero ayudar con la ronda."
+        si: {nivel: 5}
+        motivo: "Necesitas nivel 5"
+        ir_a: ronda
+      - {texto: "¿No te da miedo la noche?", si: {hora: 18:00-6:00}, ir_a: noche}
+      - {texto: "Ninguno.", cerrar: sí}
+
+  camino:
+    texto: "Del lado del pozo, sigue el olor. Si llegas al estanque, ya te pasaste."
+    ir_a: alto
+
+  ronda:
+    texto: "Con esa cara de no dormir ya pareces de los nuestros. Toma, para el camino."
+    al_entrar: {una_vez: antorchas_de_la_ronda, cada: 1 dia, hacer: [{dar: minecraft:torch, cantidad: 4}]}
+    opciones:
+      - {texto: "A la orden.", cerrar: sí}
+
+  noche:
+    texto: ["Miedo me da el sargento.", "Traigo espada. Y buenas piernas."]
+    ir_a: alto

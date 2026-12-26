@@ -1,0 +1,106 @@
+package rebalia.mod.charla;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import rebalia.mod.datos.Actividad;
+import rebalia.mod.dialogo.Conversacion;
+import rebalia.mod.poblacion.Vecino;
+
+/** Quién está hablando con quién en este momento. Cada jugador tiene una sola charla a la vez. */
+public final class Charlas {
+    private final Map<UUID, Charla> abiertas = new HashMap<>();
+
+    /** El jugador hizo clic en ese NPC. */
+    public void tocar(ServerPlayer jugador, Vecino vecino) {
+        if (jugador.isSpectator() || vecino.ficha().dialogo() == null) {
+            return;
+        }
+        Charla actual = abiertas.get(jugador.getUUID());
+        if (actual != null && actual.vecino == vecino && actual.pantalla.apurar()) {
+            return;
+        }
+        boolean dormido = vecino.cuerpo().actividad() == Actividad.DORMIR;
+        Charla nueva = new Charla(jugador, vecino, false);
+        if (!nueva.estanCerca(vecino) || !empezar(nueva, nueva.conversacion.empezar(dormido))) {
+            jugador.displayClientMessage(Component.literal(vecino.ficha().nombre()
+                    + (dormido ? " está durmiendo" : " no tiene nada que decir ahora")), true);
+        }
+    }
+
+    /**
+     * Empieza sin que estén cerca, para probar un diálogo.
+     *
+     * @param parte por dónde empezar, o null para seguir su «entrada»
+     * @return false si no hay nada que decir
+     */
+    public boolean hablarDeLejos(ServerPlayer jugador, Vecino vecino, String parte) {
+        Charla nueva = new Charla(jugador, vecino, true);
+        return empezar(nueva, parte == null ? nueva.conversacion.empezar(false) : nueva.conversacion.irA(parte));
+    }
+
+    private boolean empezar(Charla nueva, Conversacion.Turno turno) {
+        if (turno == null) {
+            return false;
+        }
+        Charla anterior = abiertas.put(nueva.jugador.getUUID(), nueva);
+        if (anterior != null) {
+            anterior.pantalla.terminar(nueva.jugador);
+        }
+        nueva.mostrar(turno);
+        return true;
+    }
+
+    /** Devuelve false si esa pregunta ya no está abierta. */
+    public boolean contestar(ServerPlayer jugador, int turno, int opcion) {
+        Charla charla = abiertas.get(jugador.getUUID());
+        Conversacion.Turno actual = charla == null ? null : charla.conversacion.turno();
+        if (actual == null || actual.numero() != turno || charla.jugador != jugador) {
+            return false;
+        }
+        if (opcion == Red.CERRAR) {
+            abiertas.remove(jugador.getUUID());
+            return true;
+        }
+        Conversacion.Turno sigue = charla.conversacion.elegir(turno, opcion);
+        if (sigue == actual) {
+            return true;
+        }
+        if (sigue == null || !sigue.dichos().isEmpty()) {
+            actual.respuestas().stream().filter(una -> una.opcion() == opcion).findFirst()
+                    .ifPresent(una -> charla.pantalla.eligio(una.texto()));
+        }
+        // Un comando del diálogo pudo cerrar esta charla o abrir otra.
+        if (abiertas.get(jugador.getUUID()) != charla) {
+            return true;
+        }
+        if (sigue == null) {
+            terminar(charla);
+        } else {
+            charla.mostrar(sigue);
+        }
+        return true;
+    }
+
+    public void tick() {
+        for (Charla charla : List.copyOf(abiertas.values())) {
+            if (!charla.sigue()) {
+                terminar(charla);
+            }
+        }
+    }
+
+    private void terminar(Charla charla) {
+        abiertas.remove(charla.jugador.getUUID(), charla);
+        if (!charla.jugador.hasDisconnected()) {
+            charla.pantalla.terminar(charla.jugador);
+        }
+    }
+
+    public boolean estaHablando(ServerPlayer jugador) {
+        return abiertas.containsKey(jugador.getUUID());
+    }
+}

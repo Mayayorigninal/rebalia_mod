@@ -7,15 +7,21 @@ import java.util.function.Consumer;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.apariencia.LectorDeApariencia;
+import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.LectorDeDialogo;
 
 /** Lee los campos de un archivo de npcs/. */
 final class LectorDeFicha {
     /** Unos 2.6 bloques por segundo, un paso tranquilo. Un jugador camina a 4.3. */
     static final double VELOCIDAD = 0.13;
 
-    /** @param agendaPropia la agenda escrita dentro del mismo archivo, o null si solo dice un nombre */
+    /**
+     * @param agendaPropia  la agenda escrita dentro del mismo archivo, o null si solo dice un nombre
+     * @param dialogo       el nombre de un archivo de dialogos/, o null
+     * @param dialogoPropio el diálogo escrito dentro del mismo archivo, o null
+     */
     record Leida(String nombre, String titulo, String agenda, Agenda agendaPropia, Map<String, String> lugares,
-                 String mano, double velocidad, Apariencia apariencia) {
+                 String mano, double velocidad, Apariencia apariencia, String dialogo, Dialogo dialogoPropio) {
     }
 
     private final Campos campos;
@@ -56,7 +62,23 @@ final class LectorDeFicha {
             apariencia = new Campos(campos.archivo(), new Nodo(Map.of(), campos.linea()), problemas);
         }
         Apariencia vista = LectorDeApariencia.leer(catalogo, apariencia, id, agenda);
+        Nodo nodoDialogo = campos.nodo("dialogo");
+        String dialogo = nodoDialogo != null && nodoDialogo.esTexto() ? campos.texto("dialogo", "") : null;
+        Dialogo dialogoPropio = nodoDialogo != null && dialogo == null ? LectorDeDialogo.leer(id, campos) : null;
+        if (dialogoPropio == null) {
+            avisarDondeVan("mostrar", dialogo);
+            avisarDondeVan("entrada", dialogo);
+        }
         campos.cerrar();
-        return new Leida(nombre, titulo, agenda, propia, Map.copyOf(lugares), mano, velocidad, vista);
+        return new Leida(nombre, titulo, agenda, propia, Map.copyOf(lugares), mano, velocidad, vista, dialogo,
+                dialogoPropio);
+    }
+
+    /** Esos campos acompañan a las partes del diálogo, que no están en este archivo. */
+    private void avisarDondeVan(String campo, String dialogo) {
+        if (campos.tiene(campo)) {
+            campos.error(campos.linea(campo), dialogo == null ? "a «" + campo + "» le falta «dialogo», con lo que dice"
+                    : "«" + campo + "» va en dialogos/" + dialogo + ".yml, junto a lo que dice");
+        }
     }
 }

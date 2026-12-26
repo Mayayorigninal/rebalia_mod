@@ -49,6 +49,11 @@ public final class Campos {
         problemas.accept(new Problema(archivo, enLinea, mensaje));
     }
 
+    /** Algo raro que no impide usar el archivo. */
+    public void aviso(int enLinea, String mensaje) {
+        problemas.accept(new Problema(archivo, enLinea, mensaje, false));
+    }
+
     public boolean tiene(String campo) {
         return nodo(campo) != null;
     }
@@ -176,6 +181,11 @@ public final class Campos {
     public Campos dentro(String campo) {
         Nodo nodo = nodo(campo);
         return nodo == null ? null : new Campos(archivo, nodo, problemas);
+    }
+
+    /** Un mapa que está dentro de una lista de este archivo. */
+    public Campos de(Nodo nodo) {
+        return new Campos(archivo, nodo, problemas);
     }
 
     public Set<String> nombres() {

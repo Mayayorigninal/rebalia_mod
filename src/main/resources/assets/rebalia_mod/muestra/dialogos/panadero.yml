@@ -1,0 +1,60 @@
+# Regala un pan una sola vez a cada jugador y cambia trigo por pan todas las veces que quieras.
+entrada:
+  - si: {recuerda: pan_regalado}
+    ir_a: de_vuelta
+  - si: {hora: 5:00-12:00}
+    ir_a: por_la_manana
+  - ir_a: saludo
+
+dialogo:
+  por_la_manana:
+    texto: "¡Buenos días, {jugador}! *Se sacude la harina.* El pan acaba de salir."
+    opciones: &opciones
+      - {texto: "¿Me regalas uno?", si: {no: {recuerda: pan_regalado}}, ir_a: regalo}
+      - {texto: "Te traje trigo.", ir_a: trueque}
+      - {texto: "¿Cómo va el negocio?", ir_a: negocio}
+      - {texto: "Nos vemos.", cerrar: sí}
+
+  saludo:
+    texto: "Hola, {jugador}. A esta hora ya queda poco, pero algo te consigo."
+    opciones: *opciones
+
+  de_vuelta:
+    texto:
+      - "¡Mira quién volvió! ¿Qué tal estaba el pan?"
+      - "Otra vez por aquí, {jugador}. Eso es que te gustó."
+    opciones: *opciones
+
+  regalo:
+    texto: "Toma, la primera va por mi cuenta. **Solo la primera**, ¿eh?"
+    al_entrar:
+      una_vez: pan_regalado
+      hacer:
+        - {dar: minecraft:bread, cantidad: 2}
+        - {sonido: minecraft:entity.item.pickup}
+    opciones:
+      - {texto: "¡Gracias!", cerrar: sí}
+      - {texto: "Volviendo a lo de antes…", ir_a: inicio}
+
+  trueque:
+    texto: "Tres de trigo por un pan. Es lo justo."
+    opciones:
+      - texto: "Trato hecho."
+        hacer:
+          - {quitar: minecraft:wheat, cantidad: 3}
+          - {dar: minecraft:bread}
+          - {anotar: trueques, sumar: 1}
+        ir_a: trato_hecho
+      - {texto: "Mejor luego.", ir_a: inicio}
+
+  trato_hecho:
+    texto: "Un gusto hacer tratos contigo. Con este van {cuenta:trueques}."
+    opciones:
+      - {texto: "Otro igual.", ir_a: trueque}
+      - {texto: "Es todo por hoy.", cerrar: sí}
+
+  negocio:
+    lineas:
+      - "Me levanto antes que el sol, y cuando la gente desayuna yo ya llevo media jornada."
+      - "*Baja la voz.* Entre nosotros, el de la taberna me debe tres días de pan. Pero cocina tan bien que ni cómo cobrarle."
+    ir_a: inicio

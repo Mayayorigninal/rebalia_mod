@@ -1,0 +1,16 @@
+# Este se lee en el chat, sin ventana. Las opciones se eligen con un clic.
+mostrar: chat
+dialogo:
+  hola:
+    texto: ["¡Hola! ¿Jugamos?", "¿Tú eres un aventurero de verdad?", "¡No me alcanzas!"]
+    opciones:
+      - {texto: "¿No tienes escuela?", ir_a: escuela}
+      - {texto: "Luego jugamos.", ir_a: adios}
+
+  escuela:
+    lineas:
+      - "Shhh…"
+      - "*Mira a los lados.* Si preguntan, no me viste."
+
+  adios:
+    texto: "¡Eso dicen todos!"
