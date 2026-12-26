@@ -35,7 +35,7 @@ import rebalia.pruebas.Banco;
  * Maneja el juego solo, siguiendo un archivo: ./gradlew runClient -Pguion=herramientas/guiones/pueblo.txt
  *
  * <p>Cada línea es un paso: «esperar 100» ticks, «comando time set noon», «opcion fov 70», «foto nombre»,
- * «tecla 1», «tecla enter» o «tecla esc» en la ventana abierta, «cuadros nombre 200» para medir cuánto tarda cada cuadro,
+ * «tecla 1», «tecla enter», «tecla esc», «clic Guardar», «escribir Marta» o «rueda 200,100 -3» en la ventana abierta, «cuadros nombre 200» para medir cuánto tarda cada cuadro,
  * «galeria» para poner a un NPC con cada gesto, «platica» para dos que charlan, y «fin».
  */
 @EventBusSubscriber(modid = Banco.MOD, value = Dist.CLIENT)
@@ -97,6 +97,9 @@ public final class Guion {
                             ? GLFW.GLFW_KEY_ESCAPE : resto.charAt(0), 0, 0);
                 }
             }
+            case "clic" -> Raton.clic(juego, resto);
+            case "escribir" -> Raton.escribir(juego.screen, resto);
+            case "rueda" -> Raton.rueda(juego.screen, resto);
             case "opcion" -> {
                 String[] opcion = resto.split(" ");
                 int valor = Integer.parseInt(opcion[1]);

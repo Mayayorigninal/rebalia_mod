@@ -15,6 +15,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
 import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
@@ -30,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.registration.ChannelAttributes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.charla.Red;
+import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.NpcEntity;
 
 /**
@@ -53,6 +55,8 @@ final class JugadorFalso extends ServerPlayer {
     final List<Red.Decir> oidos = new ArrayList<>();
     /** Lo que se ve en su ventana de diálogo, o null si está cerrada. */
     Red.Mostrar ventana;
+    /** Lo que le llegó a su ventana del editor. */
+    final List<CustomPacketPayload> delEditor = new ArrayList<>();
     private final EmbeddedChannel canal;
     private double[][] recorrido;
     private double avance;
@@ -95,8 +99,12 @@ final class JugadorFalso extends ServerPlayer {
      * los mods que protegen terrenos.
      */
     void hablarCon(NpcEntity npc) {
+        tocar(npc, false);
+    }
+
+    void tocar(NpcEntity npc, boolean agachado) {
         for (InteractionHand mano : InteractionHand.values()) {
-            connection.handleInteract(ServerboundInteractPacket.createInteractionPacket(npc, false, mano, Vec3.ZERO));
+            connection.handleInteract(ServerboundInteractPacket.createInteractionPacket(npc, agachado, mano, Vec3.ZERO));
         }
         leerPaquetes();
     }
@@ -110,6 +118,11 @@ final class JugadorFalso extends ServerPlayer {
     /** Lo primero que dice el NPC en su ventana. */
     String leDicen() {
         return ventana == null ? null : ventana.frases().getFirst().texto().getString();
+    }
+
+    /** Lo último de esa clase que le llegó al editor, o null. */
+    <T> T ultimo(Class<T> clase) {
+        return delEditor.reversed().stream().filter(clase::isInstance).map(clase::cast).findFirst().orElse(null);
     }
 
     boolean dijeron(String texto) {
@@ -154,6 +167,8 @@ final class JugadorFalso extends ServerPlayer {
                     ventana = null;
                 } else if (propio.payload() instanceof Red.Decir decir) {
                     oidos.add(decir);
+                } else if (propio.payload().getClass().getEnclosingClass() == RedDelEditor.class) {
+                    delEditor.add(propio.payload());
                 }
             }
             if (paquete instanceof ClientboundChunkBatchFinishedPacket) {

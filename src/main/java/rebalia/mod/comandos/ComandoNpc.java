@@ -40,12 +40,12 @@ final class ComandoNpc {
                 .then(Commands.literal("ir").then(quien().executes(contexto -> ir(contexto.getSource(), vecino(contexto)))));
     }
 
-    private static RequiredArgumentBuilder<CommandSourceStack, String> quien() {
+    static RequiredArgumentBuilder<CommandSourceStack, String> quien() {
         return Commands.argument("id", StringArgumentType.word()).suggests((contexto, opciones) ->
                 SharedSuggestionProvider.suggest(Comandos.poblacion().datos().fichas().keySet(), opciones));
     }
 
-    private static Vecino vecino(CommandContext<CommandSourceStack> contexto) throws CommandSyntaxException {
+    static Vecino vecino(CommandContext<CommandSourceStack> contexto) throws CommandSyntaxException {
         String id = StringArgumentType.getString(contexto, "id");
         Vecino vecino = Comandos.poblacion().vecino(id);
         if (vecino == null) {

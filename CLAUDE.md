@@ -21,20 +21,23 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 6. Lo que los NPCs recuerdan de un jugador (`Memoria`) se guarda en el archivo del jugador, junto a su inventario: si el servidor se cae, los dos vuelven al mismo momento y ningún premio se duplica.
 7. `Ambiente` decide dos veces por segundo quién saluda, suelta una frase o empieza una charla (`EntreVecinos`). Las frases están en `Repertorio` y usan las mismas condiciones que los diálogos; gana la que cumple más (`Condicion.peso`) y `Dichas` evita que se repitan. El servidor solo manda el texto ya elegido (`Red.Decir`), para que nadie lea en su computadora frases que aún no le tocan.
 8. Los gestos no los manda el servidor: `Presencia` los saca del reloj del mundo y del UUID, así que todos ven lo mismo. `Animaciones` lee sus movimientos de `animaciones/npc.json` (formato de Blockbench) y `ModeloNpc` los aplica. Solo a menos de 12 bloques usa `CuerpoDoblado`, con codos y rodillas.
-9. En el cliente, `Guardarropa` pinta cada persona en una celda de una sola textura (`Atlas`), para que cien NPCs se dibujen juntos.
+9. El editor (`cliente/editor`) cambia el **texto del archivo**, no objetos: `Documento` lleva el texto y cómo deshacer, y `Hoja` lo cambia por rutas (`hoja.escribir("Marta", "nombre")`) sin tocar comentarios, comillas ni orden. Al guardar manda el texto completo; `Mesa` comprueba el permiso (`Editores`) y `Guardador` lee la carpeta entera con el cambio puesto, guarda una copia y escribe. Todo eso va en un hilo aparte y solo se pone en uso en el del servidor. La `huella` dice si alguien más lo cambió mientras tanto.
+10. En el cliente, `Guardarropa` pinta cada persona en una celda de una sola textura (`Atlas`), para que cien NPCs se dibujen juntos.
 
 ## Dónde está cada cosa
 
 | Paquete | Contenido | ¿Usa Minecraft? |
 |---|---|---|
-| `datos` | Lectura de los archivos, mapa de caminos, edición de `caminos/` | No |
+| `datos` | Lectura de los archivos, mapa de caminos, y cambiarlos: `Hoja`, `Guardador`, `Copias` y `HojaDeCaminos` | No |
 | `rutina` | El plan del día | No |
 | `apariencia` | Catálogo de partes y mezcla de texturas | No |
 | `dialogo` | Diálogos y repertorios: lectura, condiciones, acciones, memoria y el paso de una parte a otra | No |
+| `editor` | Lo que el servidor hace con el editor: permiso, red (`RedDelEditor`) y guardar (`Mesa`) | Sí |
 | `consola` | `./gradlew validar` | No |
 | `poblacion` | Quién existe, quién tiene cuerpo y cuánto cuesta | Sí |
 | `entidad` | El cuerpo: caminar, puertas, camas, asientos, obstáculos, miradas y qué gesto toca | Sí |
 | `charla` | Hablar dentro del juego: quién habla con quién, ventana, chat, red, objetos y comandos. También lo que dicen solos | Sí |
+| `cliente/editor` | La ventana del editor: una clase por pestaña y sus piezas (`Panel`, `Campo`, `Selector`, `Galeria`…) | Sí |
 | `cliente` | El dibujo, las animaciones, los globos y la ventana de diálogo. Solo se carga en el juego, no en el servidor | Sí |
 | `caminos`, `comandos` | `/rebalia` y marcar caminos caminando | Sí |
 | `muestra` | El pueblo de prueba | Sí |
@@ -51,9 +54,12 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 3. Si necesita algo nuevo del juego, agrega un método a `Contexto` y complétalo en `ContextoDelJuego` y en `ContextoFalso` (pruebas).
 4. Si nombra algo que debe existir, usa `lectura.nombre(campo, Menciones.Tipo.…)`. Lo revisa `RevisionDeDialogos` si está en los archivos, o `NombresDelJuego` si depende de los mods.
 5. Si algo se cobra, `pide()` debe decirlo, para que la lista entera se haga o no se haga.
-6. Pruébala en `ConversacionTest.lasCondiciones` y agrégala a la tabla del `LEEME.md` de recursos.
+6. Agrega su renglón en `cliente/editor/Forma`, para que el editor la ofrezca con sus campos. Sin eso funciona, pero sale como texto.
+7. Pruébala en `ConversacionTest.lasCondiciones` y agrégala a la tabla del `LEEME.md` de recursos.
 
-**Agregar un campo a los NPCs**: léelo en `LectorDeFicha`, súmalo a `Leida` y a `Ficha`, y pásalo en `Carpeta.resolver`. `Campos` avisa solo de los nombres mal escritos.
+**Agregar un campo a los NPCs**: léelo en `LectorDeFicha`, súmalo a `Leida` y a `Ficha`, y pásalo en `Carpeta.resolver`. Ponlo en `Hoja.ORDEN` y, si se debe cambiar desde el juego, en su pestaña: casi siempre es una línea `panel.campo("Título", new Campo(…))` como las de `Identidad`. La red no cambia. `Campos` avisa solo de los nombres mal escritos.
+
+**Cambiar el editor**: copia un campo parecido. `escribir(texto, ruta)` es para lo que se teclea y `cambiar(hoja -> …)` para lo que agrega o quita renglones. Una pestaña nueva extiende `Pestana` y se anota en `Editor`. En un `Panel`, una pieza con ancho 0 ocupa lo que sobre. Míralo con `./gradlew runClient -Pguion=herramientas/guiones/editor.txt`: hace clic en los botones por su texto y toma capturas. Borra antes `run-cliente/config/rebalia_mod` para empezar de cero.
 
 **Cambiar cómo se mueve un gesto**: edita `assets/rebalia_mod/animaciones/npc.json`. Los huesos son `head`, `rightArm`, `rightElbow`, `leftArm`, `leftElbow`, `rightLeg`, `rightKnee`, `leftLeg` y `leftKnee`, en grados. Si de lejos, sin codos, se ve mal, agrega otra que termine en `_de_lejos`. Míralo con `./gradlew runClient -Pguion=herramientas/guiones/gestos.txt`; `platica.txt` muestra un saludo, una charla y la lluvia. En el juego abierto, F3+T vuelve a leer el archivo.
 

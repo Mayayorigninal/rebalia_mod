@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import rebalia.mod.apariencia.Catalogo;
@@ -29,18 +30,26 @@ public final class Carpeta {
     private final Path raiz;
     private final Catalogo catalogo;
     private final Datos anteriores;
+    /** Lo que diría cada archivo si se guardara un cambio. Null si se borrara. */
+    private final Map<String, String> cambios;
     private final List<Problema> problemas = new ArrayList<>();
     private final Map<String, Object> archivos = new HashMap<>();
 
-    private Carpeta(Path raiz, Catalogo catalogo, Datos anteriores) {
+    private Carpeta(Path raiz, Catalogo catalogo, Datos anteriores, Map<String, String> cambios) {
         this.raiz = raiz;
         this.catalogo = catalogo;
         this.anteriores = anteriores;
+        this.cambios = cambios;
     }
 
     /** @param anteriores de aquí sale la versión que sí servía de un archivo que ahora está roto */
     public static Datos.Lectura leer(Path raiz, Catalogo catalogo, Datos anteriores) {
-        return new Carpeta(raiz, catalogo, anteriores).leer();
+        return leer(raiz, catalogo, anteriores, Map.of());
+    }
+
+    /** Lo mismo, como si esos archivos ya dijeran otra cosa. Así se sabe si un cambio sirve antes de guardarlo. */
+    static Datos.Lectura leer(Path raiz, Catalogo catalogo, Datos anteriores, Map<String, String> cambios) {
+        return new Carpeta(raiz, catalogo, anteriores, cambios).leer();
     }
 
     private Datos.Lectura leer() {
@@ -92,21 +101,22 @@ public final class Carpeta {
     @SuppressWarnings("unchecked")
     private <T> List<T> leerTodos(String subcarpeta, BiFunction<String, Nodo, T> interprete) {
         Path carpeta = raiz.resolve(subcarpeta);
-        if (!Files.isDirectory(carpeta)) {
-            return List.of();
+        Set<String> nombres = new TreeSet<>();
+        if (Files.isDirectory(carpeta)) {
+            try (Stream<Path> todas = Files.walk(carpeta)) {
+                todas.filter(ruta -> ruta.toString().matches(".*\\.ya?ml") && Files.isRegularFile(ruta))
+                        .forEach(ruta -> nombres.add(raiz.relativize(ruta).toString().replace('\\', '/')));
+            } catch (IOException error) {
+                problemas.add(new Problema(subcarpeta, 0, "no se pudo leer la carpeta: " + error.getMessage()));
+                return List.of();
+            }
         }
-        List<Path> rutas;
-        try (Stream<Path> todas = Files.walk(carpeta)) {
-            rutas = todas.filter(ruta -> ruta.toString().matches(".*\\.ya?ml") && Files.isRegularFile(ruta)).sorted().toList();
-        } catch (IOException error) {
-            problemas.add(new Problema(subcarpeta, 0, "no se pudo leer la carpeta: " + error.getMessage()));
-            return List.of();
-        }
+        cambios.keySet().stream().filter(archivo -> archivo.startsWith(subcarpeta + "/")).forEach(nombres::add);
+        nombres.removeIf(archivo -> cambios.containsKey(archivo) && cambios.get(archivo) == null);
         List<T> leidos = new ArrayList<>();
-        for (Path ruta : rutas) {
-            String archivo = raiz.relativize(ruta).toString().replace('\\', '/');
+        for (String archivo : nombres) {
             long antes = graves();
-            Nodo nodo = nodo(ruta, archivo);
+            Nodo nodo = nodo(archivo);
             T leido = nodo == null ? null : interprete.apply(archivo, nodo);
             if (graves() > antes) {
                 leido = (T) anteriores.archivos().get(archivo);
@@ -123,9 +133,10 @@ public final class Carpeta {
         return problemas.stream().filter(Problema::grave).count();
     }
 
-    private Nodo nodo(Path ruta, String archivo) {
+    private Nodo nodo(String archivo) {
         try {
-            return LectorYaml.leer(archivo, Files.readString(ruta), problemas::add);
+            String texto = cambios.containsKey(archivo) ? cambios.get(archivo) : Files.readString(raiz.resolve(archivo));
+            return LectorYaml.leer(archivo, texto, problemas::add);
         } catch (MalformedInputException error) {
             problemas.add(new Problema(archivo, 0, "guarda el archivo con codificación UTF-8"));
         } catch (IOException error) {
@@ -134,7 +145,7 @@ public final class Carpeta {
         return null;
     }
 
-    private static String nombreCorto(String archivo) {
+    static String nombreCorto(String archivo) {
         return archivo.substring(archivo.lastIndexOf('/') + 1, archivo.lastIndexOf('.'));
     }
 

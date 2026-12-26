@@ -1,6 +1,6 @@
 # Los NPCs de este servidor
 
-Todo lo que hacen los NPCs está en esta carpeta, en archivos de texto. Se pueden editar con el servidor abierto: guarda el archivo y escribe `/rebalia recargar`. Si algo está mal escrito, el comando dice en qué archivo y en qué línea, y ese NPC sigue como estaba.
+Todo lo que hacen los NPCs está en esta carpeta, en archivos de texto. Se pueden cambiar dentro del juego con `/rebalia editar`, o aquí mismo con el servidor abierto: guarda el archivo y escribe `/rebalia recargar`. Si algo está mal escrito, el comando dice en qué archivo y en qué línea, y ese NPC sigue como estaba.
 
 | Carpeta | Qué lleva |
 |---|---|
@@ -9,9 +9,23 @@ Todo lo que hacen los NPCs está en esta carpeta, en archivos de texto. Se puede
 | `dialogos/` | Lo que alguien dice y lo que se le puede contestar |
 | `repertorios/` | Lo que alguien dice sin que le hablen: saludos, frases sueltas y charlas con otros vecinos |
 | `npcs/` | Una persona por archivo: su nombre, su agenda, sus lugares, su diálogo, su repertorio y cómo se ve |
+| `copias/` | Cómo estaba cada archivo antes de cada cambio hecho dentro del juego |
 | `ajustes.toml` | Distancias, cantidades y límites del servidor |
 
 Puedes hacer subcarpetas, por ejemplo `npcs/puerto/`. Para verlo funcionando, en un mundo plano de prueba escribe `/rebalia prueba poblado 40 confirmar` y mira los archivos que aparecen aquí.
+
+## Editar dentro del juego
+
+`/rebalia editar` abre la lista de NPCs, diálogos, rutinas y frases. También puedes agacharte y hacer clic derecho en un NPC para abrir el suyo.
+
+- **NPC aquí** crea uno donde estás parado. **Copiar** hace otro igual con otro nombre: así salen veinte ciudadanos de uno solo.
+- Las pestañas cambian su nombre, su cuerpo, su ropa, su pelo, su rutina, su diálogo y sus frases. Arrastra el dibujo para girarlo y usa la rueda para acercarlo.
+- **Texto** es el archivo tal cual. Lo que cambies en las otras pestañas conserva tus comentarios y el orden de lo que escribiste a mano.
+- **Guardar** revisa todo antes de escribir. Si algo está mal, no se guarda y dice qué corregir. Si está bien, se ve al momento, sin recargar.
+- **Versiones** enseña cómo estaba antes de cada cambio, quién lo cambió y cuándo, para volver a eso. Se guardan 30 por archivo; el número está en `ajustes.toml`.
+- Si dos personas cambian el mismo archivo a la vez, la segunda recibe un aviso y elige con cuál quedarse.
+
+Puede editar quien administra el servidor y quien esté en la lista: `/rebalia editores agregar Ana`. Un mod de permisos también puede darlo con `rebalia_mod.editar`. Un diálogo puede dar objetos y ejecutar comandos, así que agrega solo a gente de confianza.
 
 ## Marcar caminos
 
@@ -235,6 +249,8 @@ La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `
 | Comando | Qué hace |
 |---|---|
 | `/rebalia recargar` | Vuelve a leer esta carpeta |
+| `/rebalia editar` | Abre la ventana para crear y cambiar NPCs. Con un id, abre ese NPC |
+| `/rebalia editores` | Quién puede usarla sin administrar el servidor. `agregar Ana` y `quitar Ana` cambian la lista |
 | `/rebalia npc lista` | Quién es quién y qué hace ahora |
 | `/rebalia npc dia marta` | Su día de hoy, hora por hora |
 | `/rebalia npc ir marta` | Te lleva con ella |

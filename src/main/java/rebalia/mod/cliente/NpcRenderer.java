@@ -70,7 +70,8 @@ final class NpcRenderer extends LivingEntityRenderer<NpcEntity, ModeloNpc> {
     }
 
     private static boolean tieneOjosCerrados(NpcEntity npc) {
-        return npc.hasPose(Pose.SLEEPING) || (npc.tickCount + npc.getId() * 31) % PARPADEO < 3;
+        // Los de las galerías del editor no llevan cuenta del tiempo y siempre tienen los ojos abiertos.
+        return npc.hasPose(Pose.SLEEPING) || npc.tickCount > 0 && (npc.tickCount + npc.getId() * 31) % PARPADEO < 3;
     }
 
     @Override

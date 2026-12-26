@@ -15,7 +15,7 @@ import rebalia.mod.dialogo.RevisionDeDialogos;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
 
-/** Todo lo que se escribe después de /rebalia. Salvo «version» y «responder», es para quien administra el servidor. */
+/** Todo lo que se escribe después de /rebalia. Salvo «version», «responder» y «editar», es para quien administra el servidor. */
 public final class Comandos {
     static final DynamicCommandExceptionType ERROR =
             new DynamicCommandExceptionType(mensaje -> Component.literal(mensaje.toString()));
@@ -35,6 +35,8 @@ public final class Comandos {
                 }))
                 .then(Commands.literal("recargar").requires(Comandos::administra)
                         .executes(contexto -> recargar(contexto.getSource())))
+                .then(ComandoEditar.crear())
+                .then(ComandoEditar.crearEditores())
                 .then(ComandoConsumo.crear())
                 .then(ComandoNpc.crear())
                 .then(ComandoMemoria.crear())
@@ -46,10 +48,13 @@ public final class Comandos {
     /** Lo que ese jugador puede escribir, con una línea por comando. */
     private static int ayuda(CommandSourceStack quien) {
         if (!administra(quien)) {
-            decir(quien, "/rebalia version: qué versión del mod tiene el servidor");
+            decir(quien, (ComandoEditar.puede(quien) ? "/rebalia editar: crear y cambiar NPCs\n" : "")
+                    + "/rebalia version: qué versión del mod tiene el servidor");
             return 1;
         }
         decir(quien, """
+                /rebalia editar: crear y cambiar NPCs en una ventana
+                /rebalia editores: quién más puede usarla
                 /rebalia recargar: vuelve a leer los archivos de los NPCs
                 /rebalia npc lista, dia, ir, hablar: quién es quién, qué hace hoy, llegar con él y probar su diálogo
                 /rebalia memoria: lo que los NPCs recuerdan de un jugador

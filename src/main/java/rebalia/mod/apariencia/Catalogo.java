@@ -80,6 +80,27 @@ public final class Catalogo {
         return fila[(int) (Math.clamp(rojizo, 0, 1) * (fila.length - 1))];
     }
 
+    /** Qué tan oscuro y rojizo es el tono de la paleta más parecido a ese color. */
+    public double[] tonoDePiel(int color) {
+        double[] tono = {0, 0};
+        int menor = Integer.MAX_VALUE;
+        for (int i = 0; i < coloresPiel.length; i++) {
+            for (int j = 0; j < coloresPiel[i].length; j++) {
+                int lejos = 0;
+                for (int bits = 0; bits <= 16; bits += 8) {
+                    int canal = (coloresPiel[i][j] >> bits & 0xff) - (color >> bits & 0xff);
+                    lejos += canal * canal;
+                }
+                if (lejos < menor) {
+                    menor = lejos;
+                    tono[0] = (double) i / (coloresPiel.length - 1);
+                    tono[1] = (double) j / (coloresPiel[i].length - 1);
+                }
+            }
+        }
+        return tono;
+    }
+
     private static int[][] paleta(String archivo) {
         return lineas(archivo).stream().map(linea -> List.of(linea.split(" ")).stream()
                 .mapToInt(color -> Integer.parseInt(color, 16)).toArray()).toArray(int[][]::new);

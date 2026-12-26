@@ -17,4 +17,25 @@ public record Apariencia(boolean mujer, float estatura, float ancho, boolean bra
     public Apariencia {
         pelo = List.copyOf(pelo);
     }
+
+    /** La misma persona con otra ropa. */
+    public Apariencia conRopa(String otra) {
+        return new Apariencia(mujer, estatura, ancho, brazosDelgados, piel, colorPiel, ojos, colorOjoDerecho, colorOjoIzquierdo,
+                alturaOjos, otra, pelo, colorPelo);
+    }
+
+    public Apariencia conPelo(List<String> otro) {
+        return new Apariencia(mujer, estatura, ancho, brazosDelgados, piel, colorPiel, ojos, colorOjoDerecho, colorOjoIzquierdo,
+                alturaOjos, ropa, otro, colorPelo);
+    }
+
+    public Apariencia conOjos(String otros) {
+        return new Apariencia(mujer, estatura, ancho, brazosDelgados, piel, colorPiel, otros, colorOjoDerecho, colorOjoIzquierdo,
+                alturaOjos, ropa, pelo, colorPelo);
+    }
+
+    public Apariencia conPiel(String otra) {
+        return new Apariencia(mujer, estatura, ancho, brazosDelgados, otra, colorPiel, ojos, colorOjoDerecho, colorOjoIzquierdo,
+                alturaOjos, ropa, pelo, colorPelo);
+    }
 }

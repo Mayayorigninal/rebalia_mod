@@ -38,7 +38,11 @@ public final class Archivador {
     /** Vuelve a leer todo. Devuelve lo que está mal escrito, que también queda en el registro del servidor. */
     public static List<Problema> cargar(Poblacion poblacion) {
         prepararCarpeta();
-        Datos.Lectura lectura = Carpeta.leer(carpeta(), Catalogo.incluido(), poblacion.datos());
+        return usar(poblacion, Carpeta.leer(carpeta(), Catalogo.incluido(), poblacion.datos()));
+    }
+
+    /** Pone en uso lo que ya se leyó, y revisa lo que solo se sabe con el servidor abierto. */
+    public static List<Problema> usar(Poblacion poblacion, Datos.Lectura lectura) {
         poblacion.usar(lectura.datos());
         List<Problema> problemas = new ArrayList<>(lectura.problemas());
         problemas.addAll(Revision.avisos(lectura.datos()));
@@ -63,7 +67,7 @@ public final class Archivador {
             for (String objeto : objetos) {
                 ResourceLocation id = ResourceLocation.tryParse(objeto);
                 if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
-                    problemas.add(new Problema("npcs/" + ficha.id(), 0, "no existe el objeto «" + objeto + "»", false));
+                    problemas.add(new Problema(datos.archivoDelNpc(ficha.id()), 0, "no existe el objeto «" + objeto + "»", false));
                 }
             }
         }

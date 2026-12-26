@@ -39,8 +39,17 @@ public final class LectorYaml {
      * funciona al programar y falla con el mod instalado.
      */
     static Optional<Node> arbol(String archivo, String texto) {
-        LoadSettings ajustes = LoadSettings.builder().setLabel(archivo).build();
+        return arbol(archivo, texto, false);
+    }
+
+    static Optional<Node> arbol(String archivo, String texto, boolean conComentarios) {
+        LoadSettings ajustes = LoadSettings.builder().setLabel(archivo).setParseComments(conComentarios).build();
         return new Composer(ajustes, new ParserImpl(ajustes, new StreamReader(ajustes, texto))).getSingleNode();
+    }
+
+    /** Lo mismo que {@link #leer}, de un árbol que ya se leyó. */
+    static Nodo convertir(Node arbol, Consumer<Problema> problemas) {
+        return new LectorYaml("", problemas).convertir(arbol);
     }
 
     private Nodo leer(String texto) {

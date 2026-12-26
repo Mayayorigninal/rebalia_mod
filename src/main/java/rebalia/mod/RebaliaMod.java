@@ -17,6 +17,8 @@ import rebalia.mod.charla.Ambiente;
 import rebalia.mod.charla.Charlas;
 import rebalia.mod.charla.Red;
 import rebalia.mod.comandos.Comandos;
+import rebalia.mod.editor.Editores;
+import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.Acomodo;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
@@ -32,11 +34,13 @@ public final class RebaliaMod {
     public RebaliaMod(IEventBus busDelMod, ModContainer contenedor) {
         Registros.registrar(busDelMod);
         busDelMod.addListener(Red::registrar);
+        busDelMod.addListener(RedDelEditor::registrar);
         contenedor.registerConfig(ModConfig.Type.SERVER, Ajustes.ESPECIFICACION, ID + "/ajustes.toml");
 
         String version = contenedor.getModInfo().getVersion().toString();
         IEventBus juego = NeoForge.EVENT_BUS;
         juego.addListener((RegisterCommandsEvent evento) -> Comandos.registrar(evento.getDispatcher(), version));
+        juego.addListener(Editores::registrar);
         juego.addListener(RebaliaMod::alIniciar);
         juego.addListener(RebaliaMod::alParar);
         juego.addListener(RebaliaMod::enCadaTick);

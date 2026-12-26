@@ -1,0 +1,76 @@
+package rebalia.mod.datos;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import rebalia.mod.apariencia.Apariencia;
+import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.Repertorio;
+
+/** Qué hay en la carpeta del servidor, para que el editor lo ofrezca en sus listas. */
+public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dialogos, List<Suelto> repertorios, List<Punto> puntos) {
+    public static final Indice VACIO = new Indice(List.of(), List.of(), List.of(), List.of(), List.of());
+
+    /** @param apariencia null si su archivo está mal escrito y por eso no aparece en el mundo */
+    public record Persona(String id, String archivo, String nombre, String titulo, Apariencia apariencia) {
+    }
+
+    /**
+     * Una agenda, un diálogo o un repertorio que varios NPCs pueden usar.
+     *
+     * @param usos   cuántos NPCs lo usan
+     * @param apodos en una agenda, los lugares que no son puntos del mapa: cada NPC dice cuál es el suyo
+     */
+    public record Suelto(String id, String archivo, int usos, List<String> apodos) {
+    }
+
+    public static Indice de(Datos datos, Path raiz) throws IOException {
+        List<Archivos.Npc> leidos = datos.archivos().values().stream()
+                .filter(Archivos.Npc.class::isInstance).map(Archivos.Npc.class::cast).toList();
+        List<Persona> npcs = new ArrayList<>();
+        for (String archivo : enDisco(raiz.resolve("npcs"), raiz)) {
+            Archivos.Npc leido = leidos.stream().filter(npc -> npc.archivo().equals(archivo)).findFirst().orElse(null);
+            String id = leido != null ? leido.id() : Carpeta.nombreCorto(archivo);
+            Ficha ficha = leido == null ? null : datos.fichas().get(id);
+            npcs.add(ficha == null ? new Persona(id, archivo, id, "", null)
+                    : new Persona(id, archivo, ficha.nombre(), ficha.titulo(), ficha.apariencia()));
+        }
+        npcs.sort(Comparator.comparing(Persona::nombre, String.CASE_INSENSITIVE_ORDER));
+        List<Suelto> agendas = new ArrayList<>();
+        for (Map.Entry<String, Object> archivo : datos.archivos().entrySet()) {
+            if (archivo.getValue() instanceof Agenda agenda) {
+                agendas.add(new Suelto(agenda.id(), archivo.getKey(), usos(leidos, "agenda", agenda.id()),
+                        agenda.entradas().stream().flatMap(entrada -> entrada.lugares().stream()).distinct()
+                                .filter(lugar -> datos.caminos().punto(lugar) == null).toList()));
+            }
+        }
+        agendas.sort(Comparator.comparing(Suelto::id));
+        return new Indice(npcs, agendas,
+                datos.dialogos().values().stream().map((Dialogo uno) ->
+                        new Suelto(uno.id(), uno.archivo(), usos(leidos, "dialogo", uno.id()), List.of())).toList(),
+                datos.repertorios().values().stream().map((Repertorio uno) -> new Suelto(uno.id(), uno.archivo(),
+                        uno.id().equals(Repertorio.TODOS) ? leidos.size() : usos(leidos, "repertorio", uno.id()), List.of())).toList(),
+                datos.caminos().puntos());
+    }
+
+    private static int usos(List<Archivos.Npc> npcs, String campo, String id) {
+        return (int) npcs.stream().map(Archivos.Npc::raiz).filter(Nodo::esMapa).map(raiz -> raiz.mapa().get(campo))
+                .filter(nodo -> nodo != null && (id.equals(nodo.contenido()) || nodo.esLista()
+                        && nodo.lista().stream().anyMatch(uno -> id.equals(uno.contenido())))).count();
+    }
+
+    private static List<String> enDisco(Path carpeta, Path raiz) throws IOException {
+        if (!Files.isDirectory(carpeta)) {
+            return List.of();
+        }
+        try (Stream<Path> rutas = Files.walk(carpeta)) {
+            return rutas.filter(Files::isRegularFile).map(ruta -> raiz.relativize(ruta).toString().replace('\\', '/'))
+                    .filter(Guardador::sePuedeEditar).toList();
+        }
+    }
+}

@@ -21,6 +21,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.Registros;
 import rebalia.mod.charla.Red;
+import rebalia.mod.cliente.editor.Mostrador;
+import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.NpcEntity;
 
 /** La parte del mod que solo existe en la computadora de cada jugador. */
@@ -49,6 +51,7 @@ public final class ClienteRebalia {
         Red.alMostrar = VentanaDeDialogo::mostrar;
         Red.alTerminar = VentanaDeDialogo::terminar;
         Red.alDecir = Globos::decir;
+        RedDelEditor.alLlegar = Mostrador::recibir;
 
         IEventBus juego = NeoForge.EVENT_BUS;
         juego.addListener((RenderFrameEvent.Pre evento) -> guardarropa.nuevoCuadro());

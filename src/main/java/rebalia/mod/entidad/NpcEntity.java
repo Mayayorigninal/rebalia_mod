@@ -32,6 +32,8 @@ import rebalia.mod.RebaliaMod;
 import rebalia.mod.Registros;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.datos.Actividad;
+import rebalia.mod.editor.Editores;
+import rebalia.mod.editor.Mesa;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.poblacion.Vecino;
 
@@ -82,9 +84,14 @@ public final class NpcEntity extends PathfinderMob {
     /** Uno que no está en ningún lado, solo para dibujar su retrato. */
     public static NpcEntity deAdorno(Level nivel, Apariencia apariencia) {
         NpcEntity npc = new NpcEntity(Registros.NPC.get(), nivel);
-        npc.entityData.set(APARIENCIA, apariencia);
-        npc.refreshDimensions();
+        npc.posar(apariencia);
         return npc;
+    }
+
+    /** Le cambia el cuerpo y la ropa a uno de adorno. */
+    public void posar(Apariencia apariencia) {
+        entityData.set(APARIENCIA, apariencia);
+        refreshDimensions();
     }
 
     public static AttributeSupplier.Builder atributos() {
@@ -247,7 +254,11 @@ public final class NpcEntity extends PathfinderMob {
     public InteractionResult interactAt(Player jugador, Vec3 lugar, InteractionHand mano) {
         // El clic se atiende aquí y no llega a lo que Minecraft hace con un animal: una etiqueta no lo renombra.
         if (mano == InteractionHand.MAIN_HAND && vecino != null && jugador instanceof ServerPlayer quien) {
-            RebaliaMod.charlas().tocar(quien, vecino);
+            if (quien.isShiftKeyDown() && Editores.puede(quien)) {
+                Mesa.abrir(quien, vecino.poblacion().datos().archivoDelNpc(vecino.ficha().id()));
+            } else {
+                RebaliaMod.charlas().tocar(quien, vecino);
+            }
         }
         return InteractionResult.CONSUME;
     }

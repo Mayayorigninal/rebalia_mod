@@ -43,6 +43,14 @@ public final class Ajustes {
     public static final IntValue MINUTOS_ENTRE_SALUDOS = entero("frases.saludar_cada", 10, 0, 1440,
             "Minutos que un NPC tarda en volver a saludar al mismo jugador. Con 0 no saludan.");
 
+    public static final ConfigValue<List<? extends String>> EDITORES = HOJA
+            .comment("Nombres de los jugadores que pueden crear y cambiar NPCs con «/rebalia editar» sin administrar el servidor. "
+                    + "También se cambia con «/rebalia editores». Un diálogo puede dar objetos y ejecutar comandos: anota solo a "
+                    + "gente de confianza.")
+            .defineListAllowEmpty("editor.jugadores", List.of(), () -> "", valor -> valor instanceof String);
+    public static final IntValue COPIAS_POR_ARCHIVO = entero("editor.copias", 30, 1, 1000,
+            "Cuántas versiones anteriores de cada archivo se guardan en copias/, para poder deshacer un cambio.");
+
     static final ModConfigSpec ESPECIFICACION = HOJA.build();
 
     private Ajustes() {

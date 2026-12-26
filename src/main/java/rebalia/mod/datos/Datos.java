@@ -22,6 +22,12 @@ public record Datos(Caminos caminos, Map<String, Agenda> agendas, Map<String, Di
                 .map(Map.Entry::getKey).findFirst().orElse(null);
     }
 
+    /** En qué archivo de npcs/ está escrito. */
+    public String archivoDelNpc(String id) {
+        return archivos.values().stream().filter(uno -> uno instanceof Archivos.Npc npc && npc.id().equals(id))
+                .map(uno -> ((Archivos.Npc) uno).archivo()).findFirst().orElse("npcs/" + id + ".yml");
+    }
+
     public List<String> archivosDeCaminos() {
         return archivos.entrySet().stream().filter(par -> par.getValue() instanceof Archivos.Mapa)
                 .map(Map.Entry::getKey).sorted().toList();

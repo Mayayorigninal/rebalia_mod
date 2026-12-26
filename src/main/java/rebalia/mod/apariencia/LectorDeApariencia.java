@@ -16,12 +16,13 @@ import rebalia.mod.datos.Semilla;
  */
 public final class LectorDeApariencia {
     private static final Set<String> ROPA_ESPECIAL = Set.of("bebe", "pequeno", "nino", "cultista", "ocioso");
-    private static final String[] CAPAS = {"atras", "base", "flequillo", "frente", "extra"};
+    public static final String[] CAPAS = {"atras", "base", "flequillo", "frente", "extra"};
     // Café, miel, avellana, verde, azul y gris, con los más comunes repetidos.
-    private static final int[] OJOS_NATURALES = {
+    public static final int[] OJOS_NATURALES = {
         0x5a3a22, 0x6b442e, 0x3f2716, 0x7a4d2b, 0xb07a35, 0x8a8a45, 0x5f8a55, 0x5a8bb0, 0x7d8b96};
 
-    private static final Map<String, Integer> PELO_NATURAL = new LinkedHashMap<>();
+    /** Los colores de pelo que se pueden escribir por su nombre, de los más comunes a los menos. */
+    public static final Map<String, Integer> PELO_NATURAL = new LinkedHashMap<>();
 
     static {
         PELO_NATURAL.put("castano_oscuro", 0x4a3020);

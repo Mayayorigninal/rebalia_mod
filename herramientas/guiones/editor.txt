@@ -1,0 +1,190 @@
+# Crea un NPC con el editor, le cambia casi todo y lo guarda, fotografiando cada pestaña.
+opcion distancia 6
+opcion fov 60
+opcion escala 3
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando gamerule doDaylightCycle false
+comando time set 3000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 20 confirmar
+esperar 60
+comando rebalia editar
+esperar 40
+foto 01_lista
+clic ＋ NPC aquí
+esperar 3
+escribir Iñigo Peña
+esperar 5
+foto 02_nuevo
+clic Crear
+esperar 40
+foto 03_identidad
+clic Panadera
+escribir Relojero
+clic Nada
+esperar 3
+escribir clock
+esperar 5
+foto 04_objetos
+tecla enter
+esperar 5
+clic Cuerpo
+esperar 40
+foto 05_cuerpo
+clic Hombre
+clic Otra persona al azar
+esperar 10
+clic Ropa
+esperar 60
+foto 06_ropa
+clic Al azar
+clic Pelo
+esperar 60
+foto 07_pelo
+clic Flequillo
+esperar 40
+foto 08_pelo_por_partes
+clic Rutina
+esperar 5
+clic ＋ Otra hora
+esperar 5
+foto 09_rutina
+clic Diálogo
+esperar 5
+foto 10_sin_dialogo
+clic No habla
+esperar 3
+escribir solo
+tecla enter
+esperar 10
+foto 11_dialogo
+clic …
+esperar 5
+foto 12_respuesta
+clic ＋ Condición
+esperar 5
+foto 13_condiciones
+escribir lleva
+tecla enter
+esperar 5
+clic ＋ Acción
+esperar 3
+escribir dar
+tecla enter
+esperar 10
+foto 14_con_condicion
+clic Frases
+esperar 5
+clic ＋ Saludo
+esperar 5
+clic ＋ Charla
+esperar 10
+foto 15_frases
+clic Texto
+esperar 5
+foto 16_texto
+clic Guardar
+esperar 40
+foto 17_guardado
+clic Versiones
+esperar 10
+foto 18_versiones
+clic Rutina
+esperar 5
+clic 2:Esperar
+esperar 3
+escribir dormir
+tecla enter
+esperar 5
+clic 2:lugar_inigo_pena
+esperar 3
+escribir no_existe
+esperar 3
+tecla enter
+esperar 5
+clic Guardar
+esperar 40
+foto 19_rechazado
+clic Entendido
+clic Deshacer
+esperar 5
+clic Cuerpo
+esperar 5
+rueda 300,150 -20
+esperar 40
+foto 20_ojos
+clic 2:#*
+esperar 5
+foto 21_color
+clic Listo
+esperar 5
+tecla esc
+esperar 3
+foto 22_sin_guardar
+clic Descartar
+esperar 5
+tecla esc
+esperar 5
+opcion escala 4
+comando rebalia editar prueba_011
+esperar 40
+clic Diálogo
+esperar 5
+clic Abrir
+esperar 40
+foto 23_compartido
+clic Cómo empieza
+esperar 10
+foto 24_como_empieza
+opcion escala 2
+esperar 10
+clic Volver
+esperar 10
+clic Ropa
+esperar 80
+foto 25_escala_chica
+clic Rutina
+esperar 10
+foto 26_rutina_compartida
+opcion escala 3
+comando rebalia editar inigo_pena
+esperar 40
+clic Diálogo
+esperar 5
+clic Que hablen varios
+esperar 5
+clic ＋ Alguien más habla
+esperar 5
+clic 2:Este NPC
+esperar 3
+escribir Una voz
+tecla enter
+esperar 5
+clic ＋ Que pase algo
+esperar 5
+foto 27_varios
+rueda 300,150 -30
+esperar 5
+foto 28_al_entrar
+clic ＋ Parte
+esperar 3
+escribir precio
+clic Crear
+esperar 5
+foto 29_parte_nueva
+clic Frases
+esperar 5
+clic …
+esperar 5
+clic ＋ Solo si…
+esperar 5
+foto 30_frase_con_condicion
+rueda 300,150 -30
+clic ＋ Solo si…
+esperar 5
+rueda 300,150 -30
+foto 31_charla
+clic Guardar
+esperar 40
+foto 32_guardado
