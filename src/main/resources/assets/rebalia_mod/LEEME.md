@@ -20,7 +20,7 @@ Es más fácil dentro del juego:
 3. Camina hasta el otro lugar, pasando por las puertas, y escribe `/rebalia camino terminar plaza`.
 4. `/rebalia camino listo` cuando acabes.
 
-Mientras editas ves los caminos: verde si se puede pasar, rojo si algo estorba, amarillo en cada punto. También hay `punto`, `mirar`, `unir`, `borrar` y `deshacer`.
+Mientras editas ves los caminos: verde si se puede ir y volver, rojo si algo estorba o un escalón pasa de un bloque, amarillo en cada punto. También hay `punto`, `mirar`, `unir`, `borrar` y `deshacer`.
 
 Así queda el archivo:
 

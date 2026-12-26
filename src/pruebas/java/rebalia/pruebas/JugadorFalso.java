@@ -5,7 +5,9 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import io.netty.util.ReferenceCountUtil;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
 import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -22,12 +25,21 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.registration.ChannelAttributes;
 
 /**
  * Un jugador conectado sin computadora detrás. Para el servidor es como cualquier otro: carga chunks y recibe
  * los avisos de cada criatura, así que sirve para medir. Lo que le mandan se tira.
  */
 final class JugadorFalso extends ServerPlayer {
+    /** Acepta los mensajes de cualquier mod, como un juego que tiene los mismos mods que el servidor. */
+    private static final Set<ResourceLocation> TODOS_LOS_CANALES = new HashSet<>() {
+        @Override
+        public boolean contains(Object canal) {
+            return true;
+        }
+    };
+
     /** Lo que el servidor le escribió, en el chat o sobre la barra de objetos. */
     final List<String> mensajes = new ArrayList<>();
     private final EmbeddedChannel canal;
@@ -43,7 +55,9 @@ final class JugadorFalso extends ServerPlayer {
         UUID uuid = UUID.nameUUIDFromBytes(nombre.getBytes(StandardCharsets.UTF_8));
         var datos = CommonListenerCookie.createInitial(new GameProfile(uuid, nombre), false);
         Connection conexion = new Connection(PacketFlow.SERVERBOUND);
-        var jugador = new JugadorFalso(nivel, datos, new EmbeddedChannel(conexion));
+        var canal = new EmbeddedChannel(conexion);
+        canal.attr(ChannelAttributes.ADHOC_CHANNELS).set(TODOS_LOS_CANALES);
+        var jugador = new JugadorFalso(nivel, datos, canal);
         nivel.getServer().getPlayerList().placeNewPlayer(conexion, jugador, datos);
         jugador.setGameMode(GameType.CREATIVE);
         jugador.llevar(x, y, z);

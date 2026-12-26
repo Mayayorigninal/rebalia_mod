@@ -4,9 +4,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import org.snakeyaml.engine.v2.api.LoadSettings;
-import org.snakeyaml.engine.v2.api.lowlevel.Compose;
+import org.snakeyaml.engine.v2.composer.Composer;
 import org.snakeyaml.engine.v2.exceptions.MarkedYamlEngineException;
 import org.snakeyaml.engine.v2.exceptions.YamlEngineException;
 import org.snakeyaml.engine.v2.nodes.MappingNode;
@@ -15,6 +16,8 @@ import org.snakeyaml.engine.v2.nodes.NodeTuple;
 import org.snakeyaml.engine.v2.nodes.ScalarNode;
 import org.snakeyaml.engine.v2.nodes.SequenceNode;
 import org.snakeyaml.engine.v2.nodes.Tag;
+import org.snakeyaml.engine.v2.parser.ParserImpl;
+import org.snakeyaml.engine.v2.scanner.StreamReader;
 
 /** Convierte un texto YAML en {@link Nodo}. Todo valor suelto se queda como texto: así «6:00» o «no» no cambian. */
 public final class LectorYaml {
@@ -31,9 +34,18 @@ public final class LectorYaml {
         return new LectorYaml(archivo, problemas).leer(texto);
     }
 
+    /**
+     * El árbol de un texto YAML. La librería trae «Compose» para esto, pero en un paquete que no comparte:
+     * funciona al programar y falla con el mod instalado.
+     */
+    static Optional<Node> arbol(String archivo, String texto) {
+        LoadSettings ajustes = LoadSettings.builder().setLabel(archivo).build();
+        return new Composer(ajustes, new ParserImpl(ajustes, new StreamReader(ajustes, texto))).getSingleNode();
+    }
+
     private Nodo leer(String texto) {
         try {
-            var raiz = new Compose(LoadSettings.builder().setLabel(archivo).build()).composeString(texto);
+            var raiz = arbol(archivo, texto);
             if (raiz.isEmpty()) {
                 problemas.accept(new Problema(archivo, 0, "el archivo está vacío"));
                 return null;

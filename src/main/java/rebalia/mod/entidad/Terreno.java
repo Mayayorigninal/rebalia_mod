@@ -17,6 +17,10 @@ public final class Terreno {
     static final double SUBE = 1.01;
     static final double BAJA = 3.2;
     private static final double ALTO = 1.75;
+    /** Cuánto puede cambiar el suelo de un punto marcado antes de que deje de ser el mismo lugar. */
+    private static final double DESFASE = 1.5;
+    /** Un poco más que medio cuerpo: ahí ya está pisando el bloque con el que topa. */
+    static final double DELANTE = 0.4;
 
     private Terreno() {
     }
@@ -51,16 +55,14 @@ public final class Terreno {
 
     /** Si una persona pasa por ahí, aunque sea de lado y pisando la orilla de una losa. */
     static boolean cabe(Level nivel, double x, double y, double z) {
-        return libre(nivel, x, y + 0.6, z, 0.2, y + ALTO);
+        return cabe(nivel, x, y, z, false);
     }
 
-    /** Si pasa sin rozar nada a los lados, ni una silla. Lo que mide una alfombra no cuenta. */
-    static boolean cabeHolgado(Level nivel, double x, double y, double z) {
-        return libre(nivel, x, y + 0.2, z, 0.3, y + ALTO);
-    }
-
-    private static boolean libre(Level nivel, double x, double y, double z, double medioAncho, double tope) {
-        return nivel.noBlockCollision(null, new AABB(x - medioAncho, y, z - medioAncho, x + medioAncho, tope, z + medioAncho));
+    /** «Holgado» es sin rozar nada a los lados, ni una silla. Lo que mide una alfombra no cuenta. */
+    private static boolean cabe(Level nivel, double x, double y, double z, boolean holgado) {
+        double medioAncho = holgado ? 0.3 : 0.2;
+        return nivel.noBlockCollision(null, new AABB(x - medioAncho, y + (holgado ? 0.2 : 0.6), z - medioAncho,
+                x + medioAncho, y + ALTO, z + medioAncho));
     }
 
     /** Si lo que estorba es una puerta. No cuenta como estorbo, porque se abre. */
@@ -110,19 +112,46 @@ public final class Terreno {
         return suelo(nivel, x, z, y + 0.3, y - 4);
     }
 
-    /** Si se puede caminar derecho entre dos lugares. */
+    /**
+     * A qué altura queda quien llega caminando a ese lugar, o NaN si no cabe.
+     *
+     * @param y      la altura de donde viene
+     * @param suelo  la altura del suelo en ese lugar
+     * @param haciaX hacia dónde camina, junto con «haciaZ»: el escalón que está por subir no es un estorbo
+     */
+    static double alPasar(Level nivel, double x, double y, double z, double suelo, double haciaX, double haciaZ, boolean holgado) {
+        // Al bajar un escalón, el cuerpo todavía asoma sobre el de arriba.
+        if (cabe(nivel, x, Math.max(suelo, y), z, holgado)) {
+            return suelo;
+        }
+        double x2 = x + haciaX * DELANTE;
+        double z2 = z + haciaZ * DELANTE;
+        double arriba = suelo(nivel, x2, z2, y + SUBE, y);
+        return arriba > suelo && cabe(nivel, x2, arriba, z2, holgado) ? arriba : Double.NaN;
+    }
+
+    /** Si se puede caminar derecho entre dos lugares, de ida y de vuelta: dejarse caer no cuenta. */
     public static boolean seCamina(Level nivel, double x1, double y1, double z1, double x2, double y2, double z2) {
-        int pasos = Math.max(1, (int) Math.ceil(Math.hypot(x2 - x1, z2 - z1) * 4));
+        double largo = Math.hypot(x2 - x1, z2 - z1);
+        double haciaX = largo == 0 ? 0 : (x2 - x1) / largo;
+        double haciaZ = largo == 0 ? 0 : (z2 - z1) / largo;
         double y = sueloCercano(nivel, x1, y1, z1);
+        if (Math.abs(y - y1) >= DESFASE) {
+            return false;
+        }
+        int pasos = Math.max(1, (int) Math.ceil(largo * 4));
         for (int i = 0; i <= pasos; i++) {
             double x = x1 + (x2 - x1) * i / pasos;
             double z = z1 + (z2 - z1) * i / pasos;
-            double suelo = suelo(nivel, x, z, y + SUBE, y - BAJA);
-            if (Double.isNaN(suelo) || !cabe(nivel, x, Math.max(suelo, y), z) && !hayPuerta(nivel, x, suelo, z)) {
+            double suelo = suelo(nivel, x, z, y + SUBE, y - SUBE);
+            if (Double.isNaN(suelo)) {
                 return false;
             }
-            y = suelo;
+            y = hayPuerta(nivel, x, suelo, z) ? suelo : alPasar(nivel, x, y, z, suelo, haciaX, haciaZ, false);
+            if (Double.isNaN(y)) {
+                return false;
+            }
         }
-        return Math.abs(y - y2) < 1.5;
+        return Math.abs(y - y2) < DESFASE;
     }
 }

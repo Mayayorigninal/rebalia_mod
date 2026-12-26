@@ -50,17 +50,25 @@ final class ComandoCamino {
                     sesion.borrar(jugador, punto);
                     return "«" + punto + "» borrado. Los caminos que pasaban por ahí siguen de largo";
                 }))
-                .then(conPunto("unir", (sesion, jugador, puntos) -> {
-                    List<String> estorbados = sesion.unir(jugador, List.of(puntos.strip().split("\\s+")));
-                    return estorbados.isEmpty() ? "Unidos" : "Unidos, pero hay algo que estorba entre "
-                            + String.join(", ", estorbados) + ". Marca un punto en medio o quita el estorbo";
+                .then(conPunto("unir", (sesion, jugador, escritos) -> {
+                    List<String> puntos = List.of(escritos.strip().split("\\s+"));
+                    sesion.unir(jugador, puntos);
+                    return "Unidos" + aviso(sesion.estorbados(jugador, puntos));
                 }))
                 .then(conPunto("grabar", (sesion, jugador, punto) -> {
                     sesion.grabar(jugador, punto);
                     return "Grabando desde «" + punto + "». Camina al otro lugar y escribe /rebalia camino terminar <nombre>";
                 }))
-                .then(conPunto("terminar", (sesion, jugador, punto) ->
-                        "Camino guardado hasta «" + punto + "» con " + sesion.terminar(jugador, punto) + " puntos"));
+                .then(conPunto("terminar", (sesion, jugador, punto) -> {
+                    List<String> puntos = sesion.terminar(jugador, punto);
+                    return "Camino guardado hasta «" + punto + "» con " + puntos.size() + " puntos"
+                            + aviso(sesion.estorbados(jugador, puntos));
+                }));
+    }
+
+    private static String aviso(List<String> estorbados) {
+        return estorbados.isEmpty() ? "" : ", pero no se puede ir y volver entre " + String.join(", ", estorbados)
+                + ". Quita lo que estorba o marca un punto en medio";
     }
 
     /** Los nombres pueden llevar acentos, que un argumento de una palabra no acepta. */
@@ -84,8 +92,8 @@ final class ComandoCamino {
         }
         Comandos.decir(contexto.getSource(), "Lo nuevo irá a caminos/" + archivo + ".yml. Párate en un lugar y escribe "
                 + "/rebalia camino grabar <nombre>, camina, y /rebalia camino terminar <otro>. Al acabar, /rebalia camino listo");
-        Comandos.decir(contexto.getSource(), Component.literal("Verde: se puede pasar. Rojo: algo estorba. Amarillo: puntos.")
-                .withStyle(ChatFormatting.GRAY));
+        Comandos.decir(contexto.getSource(), Component.literal("Verde: se puede ir y volver. Rojo: algo estorba "
+                + "o un escalón pasa de un bloque. Amarillo: puntos.").withStyle(ChatFormatting.GRAY));
         return 1;
     }
 

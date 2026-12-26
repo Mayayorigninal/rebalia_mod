@@ -194,13 +194,17 @@ public final class Sesion {
         cambiar(jugador, datos().archivosDeCaminos(), hoja -> hoja.borrar(cual));
     }
 
-    /** Une esos puntos en ese orden. Devuelve entre cuáles hay algo que estorba. */
-    public List<String> unir(ServerPlayer jugador, List<String> puntos) throws IOException {
+    /** Une esos puntos en ese orden. */
+    public void unir(ServerPlayer jugador, List<String> puntos) throws IOException {
         if (puntos.size() < 2) {
             throw new IllegalStateException("Escribe dos o más puntos separados por espacios");
         }
         puntos.forEach(this::exigir);
         cambiar(jugador, List.of(archivo()), hoja -> hoja.unir(puntos));
+    }
+
+    /** Entre cuáles de esos puntos, unidos en ese orden, no se puede ir y volver caminando. */
+    public List<String> estorbados(ServerPlayer jugador, List<String> puntos) {
         List<String> estorbados = new ArrayList<>();
         for (int i = 1; i < puntos.size(); i++) {
             Punto a = caminos().punto(puntos.get(i - 1));
@@ -278,8 +282,8 @@ public final class Sesion {
         }
     }
 
-    /** Guarda lo caminado como unos cuantos puntos unidos. Devuelve cuántos hicieron falta. */
-    public int terminar(ServerPlayer jugador, String hasta) throws IOException {
+    /** Guarda lo caminado como unos cuantos puntos unidos. Devuelve sus nombres. */
+    public List<String> terminar(ServerPlayer jugador, String hasta) throws IOException {
         if (trazo == null) {
             throw new IllegalStateException("No estás grabando. Empieza con /rebalia camino grabar <nombre>");
         }
@@ -290,9 +294,9 @@ public final class Sesion {
             throw new IllegalStateException("Camina hasta otro lugar antes de terminar");
         }
         String base = esquinas.getFirst().punto() + "_" + hasta + "_";
+        List<String> nombres = new ArrayList<>();
         cambiar(jugador, List.of(archivo()), hoja -> {
             exigirMundo(hoja, jugador);
-            List<String> nombres = new ArrayList<>();
             int numero = 1;
             for (Trazo.Huella esquina : esquinas) {
                 String suyo = esquina.punto();
@@ -308,6 +312,6 @@ public final class Sesion {
             hoja.unir(nombres);
         });
         trazo = null;
-        return esquinas.size();
+        return nombres;
     }
 }

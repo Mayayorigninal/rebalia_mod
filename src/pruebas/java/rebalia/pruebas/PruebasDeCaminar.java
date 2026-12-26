@@ -1,14 +1,21 @@
 package rebalia.pruebas;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import rebalia.mod.RebaliaMod;
+import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Hora;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.poblacion.Vecino;
@@ -73,6 +80,24 @@ public final class PruebasDeCaminar {
             }
         });
         prueba.succeedWhen(() -> prueba.assertTrue(escenario.estaEn("nora", 20.5, 11.5), "Nora no llegó"));
+    }
+
+    /** Una cerca o un vidrio no llenan su bloque, pero tampoco se atraviesan. */
+    @GameTest(template = PATIO, batch = "cerca", timeoutTicks = 1200)
+    public static void rodeaUnaCercaYUnVidrio(GameTestHelper prueba) {
+        var escenario = Escenario.conCaminante(prueba);
+        for (int z = 9; z <= 14; z++) {
+            escenario.poner(8, 0, z, deNorteASur(Blocks.OAK_FENCE));
+            escenario.poner(14, 0, z, deNorteASur(Blocks.GLASS_PANE));
+            escenario.poner(14, 1, z, deNorteASur(Blocks.GLASS_PANE));
+        }
+        escenario.jugador(11.5, 18.5);
+        prueba.onEachTick(() -> revisarQueNoAtraviese(escenario));
+        prueba.succeedWhen(() -> prueba.assertTrue(escenario.estaEn("nora", 20.5, 11.5), "Nora no llegó"));
+    }
+
+    private static BlockState deNorteASur(Block bloque) {
+        return bloque.defaultBlockState().setValue(CrossCollisionBlock.NORTH, true).setValue(CrossCollisionBlock.SOUTH, true);
     }
 
     @GameTest(template = PATIO, batch = "estorbo", timeoutTicks = 400)
@@ -141,6 +166,24 @@ public final class PruebasDeCaminar {
         prueba.succeedWhen(() -> prueba.assertTrue(escenario.estaEn("nora", 5.5, 14.5), "Nora no llegó"));
     }
 
+    /** Quien desaparece a media puerta no la deja abierta, aunque haya un animal parado al lado. */
+    @GameTest(template = PATIO, batch = "portero", timeoutTicks = 250)
+    public static void seCierraAunqueDesaparezcaQuienCruzaba(GameTestHelper prueba) {
+        var escenario = conQuienSale(prueba, "@5.5,3.5", "@5.5,14.5");
+        prueba.spawnWithNoFreeWill(EntityType.PIG, new Vec3(6.9, Escenario.SUELO, 9.6));
+        boolean[] desaparecio = {false};
+        prueba.onEachTick(() -> {
+            if (!desaparecio[0] && escenario.puertaAbierta(5, 8) && escenario.estaEn("nora", 5.5, 8.5)) {
+                escenario.poblacion().usar(Datos.VACIOS);
+                desaparecio[0] = true;
+            }
+        });
+        prueba.succeedWhen(() -> {
+            prueba.assertTrue(desaparecio[0], "Nora no cruzó la puerta");
+            prueba.assertTrue(!escenario.puertaAbierta(5, 8), "La puerta se quedó abierta");
+        });
+    }
+
     /** Aparece justo cuando le toca cruzar una puerta que está cerrada, con techo encima. */
     @GameTest(template = PATIO, batch = "umbral", timeoutTicks = 200)
     public static void apareceEnLaPuertaYNoEnElTecho(GameTestHelper prueba) {
@@ -161,6 +204,58 @@ public final class PruebasDeCaminar {
             prueba.assertTrue(escenario.estaEn("nora", 5.5, 14.5), "Nora no llegó");
             prueba.assertTrue(!escenario.puertaAbierta(5, 8), "Dejó la puerta abierta");
         });
+    }
+
+    @GameTest(template = PATIO, batch = "escalones", timeoutTicks = 300)
+    public static void subeYBajaBloquesEnteros(GameTestHelper prueba) {
+        revisarEscalones(prueba, 11.5, 18.5);
+    }
+
+    /** De lejos camina cada 3 ticks, con pasos más largos. */
+    @GameTest(template = PATIO, batch = "escalones_lejos", timeoutTicks = 300)
+    public static void deLejosTambienSubeBloquesEnteros(GameTestHelper prueba) {
+        revisarEscalones(prueba, 58.5, 11.5);
+    }
+
+    /** Pasa por encima de dos lomas, una de bloques enteros y otra de escaleras, sin rodearlas ni saltarse un pedazo. */
+    private static void revisarEscalones(GameTestHelper prueba, double jugadorX, double jugadorZ) {
+        var escenario = Escenario.conCaminante(prueba);
+        int[] enteros = {1, 2, 2, 3, 2, 1};
+        for (int i = 0; i < enteros.length; i++) {
+            franja(escenario, 5 + i, enteros[i], Blocks.STONE.defaultBlockState());
+        }
+        BlockState escalera = Blocks.STONE_STAIRS.defaultBlockState();
+        for (int alto = 1; alto <= 3; alto++) {
+            franja(escenario, 11 + alto, alto, escalera.setValue(StairBlock.FACING, Direction.EAST));
+            franja(escenario, 18 - alto, alto, escalera.setValue(StairBlock.FACING, Direction.WEST));
+        }
+        escenario.jugador(jugadorX, jugadorZ);
+        double[] cima = {0};
+        Vec3[] antes = {null};
+        prueba.onEachTick(() -> {
+            NpcEntity nora = escenario.cuerpo("nora");
+            if (nora == null) {
+                return;
+            }
+            prueba.assertTrue(nora.getNavigation().isDone(), "Nora dio un rodeo en " + nora.position().subtract(escenario.en(0, 0)));
+            prueba.assertTrue(antes[0] == null || antes[0].subtract(nora.position()).horizontalDistance() < 0.6,
+                    "Nora se saltó un pedazo hasta " + nora.position().subtract(escenario.en(0, 0)));
+            antes[0] = nora.position();
+            cima[0] = Math.max(cima[0], nora.getY() - escenario.en(0, 0).y);
+        });
+        prueba.succeedWhen(() -> {
+            prueba.assertTrue(escenario.estaEn("nora", 20.5, 11.5), "Nora no llegó");
+            prueba.assertTrue(cima[0] == 3, "Nora no pasó por la cima, solo llegó a " + cima[0]);
+        });
+    }
+
+    /** Una franja de norte a sur de ese alto, que termina en ese bloque. */
+    private static void franja(Escenario escenario, int x, int alto, BlockState tope) {
+        for (int z = 9; z <= 14; z++) {
+            for (int y = 0; y < alto; y++) {
+                escenario.poner(x, y, z, y == alto - 1 ? tope : Blocks.STONE.defaultBlockState());
+            }
+        }
     }
 
     /** Un camino de tierra es un poco más bajo que el pasto: cruzar su orilla no es un estorbo. */

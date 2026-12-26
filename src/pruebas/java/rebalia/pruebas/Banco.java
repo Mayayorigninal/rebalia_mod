@@ -30,8 +30,11 @@ import org.slf4j.Logger;
 import rebalia.mod.RebaliaMod;
 
 /** «/banco»: mete jugadores falsos y mide cuánto tarda cada tick del servidor completo. */
-@EventBusSubscriber(modid = RebaliaMod.ID)
+@EventBusSubscriber(modid = Banco.MOD)
 public final class Banco {
+    /** Las pruebas son un mod aparte. */
+    public static final String MOD = "rebalia_pruebas";
+
     private static final Logger REGISTRO = LogUtils.getLogger();
     private static final List<JugadorFalso> JUGADORES = new ArrayList<>();
 

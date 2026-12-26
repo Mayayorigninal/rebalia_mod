@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="GPL-3.0-only"
+
+[[mods]]
+modId="rebalia_pruebas"
+version="0"
+displayName="Pruebas de Rebalia Mod"
+description="Pruebas dentro del juego y herramientas para medir. No se instala en un servidor."
+
+[[dependencies.rebalia_pruebas]]
+modId="rebalia_mod"
+type="required"
+ordering="AFTER"
+side="BOTH"

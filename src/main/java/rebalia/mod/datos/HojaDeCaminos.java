@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import org.snakeyaml.engine.v2.api.LoadSettings;
-import org.snakeyaml.engine.v2.api.lowlevel.Compose;
 import org.snakeyaml.engine.v2.common.FlowStyle;
 import org.snakeyaml.engine.v2.exceptions.YamlEngineException;
 import org.snakeyaml.engine.v2.nodes.CollectionNode;
@@ -144,7 +142,7 @@ public final class HojaDeCaminos {
 
     private Node seccion(String nombre) {
         try {
-            return valor(new Compose(LoadSettings.builder().build()).composeString(texto).orElse(null), nombre);
+            return valor(LectorYaml.arbol("caminos", texto).orElse(null), nombre);
         } catch (YamlEngineException error) {
             throw new IllegalStateException("El archivo de caminos está mal escrito. Corrígelo antes de seguir", error);
         }

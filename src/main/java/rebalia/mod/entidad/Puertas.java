@@ -5,43 +5,18 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.AABB;
 import rebalia.mod.datos.Punto;
 import rebalia.mod.datos.Ruta;
 
-/** Abre las puertas de su camino y las cierra al pasar. Las de hierro no las abre nadie con la mano. */
-final class Puertas {
-    /** A cuántos bloques de una puerta se cierra: al caminar, para no hacerlo en la espalda, y al llegar a su lugar. */
-    private static final double AL_CAMINAR = 1.6;
-    private static final double AL_LLEGAR = 1;
-
-    private final NpcEntity npc;
-    /** Las que le falta cerrar, las haya abierto él o no. */
-    private final List<BlockPos> pendientes = new ArrayList<>(2);
-
-    Puertas(NpcEntity npc) {
-        this.npc = npc;
-    }
-
-    /** Si en ese lugar hay una puerta, la abre y se acuerda de cerrarla. */
-    void abrir(Level nivel, double x, double y, double z) {
-        BlockPos pies = BlockPos.containing(x, y + 0.1, z);
-        BlockState bloque = nivel.getBlockState(pies);
-        if (!esPuerta(bloque)) {
-            return;
-        }
-        if (!pendientes.contains(pies)) {
-            pendientes.add(pies);
-        }
-        if (!bloque.getValue(BlockStateProperties.OPEN)) {
-            mover(nivel, pies, bloque, true);
-        }
+/** Preguntas sobre puertas y rejas. Quién las cierra lo decide {@link rebalia.mod.poblacion.Portero}. */
+public final class Puertas {
+    private Puertas() {
     }
 
     /**
@@ -92,53 +67,22 @@ final class Puertas {
         return cerradoEnX == cerradoEnZ ? null : cerradoEnX ? Direction.Axis.Z : Direction.Axis.X;
     }
 
-    static boolean esPuerta(BlockState bloque) {
+    /** Si se abre con la mano. Las de hierro no. */
+    public static boolean esPuerta(BlockState bloque) {
         return bloque.getBlock() instanceof DoorBlock puerta && puerta.type().canOpenByHand()
                 || bloque.getBlock() instanceof FenceGateBlock;
     }
 
-    private void mover(Level nivel, BlockPos lugar, BlockState bloque, boolean abrir) {
+    /** La abre o la cierra, si no estaba así. «quien» puede ser null. */
+    public static void mover(Entity quien, Level nivel, BlockPos lugar, BlockState bloque, boolean abrir) {
+        if (bloque.getValue(BlockStateProperties.OPEN) == abrir) {
+            return;
+        }
         if (bloque.getBlock() instanceof DoorBlock puerta) {
-            puerta.setOpen(npc, nivel, bloque, lugar, abrir);
+            puerta.setOpen(quien, nivel, bloque, lugar, abrir);
         } else if (bloque.getBlock() instanceof FenceGateBlock reja) {
             nivel.setBlock(lugar, bloque.setValue(FenceGateBlock.OPEN, abrir), 10);
             nivel.playSound(null, lugar, abrir ? reja.openSound : reja.closeSound, SoundSource.BLOCKS, 1, 1);
         }
-    }
-
-    void cerrarAlCaminar(Level nivel) {
-        cerrarDesde(nivel, AL_CAMINAR);
-    }
-
-    void cerrarAlLlegar(Level nivel) {
-        cerrarDesde(nivel, AL_LLEGAR);
-    }
-
-    /** Al desaparecer no le queda ninguna por cerrar. */
-    void cerrarTodas(Level nivel) {
-        cerrarDesde(nivel, 0);
-        pendientes.clear();
-    }
-
-    private void cerrarDesde(Level nivel, double distancia) {
-        if (!pendientes.isEmpty()) {
-            pendientes.removeIf(puerta -> !puerta.closerToCenterThan(npc.position(), distancia) && cerrar(nivel, puerta));
-        }
-    }
-
-    /** Devuelve false si alguien más la está cruzando. */
-    private boolean cerrar(Level nivel, BlockPos puerta) {
-        if (!nivel.isLoaded(puerta)) {
-            return true;
-        }
-        AABB paso = new AABB(puerta).inflate(0.9, 0.5, 0.9);
-        if (!nivel.getEntities(npc, paso, otro -> otro instanceof LivingEntity).isEmpty()) {
-            return false;
-        }
-        BlockState bloque = nivel.getBlockState(puerta);
-        if (esPuerta(bloque) && bloque.getValue(BlockStateProperties.OPEN)) {
-            mover(nivel, puerta, bloque, false);
-        }
-        return true;
     }
 }

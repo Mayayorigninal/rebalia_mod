@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import rebalia.mod.datos.Posicion;
 import rebalia.mod.datos.Punto;
 import rebalia.mod.datos.Ruta;
+import rebalia.mod.poblacion.Portero;
 import rebalia.mod.poblacion.Vecino;
 
 /**
@@ -27,7 +28,6 @@ public final class Marcha {
 
     private final NpcEntity npc;
     private final Vecino vecino;
-    private final Puertas puertas;
     private final Rodeo rodeo;
     private final Posicion aqui = new Posicion();
     private final Posicion delante = new Posicion();
@@ -53,7 +53,6 @@ public final class Marcha {
     Marcha(NpcEntity npc, Vecino vecino) {
         this.npc = npc;
         this.vecino = vecino;
-        this.puertas = new Puertas(npc);
         this.rodeo = new Rodeo(npc);
     }
 
@@ -85,6 +84,7 @@ public final class Marcha {
         ruta.en(avance, carril, aqui);
         if (!Terreno.cabe(nivel(), aqui.x, Terreno.sueloCercano(nivel(), aqui.x, aqui.y, aqui.z), aqui.z)) {
             carril = 0;
+            avance = rodeo.siguienteHueco(ruta, avance);
             ruta.en(avance, carril, aqui);
         }
         npc.poner(aqui.x, Terreno.sueloCercano(nivel(), aqui.x, aqui.y, aqui.z), aqui.z, aqui.giro);
@@ -94,11 +94,6 @@ public final class Marcha {
     void terminar() {
         olvidarObstaculo();
         ruta = null;
-        puertas.cerrarAlLlegar(nivel());
-    }
-
-    void desaparecer() {
-        puertas.cerrarTodas(nivel());
     }
 
     /** Quien se retrasó por ceder el paso o rodear algo aprieta un poco el paso. */
@@ -134,7 +129,7 @@ public final class Marcha {
         }
         double nuevo = avance + vecino.ficha().velocidad() * prisa * ticks;
         carril = Mth.approach((float) carril, (float) carrilMeta, 0.08f * ticks);
-        mirarDelante(Math.min(nuevo + VISTA, ruta.largo()));
+        mirarDelante(Math.min(Math.max(avance + VISTA, nuevo), ruta.largo()));
         if (tapado) {
             esperarHueco(ticks);
             return false;
@@ -172,7 +167,7 @@ public final class Marcha {
                 && !nivel().isPositionEntityTicking(BlockPos.containing(aqui.x, npc.getY(), aqui.z));
     }
 
-    /** Revisa el bloque al que va a llegar. Solo mira de nuevo cuando ese bloque cambia. */
+    /** Revisa el lugar al que va a llegar. Solo mira de nuevo cuando cambia de celda. */
     private void mirarDelante(double hasta) {
         if (avance > desviadoHasta) {
             carrilMeta = vecino.carril();
@@ -181,7 +176,6 @@ public final class Marcha {
         if (celda(delante) == celdaDelante) {
             return;
         }
-        puertas.cerrarAlCaminar(nivel());
         double desnivel = desnivel(delante, carrilMeta != 0);
         if (carrilMeta != 0 && !(Math.abs(desnivel) < ESCALON)) {
             // Por la orilla no cabe, o tendría que treparse a algo: prueba por el centro del camino.
@@ -201,8 +195,9 @@ public final class Marcha {
         }
     }
 
+    /** Las celdas miden medio bloque. Si midieran uno, no vería las cercas, que solo ocupan el centro. */
     private long celda(Posicion posicion) {
-        return BlockPos.asLong(Mth.floor(posicion.x), Mth.floor(npc.getY() + 0.2), Mth.floor(posicion.z));
+        return BlockPos.asLong(Mth.floor(posicion.x * 2), Mth.floor(npc.getY() + 0.2), Mth.floor(posicion.z * 2));
     }
 
     /** Cuánto sube o baja el suelo para llegar ahí, o NaN si no se puede pasar. Si hay una puerta, la abre. */
@@ -211,14 +206,15 @@ public final class Marcha {
         if (Double.isNaN(suelo)) {
             return suelo;
         }
-        // También las de aquí a allá: pudo aparecer junto a una, o alguien se la cerró mientras la cruzaba.
-        puertas.abrir(nivel(), npc.getX(), npc.getY(), npc.getZ());
-        puertas.abrir(nivel(), (npc.getX() + p.x) / 2, npc.getY(), (npc.getZ() + p.z) / 2);
-        puertas.abrir(nivel(), p.x, suelo, p.z);
-        // Al bajar un escalón, el cuerpo todavía asoma sobre el de arriba.
-        double pies = Math.max(suelo, npc.getY());
-        boolean cabe = holgado ? Terreno.cabeHolgado(nivel(), p.x, pies, p.z) : Terreno.cabe(nivel(), p.x, pies, p.z);
-        return cabe ? suelo - npc.getY() : Double.NaN;
+        double haciaX = -Mth.sin(p.giro * Mth.DEG_TO_RAD);
+        double haciaZ = Mth.cos(p.giro * Mth.DEG_TO_RAD);
+        // También las de aquí a allá: pudo aparecer junto a una, o un jugador se la cerró mientras la cruzaba.
+        Portero portero = vecino.poblacion().portero();
+        portero.abrir(npc, npc.getX(), npc.getY(), npc.getZ());
+        portero.abrir(npc, (npc.getX() + p.x) / 2, npc.getY(), (npc.getZ() + p.z) / 2);
+        portero.abrir(npc, p.x, suelo, p.z);
+        portero.abrir(npc, p.x + haciaX * Terreno.DELANTE, suelo, p.z + haciaZ * Terreno.DELANTE);
+        return Terreno.alPasar(nivel(), p.x, npc.getY(), p.z, suelo, haciaX, haciaZ, holgado) - npc.getY();
     }
 
     private void desviarse(double nuevoCarril, double cuantosBloques) {

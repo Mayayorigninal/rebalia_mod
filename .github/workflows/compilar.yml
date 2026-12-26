@@ -16,4 +16,5 @@ jobs:
           distribution: 'temurin'
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew build
-      - run: ./gradlew runGameTestServer
+      # Con el .jar ya armado, como lo instala un jugador.
+      - run: ./gradlew runInstalado

@@ -71,10 +71,9 @@ public final class Caminante {
         }
     }
 
-    /** Lo último antes de desaparecer: no deja puertas abiertas ni camas ocupadas. */
+    /** Lo último antes de desaparecer: no deja camas ocupadas. */
     public void irse() {
         instalador.soltarMueble();
-        marcha.desaparecer();
     }
 
     void tick() {

@@ -26,7 +26,9 @@ Tiempo de cada tick de un servidor vacío de otros mods, con 10 jugadores simula
 | 100 NPCs de este mod | 3.3 ms | 1.3 ms |
 | 100 aldeanos de Minecraft | 13.2 ms | 10.3 ms |
 
-Doscientos NPCs que nadie ve gastan 0.01 ms. Medido el 26 de diciembre de 2026 en una máquina en la nube de 4 núcleos. En otra computadora cambian los números.
+Con otros 113 mods instalados, los 100 NPCs cuestan lo mismo: el tick pasa de 2.5 a 3.5 ms. Doscientos NPCs que nadie ve gastan 0.01 ms.
+
+Medido el 26 de diciembre de 2026 en una máquina en la nube de 4 núcleos. En otra computadora cambian los números.
 
 ## Compilar y probar
 
@@ -36,6 +38,7 @@ Hace falta Java 21.
 |---|---|
 | `./gradlew build` | Compila y corre las pruebas sin Minecraft. El `.jar` queda en `build/libs` |
 | `./gradlew runGameTestServer` | Corre las pruebas dentro del juego |
+| `./gradlew runInstalado` | Las mismas pruebas, con el `.jar` instalado como lo tendría un jugador |
 | `./gradlew validar -Pcarpeta=ruta` | Revisa los archivos de un servidor sin abrir Minecraft |
 | `./gradlew runClient` | Abre Minecraft con el mod |
 | `./gradlew runClient -Pguion=herramientas/guiones/pueblo.txt` | El juego se maneja solo y toma capturas |

@@ -23,7 +23,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import org.slf4j.Logger;
-import rebalia.mod.RebaliaMod;
+import rebalia.pruebas.Banco;
 
 /**
  * Maneja el juego solo, siguiendo un archivo: ./gradlew runClient -Pguion=herramientas/guiones/pueblo.txt
@@ -31,7 +31,7 @@ import rebalia.mod.RebaliaMod;
  * <p>Cada línea es un paso: «esperar 100» ticks, «comando time set noon», «opcion fov 70», «foto nombre»,
  * «cuadros nombre 200» para medir cuánto tarda cada cuadro, y «fin».
  */
-@EventBusSubscriber(modid = RebaliaMod.ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Banco.MOD, value = Dist.CLIENT)
 public final class Guion {
     private static final Logger REGISTRO = LogUtils.getLogger();
     private static final String ARCHIVO = System.getProperty("rebalia.guion");

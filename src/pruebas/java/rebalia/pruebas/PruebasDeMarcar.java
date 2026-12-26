@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.Vec3;
@@ -60,6 +61,39 @@ public final class PruebasDeMarcar {
             escenario.nivel.setDayTime(Hora.aTicks("12:00") - 40);
             prueba.succeedWhen(() -> prueba.assertTrue(escenario.estaEn("nora", 20, 12.3), "Nora no llegó por ese camino"));
         });
+    }
+
+    /** Si algo estorba lo dice, esté a medio camino o encima de un punto, y en los dos sentidos. */
+    @GameTest(template = PATIO, batch = "avisar", timeoutTicks = 100)
+    public static void avisaSiAlgoEstorba(GameTestHelper prueba) {
+        var escenario = Escenario.conCaminante(prueba);
+        JugadorFalso jugador = escenario.jugador(11, 6);
+        escenario.comando(jugador, "rebalia camino editar patio");
+        revisarAviso(escenario, jugador, false, "sin estorbos");
+        columna(escenario, 20, 2, Blocks.STONE);
+        revisarAviso(escenario, jugador, true, "con una columna sobre el último punto");
+        columna(escenario, 20, 2, Blocks.AIR);
+        columna(escenario, 11, 2, Blocks.STONE);
+        revisarAviso(escenario, jugador, true, "con una columna a medio camino");
+        columna(escenario, 11, 2, Blocks.AIR);
+        columna(escenario, 11, 1, Blocks.STONE);
+        revisarAviso(escenario, jugador, false, "con un solo bloque, que se puede subir");
+        prueba.succeed();
+    }
+
+    private static void columna(Escenario escenario, int x, int alto, Block bloque) {
+        for (int y = 0; y < alto; y++) {
+            escenario.poner(x, y, 11, bloque.defaultBlockState());
+        }
+    }
+
+    private static void revisarAviso(Escenario escenario, JugadorFalso jugador, boolean avisa, String caso) {
+        for (String puntos : List.of("oeste este", "este oeste")) {
+            escenario.comando(jugador, "rebalia camino unir " + puntos);
+            escenario.prueba.assertTrue(jugador.dijeron("Unidos"), "No unió: " + jugador.mensajes);
+            escenario.prueba.assertTrue(jugador.dijeron("no se puede ir y volver") == avisa,
+                    "«" + puntos + "» " + caso + ": " + jugador.mensajes);
+        }
     }
 
     /** Camina por esas esquinas a paso de jugador. Devuelve cuántos ticks tarda. */

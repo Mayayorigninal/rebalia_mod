@@ -20,17 +20,25 @@ repositories {
     }
 }
 
-// Pruebas dentro del juego y herramientas para medir. Usan las clases del mod, pero no van en el .jar.
 sourceSets {
+    // Pruebas dentro del juego y herramientas para medir. Son un mod aparte, que no va en el .jar.
     pruebas {
         compileClasspath += main.output
         runtimeClasspath += main.output
     }
+    // Vacío: al probar el .jar, ninguna clase debe llegar por otro lado.
+    instalado
 }
 
 neoForge {
     version = project.neo_version
     addModdingDependenciesTo(sourceSets.pruebas)
+    addModdingDependenciesTo(sourceSets.instalado)
+
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+        rebalia_pruebas { sourceSet sourceSets.pruebas }
+    }
 
     runs {
         client {
@@ -51,16 +59,16 @@ neoForge {
             // Con su propia carpeta, para no tocar los NPCs del servidor de prueba.
             gameDirectory = project.file('run-pruebas')
         }
+        // Las mismas pruebas, pero con el .jar en la carpeta «mods», como lo instala quien lo descarga.
+        instalado {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run-instalado')
+            sourceSet = sourceSets.instalado
+            loadedMods = []
+        }
         configureEach {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             logLevel = org.slf4j.event.Level.INFO
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-            sourceSet(sourceSets.pruebas)
         }
     }
 }
@@ -72,7 +80,9 @@ configurations {
 dependencies {
     // Lee los archivos de los NPCs. Va dentro del .jar, así nadie instala nada aparte.
     jarJar(implementation("org.snakeyaml:snakeyaml-engine:${snakeyaml_version}"))
-    additionalRuntimeClasspath "org.snakeyaml:snakeyaml-engine:${snakeyaml_version}"
+    ['client', 'server', 'gameTestServer'].each {
+        add("${it}AdditionalRuntimeClasspath", "org.snakeyaml:snakeyaml-engine:${snakeyaml_version}")
+    }
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -112,6 +122,16 @@ tasks.named('jar', Jar) {
     from(files('LICENSE', 'CREDITOS.md', 'COMO_SE_HIZO.md', 'procedencia.csv')) { into 'META-INF/rebalia' }
     from('licencias') { into 'META-INF/rebalia/licencias' }
 }
+
+def jarDePruebas = tasks.register('jarDePruebas', Jar) {
+    from sourceSets.pruebas.output
+    archiveBaseName = 'rebalia_pruebas'
+}
+def instalar = tasks.register('instalar', Sync) {
+    from tasks.named('jar'), jarDePruebas
+    into 'run-instalado/mods'
+}
+tasks.named('runInstalado') { dependsOn instalar }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 

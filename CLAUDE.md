@@ -16,7 +16,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/` y `npcs/`. Son la única fuente de verdad; en el mundo no se guarda nada. `Carpeta` los lee y da un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
-4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal.
+4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
 5. En el cliente, `Guardarropa` pinta cada persona en una celda de una sola textura (`Atlas`), para que cien NPCs se dibujen juntos.
 
 ## Dónde está cada cosa
@@ -33,7 +33,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 | `caminos`, `comandos` | `/rebalia` y marcar caminos caminando | Sí |
 | `muestra` | El pueblo de prueba | Sí |
 
-Lo que no usa Minecraft se prueba en `src/test` (JUnit, segundos). Lo demás, en `src/pruebas` (GameTest), que también trae el banco de medición. Nada de eso va en el `.jar`.
+Lo que no usa Minecraft se prueba en `src/test` (JUnit, segundos). Lo demás, en `src/pruebas` (GameTest), que es un mod aparte, `rebalia_pruebas`, y también trae el banco de medición. Nada de eso va en el `.jar`.
 
 ## Rendimiento
 
@@ -43,7 +43,10 @@ Lo que no usa Minecraft se prueba en `src/test` (JUnit, segundos). Lo demás, en
 - El tick más pesado es el autoguardado de Minecraft: sale igual sin NPCs.
 - Después de tocar cómo caminan, deja correr 200 NPCs varios días con `/banco vigilar`. Las fallas raras salen una vez por día y son casi siempre alguien que aparece junto a una puerta.
 - `setPos` hacia un chunk sin cargar obliga a cargarlo: revisa antes `isPositionEntityTicking`.
+- Para medir junto a otros mods, escribe antes `/gamerule doDaylightCycle true`: Puzzles Lib y oωo detienen el reloj cuando el juego se abre desde Gradle.
 
 ## Antes de subir un cambio
 
-`./gradlew build` y `./gradlew runGameTestServer` deben pasar.
+`./gradlew build runInstalado` debe pasar. Corre las mismas pruebas que `runGameTestServer`, pero con el `.jar` ya armado, y encuentra fallas que en desarrollo no se ven: de una librería que va dentro del `.jar` solo se pueden usar los paquetes que su `module-info` exporta.
+
+`neo_version` es la versión más vieja de NeoForge en la que el mod funciona, no la más nueva. Súbela solo si hace falta algo que trae una posterior.

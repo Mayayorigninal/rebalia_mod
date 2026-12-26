@@ -33,6 +33,7 @@ public final class Poblacion {
     private final MinecraftServer servidor;
     private final Consumo consumo = new Consumo();
     private final ColaDeRutas rutas = new ColaDeRutas();
+    private final Portero portero;
     private final Map<String, Vecino> vecinos = new TreeMap<>();
     private final Map<GlobalPos, Vecino> muebles = new HashMap<>();
     private final Map<ResourceKey<Level>, Long> horas = new HashMap<>();
@@ -46,6 +47,7 @@ public final class Poblacion {
 
     public Poblacion(MinecraftServer servidor) {
         this.servidor = servidor;
+        this.portero = new Portero(servidor);
     }
 
     /** La hora del mundo contada desde el primer día, que es lo que usan los planes. */
@@ -69,6 +71,10 @@ public final class Poblacion {
 
     public ColaDeRutas rutas() {
         return rutas;
+    }
+
+    public Portero portero() {
+        return portero;
     }
 
     public Collection<Vecino> vecinos() {
@@ -116,7 +122,10 @@ public final class Poblacion {
     public void tick() {
         ticks++;
         notarSaltosDeHora();
+        long inicio = System.nanoTime();
+        portero.tick();
         long antes = System.nanoTime();
+        consumo.sumar(Consumo.Parte.CAMINAR, antes - inicio);
         if (ticks % REPARTIR_CADA == 0) {
             repartir();
         }
@@ -268,6 +277,7 @@ public final class Poblacion {
     public void retirarATodos() {
         vecinos.values().forEach(this::retirar);
         rutas.vaciar();
+        portero.cerrarTodas();
     }
 
     // ---- Camas y asientos ----
