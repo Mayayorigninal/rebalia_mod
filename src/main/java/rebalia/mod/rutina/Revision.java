@@ -2,6 +2,7 @@ package rebalia.mod.rutina;
 
 import java.util.ArrayList;
 import java.util.List;
+import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Hora;
@@ -18,19 +19,25 @@ public final class Revision {
     public static List<Problema> avisos(Datos datos) {
         List<Problema> avisos = new ArrayList<>();
         for (Ficha ficha : datos.fichas().values()) {
-            Plan plan = Planificador.planear(ficha, datos.caminos(), datos.puestos(), 0, 1);
-            Tramo[] tramos = plan.tramos();
-            for (int i = 0; i < tramos.length; i++) {
-                int siguiente = i + 1 < tramos.length ? tramos[i + 1].inicio() : Hora.DIA;
-                boolean largo = tramos[i].llegada() - tramos[i].inicio() > TOLERANCIA * 2;
-                if (tramos[i].llegada() > Hora.DIA || largo && siguiente - tramos[i].llegada() < TOLERANCIA) {
-                    avisos.add(new Problema("npcs/" + ficha.id(), 0, "tarda " + (tramos[i].llegada() - tramos[i].inicio()) / 20
-                            + " segundos en caminar a «" + tramos[i].destino().nombre() + "» para "
-                            + tramos[i].actividad().nombre() + " y casi no le queda tiempo de estar ahí", false));
-                    break;
-                }
-            }
+            ficha.jornadas().map(jornada -> revisar(ficha, jornada, datos)).filter(aviso -> aviso != null).forEach(avisos::add);
         }
         return avisos;
+    }
+
+    /** Lo primero que no alcanza a hacer ese día, o null. */
+    private static Problema revisar(Ficha ficha, Ficha.Jornada jornada, Datos datos) {
+        Tramo[] tramos = Planificador.ensayo(ficha, datos, jornada).tramos();
+        for (int i = 0; i < tramos.length; i++) {
+            int siguiente = i + 1 < tramos.length ? tramos[i + 1].inicio() : Hora.DIA;
+            // El último paseo del día puede ser corto: nadie lo estaba esperando.
+            boolean largo = tramos[i].paso().actividad() != Actividad.PASEAR && tramos[i].llegada() - tramos[i].inicio() > TOLERANCIA * 2;
+            if (tramos[i].llegada() > Hora.DIA || largo && siguiente - tramos[i].llegada() < TOLERANCIA) {
+                return new Problema(datos.archivoDelNpc(ficha.id()), 0, (jornada.dia() == null ? "" : "el día «" + jornada.dia().id() + "» ")
+                        + "tarda " + (tramos[i].llegada() - tramos[i].inicio()) / 20 + " segundos en caminar a «"
+                        + tramos[i].destino().nombre() + "» para " + tramos[i].actividad().nombre()
+                        + " y casi no le queda tiempo de estar ahí", false);
+            }
+        }
+        return null;
     }
 }

@@ -33,7 +33,7 @@ import org.snakeyaml.engine.v2.serializer.Serializer;
  */
 public final class Hoja {
     /** En qué orden van los campos de un NPC, para que un archivo hecho con el editor se lea como los escritos a mano. */
-    private static final List<String> ORDEN = List.of("id", "nombre", "titulo", "agenda", "lugares", "mano", "velocidad",
+    private static final List<String> ORDEN = List.of("id", "nombre", "titulo", "agenda", "lugares", "mano", "faena", "velocidad",
             "apariencia", "repertorio", "saludos", "frases", "charlas", "mostrar", "entrada", "dialogo");
     /** Se escriben sin comillas porque no hay forma de confundirlos. */
     private static final Pattern PALABRAS = Pattern.compile("[\\p{L}\\d_][\\p{L}\\d_./-]*( [\\p{L}\\d_./-]+)*");
@@ -173,6 +173,13 @@ public final class Hoja {
             nuevo.setEndComments(anterior.getEndComments());
         }
         cambiarHijo(padre, ultimo, nuevo);
+    }
+
+    /** Lo que había ahí pasa a ser un campo de un mapa: con «horas», «[…]» se vuelve «{horas: […]}». */
+    public void envolver(String campo, Object... ruta) {
+        Node actual = buscar(ruta, ruta.length);
+        var mapa = new MappingNode(Tag.MAP, new ArrayList<>(List.of(new NodeTuple(arbol(citar(campo)), actual))), FlowStyle.BLOCK);
+        cambiarHijo(buscar(ruta, ruta.length - 1), ruta[ruta.length - 1], mapa);
     }
 
     /** Agrega algo al final de una lista. Si había algo suelto en vez de una lista, se vuelve la primera. */

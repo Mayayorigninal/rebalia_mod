@@ -109,21 +109,18 @@ final class ListaDeFormas {
         String actual = pestana.hoja().texto(ruta);
         return switch (dato.tipo()) {
             case TEXTO -> new Campo(actual, dato.pista(), texto -> pestana.escribir(texto, ruta));
-            case OBJETO -> Selector.de("Qué objeto", actual, "Escoger", Listas::objetos, true, elegido -> poner(elegido, ruta));
-            case SONIDO -> Selector.de("Qué sonido", actual, "Escoger", Listas::sonidos, true, elegido -> poner(elegido, ruta));
-            case PUNTO -> Selector.de("Qué lugar", actual, "Escoger", Listas::puntos, true, elegido -> poner(elegido, ruta));
+            case OBJETO -> Selector.de("Qué objeto", actual, "Escoger", Listas::objetos, true, elegido -> pestana.poner(elegido, ruta));
+            case SONIDO -> Selector.de("Qué sonido", actual, "Escoger", Listas::sonidos, true, elegido -> pestana.poner(elegido, ruta));
+            case PUNTO -> Selector.de("Qué lugar", actual, "Escoger", Listas::puntos, true, elegido -> pestana.poner(elegido, ruta));
+            case DIA -> Selector.de("Qué día", actual, "Escoger", () -> Listas.compartidos(Mostrador.indice().dias()), true,
+                    elegido -> pestana.poner(elegido, ruta));
             case ENTRE -> {
                 List<Escoger.Opcion> opciones = Listas.simples(dato.valores());
                 if (!dato.pista().isEmpty()) {
                     opciones = Listas.con(List.of(new Escoger.Opcion("", dato.pista(), "")), opciones);
                 }
-                yield Selector.entre(dato.nombre(), actual, opciones, elegido -> poner(elegido, ruta));
+                yield Selector.entre(dato.nombre(), actual, opciones, elegido -> pestana.poner(elegido, ruta));
             }
         };
-    }
-
-    private void poner(String elegido, Object... ruta) {
-        pestana.escribir(elegido, ruta);
-        pestana.editor.rearmar();
     }
 }

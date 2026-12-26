@@ -55,6 +55,13 @@ final class Escenario {
         vaciar(Archivador.carpeta());
         cargar();
         nivel.setDayTime(Hora.aTicks(hora));
+        llover(false);
+    }
+
+    /** Empieza o deja de llover en ese momento, sin nublarse poco a poco. */
+    void llover(boolean lluvia) {
+        nivel.setWeatherParameters(lluvia ? 0 : 20_000, lluvia ? 20_000 : 0, lluvia, false);
+        nivel.setRainLevel(lluvia ? 1 : 0);
     }
 
     /** Va de un lado del patio al otro a las 7:00. */

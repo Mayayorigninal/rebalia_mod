@@ -35,6 +35,8 @@ public final class ClienteRebalia {
 
     private final Guardarropa guardarropa = new Guardarropa();
     private final Animaciones animaciones = new Animaciones();
+    /** Los que hay cerca. Se vuelve a mirar dos veces por segundo. */
+    private List<NpcEntity> npcs = List.of();
     private int ticks;
 
     public ClienteRebalia(IEventBus busDelMod, ModContainer contenedor) {
@@ -69,14 +71,18 @@ public final class ClienteRebalia {
     private void elegirQuienSeDibuja() {
         Minecraft juego = Minecraft.getInstance();
         if (juego.level == null || juego.player == null) {
+            npcs = List.of();
             return;
         }
         Entity camara = juego.getCameraEntity() == null ? juego.player : juego.getCameraEntity();
         Globos.tick(camara);
+        if (!juego.isPaused()) {
+            Talleres.tick(npcs, camara, animaciones);
+        }
         if (++ticks % REVISAR_CADA != 0) {
             return;
         }
-        List<NpcEntity> npcs = new ArrayList<>();
+        npcs = new ArrayList<>();
         for (Entity criatura : juego.level.entitiesForRendering()) {
             if (criatura instanceof NpcEntity npc) {
                 npcs.add(npc);

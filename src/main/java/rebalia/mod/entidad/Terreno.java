@@ -7,6 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -23,6 +24,11 @@ public final class Terreno {
     static final double DELANTE = 0.4;
 
     private Terreno() {
+    }
+
+    /** Si hay algo encima que tapa la lluvia. */
+    public static boolean hayTecho(Level nivel, double x, double y, double z) {
+        return nivel.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z)) > y + 1.5;
     }
 
     /**

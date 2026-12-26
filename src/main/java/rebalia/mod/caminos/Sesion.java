@@ -163,14 +163,17 @@ public final class Sesion {
         Trazo.Huella aqui = aqui(jugador, cual);
         cambiar(jugador, List.of(dueno == null ? archivo() : dueno), hoja -> {
             exigirMundo(hoja, jugador);
-            poner(hoja, aqui);
+            poner(hoja, aqui, jugador);
         });
     }
 
-    private static void poner(HojaDeCaminos hoja, Trazo.Huella huella) {
+    private static void poner(HojaDeCaminos hoja, Trazo.Huella huella, ServerPlayer jugador) {
         hoja.ponerPunto(huella.punto(), huella.x(), huella.y(), huella.z());
         if (huella.puerta()) {
             hoja.ponerDato(huella.punto(), "estrecho", "sí");
+        }
+        if (Terreno.hayTecho(jugador.level(), huella.x(), huella.y(), huella.z())) {
+            hoja.ponerDato(huella.punto(), "techo", "sí");
         }
     }
 
@@ -182,10 +185,21 @@ public final class Sesion {
                 hoja -> hoja.ponerDato(cual, "mira", Integer.toString(grados)));
     }
 
+    /** Vuelve a mirar qué puntos de este archivo tienen techo, por si se construyó algo después. Devuelve cuántos cambiaron. */
+    public int techos(ServerPlayer jugador) throws IOException {
+        List<Punto> suyos = caminos().puntos().stream().filter(punto -> archivo().equals(datos().archivoDelPunto(punto.nombre())))
+                .filter(punto -> punto.mundo().equals(mundo(jugador)))
+                .filter(punto -> jugador.level().isLoaded(BlockPos.containing(punto.x(), punto.y(), punto.z())))
+                .filter(punto -> punto.techo() != Terreno.hayTecho(jugador.level(), punto.x(), punto.y(), punto.z())).toList();
+        cambiar(jugador, List.of(archivo()), hoja ->
+                suyos.forEach(punto -> hoja.ponerDato(punto.nombre(), "techo", punto.techo() ? "no" : "sí")));
+        return suyos.size();
+    }
+
     public void borrar(ServerPlayer jugador, String cual) throws IOException {
         exigir(cual);
         List<String> usuarios = datos().fichas().values().stream()
-                .filter(ficha -> ficha.pasos().stream().anyMatch(paso -> paso.puntos().contains(cual)))
+                .filter(ficha -> ficha.todosLosPasos().anyMatch(paso -> paso.puntos().contains(cual)))
                 .map(Ficha::nombre).toList();
         if (!usuarios.isEmpty()) {
             throw new IllegalStateException("«" + cual + "» está en la agenda de " + usuarios.getFirst()
@@ -305,7 +319,7 @@ public final class Sesion {
                     suyo = hoja.tiene(libre) || caminos().punto(libre) != null ? null : libre;
                 }
                 if (caminos().punto(suyo) == null) {
-                    poner(hoja, new Trazo.Huella(suyo, esquina.x(), esquina.y(), esquina.z(), esquina.puerta()));
+                    poner(hoja, new Trazo.Huella(suyo, esquina.x(), esquina.y(), esquina.z(), esquina.puerta()), jugador);
                 }
                 nombres.add(suyo);
             }

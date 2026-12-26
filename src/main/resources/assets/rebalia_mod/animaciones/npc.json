@@ -87,6 +87,171 @@
         "rightElbow": {"rotation": {"0.0": [-8, 0, 0], "0.4": [-70, 0, 0], "0.85": [-25, 0, 0], "1.3": [-70, 0, 0], "1.75": [-25, 0, 0], "2.2": [-70, 0, 0], "2.65": [-25, 0, 0], "3.1": [-70, 0, 0], "3.55": [-25, 0, 0], "4.0": [-70, 0, 0], "4.5": [-8, 0, 0], "6.5": [-8, 0, 0]}}
       }
     },
+    "trabajar_martillar": {
+      "loop": true,
+      "animation_length": 5.5,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-52, -6, 0], "0.4": [-140, -6, 0], "0.6": [-52, -6, 0], "1.2": [-140, -6, 0], "1.4": [-52, -6, 0], "2.0": [-140, -6, 0], "2.2": [-52, -6, 0], "2.35": [-52, -6, 0], "5.5": [-52, -6, 0]}},
+        "rightElbow": {"rotation": {"0.0": [-18, 0, 0], "0.4": [-70, 0, 0], "0.6": [-18, 0, 0], "1.2": [-70, 0, 0], "1.4": [-18, 0, 0], "2.0": [-70, 0, 0], "2.2": [-18, 0, 0], "2.35": [-18, 0, 0], "5.5": [-18, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-48, 18, 0]}},
+        "leftElbow": {"rotation": {"0.0": [-40, 0, 0]}},
+        "body": {"rotation": {"0.0": [17, 0, 0], "0.4": [5, 0, 0], "0.6": [17, 0, 0], "1.2": [5, 0, 0], "1.4": [17, 0, 0], "2.0": [5, 0, 0], "2.2": [17, 0, 0], "2.35": [17, 0, 0], "5.5": [17, 0, 0]}}
+      },
+      "sound_effects": {"0.6": {"effect": "minecraft:block.anvil.land", "fuerza": 0.14}, "1.4": {"effect": "minecraft:block.anvil.land", "fuerza": 0.14}, "2.2": {"effect": "minecraft:block.anvil.land", "fuerza": 0.14}},
+      "particle_effects": {"0.6": {"effect": "minecraft:lava", "fuerza": 0.5, "adelante": 0.75, "altura": 1.0}, "1.4": {"effect": "minecraft:lava", "fuerza": 0.5, "adelante": 0.75, "altura": 1.0}, "2.2": {"effect": "minecraft:lava", "fuerza": 0.5, "adelante": 0.75, "altura": 1.0}}
+    },
+    "trabajar_clavar": {
+      "loop": true,
+      "animation_length": 4.5,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-55, -8, 0], "0.25": [-95, -8, 0], "0.45": [-55, -8, 0], "0.65": [-95, -8, 0], "0.85": [-55, -8, 0], "1.05": [-95, -8, 0], "1.25": [-55, -8, 0], "1.45": [-95, -8, 0], "1.65": [-55, -8, 0], "1.8": [-55, -8, 0], "4.5": [-55, -8, 0]}},
+        "rightElbow": {"rotation": {"0.0": [-30, 0, 0], "0.25": [-85, 0, 0], "0.45": [-30, 0, 0], "0.65": [-85, 0, 0], "0.85": [-30, 0, 0], "1.05": [-85, 0, 0], "1.25": [-30, 0, 0], "1.45": [-85, 0, 0], "1.65": [-30, 0, 0], "1.8": [-30, 0, 0], "4.5": [-30, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-60, 16, 0]}},
+        "leftElbow": {"rotation": {"0.0": [-25, 0, 0]}},
+        "body": {"rotation": {"0.0": [14, 0, 0]}}
+      },
+      "sound_effects": {"0.45": {"effect": "minecraft:block.wood.hit", "fuerza": 0.45}, "0.85": {"effect": "minecraft:block.wood.hit", "fuerza": 0.45}, "1.25": {"effect": "minecraft:block.wood.hit", "fuerza": 0.45}, "1.65": {"effect": "minecraft:block.wood.hit", "fuerza": 0.45}},
+      "particle_effects": {"1.65": {"effect": "minecraft:crit", "fuerza": 0.3, "adelante": 0.8, "altura": 1.0}}
+    },
+    "trabajar_amasar": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-45, -8, 0], "1.0": [-68, -4, 0], "2.0": [-45, -8, 0]}},
+        "rightElbow": {"rotation": {"0.0": [-65, 0, 0], "1.0": [-12, 0, 0], "2.0": [-65, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-68, 4, 0], "1.0": [-45, 8, 0], "2.0": [-68, 4, 0]}},
+        "leftElbow": {"rotation": {"0.0": [-12, 0, 0], "1.0": [-65, 0, 0], "2.0": [-12, 0, 0]}},
+        "body": {"rotation": {"0.0": [15, 0, 0], "0.5": [20, 0, 0], "1.0": [15, 0, 0], "1.5": [20, 0, 0], "2.0": [15, 0, 0]}}
+      },
+      "sound_effects": {"0.9": {"effect": "minecraft:block.wool.hit", "fuerza": 0.35}, "1.9": {"effect": "minecraft:block.wool.hit", "fuerza": 0.35}},
+      "particle_effects": {"0.9": {"effect": "minecraft:white_ash", "fuerza": 0.2, "adelante": 0.6, "altura": 1.15}, "1.9": {"effect": "minecraft:poof", "fuerza": 0.05, "adelante": 0.6, "altura": 0.95}}
+    },
+    "trabajar_mezclar": {
+      "loop": true,
+      "animation_length": 1.6,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-48, -22, 0], "0.4": [-58, -6, 0], "0.8": [-48, 12, 0], "1.2": [-38, -6, 0], "1.6": [-48, -22, 0]}},
+        "rightElbow": {"rotation": {"0.0": [-50, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-38, 20, 0]}},
+        "leftElbow": {"rotation": {"0.0": [-55, 0, 0]}},
+        "body": {"rotation": {"0.0": [10, 0, 0]}}
+      },
+      "sound_effects": {"0.4": {"effect": "minecraft:block.bubble_column.bubble_pop", "fuerza": 0.25}},
+      "particle_effects": {"1.0": {"effect": "minecraft:cloud", "fuerza": 0.05, "adelante": 0.6, "altura": 1.0}}
+    },
+    "trabajar_cortar": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-48, -6, 0]}},
+        "rightElbow": {"rotation": {"0.0": [-50, 0, 0], "0.17": [-85, 0, 0], "0.3": [-45, 0, 0], "0.47": [-85, 0, 0], "0.6": [-45, 0, 0], "0.77": [-85, 0, 0], "0.9": [-45, 0, 0], "1.07": [-85, 0, 0], "1.2": [-45, 0, 0], "1.37": [-85, 0, 0], "1.5": [-45, 0, 0], "4.0": [-50, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-50, 24, 0], "0.3": [-50, 24, 0], "1.5": [-50, 14, 0], "3.0": [-50, 24, 0], "4.0": [-50, 24, 0]}},
+        "leftElbow": {"rotation": {"0.0": [-35, 0, 0]}},
+        "body": {"rotation": {"0.0": [14, 0, 0]}}
+      },
+      "sound_effects": {"0.3": {"effect": "minecraft:block.wood.hit", "fuerza": 0.3}, "0.6": {"effect": "minecraft:block.wood.hit", "fuerza": 0.3}, "0.9": {"effect": "minecraft:block.wood.hit", "fuerza": 0.3}, "1.2": {"effect": "minecraft:block.wood.hit", "fuerza": 0.3}, "1.5": {"effect": "minecraft:block.wood.hit", "fuerza": 0.3}}
+    },
+    "trabajar_cosechar": {
+      "loop": true,
+      "animation_length": 2.4,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-35, -8, 0], "0.7": [-105, -8, 0], "1.0": [-40, -8, 0], "1.6": [-28, -8, 0], "2.4": [-35, -8, 0]}},
+        "rightElbow": {"rotation": {"0.0": [-30, 0, 0], "0.7": [-50, 0, 0], "1.0": [-10, 0, 0], "1.6": [-45, 0, 0], "2.4": [-30, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-45, 28, 0], "0.7": [-85, 28, 0], "1.0": [-50, 28, 0], "1.6": [-38, 28, 0], "2.4": [-45, 28, 0]}},
+        "leftElbow": {"rotation": {"0.0": [-30, 0, 0]}},
+        "body": {"rotation": {"0.0": [18, 0, 0], "0.7": [6, 0, 0], "1.0": [27, 0, 0], "1.6": [24, 0, 0], "2.4": [18, 0, 0]}}
+      },
+      "sound_effects": {"1.0": {"effect": "minecraft:item.hoe.till", "fuerza": 0.3}},
+      "particle_effects": {"1.0": {"effect": "minecraft:composter", "fuerza": 0.3, "adelante": 1.0, "altura": 0.15}}
+    },
+    "trabajar_picar": {
+      "loop": true,
+      "animation_length": 3.6,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-55, -8, 0], "0.5": [-155, -8, 0], "0.7": [-55, -8, 0], "1.4": [-155, -8, 0], "1.6": [-55, -8, 0], "1.75": [-55, -8, 0], "3.6": [-55, -8, 0]}},
+        "rightElbow": {"rotation": {"0.0": [-12, 0, 0], "0.5": [-60, 0, 0], "0.7": [-12, 0, 0], "1.4": [-60, 0, 0], "1.6": [-12, 0, 0], "1.75": [-12, 0, 0], "3.6": [-12, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-58, 26, 0], "0.5": [-125, 26, 0], "0.7": [-58, 26, 0], "1.4": [-125, 26, 0], "1.6": [-58, 26, 0], "1.75": [-58, 26, 0], "3.6": [-58, 26, 0]}},
+        "leftElbow": {"rotation": {"0.0": [-25, 0, 0]}},
+        "body": {"rotation": {"0.0": [18, 0, 0], "0.5": [-4, 0, 0], "0.7": [18, 0, 0], "1.4": [-4, 0, 0], "1.6": [18, 0, 0], "1.75": [18, 0, 0], "3.6": [18, 0, 0]}}
+      },
+      "sound_effects": {"0.7": {"effect": "minecraft:block.stone.break", "fuerza": 0.35}, "1.6": {"effect": "minecraft:block.stone.break", "fuerza": 0.35}},
+      "particle_effects": {"0.7": {"effect": "minecraft:crit", "fuerza": 0.5, "adelante": 0.9, "altura": 1.0}, "1.6": {"effect": "minecraft:crit", "fuerza": 0.5, "adelante": 0.9, "altura": 1.0}}
+    },
+    "trabajar_barrer": {
+      "loop": true,
+      "animation_length": 1.8,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-40, -32, 0], "0.8": [-48, 18, 0], "1.8": [-40, -32, 0]}},
+        "rightElbow": {"rotation": {"0.0": [-28, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-58, 4, 0], "0.8": [-52, 44, 0], "1.8": [-58, 4, 0]}},
+        "leftElbow": {"rotation": {"0.0": [-40, 0, 0]}},
+        "body": {"rotation": {"0.0": [14, 0, 0], "0.8": [18, 0, 0], "1.8": [14, 0, 0]}}
+      },
+      "sound_effects": {"0.3": {"effect": "minecraft:item.brush.brushing.sand", "fuerza": 0.3}},
+      "particle_effects": {"0.6": {"effect": "minecraft:white_ash", "fuerza": 0.3, "adelante": 0.9, "altura": 0.2}}
+    },
+    "trabajar_pescar": {
+      "loop": true,
+      "animation_length": 9.0,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-42, -8, 0], "6.0": [-42, -8, 0], "6.25": [-78, -8, 0], "6.7": [-70, -8, 0], "7.4": [-42, -8, 0], "9.0": [-42, -8, 0]}},
+        "rightElbow": {"rotation": {"0.0": [-40, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-34, 30, 0], "6.0": [-34, 30, 0], "6.25": [-55, 30, 0], "7.4": [-34, 30, 0], "9.0": [-34, 30, 0]}},
+        "leftElbow": {"rotation": {"0.0": [-50, 0, 0]}},
+        "body": {"rotation": {"0.0": [2, 0, 0], "6.0": [2, 0, 0], "6.25": [-7, 0, 0], "7.4": [2, 0, 0], "9.0": [2, 0, 0]}}
+      },
+      "sound_effects": {"6.2": {"effect": "minecraft:entity.fishing_bobber.splash", "fuerza": 0.12}},
+      "particle_effects": {"6.2": {"effect": "minecraft:splash", "fuerza": 0.8, "adelante": 2.8, "altura": 0.1}}
+    },
+    "trabajar_leer": {
+      "loop": true,
+      "animation_length": 8.0,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-38, -22, 0]}},
+        "rightElbow": {"rotation": {"0.0": [-62, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-38, 22, 0], "5.6": [-38, 22, 0], "5.9": [-46, -2, 0], "6.3": [-38, 22, 0], "8.0": [-38, 22, 0]}},
+        "leftElbow": {"rotation": {"0.0": [-62, 0, 0]}},
+        "head": {"rotation": {"0.0": [8, 6, 0], "2.4": [8, -6, 0], "2.7": [10, 6, 0], "5.2": [10, -6, 0], "5.8": [6, 6, 0], "8.0": [8, 6, 0]}}
+      },
+      "sound_effects": {"5.8": {"effect": "minecraft:item.book.page_turn", "fuerza": 0.4}}
+    },
+    "trabajar_escribir": {
+      "loop": true,
+      "animation_length": 5.0,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-40, -20, 0], "0.2": [-40, -11.2, 0], "0.4": [-40, -18.4, 0], "0.6": [-40, -9.6, 0], "0.8": [-40, -16.8, 0], "1.0": [-40, -8, 0], "1.2": [-40, -15.2, 0], "1.4": [-40, -6.4, 0], "1.6": [-40, -13.6, 0], "1.8": [-40, -4.8, 0], "2.0": [-40, -12, 0], "2.2": [-40, -3.2, 0], "2.4": [-40, -10.4, 0], "2.8": [-55, -20, 0], "4.6": [-55, -20, 0], "5.0": [-40, -20, 0]}},
+        "rightElbow": {"rotation": {"0.0": [-58, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-40, 24, 0]}},
+        "leftElbow": {"rotation": {"0.0": [-60, 0, 0]}},
+        "body": {"rotation": {"0.0": [15, 0, 0], "2.4": [15, 0, 0], "2.9": [7, 0, 0], "4.5": [7, 0, 0], "5.0": [15, 0, 0]}},
+        "head": {"rotation": {"0.0": [4, 0, 0], "2.4": [4, 0, 0], "2.9": [-14, 8, 0], "4.5": [-14, 8, 0], "5.0": [4, 0, 0]}}
+      },
+      "sound_effects": {"0.2": {"effect": "minecraft:item.brush.brushing.generic", "fuerza": 0.12}}
+    },
+    "trabajar_atender": {
+      "loop": true,
+      "animation_length": 8.0,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [-22, -8, 4], "2.0": [-22, -8, 4], "2.5": [-42, 14, 16], "3.6": [-42, 20, 16], "4.2": [-22, -8, 4], "8.0": [-22, -8, 4]}},
+        "rightElbow": {"rotation": {"0.0": [-58, 0, 0], "2.0": [-58, 0, 0], "2.5": [-38, 0, 0], "3.6": [-38, 0, 0], "4.2": [-58, 0, 0], "8.0": [-58, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [-22, 8, -4], "5.4": [-22, 8, -4], "5.9": [-40, -12, -14], "6.8": [-40, -12, -14], "7.4": [-22, 8, -4], "8.0": [-22, 8, -4]}},
+        "leftElbow": {"rotation": {"0.0": [-58, 0, 0]}},
+        "body": {"rotation": {"0.0": [5, 0, 0], "2.5": [8, 0, 0], "4.2": [5, 0, 0], "8.0": [5, 0, 0]}},
+        "head": {"rotation": {"0.0": [0, 0, 0], "2.4": [0, 0, 0], "2.7": [7, 0, 3], "3.0": [0, 0, 0], "8.0": [0, 0, 0]}}
+      }
+    },
+    "trabajar_vigilar": {
+      "loop": true,
+      "animation_length": 12.0,
+      "bones": {
+        "rightArm": {"rotation": {"0.0": [2, 0, 4]}},
+        "rightElbow": {"rotation": {"0.0": [-8, 0, 0]}},
+        "leftArm": {"rotation": {"0.0": [18, 0, -42]}},
+        "leftElbow": {"rotation": {"0.0": [-25, 0, 85]}},
+        "body": {"rotation": {"0.0": [-3, 0, 0]}},
+        "head": {"rotation": {"0.0": [-3, 0, 0], "2.0": [-3, 28, 0], "4.5": [-3, 28, 0], "6.5": [-3, -28, 0], "9.5": [-3, -28, 0], "11.0": [-3, 0, 0], "12.0": [-3, 0, 0]}}
+      }
+    },
     "comer": {
       "loop": true,
       "animation_length": 6.5,

@@ -4,12 +4,13 @@ import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import rebalia.mod.apariencia.Andar;
 import rebalia.mod.apariencia.Apariencia;
 
 /** Cómo viaja una apariencia del servidor a los jugadores: unos 100 bytes, una vez por NPC que aparece. */
 public final class AparienciaEnRed {
     public static final Apariencia NINGUNA = new Apariencia(false, 1, 1, false, "piel/hombre/0", 0xc69076,
-            "ojos/0", 0x5a3a22, 0x5a3a22, 0, "ropa/unisex/civil/0", List.of(), 0x4a3020);
+            "ojos/0", 0x5a3a22, 0x5a3a22, 0, "ropa/unisex/civil/0", List.of(), 0x4a3020, Andar.NORMAL);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Apariencia> CODEC =
             StreamCodec.of(AparienciaEnRed::escribir, AparienciaEnRed::leer);
@@ -32,6 +33,7 @@ public final class AparienciaEnRed {
         salida.writeUtf(a.ropa(), LARGO);
         salida.writeCollection(a.pelo(), (buf, capa) -> buf.writeUtf(capa, LARGO));
         salida.writeInt(a.colorPelo());
+        salida.writeByte(a.andar().ordinal());
     }
 
     private static Apariencia leer(RegistryFriendlyByteBuf entrada) {
@@ -41,6 +43,6 @@ public final class AparienciaEnRed {
                 entrada.readUtf(LARGO), entrada.readInt(), entrada.readInt(), entrada.readByte(),
                 entrada.readUtf(LARGO),
                 entrada.readCollection(FriendlyByteBuf.limitValue(java.util.ArrayList::new, CAPAS), buf -> buf.readUtf(LARGO)),
-                entrada.readInt());
+                entrada.readInt(), Andar.conNumero(entrada.readByte()));
     }
 }

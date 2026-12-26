@@ -2,6 +2,7 @@ package rebalia.mod.datos;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -220,6 +221,37 @@ class CarpetaTest {
     }
 
     @Test
+    void losDiasMalEscritosDicenComoSeArreglan() throws IOException {
+        escribir("dias/mercado.yml", "nombre: Mercado\nempieza: 3\n");
+        escribir("dias/enfermo.yml", "cada_quien: sí\nfechas: [mañana]\n");
+        escribir("agendas/panadero.yml", """
+                horas:
+                  - {hora: 5:00, hacer: trabajar, en: trabajo, faena: amazar}
+                  - {hora: 21:00, hacer: dormir, en: casa}
+                otros_dias:
+                  mercdo: panadero
+                  mercado: panadera
+                """);
+        var lectura = leer();
+        assertProblema(lectura, "dias/mercado.yml", 2, "le falta «cada»");
+        assertProblema(lectura, "dias/enfermo.yml", 1, "le falta «probabilidad»");
+        assertProblema(lectura, "dias/enfermo.yml", 2, "lleva números de día");
+        assertProblema(lectura, "agendas/panadero.yml", 2, "¿Quisiste decir «amasar»?");
+
+        escribir("dias/mercado.yml", "cada: 3\n");
+        escribir("agendas/panadero.yml", """
+                horas:
+                  - {hora: 21:00, hacer: dormir, en: casa}
+                otros_dias:
+                  mercdo: panadero
+                  mercado: panadera
+                """);
+        lectura = leer();
+        assertProblema(lectura, "agendas/panadero.yml", 4, "¿Quisiste decir «mercado»?");
+        assertProblema(lectura, "agendas/panadero.yml", 5, "¿Quisiste decir «panadero»?");
+    }
+
+    @Test
     void elEjemploDelLeemeFunciona() throws IOException {
         String leeme = Files.readString(Path.of("src/main/resources/assets/rebalia_mod/LEEME.md"));
         List<String> ejemplos = Pattern.compile("```yaml\n(.*?)```", Pattern.DOTALL).matcher(leeme).results()
@@ -231,6 +263,17 @@ class CarpetaTest {
         var lectura = leer();
         assertEquals(List.of(), lectura.problemas());
         assertEquals("Marta Olmo", lectura.datos().fichas().get("marta").nombre());
+
+        List<String> deDias = Pattern.compile("```yml\n(.*?)```", Pattern.DOTALL).matcher(leeme).results()
+                .map(resultado -> resultado.group(1)).toList();
+        escribir("dias/mercado.yml", deDias.get(0));
+        escribir("dias/fiesta.yml", "nombre: Fiesta\n");
+        escribir("agendas/agenda_de_fiesta.yml", ejemplos.get(1));
+        escribir("agendas/panadero.yml", deDias.get(1));
+        lectura = leer();
+        assertEquals(List.of(), lectura.problemas());
+        assertEquals("mercado", lectura.datos().fichas().get("marta").jornadaDe(14).dia().id());
+        assertNull(lectura.datos().fichas().get("marta").jornadaDe(15).dia());
         for (String oficio : Catalogo.incluido().oficios()) {
             assertTrue(leeme.contains(oficio), "El LEEME no menciona la ropa de " + oficio);
         }

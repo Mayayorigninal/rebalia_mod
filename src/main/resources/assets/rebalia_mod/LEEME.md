@@ -6,6 +6,7 @@ Todo lo que hacen los NPCs está en esta carpeta, en archivos de texto. Se puede
 |---|---|
 | `caminos/` | Los lugares con nombre y por dónde se camina entre ellos |
 | `agendas/` | Qué hace alguien a cada hora del día |
+| `dias/` | Días distintos a los demás: de mercado, de descanso, de fiesta |
 | `dialogos/` | Lo que alguien dice y lo que se le puede contestar |
 | `repertorios/` | Lo que alguien dice sin que le hablen: saludos, frases sueltas y charlas con otros vecinos |
 | `npcs/` | Una persona por archivo: su nombre, su agenda, sus lugares, su diálogo, su repertorio y cómo se ve |
@@ -16,7 +17,7 @@ Puedes hacer subcarpetas, por ejemplo `npcs/puerto/`. Para verlo funcionando, en
 
 ## Editar dentro del juego
 
-`/rebalia editar` abre la lista de NPCs, diálogos, rutinas y frases. También puedes agacharte y hacer clic derecho en un NPC para abrir el suyo.
+`/rebalia editar` abre la lista de NPCs, diálogos, rutinas, días y frases. También puedes agacharte y hacer clic derecho en un NPC para abrir el suyo.
 
 - **NPC aquí** crea uno donde estás parado. **Copiar** hace otro igual con otro nombre: así salen veinte ciudadanos de uno solo.
 - Las pestañas cambian su nombre, su cuerpo, su ropa, su pelo, su rutina, su diálogo y sus frases. Arrastra el dibujo para girarlo y usa la rueda para acercarlo.
@@ -43,9 +44,9 @@ Así queda el archivo:
 ```yaml
 mundo: minecraft:overworld
 puntos:
-  plaza: {en: [0, 64, 0], radio: 4}
-  muelle: [30.5, 63, 2.5]
-  horno: {en: [-20.5, 64, 3.5], mira: 180}
+  plaza: {en: [0, 64, 0], radio: 4, se_llama: la plaza}
+  muelle: {en: [30.5, 63, 2.5], se_llama: el muelle}
+  horno: {en: [-20.5, 64, 3.5], mira: 180, techo: sí}
   casa_1_puerta: {en: [10.5, 64, 5.5], estrecho: sí}
   casa_1_mesa: [9.5, 64, 8.5]
   casa_1_cama: [12.5, 64, 9.5]
@@ -57,6 +58,8 @@ caminos:
 - `radio`: quienes vienen aquí se reparten en ese círculo en vez de amontonarse.
 - `mira`: hacia dónde voltea quien llega, en grados. 0 es sur, 90 oeste, 180 norte y 270 este.
 - `estrecho`: es una puerta o un pasillo, y se cruza por el centro.
+- `techo`: ahí no llueve. Se anota solo al marcar el lugar. Si después construyes o quitas un techo, `/rebalia camino techos` revisa los que tengas cerca, del archivo que estás editando.
+- `se_llama`: cómo lo dice la gente. Con él, bajo el nombre de quien va para allá se lee «rumbo al muelle».
 
 Los NPCs abren y cierran puertas de madera y rejas. No usan escaleras de mano.
 
@@ -77,6 +80,40 @@ horas:
 - `variacion`: minutos del juego que cada quien puede salir tarde, para que no salgan todos a la vez.
 - `pausa`: segundos que se queda en cada lugar al pasear.
 - `mano`: lo que lleva. Con `nada`, las manos vacías.
+- `faena`: cómo trabaja, si su ropa no lo dice. Se mueve, suena y salta lo que toca: `manos`, `martillar`, `clavar`, `amasar`, `mezclar`, `cortar`, `cosechar`, `picar`, `barrer`, `pescar`, `leer`, `escribir`, `atender` o `vigilar`. Un herrero martilla y un panadero amasa sin tener que decirlo.
+- `se_lee`: lo que dice bajo su nombre mientras lo hace, como `se_lee: comprando pan`. Si falta, se deduce de lo que hace.
+- `aunque_llueva: sí`: sigue paseando bajo la lluvia, como una ronda de guardias. Los demás se van al lugar con techo más cercano de los suyos y vuelven cuando escampa. Quien trabaja a la intemperie se queda.
+
+### Días distintos
+
+Cada archivo de `dias/` es un tipo de día. Este es `dias/mercado.yml`:
+
+```yml
+nombre: Día de mercado
+cada: 7
+empieza: 7
+```
+
+| Campo | Qué hace |
+|---|---|
+| `cada`, `empieza` | Toca cada tantos días, desde ese. Los días son los que cuenta F3 y cambian al amanecer |
+| `probabilidad` | Toca por suerte: con 5, unos cinco días de cada cien. Con `cada_quien: sí`, la suerte de cada NPC es distinta, como al enfermarse |
+| `fechas` | Días sueltos, como `[40, 41]` |
+
+Si no lleva nada de eso, solo toca cuando alguien lo anuncia: `/rebalia dia anunciar fiesta` para hoy, o `/rebalia dia anunciar fiesta 3` para dentro de tres días. Lo que hace la gente ese día va en su agenda:
+
+```yml
+horas:
+  - {hora: 7:00, hacer: trabajar, en: trabajo}
+  - {hora: 21:00, hacer: dormir, en: cama}
+otros_dias:
+  mercado:
+    - {hora: 6:00, hacer: trabajar, en: plaza, faena: atender}
+    - {hora: 21:00, hacer: dormir, en: cama}
+  fiesta: agenda_de_fiesta
+```
+
+Ahí va una lista de horas o el nombre de otra agenda. Si tocan dos el mismo día, gana el que está primero. A quien no lo diga, ese día le da igual.
 
 ## Personas
 
@@ -96,7 +133,7 @@ apariencia:
   ropa: panadero
 ```
 
-Solo hacen falta `nombre` y `agenda`. Lo que no digas de la apariencia se elige al azar, y siempre sale igual para el mismo id.
+Solo hacen falta `nombre` y `agenda`. También acepta `faena`, para que siempre trabaje de esa forma, y `velocidad`, en bloques por tick. Lo que no digas de la apariencia se elige al azar, y siempre sale igual para el mismo id.
 
 | En `apariencia` | Qué acepta |
 |---|---|
@@ -105,6 +142,7 @@ Solo hacen falta `nombre` y `agenda`. Lo que no digas de la apariencia se elige 
 | `brazos` | `delgados` o `normales` |
 | `piel` | `{oscuro: 0.4, rojizo: 0.2}`, de 0 a 1, o `{color: "#c68642"}` |
 | `ojos` | `{dibujo: 3, color: "#5a8bb0"}`. Con `color_izquierdo`, uno de cada color |
+| `andar` | `normal`, `anciano`, `saltarin`, `firme`, `cansado` o `apurado`. Los niños van saltarines y los guardias, firmes |
 | `ropa` | Un oficio, como `herrero`, o una prenda exacta, como `herrero/2` |
 | `pelo` | `{peinado: 12, color: castano}`, o por partes: `atras`, `base`, `flequillo`, `frente`, `extra` |
 
@@ -189,6 +227,7 @@ Van en `si`. Una opción que no la cumple no se ve; si tiene `motivo`, se ve blo
 | `{recuerda: clave}` | Se anotó. Con `hace: 2 dias`, si ya pasó ese tiempo. Con `minimo` o `maximo`, compara su número. Con `para: todos`, mira lo que es igual para todos los jugadores |
 | `{tiene: minecraft:bread, cantidad: 3}` | Lo lleva encima. Acepta etiquetas: `{tiene: "#minecraft:logs"}` |
 | `{hora: 6:00-12:00}` | Es esa hora |
+| `{dia: mercado}` | Hoy toca ese día de `dias/`. |
 | `{clima: lluvia}` | `despejado`, `lluvia` o `tormenta` |
 | `{zona: plaza, radio: 8}` | El jugador está cerca de ese punto del mapa |
 | `{haciendo: trabajar}` | El NPC hace eso. De camino cuenta como `pasear` |
@@ -242,7 +281,7 @@ charlas:
 
 Se pueden juntar varios, como `repertorio: [pueblo, panadero]`, y escribir `saludos`, `frases` o `charlas` en el archivo de la persona para lo que solo dice ella. Lo que haya en `repertorios/todos.yml` lo dicen todos. Con `repertorio: nada`, no dice nada.
 
-La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `ajustes.toml`. Cada jugador puede cambiar o quitar los globos en `config/rebalia_mod/dibujo.toml`, dentro de su juego.
+La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `ajustes.toml`. Cada jugador puede cambiar o quitar los globos, y bajar el volumen de los que trabajan, en `config/rebalia_mod/dibujo.toml`, dentro de su juego.
 
 ## Comandos
 
@@ -255,6 +294,7 @@ La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `
 | `/rebalia npc dia marta` | Su día de hoy, hora por hora |
 | `/rebalia npc ir marta` | Te lleva con ella |
 | `/rebalia npc hablar marta` | Empieza su diálogo desde donde estés. Con el nombre de una parte, empieza ahí |
+| `/rebalia dia` | Qué día es hoy y cuándo tocan los especiales. `anunciar fiesta 3` lo pone dentro de tres días y `cancelar fiesta 3` lo quita |
 | `/rebalia memoria Ana lista` | Qué recuerdan los NPCs de esa jugadora. Con `todos` en vez de su nombre, lo que es igual para todos |
 | `/rebalia memoria Ana anotar clave 3` | Anota algo a mano. También sirve como recompensa de otro mod, por ejemplo de FTB Quests |
 | `/rebalia memoria Ana olvidar clave` | Lo borra, por ejemplo para volver a probar un regalo |

@@ -11,6 +11,7 @@ import rebalia.mod.datos.Parecidos;
 import rebalia.mod.dialogo.condiciones.Alguna;
 import rebalia.mod.dialogo.condiciones.Clima;
 import rebalia.mod.dialogo.condiciones.Equipo;
+import rebalia.mod.dialogo.condiciones.EsDia;
 import rebalia.mod.dialogo.condiciones.Etiqueta;
 import rebalia.mod.dialogo.condiciones.Haciendo;
 import rebalia.mod.dialogo.condiciones.Horario;
@@ -28,6 +29,7 @@ public final class Condiciones {
     private static final Map<String, Function<Lectura, Condicion>> TIPOS = new TreeMap<>(Map.ofEntries(
             Map.entry("alguna", Alguna::leer),
             Map.entry("clima", Clima::leer),
+            Map.entry("dia", EsDia::leer),
             Map.entry("equipo", Equipo::leer),
             Map.entry("etiqueta", Etiqueta::leer),
             Map.entry("haciendo", Haciendo::leer),

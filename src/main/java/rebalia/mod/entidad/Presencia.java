@@ -170,12 +170,16 @@ public final class Presencia {
         return Mth.clamp((edad - desde) / CAMBIO, 0, 1);
     }
 
-    /** Segundos que lleva haciéndolo. */
+    /** Segundos que lleva haciéndolo. Dos herreros no empiezan a la vez, para que no golpeen juntos. */
     public float segundos(float edad) {
-        return Math.max(0, edad - desde) / 20;
+        return Math.max(0, edad - desde) / 20 + (gesto == Gesto.TRABAJAR ? desfase() : 0);
+    }
+
+    private float desfase() {
+        return (npc.getUUID().getLeastSignificantBits() & 0xFF) / 20f;
     }
 
     public float segundosDelAnterior(float edad) {
-        return Math.max(0, edad - desdeElAnterior) / 20;
+        return Math.max(0, edad - desdeElAnterior) / 20 + (anterior == Gesto.TRABAJAR ? desfase() : 0);
     }
 }

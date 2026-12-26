@@ -17,6 +17,8 @@ frases:
   - {si: {hora: 17:30-20:00}, texto: ["Por fin baja el sol.", "Un rato más y a casa."]}
   - {si: {clima: lluvia}, texto: ["¡Y yo con la ropa tendida!", "Esto no para hasta mañana.", "Ya tengo mojadas hasta las medias."]}
   - {si: {clima: tormenta}, texto: ["¡Ay, ese cayó cerca!", "No me gusta nada ese cielo."]}
+  - {si: {dia: prueba_fiesta}, texto: ["¡Que viva la fiesta!", "Hoy nadie trabaja.", "¿Ya bailaste, {jugador}?"]}
+  - {si: {dia: prueba_mercado}, texto: ["Hoy es día de mercado.", "Si no llego temprano, se acaba lo bueno."]}
 
 charlas:
   - ["Te ves cansado, {vecino}.", "Dormí junto a la herrería.", "¿Y pudiste?", "No."]

@@ -38,6 +38,9 @@ public interface Contexto {
     /** «despejado», «lluvia» o «tormenta». */
     String clima();
 
+    /** Si hoy es ese tipo de día para el NPC. */
+    boolean esDia(String dia);
+
     boolean estaCerca(String punto, double bloques);
 
     Actividad haciendo();

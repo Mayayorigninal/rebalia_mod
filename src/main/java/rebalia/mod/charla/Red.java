@@ -20,7 +20,7 @@ import rebalia.mod.entidad.AparienciaEnRed;
 /** Lo que el servidor y la computadora del jugador se dicen cuando un NPC habla. */
 public final class Red {
     /** Si el mensaje cambia, este número también, para que un juego con otra versión del mod no entre a medias. */
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     /** En {@link Responder}: el jugador cerró la ventana. */
     public static final int CERRAR = -1;
 

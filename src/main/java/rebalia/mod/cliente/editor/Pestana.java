@@ -55,6 +55,17 @@ abstract class Pestana {
         editor.rearmar();
     }
 
+    /** Si ese campo dice que sí, de cualquiera de las formas que entiende el servidor. */
+    boolean diceQueSi(Object... ruta) {
+        return hoja().texto(ruta).matches("(?i)sí|si|true");
+    }
+
+    /** Escribe lo que se escogió en una lista, o quita el campo si se escogió nada. */
+    void poner(String elegido, Object... ruta) {
+        escribir(elegido, ruta);
+        editor.rearmar();
+    }
+
     static Object[] mas(Object[] ruta, Object... otras) {
         Object[] toda = Arrays.copyOf(ruta, ruta.length + otras.length);
         System.arraycopy(otras, 0, toda, ruta.length, otras.length);

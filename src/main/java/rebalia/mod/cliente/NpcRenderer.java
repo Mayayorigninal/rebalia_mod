@@ -1,6 +1,7 @@
 package rebalia.mod.cliente;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -11,7 +12,10 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.Pose;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.entidad.NpcEntity;
@@ -23,6 +27,9 @@ final class NpcRenderer extends LivingEntityRenderer<NpcEntity, ModeloNpc> {
     /** Cuánto baja el cuerpo al sentarse, para que la cadera quede a la altura del asiento. */
     private static final float BAJA_AL_SENTARSE = 0.62f;
     private static final int PARPADEO = 90;
+    /** Bloques que sube el nombre para dejar lugar a lo que hace, y el tamaño de ese renglón. */
+    private static final double RENGLON = 0.2;
+    private static final float LETRA_CHICA = 0.75f;
 
     private final Guardarropa guardarropa;
     private final ModeloNpc normal;
@@ -64,6 +71,8 @@ final class NpcRenderer extends LivingEntityRenderer<NpcEntity, ModeloNpc> {
         if (npc.estaSentado()) {
             pose.translate(0, -BAJA_AL_SENTARSE * apariencia.estatura(), 0);
         }
+        float brinco = apariencia.andar().brinco * Math.min(1, npc.walkAnimation.speed(parcial) * 2);
+        pose.translate(0, brinco * Mth.abs(Mth.sin(npc.walkAnimation.position(parcial) * 0.6662f)), 0);
         super.render(npc, giro, parcial, pose, buffers, luz);
         Globos.dibujar(npc, parcial, pose, buffers, entityRenderDispatcher.cameraOrientation(), luz, shouldShowName(npc));
         pose.popPose();
@@ -94,6 +103,28 @@ final class NpcRenderer extends LivingEntityRenderer<NpcEntity, ModeloNpc> {
     @Override
     protected float getShadowRadius(NpcEntity npc) {
         return super.getShadowRadius(npc) * npc.apariencia().estatura();
+    }
+
+    /** Bajo su nombre, más chico, lo que está haciendo. */
+    @Override
+    protected void renderNameTag(NpcEntity npc, Component nombre, PoseStack pose, MultiBufferSource buffers, int luz, float parcial) {
+        String hace = npc.queHace();
+        if (hace.isEmpty()) {
+            super.renderNameTag(npc, nombre, pose, buffers, luz, parcial);
+            return;
+        }
+        pose.pushPose();
+        pose.translate(0, RENGLON, 0);
+        super.renderNameTag(npc, nombre, pose, buffers, luz, parcial);
+        pose.popPose();
+        // Se encoge alrededor de donde va escrito, que Minecraft pone medio bloque sobre la cabeza.
+        double altura = npc.getAttachments().get(EntityAttachment.NAME_TAG, 0, npc.getViewYRot(parcial)).y + 0.5;
+        pose.pushPose();
+        pose.translate(0, altura, 0);
+        pose.scale(LETRA_CHICA, LETRA_CHICA, LETRA_CHICA);
+        pose.translate(0, -altura, 0);
+        super.renderNameTag(npc, Component.literal(hace).withStyle(ChatFormatting.GRAY), pose, buffers, luz, parcial);
+        pose.popPose();
     }
 
     /** El nombre solo se ve al apuntarle, para no llenar la pantalla en una plaza. */

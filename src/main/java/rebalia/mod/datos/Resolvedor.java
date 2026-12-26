@@ -1,0 +1,169 @@
+package rebalia.mod.datos;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+import rebalia.mod.apariencia.Catalogo;
+import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.Repertorio;
+
+/** Une a un NPC con lo que nombra de otros archivos: su agenda, sus lugares, su diálogo y sus repertorios. */
+final class Resolvedor {
+    private final Archivos.Npc npc;
+    private final Caminos caminos;
+    private final Map<String, Agenda> agendas;
+    private final Map<String, Dia> dias;
+    private final Map<String, Dialogo> dialogos;
+    private final Map<String, Repertorio> repertorios;
+    private final List<Problema> problemas;
+    private final Campos campos;
+    private final LectorDeFicha.Leida leida;
+    private final Set<String> mundos = new HashSet<>();
+    /** Para decir una sola vez que un lugar no existe, aunque la agenda lo use muchas. */
+    private final Set<String> yaAvisados = new HashSet<>();
+    private boolean sirve = true;
+
+    Resolvedor(Archivos.Npc npc, Catalogo catalogo, Caminos caminos, Map<String, Agenda> agendas, Map<String, Dia> dias,
+               Map<String, Dialogo> dialogos, Map<String, Repertorio> repertorios, List<Problema> problemas) {
+        this.npc = npc;
+        this.caminos = caminos;
+        this.agendas = agendas;
+        this.dias = dias;
+        this.dialogos = dialogos;
+        this.repertorios = repertorios;
+        this.problemas = problemas;
+        // Sus errores propios ya se anotaron al leer el archivo.
+        this.campos = new Campos(npc.archivo(), npc.raiz(), problema -> { });
+        this.leida = new LectorDeFicha(campos, catalogo, npc.id()).leer(problema -> { });
+    }
+
+    private void error(int linea, String mensaje) {
+        problemas.add(new Problema(npc.archivo(), linea, mensaje));
+        sirve = false;
+    }
+
+    private void aviso(int linea, String mensaje) {
+        problemas.add(new Problema(npc.archivo(), linea, mensaje, false));
+    }
+
+    /** Devuelve null si algo no existe. */
+    Ficha ficha() {
+        Agenda agenda = leida.agendaPropia() != null ? leida.agendaPropia() : agendas.get(leida.agenda());
+        if (agenda == null) {
+            error(campos.linea("agenda"), "no existe la agenda «" + leida.agenda() + "»"
+                    + Parecidos.pista(leida.agenda(), agendas.keySet()));
+            return null;
+        }
+        if (agenda == leida.agendaPropia()) {
+            revisarDias(npc.archivo(), agenda, dias.keySet(), agendas.keySet(), problemas);
+        }
+        var jornada = new Ficha.Jornada(null, agenda.variacion(), pasos(agenda.entradas()));
+        List<Ficha.Jornada> otras = agenda.otrosDias().stream().map(otro -> otra(agenda, otro)).filter(una -> una != null).toList();
+        if (mundos.size() > 1) {
+            error(0, "su agenda usa lugares de dos mundos distintos");
+        }
+        if (!sirve || jornada.pasos().isEmpty()) {
+            return null;
+        }
+        revisarRutas(Stream.concat(Stream.of(jornada), otras.stream()).flatMap(una -> una.pasos().stream())
+                .flatMap(paso -> paso.puntos().stream()).distinct().toList());
+        Dialogo dialogo = leida.dialogo() == null ? leida.dialogoPropio() : dialogos.get(leida.dialogo());
+        if (dialogo == null && leida.dialogo() != null) {
+            aviso(campos.linea("dialogo"), "no existe el diálogo «" + leida.dialogo() + "»"
+                    + Parecidos.pista(leida.dialogo(), dialogos.keySet()) + ". Mientras tanto no contestará");
+        }
+        return new Ficha(npc.id(), leida.nombre(), leida.titulo(), mundos.iterator().next(), leida.velocidad(),
+                leida.mano(), leida.apariencia(), jornada, otras, dialogo, queDice());
+    }
+
+    /** Lo que hace en un día especial, o null si no se puede. */
+    private Ficha.Jornada otra(Agenda agenda, Agenda.OtroDia otro) {
+        Dia dia = dias.get(otro.dia());
+        Agenda suya = otro.otra() == null ? agenda : agendas.get(otro.otra());
+        if (dia == null || suya == null) {
+            return null;
+        }
+        List<Ficha.Paso> pasos = pasos(otro.otra() == null ? otro.horas() : suya.entradas());
+        return pasos.isEmpty() ? null : new Ficha.Jornada(dia, suya.variacion(), pasos);
+    }
+
+    /** Lo que esa agenda nombra en «otros_dias» y no existe. Mientras tanto, esos días se hace lo de siempre. */
+    static void revisarDias(String archivo, Agenda agenda, Set<String> dias, Set<String> agendas, List<Problema> problemas) {
+        for (Agenda.OtroDia otro : agenda.otrosDias()) {
+            if (!dias.contains(otro.dia())) {
+                problemas.add(new Problema(archivo, otro.linea(), "no existe el día «" + otro.dia() + "»"
+                        + Parecidos.pista(otro.dia(), dias) + ". Se escriben en dias/, un archivo por cada uno", false));
+            } else if (otro.otra() != null && !agendas.contains(otro.otra())) {
+                problemas.add(new Problema(archivo, otro.linea(), "no existe la agenda «" + otro.otra() + "»"
+                        + Parecidos.pista(otro.otra(), agendas), false));
+            }
+        }
+    }
+
+    private List<Ficha.Paso> pasos(List<Agenda.Entrada> entradas) {
+        List<Ficha.Paso> pasos = new ArrayList<>();
+        Faena suya = leida.faena() != null ? leida.faena() : Faena.conRopa(leida.apariencia().ropa());
+        for (Agenda.Entrada entrada : entradas) {
+            List<String> puntos = entrada.lugares().stream().map(this::punto).filter(uno -> uno != null).toList();
+            Faena faena = entrada.faena() != null ? entrada.faena() : suya;
+            String mano = entrada.mano() != null ? entrada.mano()
+                    : leida.mano() == null && entrada.actividad() == Actividad.TRABAJAR ? faena.herramienta() : leida.mano();
+            pasos.add(new Ficha.Paso(entrada.hora(), entrada.actividad(), puntos, entrada.pausaMinima(), entrada.pausaMaxima(),
+                    mano, faena, entrada.haciendo(), entrada.aunqueLlueva()));
+        }
+        return List.copyOf(pasos);
+    }
+
+    /** El punto del mapa al que se refiere la agenda, o null si no existe. */
+    private String punto(String lugar) {
+        String nombre = leida.lugares().getOrDefault(lugar, lugar);
+        Punto punto = caminos.punto(nombre);
+        if (punto != null) {
+            mundos.add(punto.mundo());
+            return nombre;
+        }
+        sirve = false;
+        if (yaAvisados.add(lugar)) {
+            error(campos.linea("lugares"), leida.lugares().containsKey(lugar)
+                    ? "«" + lugar + "» apunta a «" + nombre + "», que no existe" + Parecidos.pista(nombre, caminos.nombres())
+                    : "su agenda usa «" + lugar + "» y no es un punto del mapa. Escribe «lugares: {" + lugar + ": nombre_del_punto}»");
+        }
+        return null;
+    }
+
+    private void revisarRutas(List<String> puntos) {
+        String primero = puntos.getFirst();
+        for (String punto : puntos) {
+            if (caminos.ruta(primero, punto) == null) {
+                aviso(0, "no hay camino marcado entre «" + primero + "» y «" + punto + "»: aparecerá allá sin caminar");
+            }
+        }
+    }
+
+    /** Lo suyo, lo de los repertorios que nombra y lo que dicen todos. */
+    private List<Repertorio> queDice() {
+        if (leida.repertorios().contains(Repertorio.NADA)) {
+            return List.of();
+        }
+        Set<Repertorio> suyos = new LinkedHashSet<>();
+        if (leida.frasesPropias() != null) {
+            suyos.add(leida.frasesPropias());
+        }
+        for (String nombre : leida.repertorios()) {
+            if (repertorios.containsKey(nombre)) {
+                suyos.add(repertorios.get(nombre));
+            } else {
+                aviso(campos.linea("repertorio"), "no existe el repertorio «" + nombre + "»"
+                        + Parecidos.pista(nombre, repertorios.keySet()));
+            }
+        }
+        if (repertorios.containsKey(Repertorio.TODOS)) {
+            suyos.add(repertorios.get(Repertorio.TODOS));
+        }
+        return List.copyOf(suyos);
+    }
+}

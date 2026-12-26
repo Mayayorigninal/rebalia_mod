@@ -1,0 +1,72 @@
+package rebalia.mod.datos;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Lo que hace alguien mientras trabaja. Cada una es una animación de assets/rebalia_mod/animaciones/npc.json, que también
+ * dice qué suena y qué salta. El orden no debe cambiar: viaja por la red como número.
+ */
+public enum Faena {
+    /** La de siempre, para un oficio sin una propia. */
+    MANOS("trabajando", null),
+    MARTILLAR("en la forja", "minecraft:mace", "herrero", "armero", "espadero"),
+    CLAVAR("clavando", "minecraft:iron_axe", "albanil"),
+    AMASAR("amasando", null, "panadero"),
+    MEZCLAR("cocinando", "minecraft:wooden_shovel"),
+    CORTAR("cortando", "minecraft:iron_sword", "carnicero", "peletero", "flechero"),
+    COSECHAR("en la cosecha", "minecraft:iron_hoe", "granjero"),
+    PICAR("picando piedra", "minecraft:iron_pickaxe", "minero"),
+    BARRER("barriendo", "minecraft:brush"),
+    PESCAR("pescando", "minecraft:fishing_rod", "pescador"),
+    LEER("leyendo", "minecraft:book", "bibliotecario", "clerigo"),
+    ESCRIBIR("escribiendo", "minecraft:feather", "cartografo"),
+    ATENDER("atendiendo", null),
+    VIGILAR("vigilando", null, "guardia", "arquero");
+
+    private static final Faena[] TODAS = values();
+
+    private final String haciendo;
+    private final String herramienta;
+    private final List<String> ropa;
+
+    Faena(String haciendo, String herramienta, String... ropa) {
+        this.haciendo = haciendo;
+        this.herramienta = herramienta;
+        this.ropa = List.of(ropa);
+    }
+
+    /** Como se escribe en los archivos. */
+    public String nombre() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Lo que se lee bajo su nombre. */
+    public String haciendo() {
+        return haciendo;
+    }
+
+    /** Lo que lleva en la mano si nadie dice otra cosa, o null. */
+    public String herramienta() {
+        return herramienta;
+    }
+
+    public static Faena conNombre(String nombre) {
+        return Arrays.stream(TODAS).filter(una -> una.nombre().equals(nombre)).findFirst().orElse(null);
+    }
+
+    public static Faena conNumero(int numero) {
+        return numero >= 0 && numero < TODAS.length ? TODAS[numero] : MANOS;
+    }
+
+    /** La que corresponde a su ropa, como «ropa/unisex/herrero/2». */
+    public static Faena conRopa(String prenda) {
+        List<String> partes = List.of(prenda.split("/"));
+        return Arrays.stream(TODAS).filter(una -> una.ropa.stream().anyMatch(partes::contains)).findFirst().orElse(MANOS);
+    }
+
+    public static List<String> nombres() {
+        return Arrays.stream(TODAS).map(Faena::nombre).toList();
+    }
+}

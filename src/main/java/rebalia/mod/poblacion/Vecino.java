@@ -2,11 +2,14 @@ package rebalia.mod.poblacion;
 
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Posicion;
 import rebalia.mod.datos.Semilla;
@@ -28,6 +31,7 @@ public final class Vecino {
     private NpcEntity cuerpo;
     private Nivel nivel = Nivel.LEJOS;
     private long gasto;
+    private boolean lluvia;
     private ServerPlayer oyente;
     private int oyenteHasta;
 
@@ -65,13 +69,24 @@ public final class Vecino {
         return UUID.nameUUIDFromBytes(("rebalia_mod:" + ficha.id()).getBytes(StandardCharsets.UTF_8));
     }
 
-    /** Su plan para ese momento. Se calcula una vez por día. */
+    /** Su plan para ese momento. Se calcula una vez por día, y otra si empieza o deja de llover. */
     public Plan plan(long hora, double ritmo) {
-        if (plan == null || !plan.sirve(hora, ritmo)) {
-            var datos = poblacion.datos();
-            plan = Planificador.planear(ficha, datos.caminos(), datos.puestos(), hora, ritmo);
+        boolean sirve = plan != null && plan.sirve(hora, ritmo);
+        if (!sirve || plan.lluvia() != lluvia) {
+            plan = Planificador.planear(ficha, poblacion.datos(), hora, ritmo, lluvia, sirve ? plan : null);
         }
         return plan;
+    }
+
+    /** Se entera de si llueve donde vive. */
+    void notarLluvia(ServerLevel nivel) {
+        lluvia = false;
+        if (nivel.isRaining()) {
+            var punto = poblacion.datos().caminos().punto(ficha.pasos().getFirst().puntos().getFirst());
+            BlockPos lugar = BlockPos.containing(punto.x(), punto.y(), punto.z());
+            // En el desierto no llueve, y la nieve no moja.
+            lluvia = nivel.getBiome(lugar).value().getPrecipitationAt(lugar) == Biome.Precipitation.RAIN;
+        }
     }
 
     /** Dónde le toca estar según su agenda, aunque no tenga cuerpo. */

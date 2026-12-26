@@ -16,6 +16,7 @@ final class ContextoFalso implements Contexto {
     Actividad haciendo = Actividad.TRABAJAR;
     String clima = "despejado";
     String cerca = "";
+    String dia = "";
     int nivel;
     int azar;
 
@@ -78,6 +79,11 @@ final class ContextoFalso implements Contexto {
     @Override
     public String clima() {
         return clima;
+    }
+
+    @Override
+    public boolean esDia(String cual) {
+        return dia.equals(cual);
     }
 
     @Override

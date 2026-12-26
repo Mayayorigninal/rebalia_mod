@@ -24,6 +24,10 @@ final class AjustesDelCliente {
             .comment("Cuántos globos con lo que dicen se ven a la vez, los de los NPCs más cercanos. Con 0, ninguno.")
             .defineInRange("globos.maximo", 3, 0, 20);
 
+    static final ModConfigSpec.IntValue VOLUMEN_DEL_TRABAJO = HOJA
+            .comment("Qué tan fuerte se oye trabajar a los NPCs, de 0 a 100. Con 0 trabajan en silencio.")
+            .defineInRange("trabajo.volumen", 60, 0, 100);
+
     static final ModConfigSpec ESPECIFICACION = HOJA.build();
 
     private AjustesDelCliente() {

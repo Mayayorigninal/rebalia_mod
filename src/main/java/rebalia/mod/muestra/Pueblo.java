@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import rebalia.mod.entidad.Terreno;
 
 /**
  * Construye un pueblo inventado de 101×101 bloques y anota sus caminos, para probar el mod sin tener
@@ -222,7 +223,7 @@ final class Pueblo {
     private void parque(Lote lote, String id, String frente) {
         edificios.parque(lote);
         String parque = "parque_" + id;
-        punto(lote, parque, 5, 5, "");
+        punto(lote, parque, 5, 5, "se_llama: el parque");
         punto(lote, parque + "_banca_1", 7, 3, "");
         punto(lote, parque + "_banca_2", 3, 6, "");
         punto(lote, parque + "_entrada", 5, 3, "");
@@ -326,6 +327,7 @@ final class Pueblo {
 
     private void anotar(String nombre, double x, double z, String extras) {
         String en = String.format(Locale.ROOT, "[%.1f, %d, %.1f]", x, centro.getY(), z);
+        extras = Terreno.hayTecho(nivel, x, centro.getY(), z) ? extras + (extras.isEmpty() ? "" : ", ") + "techo: sí" : extras;
         puntos.add("  " + nombre + ": " + (extras.isEmpty() ? en : "{en: " + en + ", " + extras + "}"));
     }
 

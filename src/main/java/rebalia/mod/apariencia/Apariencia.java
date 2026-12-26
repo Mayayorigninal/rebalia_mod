@@ -9,11 +9,12 @@ import java.util.List;
  * @param pelo          capas de pelo, de la que se dibuja primero a la última
  * @param colorPiel     color 0xRRGGBB, igual que los demás colores
  * @param alturaOjos    píxeles que bajan los ojos; negativo los sube
+ * @param andar         su forma de caminar
  */
 public record Apariencia(boolean mujer, float estatura, float ancho, boolean brazosDelgados,
                          String piel, int colorPiel,
                          String ojos, int colorOjoDerecho, int colorOjoIzquierdo, int alturaOjos,
-                         String ropa, List<String> pelo, int colorPelo) {
+                         String ropa, List<String> pelo, int colorPelo, Andar andar) {
     public Apariencia {
         pelo = List.copyOf(pelo);
     }
@@ -21,21 +22,21 @@ public record Apariencia(boolean mujer, float estatura, float ancho, boolean bra
     /** La misma persona con otra ropa. */
     public Apariencia conRopa(String otra) {
         return new Apariencia(mujer, estatura, ancho, brazosDelgados, piel, colorPiel, ojos, colorOjoDerecho, colorOjoIzquierdo,
-                alturaOjos, otra, pelo, colorPelo);
+                alturaOjos, otra, pelo, colorPelo, andar);
     }
 
     public Apariencia conPelo(List<String> otro) {
         return new Apariencia(mujer, estatura, ancho, brazosDelgados, piel, colorPiel, ojos, colorOjoDerecho, colorOjoIzquierdo,
-                alturaOjos, ropa, otro, colorPelo);
+                alturaOjos, ropa, otro, colorPelo, andar);
     }
 
     public Apariencia conOjos(String otros) {
         return new Apariencia(mujer, estatura, ancho, brazosDelgados, piel, colorPiel, otros, colorOjoDerecho, colorOjoIzquierdo,
-                alturaOjos, ropa, pelo, colorPelo);
+                alturaOjos, ropa, pelo, colorPelo, andar);
     }
 
     public Apariencia conPiel(String otra) {
         return new Apariencia(mujer, estatura, ancho, brazosDelgados, otra, colorPiel, ojos, colorOjoDerecho, colorOjoIzquierdo,
-                alturaOjos, ropa, pelo, colorPelo);
+                alturaOjos, ropa, pelo, colorPelo, andar);
     }
 }

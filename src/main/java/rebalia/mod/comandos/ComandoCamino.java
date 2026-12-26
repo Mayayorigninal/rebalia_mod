@@ -38,6 +38,10 @@ final class ComandoCamino {
                     sesion.deshacer();
                     return "Deshecho el último cambio";
                 })))
+                .then(Commands.literal("techos").executes(contexto -> en(contexto, "", (sesion, jugador, nada) -> {
+                    int cambiaron = sesion.techos(jugador);
+                    return cambiaron == 0 ? "Los techos ya estaban bien anotados" : "Cambió el techo de " + cambiaron + " puntos";
+                })))
                 .then(conPunto("punto", (sesion, jugador, punto) -> {
                     sesion.punto(jugador, punto);
                     return "«" + punto + "» queda aquí";

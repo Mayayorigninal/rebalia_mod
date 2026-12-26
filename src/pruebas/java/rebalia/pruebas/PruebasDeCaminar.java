@@ -174,7 +174,7 @@ public final class PruebasDeCaminar {
         boolean[] desaparecio = {false};
         prueba.onEachTick(() -> {
             if (!desaparecio[0] && escenario.puertaAbierta(5, 8) && escenario.estaEn("nora", 5.5, 8.5)) {
-                escenario.poblacion().usar(Datos.VACIOS);
+                escenario.poblacion().usar(Datos.VACIOS, false);
                 desaparecio[0] = true;
             }
         });

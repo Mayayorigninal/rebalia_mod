@@ -13,15 +13,15 @@ import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.Repertorio;
 
 /** Qué hay en la carpeta del servidor, para que el editor lo ofrezca en sus listas. */
-public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dialogos, List<Suelto> repertorios, List<Punto> puntos) {
-    public static final Indice VACIO = new Indice(List.of(), List.of(), List.of(), List.of(), List.of());
+public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dias, List<Suelto> dialogos, List<Suelto> repertorios, List<Punto> puntos) {
+    public static final Indice VACIO = new Indice(List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
     /** @param apariencia null si su archivo está mal escrito y por eso no aparece en el mundo */
     public record Persona(String id, String archivo, String nombre, String titulo, Apariencia apariencia) {
     }
 
     /**
-     * Una agenda, un diálogo o un repertorio que varios NPCs pueden usar.
+     * Una agenda, un día, un diálogo o un repertorio que varios NPCs pueden usar.
      *
      * @param usos   cuántos NPCs lo usan
      * @param apodos en una agenda, los lugares que no son puntos del mapa: cada NPC dice cuál es el suyo
@@ -45,17 +45,25 @@ public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dial
         for (Map.Entry<String, Object> archivo : datos.archivos().entrySet()) {
             if (archivo.getValue() instanceof Agenda agenda) {
                 agendas.add(new Suelto(agenda.id(), archivo.getKey(), usos(leidos, "agenda", agenda.id()),
-                        agenda.entradas().stream().flatMap(entrada -> entrada.lugares().stream()).distinct()
+                        Stream.concat(agenda.entradas().stream(), agenda.otrosDias().stream().flatMap(otro -> horas(otro, datos)))
+                                .flatMap(entrada -> entrada.lugares().stream()).distinct()
                                 .filter(lugar -> datos.caminos().punto(lugar) == null).toList()));
             }
         }
         agendas.sort(Comparator.comparing(Suelto::id));
-        return new Indice(npcs, agendas,
+        return new Indice(npcs, agendas, datos.dias().values().stream().map(dia -> new Suelto(dia.id(), dia.archivo(),
+                (int) datos.fichas().values().stream().filter(ficha -> ficha.otras().stream().anyMatch(una -> una.dia() == dia)).count(),
+                List.of())).toList(),
                 datos.dialogos().values().stream().map((Dialogo uno) ->
                         new Suelto(uno.id(), uno.archivo(), usos(leidos, "dialogo", uno.id()), List.of())).toList(),
                 datos.repertorios().values().stream().map((Repertorio uno) -> new Suelto(uno.id(), uno.archivo(),
                         uno.id().equals(Repertorio.TODOS) ? leidos.size() : usos(leidos, "repertorio", uno.id()), List.of())).toList(),
                 datos.caminos().puntos());
+    }
+
+    private static Stream<Agenda.Entrada> horas(Agenda.OtroDia otro, Datos datos) {
+        Agenda otra = otro.otra() == null ? null : datos.agendas().get(otro.otra());
+        return otra == null ? otro.horas().stream() : otra.entradas().stream();
     }
 
     private static int usos(List<Archivos.Npc> npcs, String campo, String id) {

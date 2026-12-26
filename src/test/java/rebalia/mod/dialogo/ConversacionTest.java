@@ -188,11 +188,13 @@ class ConversacionTest {
         ana.mochila.put(PAN, 2);
         ana.clima = "lluvia";
         ana.cerca = "plaza";
+        ana.dia = "mercado";
         ana.nivel = 5;
         ana.memoria.anotar("visitas", 3, new Instante(0, 0, 0));
         ana.deTodos.anotar("puente", 1, ana.ahora);
         ana.ahora = new Instante(17_000, 17_000, 3_600_000);
         for (String si : List.of("{tiene: minecraft:bread, cantidad: 2}", "{clima: [lluvia, tormenta]}", "{zona: plaza}",
+                "{dia: mercado}",
                 "{nivel: 5}", "{recuerda: visitas}", "{recuerda: visitas, minimo: 3, maximo: 3}",
                 "{recuerda: nada, maximo: 2}", "{recuerda: puente, para: todos}", "{recuerda: visitas, hace: 17 horas}",
                 "{recuerda: visitas, hace: 60 minutos reales}", "{hora: 22:00-5:00}", "{hora: 23:00-23:01}",
@@ -200,7 +202,7 @@ class ConversacionTest {
                 "[{nivel: 5}, {clima: lluvia}]")) {
             assertTrue(seCumple(si), si);
         }
-        for (String no : List.of("{tiene: minecraft:bread, cantidad: 3}", "{clima: despejado}", "{zona: muelle}",
+        for (String no : List.of("{tiene: minecraft:bread, cantidad: 3}", "{clima: despejado}", "{zona: muelle}", "{dia: descanso}",
                 "{nivel: 6}", "{recuerda: puente}", "{recuerda: visitas, minimo: 4}", "{recuerda: visitas, hace: 1 dia}",
                 "{recuerda: nada, hace: 1 hora}", "{recuerda: visitas, hace: 2 horas reales}", "{hora: 6:00-12:00}",
                 "{haciendo: [dormir, comer]}", "{no: [{nivel: 5}, {clima: lluvia}]}", "{todas: [{nivel: 5}, {nivel: 6}]}")) {

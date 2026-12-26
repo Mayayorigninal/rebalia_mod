@@ -19,22 +19,25 @@ final class Habitantes {
     private static final String[] APELLIDOS = {"Arroyo", "Bosque", "Campos", "Duna", "Espino", "Fuentes", "Granado",
         "Hierro", "Laguna", "Molino", "Naranjo", "Olmo", "Prado", "Robles", "Sierra", "Torres", "Valle", "Zarza"};
 
-    /** Cómo se viste y qué lleva en la mano cada oficio. */
-    private record Oficio(String titulo, String ropa, String mano) {
+    /** Cómo se viste cada oficio, qué lleva siempre en la mano y cómo trabaja, si no lo dice su ropa. */
+    private record Oficio(String titulo, String ropa, String mano, String faena) {
+        private Oficio(String titulo, String ropa) {
+            this(titulo, ropa, null, null);
+        }
     }
 
     private static final Map<String, Oficio> OFICIOS = Map.ofEntries(
-            Map.entry("panadero", new Oficio("Panadería", "panadero", "bread")),
-            Map.entry("herrero", new Oficio("Herrería", "herrero", "iron_axe")),
-            Map.entry("carpintero", new Oficio("Carpintería", "albanil", "stick")),
-            Map.entry("granjero", new Oficio("Granja", "granjero", "iron_hoe")),
-            Map.entry("pescador", new Oficio("Pesca", "pescador", "fishing_rod")),
-            Map.entry("pastor", new Oficio("Corral", "pastor", "shears")),
-            Map.entry("comerciante", new Oficio("Mercado", "carnicero", "apple")),
-            Map.entry("tabernero", new Oficio("Taberna", "ocioso", "honey_bottle")),
-            Map.entry("bibliotecario", new Oficio("Biblioteca", "bibliotecario", "book")),
-            Map.entry("clerigo", new Oficio("Templo", "clerigo", "book")),
-            Map.entry("armero", new Oficio("Armería", "armero", "iron_sword")));
+            Map.entry("panadero", new Oficio("Panadería", "panadero")),
+            Map.entry("herrero", new Oficio("Herrería", "herrero")),
+            Map.entry("carpintero", new Oficio("Carpintería", "albanil")),
+            Map.entry("granjero", new Oficio("Granja", "granjero")),
+            Map.entry("pescador", new Oficio("Pesca", "pescador")),
+            Map.entry("pastor", new Oficio("Corral", "pastor", "shears", null)),
+            Map.entry("comerciante", new Oficio("Mercado", "carnicero", null, "atender")),
+            Map.entry("tabernero", new Oficio("Taberna", "ocioso", null, "mezclar")),
+            Map.entry("bibliotecario", new Oficio("Biblioteca", "bibliotecario")),
+            Map.entry("clerigo", new Oficio("Templo", "clerigo")),
+            Map.entry("armero", new Oficio("Armería", "armero")));
 
     /** Los de assets/rebalia_mod/muestra/dialogos/. Un oficio que no está aquí usa «vecino». */
     private static final List<String> DIALOGOS =
@@ -55,7 +58,7 @@ final class Habitantes {
         this.lugares = lugares;
     }
 
-    /** Los archivos de agendas/, dialogos/, repertorios/ y npcs/, con su ruta y su contenido. */
+    /** Los archivos de agendas/, dias/, dialogos/, repertorios/ y npcs/, con su ruta y su contenido. */
     Map<String, String> archivos(int cantidad) {
         agendas();
         List<Pueblo.Trabajo> vacantes = new ArrayList<>();
@@ -104,9 +107,9 @@ final class Habitantes {
             default -> "prueba_paseante";
         };
         Oficio oficio = trabajo != null ? OFICIOS.get(trabajo.oficio())
-                : agenda.equals("prueba_nino") ? new Oficio("", "nino", null)
-                : agenda.equals("prueba_paseante") ? new Oficio("", "civil", null)
-                : new Oficio("Guardia", "guardia", "iron_sword");
+                : agenda.equals("prueba_nino") ? new Oficio("", "nino")
+                : agenda.equals("prueba_paseante") ? new Oficio("", "civil")
+                : new Oficio("Guardia", "guardia", "iron_sword", null);
         String dialogo = trabajo != null ? trabajo.oficio() : agenda.equals("prueba_nino") ? "nino"
                 : agenda.equals("prueba_paseante") ? "vecino" : "guardia";
         if (dialogo.equals("panadero") && panadero == null) {
@@ -128,10 +131,15 @@ final class Habitantes {
         if (oficio.mano() != null) {
             texto.append("mano: minecraft:").append(oficio.mano()).append('\n');
         }
+        if (oficio.faena() != null) {
+            texto.append("faena: ").append(oficio.faena()).append('\n');
+        }
         texto.append("apariencia:\n  genero: ").append(mujer ? "mujer" : "hombre").append("\n  ropa: ")
                 .append(oficio.ropa()).append('\n');
         if (agenda.equals("prueba_nino")) {
             texto.append("  estatura: 0.65\n");
+        } else if (numero % 11 == 5) {
+            texto.append("  andar: anciano\n  estatura: 0.92\n  pelo: {color: gris}\n");
         }
         archivos.put("npcs/prueba/" + id + ".yml", texto.toString());
     }
@@ -162,9 +170,30 @@ final class Habitantes {
                   - {hora: 6:30, hacer: trabajar, en: trabajo}
                   - {hora: 12:30, hacer: comer, en: comedor, mano: minecraft:bread}
                   - {hora: 14:00, hacer: trabajar, en: trabajo}
-                  - {hora: 18:00, hacer: pasear, en: [%s], pausa: 10-40, mano: nada}
+                  - {hora: 18:00, hacer: pasear, en: [%1$s], pausa: 10-40, mano: nada}
                   - {hora: 20:45, hacer: dormir, en: cama}
+                otros_dias:
+                  prueba_enfermo:
+                    - {hora: 6:00, hacer: dormir, en: cama, se_lee: "en cama, con fiebre"}
+                  prueba_fiesta: prueba_de_fiesta
+                  prueba_mercado:
+                    - {hora: 5:30, hacer: comer, en: mesa, mano: minecraft:bread}
+                    - {hora: 6:30, hacer: trabajar, en: trabajo}
+                    - {hora: 11:00, hacer: pasear, en: [%1$s], pausa: 20-60, se_lee: "de compras"}
+                    - {hora: 20:45, hacer: dormir, en: cama}
                 """.formatted(paseo));
+        archivos.put("agendas/prueba_de_fiesta.yml", """
+                # La que siguen todos cuando alguien escribe «/rebalia dia anunciar prueba_fiesta».
+                variacion: 60
+                horas:
+                  - {hora: 8:00, hacer: comer, en: mesa, mano: minecraft:bread}
+                  - {hora: 10:00, hacer: pasear, en: [%s], pausa: 20-60, se_lee: "de fiesta"}
+                  - {hora: 23:30, hacer: dormir, en: cama}
+                """.formatted(paseo));
+        archivos.put("dias/prueba_mercado.yml", "nombre: Día de mercado\ncada: 4\nempieza: 2\n");
+        archivos.put("dias/prueba_enfermo.yml", "# De cada cien días, cada quien se enferma unos cinco.\n"
+                + "nombre: Enfermo\nprobabilidad: 5\ncada_quien: sí\n");
+        archivos.put("dias/prueba_fiesta.yml", "# Solo toca cuando se anuncia.\nnombre: Fiesta del pueblo\n");
         archivos.put("agendas/prueba_paseante.yml", """
                 # Sin oficio: pasea, se sienta en el parque y vuelve a pasear.
                 variacion: 60
@@ -175,6 +204,8 @@ final class Habitantes {
                   - {hora: 14:30, hacer: sentarse, en: banca}
                   - {hora: 16:00, hacer: pasear, en: [%1$s], pausa: 5-30}
                   - {hora: 21:00, hacer: dormir, en: cama}
+                otros_dias:
+                  prueba_fiesta: prueba_de_fiesta
                 """.formatted(paseo));
         archivos.put("agendas/prueba_nino.yml", """
                 variacion: 30
@@ -188,16 +219,16 @@ final class Habitantes {
         archivos.put("agendas/prueba_guardia.yml", """
                 variacion: 20
                 horas:
-                  - {hora: 5:30, hacer: pasear, en: [%1$s], pausa: 5-15}
+                  - {hora: 5:30, hacer: pasear, en: [%1$s], pausa: 5-15, aunque_llueva: sí}
                   - {hora: 13:00, hacer: comer, en: comedor, mano: minecraft:bread}
-                  - {hora: 14:00, hacer: pasear, en: [%1$s], pausa: 5-15}
+                  - {hora: 14:00, hacer: pasear, en: [%1$s], pausa: 5-15, aunque_llueva: sí}
                   - {hora: 20:00, hacer: dormir, en: cama}
                 """.formatted(ronda));
         archivos.put("agendas/prueba_ronda_nocturna.yml", """
                 variacion: 20
                 horas:
                   - {hora: 18:30, hacer: comer, en: mesa, mano: minecraft:bread}
-                  - {hora: 19:30, hacer: pasear, en: [%1$s], pausa: 5-15}
+                  - {hora: 19:30, hacer: pasear, en: [%1$s], pausa: 5-15, aunque_llueva: sí}
                   - {hora: 6:00, hacer: dormir, en: cama}
                 """.formatted(ronda));
     }

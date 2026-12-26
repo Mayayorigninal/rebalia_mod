@@ -24,7 +24,7 @@ import rebalia.mod.entidad.AparienciaEnRed;
  * servidor decide si lo guarda. Así, agregar un campo a los NPCs no cambia nada aquí.
  */
 public final class RedDelEditor {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final int LARGO_DEL_TEXTO = Guardador.LARGO_MAXIMO;
     private static final int CUANTOS = 20_000;
 
@@ -197,7 +197,7 @@ public final class RedDelEditor {
                 AparienciaEnRed.CODEC.encode(salida, npc.apariencia());
             }
         });
-        for (List<Indice.Suelto> grupo : List.of(indice.agendas(), indice.dialogos(), indice.repertorios())) {
+        for (List<Indice.Suelto> grupo : List.of(indice.agendas(), indice.dias(), indice.dialogos(), indice.repertorios())) {
             salida.writeCollection(grupo, (buf, suelto) -> {
                 buf.writeUtf(suelto.id());
                 buf.writeUtf(suelto.archivo());
@@ -221,11 +221,11 @@ public final class RedDelEditor {
                     entrada.readBoolean() ? AparienciaEnRed.CODEC.decode(entrada) : null));
         }
         List<List<Indice.Suelto>> grupos = new ArrayList<>();
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             grupos.add(entrada.readList(buf -> new Indice.Suelto(buf.readUtf(), buf.readUtf(), buf.readVarInt(),
                     buf.readList(otro -> otro.readUtf()))));
         }
-        return new Indice(npcs, grupos.get(0), grupos.get(1), grupos.get(2), entrada.readList(buf -> new Punto(buf.readUtf(),
+        return new Indice(npcs, grupos.get(0), grupos.get(1), grupos.get(2), grupos.get(3), entrada.readList(buf -> new Punto(buf.readUtf(),
                 buf.readUtf(), buf.readDouble(), buf.readDouble(), buf.readDouble(), Float.NaN, 0, false)));
     }
 

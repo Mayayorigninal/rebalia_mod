@@ -10,9 +10,9 @@ import rebalia.mod.dialogo.Repertorio;
  *
  * @param archivos lo leído de cada archivo sano, para seguir usándolo si después alguien lo rompe
  */
-public record Datos(Caminos caminos, Map<String, Agenda> agendas, Map<String, Dialogo> dialogos,
+public record Datos(Caminos caminos, Map<String, Agenda> agendas, Map<String, Dia> dias, Map<String, Dialogo> dialogos,
                     Map<String, Repertorio> repertorios, Map<String, Ficha> fichas, Puestos puestos, Map<String, Object> archivos) {
-    public static final Datos VACIOS = new Datos(Caminos.VACIOS, Map.of(), Map.of(), Map.of(), Map.of(),
+    public static final Datos VACIOS = new Datos(Caminos.VACIOS, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
             new Puestos(Map.of()), Map.of());
 
     /** En qué archivo de caminos/ está escrito ese punto, o null si no existe. */

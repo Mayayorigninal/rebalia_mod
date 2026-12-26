@@ -185,7 +185,8 @@ public final class PruebasDelEditor {
         var nora = escenario.poblacion().vecino("nora").ficha();
         var indice = new Indice(List.of(new Indice.Persona("nora", "npcs/nora.yml", "Nora", "Vigía", nora.apariencia()),
                 new Indice.Persona("roto", "npcs/roto.yml", "roto", "", null)),
-                List.of(new Indice.Suelto("oficio", "agendas/oficio.yml", 2, List.of("mesa", "cama"))), List.of(), List.of(),
+                List.of(new Indice.Suelto("oficio", "agendas/oficio.yml", 2, List.of("mesa", "cama"))),
+                List.of(new Indice.Suelto("mercado", "dias/mercado.yml", 0, List.of())), List.of(), List.of(),
                 List.of(new Punto("plaza", "minecraft:overworld", 0.5, 64, -3.5, Float.NaN, 0, false)));
         ida(prueba, RedDelEditor.Catalogo.CODEC, new RedDelEditor.Catalogo(indice, true));
         ida(prueba, RedDelEditor.Archivo.CODEC, new RedDelEditor.Archivo("npcs/nora.yml", "h", "ñ".repeat(Guardador.LARGO_MAXIMO), true,

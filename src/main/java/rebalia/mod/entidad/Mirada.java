@@ -5,6 +5,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import rebalia.mod.datos.Actividad;
+import rebalia.mod.datos.Faena;
 
 /**
  * A dónde voltea un NPC: a quien le habla, a quien se le acerca y, de vez en cuando, a los lados. Corre solo en el
@@ -28,7 +29,9 @@ final class Mirada {
             return;
         }
         float giro = 0;
-        float inclinacion = npc.actividad() == Actividad.TRABAJAR ? 18 : 0;
+        boolean concentrado = npc.actividad() == Actividad.COMER || npc.actividad() == Actividad.TRABAJAR
+                && npc.faena() != Faena.VIGILAR && npc.faena() != Faena.ATENDER;
+        float inclinacion = concentrado && npc.actividad() == Actividad.TRABAJAR ? 18 : 0;
         Entity aQuien = aQuien(npc);
         float hacia = aQuien == null ? 0 : hacia(npc, aQuien);
         // A quien está a su espalda no lo ve.
@@ -38,7 +41,7 @@ final class Mirada {
             double dy = aQuien.getEyeY() - npc.getEyeY();
             giro = Mth.clamp(hacia, -GIRO_MAXIMO, GIRO_MAXIMO);
             inclinacion = Mth.clamp((float) -(Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG), -35, 35);
-        } else if (npc.actividad() != Actividad.TRABAJAR && npc.actividad() != Actividad.COMER) {
+        } else if (!concentrado) {
             long azar = npc.presencia().azar(npc.presencia().reloj() / CADA_VISTAZO);
             // Dos de cada cinco veces voltea a un lado; las demás ve al frente.
             giro = azar % 5 < 2 ? azar / 5 % 91 - 45 : 0;

@@ -45,6 +45,7 @@ final class Editor extends PantallaDelEditor {
             case "npcs" -> pestanas.addAll(List.of(new Identidad(this), new Cuerpo(this), new Ropa(this), new Pelo(this),
                     new Rutina(this), new Dialogos(this), new Frases(this)));
             case "agendas" -> pestanas.add(new Rutina(this));
+            case "dias" -> pestanas.add(new Cuando(this));
             case "dialogos" -> pestanas.add(new Dialogos(this));
             case "repertorios" -> pestanas.add(new Frases(this));
             default -> { }

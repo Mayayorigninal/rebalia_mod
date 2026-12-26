@@ -43,7 +43,12 @@ public final class Archivador {
 
     /** Pone en uso lo que ya se leyó, y revisa lo que solo se sabe con el servidor abierto. */
     public static List<Problema> usar(Poblacion poblacion, Datos.Lectura lectura) {
-        poblacion.usar(lectura.datos());
+        return usar(poblacion, lectura, false);
+    }
+
+    /** @param caminando si quien cambia de lugar llega caminando, en vez de aparecer allá */
+    public static List<Problema> usar(Poblacion poblacion, Datos.Lectura lectura, boolean caminando) {
+        poblacion.usar(lectura.datos(), caminando);
         List<Problema> problemas = new ArrayList<>(lectura.problemas());
         problemas.addAll(Revision.avisos(lectura.datos()));
         problemas.addAll(RevisionDeDialogos.avisos(lectura.datos()));
@@ -61,7 +66,7 @@ public final class Archivador {
         for (Ficha ficha : datos.fichas().values()) {
             Set<String> objetos = new HashSet<>();
             objetos.add(ficha.mano());
-            ficha.pasos().forEach(paso -> objetos.add(paso.mano()));
+            ficha.todosLosPasos().forEach(paso -> objetos.add(paso.mano()));
             objetos.remove(null);
             objetos.remove(Ficha.NADA);
             for (String objeto : objetos) {
@@ -78,7 +83,7 @@ public final class Archivador {
     private static void prepararCarpeta() {
         Path explicacion = carpeta().resolve(EXPLICACION);
         try (InputStream texto = Archivador.class.getResourceAsStream("/assets/rebalia_mod/" + EXPLICACION)) {
-            for (String nombre : new String[] {"caminos", "agendas", "dialogos", "repertorios", "npcs"}) {
+            for (String nombre : new String[] {"caminos", "agendas", "dias", "dialogos", "repertorios", "npcs"}) {
                 Files.createDirectories(carpeta().resolve(nombre));
             }
             if (texto != null && !Files.exists(explicacion)) {

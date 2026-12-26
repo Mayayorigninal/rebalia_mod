@@ -33,6 +33,11 @@ final class ListaDeNpcs extends PantallaDelEditor {
                   - {hora: 7:00, hacer: trabajar, en: trabajo}
                   - {hora: 21:00, hacer: dormir, en: cama}
                 """),
+        DIAS("Días", "dias", Indice::dias, 14, """
+                # Sin «cada» ni «probabilidad», solo toca cuando se anuncia con /rebalia dia anunciar.
+                nombre: Día de mercado
+                cada: 7
+                """),
         FRASES("Frases", "repertorios", Indice::repertorios, 14, """
                 saludos:
                   - ¡Buenas!

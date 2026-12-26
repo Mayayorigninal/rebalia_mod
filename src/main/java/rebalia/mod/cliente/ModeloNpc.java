@@ -8,6 +8,8 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.Pose;
+import rebalia.mod.apariencia.Andar;
 import rebalia.mod.apariencia.Compositor.Capa;
 import rebalia.mod.entidad.Gesto;
 import rebalia.mod.entidad.NpcEntity;
@@ -22,6 +24,8 @@ final class ModeloNpc extends PlayerModel<NpcEntity> {
     private final ModelPart[] ropa;
     private final boolean conCodos;
     private Guardarropa.Vestido vestido;
+    /** Cuánto se dobla hacia adelante, sumando su forma de caminar y lo que hace. */
+    private float inclinacion;
 
     ModeloNpc(ModelPart raiz, boolean brazosDelgados, Animaciones animaciones) {
         super(raiz, brazosDelgados);
@@ -58,13 +62,19 @@ final class ModeloNpc extends PlayerModel<NpcEntity> {
         if (conCodos) {
             doblar(paso, rapidez);
         }
+        inclinacion = 0;
+        if (npc.getPose() != Pose.SLEEPING) {
+            andar(npc.apariencia().andar(), rapidez);
+        }
         Presencia presencia = npc.presencia();
         float entrada = presencia.entrada(edad);
         if (entrada < 1) {
             gesto(npc, presencia.gestoAnterior(), presencia.segundosDelAnterior(edad), 1 - entrada);
         }
         gesto(npc, presencia.gesto(), presencia.segundos(edad), entrada);
+        inclinar(inclinacion);
         cabeza(npc.apariencia().estatura());
+        jacket.copyFrom(body);
         rightSleeve.copyFrom(rightArm);
         leftSleeve.copyFrom(leftArm);
         rightPants.copyFrom(rightLeg);
@@ -75,11 +85,44 @@ final class ModeloNpc extends PlayerModel<NpcEntity> {
     }
 
     private void gesto(NpcEntity npc, Gesto gesto, float segundos, float fuerza) {
-        Animacion animacion = animaciones.de(gesto, conCodos);
+        Animacion animacion = animaciones.de(gesto, npc.faena(), conCodos);
         if (animacion != null) {
             // Lo que trae en la derecha no se mueve al saludar o rascarse: usa la otra mano.
             boolean conLaOtra = !npc.getMainHandItem().isEmpty() && gesto != Gesto.TRABAJAR && gesto != Gesto.COMER;
             animacion.aplicar(partes, segundos, fuerza, conLaOtra);
+            inclinacion += animacion.inclinacion(segundos) * fuerza;
+        }
+    }
+
+    /** Su forma de caminar, sobre la de todos. */
+    private void andar(Andar andar, float rapidez) {
+        inclinacion = andar.inclinacion * Mth.DEG_TO_RAD;
+        head.xRot += andar.cabeza * Mth.DEG_TO_RAD;
+        rightArm.xRot *= andar.brazos;
+        leftArm.xRot *= andar.brazos;
+        if (!riding) {
+            rightLeg.xRot *= andar.piernas;
+            leftLeg.xRot *= andar.piernas;
+        }
+        if (conCodos) {
+            float doblez = andar.codos * Mth.DEG_TO_RAD * Math.min(1, rapidez * 2);
+            partes[5].xRot -= doblez;
+            partes[6].xRot -= doblez;
+        }
+    }
+
+    /** Dobla el cuerpo desde la cadera, que está doce pixeles bajo el cuello. */
+    private void inclinar(float cuanto) {
+        float seno = Mth.sin(cuanto);
+        float coseno = Mth.cos(cuanto);
+        body.xRot = cuanto;
+        body.y = 12 - 12 * coseno;
+        body.z = -12 * seno;
+        head.y = body.y;
+        head.z = body.z;
+        for (ModelPart brazo : new ModelPart[] {rightArm, leftArm}) {
+            brazo.y = 12 - 10 * coseno;
+            brazo.z = -10 * seno;
         }
     }
 

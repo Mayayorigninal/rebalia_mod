@@ -24,6 +24,7 @@ final class Identidad extends Pestana {
         String mano = hoja().texto("mano");
         panel.campo("En la mano", Selector.de("Qué lleva en la mano", mano, "Nada", Listas::objetos, true,
                 nuevo -> cambiar(hoja -> hoja.escribir(nuevo, "mano"))), quitar("mano"));
+        panel.campo("Cómo trabaja", Horas.faena(hoja().texto("faena"), this, "faena"));
         panel.campo("Paso", new Deslizador(numero("velocidad", PASO), 0.05, 0.3, 0.005,
                 nuevo -> escribir(Deslizador.escrito(nuevo), "velocidad")), quitar("velocidad"));
         panel.nota("0.13 es un paso tranquilo. Un jugador camina a 0.216.");

@@ -21,7 +21,7 @@ import rebalia.mod.apariencia.Catalogo;
 public final class Guardador {
     /** Solo dentro de esas carpetas y sin puntos en el nombre, para que nadie escriba en otro lado del servidor. */
     private static final Pattern PERMITIDO =
-            Pattern.compile("(npcs|agendas|dialogos|repertorios|caminos)(/[\\p{L}\\d_-]+)+\\.ya?ml");
+            Pattern.compile("(npcs|agendas|dias|dialogos|repertorios|caminos)(/[\\p{L}\\d_-]+)+\\.ya?ml");
     public static final int LARGO_MAXIMO = 200_000;
 
     public enum Fin {

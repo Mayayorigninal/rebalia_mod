@@ -12,6 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import rebalia.mod.Registros;
 import rebalia.mod.datos.Actividad;
+import rebalia.mod.datos.Dia;
 import rebalia.mod.datos.Punto;
 import rebalia.mod.dialogo.Contexto;
 import rebalia.mod.dialogo.Instante;
@@ -89,6 +90,12 @@ final class ContextoDelJuego implements Contexto {
     public String clima() {
         ServerLevel nivel = jugador.serverLevel();
         return nivel.isThundering() ? "tormenta" : nivel.isRaining() ? "lluvia" : "despejado";
+    }
+
+    @Override
+    public boolean esDia(String cual) {
+        Dia dia = vecino.poblacion().datos().dias().get(cual);
+        return dia != null && dia.toca(Dia.numero(Poblacion.hora(jugador.level())), npc());
     }
 
     @Override

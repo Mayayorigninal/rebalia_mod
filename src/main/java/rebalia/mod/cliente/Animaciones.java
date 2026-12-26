@@ -4,12 +4,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import java.io.Reader;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 import rebalia.mod.RebaliaMod;
+import rebalia.mod.datos.Faena;
 import rebalia.mod.entidad.Gesto;
 
 /**
@@ -20,37 +21,40 @@ final class Animaciones {
     private static final Logger REGISTRO = LogUtils.getLogger();
     private static final ResourceLocation ARCHIVO = ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "animaciones/npc.json");
 
-    private Map<Gesto, Animacion> deCerca = new EnumMap<>(Gesto.class);
-    private Map<Gesto, Animacion> deLejos = new EnumMap<>(Gesto.class);
+    /** Lo que agrega al nombre la que se usa de lejos. */
+    private static final String DE_LEJOS = "_de_lejos";
 
-    /** La de ese gesto, o null si no tiene. */
-    Animacion de(Gesto gesto, boolean conCodos) {
-        return (conCodos ? deCerca : deLejos).get(gesto);
+    private Map<String, Animacion> todas = Map.of();
+
+    /** La de ese gesto, o null si no tiene. Al trabajar depende de la faena, como «trabajar_barrer». */
+    Animacion de(Gesto gesto, Faena faena, boolean conCodos) {
+        String nombre = gesto.nombre();
+        if (gesto == Gesto.TRABAJAR && todas.containsKey(nombre + "_" + faena.nombre())) {
+            nombre += "_" + faena.nombre();
+        }
+        Animacion deLejos = conCodos ? null : todas.get(nombre + DE_LEJOS);
+        return deLejos != null ? deLejos : todas.get(nombre);
     }
 
     void leer(ResourceManager recursos) {
-        Map<Gesto, Animacion> cerca = new EnumMap<>(Gesto.class);
-        Map<Gesto, Animacion> lejos = new EnumMap<>(Gesto.class);
+        Map<String, Animacion> leidas = new HashMap<>();
         try (Reader texto = recursos.openAsReader(ARCHIVO)) {
             JsonObject escritas = JsonParser.parseReader(texto).getAsJsonObject().getAsJsonObject("animations");
-            for (Gesto gesto : Gesto.values()) {
-                Animacion normal = una(escritas, gesto.nombre());
-                Animacion otra = una(escritas, gesto.nombre() + "_de_lejos");
-                if (normal != null) {
-                    cerca.put(gesto, normal);
-                    lejos.put(gesto, otra == null ? normal : otra);
+            for (String nombre : escritas.keySet()) {
+                Animacion animacion = una(escritas, nombre);
+                if (animacion != null) {
+                    leidas.put(nombre, animacion);
                 }
             }
         } catch (Exception error) {
             REGISTRO.error("No se pudieron leer las animaciones de {}: {}", ARCHIVO, error.toString());
         }
-        deCerca = cerca;
-        deLejos = lejos;
+        todas = leidas;
     }
 
     private static Animacion una(JsonObject escritas, String nombre) {
         try {
-            return escritas.has(nombre) ? Animacion.leer(escritas.getAsJsonObject(nombre)) : null;
+            return Animacion.leer(escritas.getAsJsonObject(nombre));
         } catch (RuntimeException error) {
             REGISTRO.error("La animación «{}» de {} está mal escrita y no se verá: {}", nombre, ARCHIVO, error.toString());
             return null;

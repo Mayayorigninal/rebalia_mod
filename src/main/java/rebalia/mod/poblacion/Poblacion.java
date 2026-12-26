@@ -25,6 +25,8 @@ import rebalia.mod.entidad.NpcEntity;
  */
 public final class Poblacion {
     private static final int REPARTIR_CADA = 10;
+    /** Cada cuánto mira cada quien si llueve. No todos a la vez, así no corren juntos a la primera gota. */
+    private static final int MIRAR_EL_CIELO_CADA = 200;
     /** Más que esto entre dos ticks no es el paso normal del tiempo: alguien durmió o usó /time. */
     private static final int SALTO = 100;
     /** Si al recargar alguien queda a más bloques que esto de donde le toca, se le lleva allá. */
@@ -93,8 +95,12 @@ public final class Poblacion {
         return servidor.getLevel(vecino.mundo());
     }
 
-    /** Cambia los datos sin reiniciar. Quien sigue cerca de donde le toca no se mueve de golpe: camina. */
-    public void usar(Datos nuevos) {
+    /**
+     * Cambia los datos sin reiniciar. Quien sigue cerca de donde le toca no se mueve de golpe: camina.
+     *
+     * @param caminando si también camina quien quedó lejos
+     */
+    public void usar(Datos nuevos, boolean caminando) {
         datos = nuevos;
         for (Vecino vecino : List.copyOf(vecinos.values())) {
             if (!nuevos.fichas().containsKey(vecino.ficha().id())) {
@@ -116,7 +122,7 @@ public final class Poblacion {
             } else if (cuerpo != null) {
                 cuerpo.vestir();
                 Posicion p = vecino.dondeLeToca(hora(cuerpo.level()), ritmo(cuerpo.level()));
-                if (cuerpo.distanceToSqr(p.x, p.y, p.z) > FUERA_DE_LUGAR * FUERA_DE_LUGAR) {
+                if (!caminando && cuerpo.distanceToSqr(p.x, p.y, p.z) > FUERA_DE_LUGAR * FUERA_DE_LUGAR) {
                     recolocar(vecino);
                 }
             }
@@ -131,6 +137,7 @@ public final class Poblacion {
         long antes = System.nanoTime();
         consumo.sumar(Consumo.Parte.CAMINAR, antes - inicio);
         if (ticks % REPARTIR_CADA == 0) {
+            mirarElCielo();
             repartir();
         }
         long mitad = System.nanoTime();
@@ -168,6 +175,17 @@ public final class Poblacion {
             vecino.cuerpo().caminante().colocar();
         } else {
             retirar(vecino);
+        }
+    }
+
+    private void mirarElCielo() {
+        int turno = ticks % MIRAR_EL_CIELO_CADA / REPARTIR_CADA;
+        int numero = 0;
+        for (Vecino vecino : vecinos.values()) {
+            ServerLevel nivel = nivel(vecino);
+            if (numero++ % (MIRAR_EL_CIELO_CADA / REPARTIR_CADA) == turno && nivel != null) {
+                vecino.notarLluvia(nivel);
+            }
         }
     }
 

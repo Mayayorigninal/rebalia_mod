@@ -14,7 +14,7 @@ import rebalia.mod.datos.Actividad;
  * @param datos   el primero es el principal
  */
 record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
-    enum Tipo { TEXTO, OBJETO, SONIDO, PUNTO, ENTRE }
+    enum Tipo { TEXTO, OBJETO, SONIDO, PUNTO, DIA, ENTRE }
 
     /** @param valores lo que se puede escoger, si es ENTRE */
     record Dato(String clave, String nombre, Tipo tipo, String pista, List<String> valores) {
@@ -30,6 +30,7 @@ record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
                     MAXIMO, PARA),
             de("tiene", "Lleva encima", "{tiene: minecraft:bread}", dato("tiene", Tipo.OBJETO), CANTIDAD),
             de("hora", "Es la hora", "{hora: 6:00-12:00}", texto("hora", "", "6:00-12:00")),
+            de("dia", "Hoy es día de", "{dia: mercado}", dato("dia", Tipo.DIA)),
             de("clima", "El clima es", "{clima: lluvia}", entre("clima", "despejado", "lluvia", "tormenta")),
             de("zona", "Está cerca de", "{zona: plaza}", dato("zona", Tipo.PUNTO), texto("radio", "Bloques", "8")),
             de("haciendo", "El NPC está", "{haciendo: trabajar}", entre("haciendo", Actividad.nombres().toArray(String[]::new))),

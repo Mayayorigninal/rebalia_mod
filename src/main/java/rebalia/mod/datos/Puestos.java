@@ -20,9 +20,8 @@ public final class Puestos {
     static Puestos repartir(Caminos caminos, Collection<Ficha> fichas) {
         Map<String, TreeSet<String>> visitas = new HashMap<>();
         for (Ficha ficha : fichas) {
-            for (Ficha.Paso paso : ficha.pasos()) {
-                paso.puntos().forEach(punto -> visitas.computeIfAbsent(punto, p -> new TreeSet<>()).add(ficha.id()));
-            }
+            ficha.todosLosPasos().flatMap(paso -> paso.puntos().stream())
+                    .forEach(punto -> visitas.computeIfAbsent(punto, p -> new TreeSet<>()).add(ficha.id()));
         }
         Map<String, Punto> porNpc = new HashMap<>();
         visitas.forEach((nombre, npcs) -> {
@@ -45,7 +44,8 @@ public final class Puestos {
         double dz = Math.sin(angulo) * distancia;
         // Quien no tiene una dirección marcada mira hacia el centro, como en una plática.
         float mira = Float.isNaN(centro.mira()) ? Ruta.giro(-dx, -dz) : centro.mira();
-        return new Punto(centro.nombre(), centro.mundo(), centro.x() + dx, centro.y(), centro.z() + dz, mira, 0, false);
+        return new Punto(centro.nombre(), centro.mundo(), centro.x() + dx, centro.y(), centro.z() + dz, mira, 0, false,
+                centro.techo(), centro.seLlama());
     }
 
     /** Dónde se para ese NPC cuando va a ese punto. */

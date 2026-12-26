@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -23,6 +24,7 @@ import rebalia.mod.datos.HojaDeCaminos;
 import rebalia.mod.datos.Indice;
 import rebalia.mod.datos.Nombres;
 import rebalia.mod.datos.Problema;
+import rebalia.mod.entidad.Terreno;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
 
@@ -71,7 +73,12 @@ public final class Mesa {
     }
 
     static void decir(ServerPlayer jugador, String texto, boolean esError) {
-        PacketDistributor.sendToPlayer(jugador, new RedDelEditor.Noticia(texto, esError));
+        mandar(jugador, new RedDelEditor.Noticia(texto, esError));
+    }
+
+    /** Desde el hilo del servidor, para que todo le llegue en orden. */
+    private static void mandar(ServerPlayer jugador, CustomPacketPayload mensaje) {
+        jugador.server.execute(() -> PacketDistributor.sendToPlayer(jugador, mensaje));
     }
 
     // ---- Abrir ----
@@ -95,7 +102,7 @@ public final class Mesa {
     }
 
     private static void mandarIndice(ServerPlayer jugador, Datos datos, boolean abrir) throws IOException {
-        PacketDistributor.sendToPlayer(jugador, new RedDelEditor.Catalogo(Indice.de(datos, Archivador.carpeta()), abrir));
+        mandar(jugador, new RedDelEditor.Catalogo(Indice.de(datos, Archivador.carpeta()), abrir));
     }
 
     private static void mandarArchivo(ServerPlayer jugador, Guardador guardador, String archivo, String copia) throws IOException {
@@ -109,7 +116,7 @@ public final class Mesa {
             decir(jugador, "«" + archivo + "» es demasiado largo para el editor. Cámbialo con un editor de texto", true);
             return;
         }
-        PacketDistributor.sendToPlayer(jugador, new RedDelEditor.Archivo(archivo, Guardador.huella(actual), texto,
+        mandar(jugador, new RedDelEditor.Archivo(archivo, Guardador.huella(actual), texto,
                 !copia.isEmpty(), guardador.copias().de(archivo)));
     }
 
@@ -144,7 +151,7 @@ public final class Mesa {
     }
 
     private static void responder(ServerPlayer jugador, String archivo, Guardador.Fin fin, String huella, List<Problema> problemas) {
-        PacketDistributor.sendToPlayer(jugador, new RedDelEditor.Respuesta(archivo, fin.ordinal(), huella,
+        mandar(jugador, new RedDelEditor.Respuesta(archivo, fin.ordinal(), huella,
                 problemas.subList(0, Math.min(problemas.size(), 50))));
     }
 
@@ -193,11 +200,12 @@ public final class Mesa {
     }
 
     /** Dónde está parado alguien. Se anota al pedir, porque puede seguir caminando. */
-    private record Aqui(String mundo, double x, double y, double z, int mira) {
+    private record Aqui(String mundo, double x, double y, double z, int mira, boolean techo) {
         static Aqui de(ServerPlayer jugador) {
             return new Aqui(jugador.level().dimension().location().toString(), redondear(jugador.getX()),
                     jugador.getBlockY() + (jugador.getY() - jugador.getBlockY() > 0.4 ? 0.5 : 0), redondear(jugador.getZ()),
-                    Math.round(Mth.wrapDegrees(jugador.getYRot()) / 15) * 15);
+                    Math.round(Mth.wrapDegrees(jugador.getYRot()) / 15) * 15,
+                    Terreno.hayTecho(jugador.level(), jugador.getX(), jugador.getY(), jugador.getZ()));
         }
 
         private static double redondear(double valor) {
@@ -227,6 +235,9 @@ public final class Mesa {
         var hoja = actual == null ? HojaDeCaminos.nueva(aqui.mundo) : new HojaDeCaminos(actual);
         hoja.ponerPunto(nombre, aqui.x, aqui.y, aqui.z);
         hoja.ponerDato(nombre, "mira", Integer.toString(aqui.mira));
+        if (aqui.techo) {
+            hoja.ponerDato(nombre, "techo", "sí");
+        }
         Guardador.Resultado resultado = guardador.guardar(archivo, Guardador.huella(actual), hoja.texto(),
                 jugador.getGameProfile().getName(), datos);
         if (resultado.fin() != Guardador.Fin.GUARDADO) {

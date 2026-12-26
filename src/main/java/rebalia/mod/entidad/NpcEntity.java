@@ -32,6 +32,7 @@ import rebalia.mod.RebaliaMod;
 import rebalia.mod.Registros;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.datos.Actividad;
+import rebalia.mod.datos.Faena;
 import rebalia.mod.editor.Editores;
 import rebalia.mod.editor.Mesa;
 import rebalia.mod.datos.Ficha;
@@ -49,6 +50,10 @@ public final class NpcEntity extends PathfinderMob {
             SynchedEntityData.defineId(NpcEntity.class, Registros.APARIENCIA.get());
     private static final EntityDataAccessor<Byte> ACTIVIDAD =
             SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.BYTE);
+
+    private static final EntityDataAccessor<Byte> FAENA = SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<String> QUE_HACE =
+            SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.STRING);
 
     /** Van en el mismo número que la actividad, para mandar un solo aviso. */
     private static final int SENTADO = 0x40;
@@ -103,6 +108,7 @@ public final class NpcEntity extends PathfinderMob {
         entityData.set(APARIENCIA, vecino.ficha().apariencia());
         setCustomName(Component.literal(vecino.ficha().nombre()));
         refreshDimensions();
+        caminante.anunciar();
     }
 
     @Override
@@ -110,6 +116,8 @@ public final class NpcEntity extends PathfinderMob {
         super.defineSynchedData(datos);
         datos.define(APARIENCIA, AparienciaEnRed.NINGUNA);
         datos.define(ACTIVIDAD, (byte) Actividad.ESPERAR.ordinal());
+        datos.define(FAENA, (byte) 0);
+        datos.define(QUE_HACE, "");
     }
 
     @Override
@@ -135,6 +143,21 @@ public final class NpcEntity extends PathfinderMob {
     /** Lo que está haciendo en su lugar. Mientras camina es {@link Actividad#PASEAR}. */
     public Actividad actividad() {
         return Actividad.conNumero(entityData.get(ACTIVIDAD) & ~(SENTADO | ATIENDE));
+    }
+
+    /** Cómo trabaja, si trabaja. */
+    public Faena faena() {
+        return Faena.conNumero(entityData.get(FAENA));
+    }
+
+    /** Lo que se lee bajo su nombre, como «Panadera, va a comer». Puede estar vacío. */
+    public String queHace() {
+        return entityData.get(QUE_HACE);
+    }
+
+    void anunciar(Faena faena, String queHace) {
+        entityData.set(FAENA, (byte) faena.ordinal());
+        entityData.set(QUE_HACE, queHace);
     }
 
     /** Si un jugador habla con él. */

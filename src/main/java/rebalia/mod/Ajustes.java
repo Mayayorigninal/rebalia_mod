@@ -2,6 +2,7 @@ package rebalia.mod;
 
 import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
 
@@ -23,6 +24,10 @@ public final class Ajustes {
             "Cuántos NPCs aparecen como máximo en cada tick, para no trabar al llegar a un pueblo.");
     public static final IntValue RUTAS_POR_TICK = entero("npcs.rutas_por_tick", 2, 1, 50,
             "Cuántas rutas se buscan como máximo por tick cuando un camino está tapado.");
+
+    public static final BooleanValue QUE_HACE = HOJA
+            .comment("Si al apuntarle a un NPC se lee qué hace, como «Panadera, va a comer», bajo su nombre.")
+            .define("npcs.decir_que_hace", true);
 
     public static final IntValue DISTANCIA_PARA_HABLAR = entero("dialogos.distancia", 8, 3, 64,
             "A cuántos bloques del NPC se corta la conversación.");

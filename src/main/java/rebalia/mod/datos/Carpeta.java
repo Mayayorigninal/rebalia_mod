@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,7 +22,7 @@ import rebalia.mod.dialogo.LectorDeRepertorio;
 import rebalia.mod.dialogo.Repertorio;
 
 /**
- * Lee la carpeta del servidor: caminos/, agendas/, dialogos/, repertorios/ y npcs/. No usa nada de Minecraft, así que también
+ * Lee la carpeta del servidor: caminos/, agendas/, dias/, dialogos/, repertorios/ y npcs/. No usa nada de Minecraft, así que también
  * funciona desde la terminal (ver {@link Validador}).
  */
 public final class Carpeta {
@@ -59,8 +58,17 @@ public final class Carpeta {
 
         Map<String, Agenda> agendas = new TreeMap<>();
         List<Agenda> leidas = leerTodos("agendas", (archivo, nodo) ->
-                Archivos.agenda(archivo, nombreCorto(archivo), nodo, problemas::add));
+                LectorDeAgenda.leer(archivo, nombreCorto(archivo), nodo, problemas::add));
         leidas.forEach(agenda -> agendas.put(agenda.id(), agenda));
+
+        Map<String, Dia> dias = new TreeMap<>();
+        leerTodos("dias", (archivo, nodo) -> Dia.leer(nombreCorto(archivo), new Campos(archivo, nodo, problemas::add)))
+                .forEach(dia -> dias.put(dia.id(), dia));
+        archivos.forEach((archivo, leido) -> {
+            if (leido instanceof Agenda agenda) {
+                Resolvedor.revisarDias(archivo, agenda, dias.keySet(), agendas.keySet(), problemas);
+            }
+        });
 
         Map<String, Dialogo> dialogos = new TreeMap<>();
         for (Dialogo dialogo : leerTodos("dialogos", this::dialogo)) {
@@ -87,12 +95,12 @@ public final class Carpeta {
                 problemas.add(new Problema(npc.archivo(), 0, "el id «" + npc.id() + "» ya lo usa " + otro));
                 continue;
             }
-            Ficha ficha = resolver(npc, caminos, agendas, dialogos, repertorios);
+            Ficha ficha = new Resolvedor(npc, catalogo, caminos, agendas, dias, dialogos, repertorios, problemas).ficha();
             if (ficha != null) {
                 fichas.put(ficha.id(), ficha);
             }
         }
-        var datos = new Datos(caminos, agendas, dialogos, repertorios, fichas,
+        var datos = new Datos(caminos, agendas, dias, dialogos, repertorios, fichas,
                 Puestos.repartir(caminos, fichas.values()), archivos);
         return new Datos.Lectura(datos, List.copyOf(problemas));
     }
@@ -205,95 +213,5 @@ public final class Carpeta {
         }
         new LectorDeFicha(campos, catalogo, id).leer(problemas::add);
         return new Archivos.Npc(archivo, id, raizNodo);
-    }
-
-    /** Une un NPC con su agenda y sus lugares. Devuelve null si algo no existe. */
-    private Ficha resolver(Archivos.Npc npc, Caminos caminos, Map<String, Agenda> agendas,
-                           Map<String, Dialogo> dialogos, Map<String, Repertorio> repertorios) {
-        // Sus errores propios ya se anotaron al leer el archivo.
-        Campos campos = new Campos(npc.archivo(), npc.raiz(), problema -> { });
-        LectorDeFicha.Leida leida = new LectorDeFicha(campos, catalogo, npc.id()).leer(problema -> { });
-        long antes = graves();
-        Agenda agenda = leida.agendaPropia();
-        if (agenda == null) {
-            agenda = agendas.get(leida.agenda());
-            if (agenda == null) {
-                problemas.add(new Problema(npc.archivo(), campos.linea("agenda"), "no existe la agenda «"
-                        + leida.agenda() + "»" + Parecidos.pista(leida.agenda(), agendas.keySet())));
-                return null;
-            }
-        }
-        List<Ficha.Paso> pasos = new ArrayList<>();
-        Set<String> mundos = new HashSet<>();
-        for (Agenda.Entrada entrada : agenda.entradas()) {
-            List<String> puntos = new ArrayList<>();
-            for (String lugar : entrada.lugares()) {
-                String nombre = leida.lugares().getOrDefault(lugar, lugar);
-                Punto punto = caminos.punto(nombre);
-                if (punto != null) {
-                    puntos.add(nombre);
-                    mundos.add(punto.mundo());
-                } else if (leida.lugares().containsKey(lugar)) {
-                    problemas.add(new Problema(npc.archivo(), campos.linea("lugares"), "«" + lugar + "» apunta a «"
-                            + nombre + "», que no existe" + Parecidos.pista(nombre, caminos.nombres())));
-                } else {
-                    problemas.add(new Problema(npc.archivo(), campos.linea("lugares"), "su agenda usa «" + lugar
-                            + "» y no es un punto del mapa. Escribe «lugares: {" + lugar + ": nombre_del_punto}»"));
-                }
-            }
-            pasos.add(new Ficha.Paso(entrada.hora(), entrada.actividad(), List.copyOf(puntos), entrada.pausaMinima(),
-                    entrada.pausaMaxima(), entrada.mano()));
-        }
-        if (graves() > antes) {
-            return null;
-        }
-        if (mundos.size() > 1) {
-            problemas.add(new Problema(npc.archivo(), 0, "su agenda usa lugares de dos mundos distintos"));
-            return null;
-        }
-        revisarRutas(npc, caminos, pasos);
-        Dialogo dialogo = leida.dialogo() == null ? leida.dialogoPropio() : dialogos.get(leida.dialogo());
-        if (dialogo == null && leida.dialogo() != null) {
-            problemas.add(new Problema(npc.archivo(), campos.linea("dialogo"), "no existe el diálogo «" + leida.dialogo()
-                    + "»" + Parecidos.pista(leida.dialogo(), dialogos.keySet()) + ". Mientras tanto no contestará", false));
-        }
-        return new Ficha(npc.id(), leida.nombre(), leida.titulo(), mundos.iterator().next(), leida.velocidad(),
-                leida.mano(), leida.apariencia(), agenda.variacion(), List.copyOf(pasos), dialogo,
-                queDice(npc, campos.linea("repertorio"), leida, repertorios));
-    }
-
-    /** Lo suyo, lo de los repertorios que nombra y lo que dicen todos. */
-    private List<Repertorio> queDice(Archivos.Npc npc, int linea, LectorDeFicha.Leida leida, Map<String, Repertorio> repertorios) {
-        if (leida.repertorios().contains(Repertorio.NADA)) {
-            return List.of();
-        }
-        Set<Repertorio> suyos = new LinkedHashSet<>();
-        if (leida.frasesPropias() != null) {
-            suyos.add(leida.frasesPropias());
-        }
-        for (String nombre : leida.repertorios()) {
-            if (repertorios.containsKey(nombre)) {
-                suyos.add(repertorios.get(nombre));
-            } else {
-                problemas.add(new Problema(npc.archivo(), linea, "no existe el repertorio «" + nombre + "»"
-                        + Parecidos.pista(nombre, repertorios.keySet()), false));
-            }
-        }
-        if (repertorios.containsKey(Repertorio.TODOS)) {
-            suyos.add(repertorios.get(Repertorio.TODOS));
-        }
-        return List.copyOf(suyos);
-    }
-
-    private void revisarRutas(Archivos.Npc npc, Caminos caminos, List<Ficha.Paso> pasos) {
-        Set<String> puntos = new HashSet<>();
-        pasos.forEach(paso -> puntos.addAll(paso.puntos()));
-        String primero = pasos.getFirst().puntos().getFirst();
-        for (String punto : puntos) {
-            if (caminos.ruta(primero, punto) == null) {
-                problemas.add(new Problema(npc.archivo(), 0, "no hay camino marcado entre «" + primero + "» y «" + punto
-                        + "»: aparecerá allá sin caminar", false));
-            }
-        }
     }
 }

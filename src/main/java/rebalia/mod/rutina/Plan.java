@@ -1,5 +1,6 @@
 package rebalia.mod.rutina;
 
+import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Hora;
 import rebalia.mod.datos.Posicion;
 
@@ -13,19 +14,25 @@ public final class Plan {
     private final double ritmo;
     private final double velocidad;
     private final Tramo[] tramos;
+    private final Ficha.Jornada jornada;
+    private final boolean lluvia;
 
     /**
      * @param comienzo  hora del día en la que empieza el plan
      * @param ciclo     número de día del plan
      * @param ritmo     cuánto avanza la hora por cada tick del servidor; 1 en Minecraft normal
      * @param velocidad bloques por tick del servidor
+     * @param jornada   la parte de su agenda que toca ese día
+     * @param lluvia    si lo que falta del día está pensado para no mojarse
      */
-    Plan(int comienzo, long ciclo, double ritmo, double velocidad, Tramo[] tramos) {
+    Plan(int comienzo, long ciclo, double ritmo, double velocidad, Tramo[] tramos, Ficha.Jornada jornada, boolean lluvia) {
         this.comienzo = comienzo;
         this.ciclo = ciclo;
         this.ritmo = ritmo;
         this.velocidad = velocidad;
         this.tramos = tramos;
+        this.jornada = jornada;
+        this.lluvia = lluvia;
     }
 
     static long ciclo(long hora, int comienzo) {
@@ -36,7 +43,7 @@ public final class Plan {
         return ciclo(hora, comienzo) == ciclo && ritmo == this.ritmo;
     }
 
-    private int fase(long hora) {
+    int fase(long hora) {
         return (int) Math.floorMod(hora - comienzo, (long) Hora.DIA);
     }
 
@@ -78,6 +85,15 @@ public final class Plan {
 
     public static float giroAlLlegar(Tramo tramo) {
         return tramo.ruta() == null ? 0 : tramo.ruta().en(tramo.ruta().largo(), 0, new Posicion()).giro;
+    }
+
+    /** Lo que hace hoy: su día de siempre o uno especial. */
+    public Ficha.Jornada jornada() {
+        return jornada;
+    }
+
+    public boolean lluvia() {
+        return lluvia;
     }
 
     public Tramo[] tramos() {

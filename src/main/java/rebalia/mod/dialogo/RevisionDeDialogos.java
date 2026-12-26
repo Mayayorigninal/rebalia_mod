@@ -43,6 +43,7 @@ public final class RevisionDeDialogos {
         for (Escrito dialogo : escritos) {
             faltan(avisos, dialogo, Menciones.Tipo.NPC, datos.fichas().keySet(), "no existe el NPC «%s»%s");
             faltan(avisos, dialogo, Menciones.Tipo.PUNTO, datos.caminos().nombres(), "no existe el punto «%s»%s");
+            faltan(avisos, dialogo, Menciones.Tipo.DIA, datos.dias().keySet(), "no existe el día «%s»%s. Se escriben en dias/");
             faltan(avisos, dialogo, Menciones.Tipo.LEE, anotadas,
                     "ningún diálogo anota «%s»%s. Si lo anota un comando, ignora este aviso");
         }

@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
+import rebalia.mod.Ajustes;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Caminos;
 import rebalia.mod.datos.Punto;
@@ -15,6 +16,7 @@ import rebalia.mod.poblacion.Poblacion;
 import rebalia.mod.poblacion.Vecino;
 import rebalia.mod.rutina.Plan;
 import rebalia.mod.rutina.Planificador;
+import rebalia.mod.rutina.QueHace;
 import rebalia.mod.rutina.Tramo;
 
 /**
@@ -61,6 +63,14 @@ public final class Caminante {
 
     private Caminos caminos() {
         return vecino.poblacion().datos().caminos();
+    }
+
+    /** Actualiza lo que se lee bajo su nombre. */
+    void anunciar() {
+        if (tramo != null) {
+            npc.anunciar(tramo.paso().faena(), Ajustes.QUE_HACE.get() ? QueHace.de(vecino.ficha(), tramo, vaCaminando())
+                    : vecino.ficha().titulo());
+        }
     }
 
     /** Lo pone donde le toca según la hora. Se usa al aparecer y cuando el tiempo da un salto. */
@@ -170,6 +180,7 @@ public final class Caminante {
                 instalador.levantar();
                 instalarse();
             }
+            anunciar();
         } else {
             instalador.levantar();
             Punto desde = instalador.lugar();
@@ -207,10 +218,12 @@ public final class Caminante {
         marcha.empezar(ruta, desde);
         npc.ponerActividad(Actividad.PASEAR, false);
         npc.tomar(tramo.mano());
+        anunciar();
     }
 
     private void instalarse() {
         instalador.instalar(tramo);
         marcha.terminar();
+        anunciar();
     }
 }

@@ -108,7 +108,17 @@ public final class LectorDeApariencia {
             pelo.cerrar();
         }
         return new Apariencia(mujer, (float) estatura, (float) ancho, brazos.equals("delgados"),
-                dibujoPiel, colorPiel, dibujoOjos, colorOjos, colorIzquierdo, alturaOjos, ropa, capas, colorPelo);
+                dibujoPiel, colorPiel, dibujoOjos, colorOjos, colorIzquierdo, alturaOjos, ropa, capas, colorPelo, andar(estatura, ropa));
+    }
+
+    private Andar andar(double estatura, String ropa) {
+        String nombre = campos.texto("andar", null);
+        Andar andar = nombre == null ? null : Andar.conNombre(nombre);
+        if (nombre != null && andar == null) {
+            campos.error(campos.linea("andar"), "nadie camina «" + nombre + "». Puede ser: "
+                    + String.join(", ", Andar.nombres()) + Parecidos.pista(nombre, Andar.nombres()));
+        }
+        return andar != null ? andar : Andar.porSuCuerpo(estatura, ropa);
     }
 
     /** Entre -0.5 y 0.5, casi siempre cerca de 0. */

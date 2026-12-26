@@ -19,13 +19,14 @@ final class LectorDeFicha {
 
     /**
      * @param agendaPropia  la agenda escrita dentro del mismo archivo, o null si solo dice un nombre
+     * @param faena         cómo trabaja, o null para que lo diga su ropa
      * @param dialogo       el nombre de un archivo de dialogos/, o null
      * @param dialogoPropio el diálogo escrito dentro del mismo archivo, o null
      * @param repertorios   nombres de archivos de repertorios/
      * @param frasesPropias lo que dice sin que le hablen, si está en el mismo archivo, o null
      */
     record Leida(String nombre, String titulo, String agenda, Agenda agendaPropia, Map<String, String> lugares,
-                 String mano, double velocidad, Apariencia apariencia, String dialogo, Dialogo dialogoPropio,
+                 String mano, Faena faena, double velocidad, Apariencia apariencia, String dialogo, Dialogo dialogoPropio,
                  List<String> repertorios, Repertorio frasesPropias) {
     }
 
@@ -47,7 +48,7 @@ final class LectorDeFicha {
         Agenda propia = null;
         Nodo nodoAgenda = campos.nodo("agenda");
         if (nodoAgenda != null && !nodoAgenda.esTexto()) {
-            propia = Archivos.agenda(campos.archivo(), id, nodoAgenda, problemas);
+            propia = LectorDeAgenda.leer(campos.archivo(), id, nodoAgenda, problemas);
         } else {
             agenda = campos.textoObligatorio("agenda");
         }
@@ -59,14 +60,15 @@ final class LectorDeFicha {
             }
         }
         String mano = campos.texto("mano", null);
-        // Cada quien camina un poco distinto, para que dos vecinos no vayan siempre pegados.
-        double propiaVelocidad = VELOCIDAD * (0.92 + Semilla.azar(id, 3).nextDouble() * 0.16);
-        double velocidad = campos.numero("velocidad", propiaVelocidad, 0.03, 0.5);
+        Faena faena = LectorDeAgenda.faena(campos);
         Campos apariencia = campos.dentro("apariencia");
         if (apariencia == null) {
             apariencia = new Campos(campos.archivo(), new Nodo(Map.of(), campos.linea()), problemas);
         }
         Apariencia vista = LectorDeApariencia.leer(catalogo, apariencia, id, agenda);
+        // Cada quien camina un poco distinto, para que dos vecinos no vayan siempre pegados.
+        double propiaVelocidad = VELOCIDAD * vista.andar().rapidez * (0.92 + Semilla.azar(id, 3).nextDouble() * 0.16);
+        double velocidad = campos.numero("velocidad", propiaVelocidad, 0.03, 0.5);
         Nodo nodoDialogo = campos.nodo("dialogo");
         String dialogo = nodoDialogo != null && nodoDialogo.esTexto() ? campos.texto("dialogo", "") : null;
         Dialogo dialogoPropio = nodoDialogo != null && dialogo == null ? LectorDeDialogo.leer(id, campos) : null;
@@ -77,7 +79,7 @@ final class LectorDeFicha {
         List<String> repertorios = campos.textos("repertorio");
         Repertorio frasesPropias = LectorDeRepertorio.leer(id, campos);
         campos.cerrar();
-        return new Leida(nombre, titulo, agenda, propia, Map.copyOf(lugares), mano, velocidad, vista, dialogo,
+        return new Leida(nombre, titulo, agenda, propia, Map.copyOf(lugares), mano, faena, velocidad, vista, dialogo,
                 dialogoPropio, repertorios, frasesPropias);
     }
 

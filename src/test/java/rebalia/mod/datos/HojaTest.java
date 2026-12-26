@@ -121,6 +121,25 @@ class HojaTest {
     }
 
     @Test
+    void unaAgendaCortaPuedeCrecer() {
+        var hoja = new Hoja("nombre: Ana\nagenda:\n  # Todo el día\n  - {hora: 6:00, hacer: esperar, en: a} # aquí\n");
+        hoja.envolver("horas", "agenda");
+        hoja.poner("mercado:\n  - {hora: 8:00, hacer: pasear, en: a}", "agenda", "otros_dias");
+        hoja.poner("fiesta", "agenda", "otros_dias", "fiesta");
+        assertEquals("""
+                nombre: Ana
+                agenda:
+                  horas:
+                  # Todo el día
+                    - {hora: 6:00, hacer: esperar, en: a} # aquí
+                  otros_dias:
+                    mercado:
+                      - {hora: 8:00, hacer: pasear, en: a}
+                    fiesta: fiesta
+                """, hoja.texto());
+    }
+
+    @Test
     void ponerComillasSoloSiHacenFalta() {
         for (String texto : List.of("Marta Olmo", "minecraft:bread", "6:00", "sí", "10-40", "0.4")) {
             assertEquals(texto, Hoja.citar(texto));

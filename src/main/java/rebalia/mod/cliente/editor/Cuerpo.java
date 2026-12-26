@@ -2,6 +2,7 @@ package rebalia.mod.cliente.editor;
 
 import java.util.Arrays;
 import java.util.List;
+import rebalia.mod.apariencia.Andar;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.apariencia.LectorDeApariencia;
@@ -27,6 +28,8 @@ final class Cuerpo extends Vestidor {
         panel.nota("Un niño mide cerca de 0.65.");
         deslizador(panel, "Ancho", actual.ancho(), 0.7, 1.4, 0.01, "ancho");
         panel.campo("Brazos", brazos("Delgados", true), brazos("Normales", false), alAzar("brazos"));
+        panel.campo("Camina", Selector.entre("Cómo camina", actual.andar().nombre(), Listas.simples(Andar.nombres()),
+                elegido -> poner(elegido, ruta("andar"))), alAzar("andar"));
 
         panel.titulo("Piel");
         // Sin pelo, para que no tape la cara.
