@@ -97,6 +97,7 @@ final class JugadorFalso extends ServerPlayer {
     void tocar(BlockPos bloque) {
         gameMode.useItemOn(this, level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
                 new BlockHitResult(bloque.getCenter(), Direction.UP, bloque, false));
+        leerPaquetes();
     }
 
     /**

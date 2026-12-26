@@ -59,6 +59,8 @@ public final class Banco {
                         .executes(c -> bloques(c.getSource(), BlockPosArgument.getBlockPos(c, "lugar")))))
                 .then(Commands.literal("hablar").then(Commands.argument("npc", StringArgumentType.word())
                         .executes(c -> hablar(c.getSource(), StringArgumentType.getString(c, "npc")))))
+                .then(Commands.literal("cajero").then(Commands.argument("lugar", BlockPosArgument.blockPos())
+                        .executes(c -> cajero(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "lugar")))))
                 .then(Commands.literal("dinero").executes(c -> dinero(c.getSource()))
                         .then(Commands.literal("contar").executes(c -> contar(c.getSource()))))
                 .then(Commands.literal("vigilar").executes(c -> vigilar(c.getSource())))
@@ -100,6 +102,18 @@ public final class Banco {
         jugador.hablarCon(npc);
         quien.sendSuccess(() -> Component.literal("Le dice: " + jugador.leDicen() + ". Mensajes: " + jugador.mensajes), false);
         return jugador.ventana == null ? 0 : 1;
+    }
+
+    /** El primer jugador falso va a ese cajero, le hace clic y se anota si se abrió. */
+    private static int cajero(CommandSourceStack quien, BlockPos lugar) {
+        var jugador = JUGADORES.getFirst();
+        jugador.mensajes.clear();
+        jugador.cajero = null;
+        jugador.llevar(lugar.getX() + 0.5, lugar.getY(), lugar.getZ() + 1.5);
+        jugador.tocar(lugar);
+        quien.sendSuccess(() -> Component.literal((jugador.cajero == null ? "No se abrió" : "Se abrió") + ". Mensajes: "
+                + jugador.mensajes), false);
+        return jugador.cajero == null ? 0 : 1;
     }
 
     private static int aldeanos(CommandSourceStack quien, int cuantos) {

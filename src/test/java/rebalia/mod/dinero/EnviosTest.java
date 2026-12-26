@@ -226,6 +226,27 @@ class EnviosTest {
     }
 
     @Test
+    void siNoCabeEsperaSinPerderse() {
+        var buzon = new Buzon();
+        var ana = new Cuenta(1000, 0, List.of(), Map.of(), new Topes());
+        var beto = new Cuenta(Cuenta.MAXIMO - 50, 0, List.of(), Map.of(), new Topes());
+        var carla = new Cuenta(1000, 0, List.of(), Map.of(), new Topes());
+        buzon.dejar(ana.enviar(ANA, "Ana", BETO, 100, 1));
+        buzon.dejar(ana.enviar(ANA, "Ana", BETO, 10, 2));
+        buzon.dejar(carla.enviar(CARLA, "Carla", BETO, 20, 3));
+        // El de 10 sí cabría, pero entonces el de 100 contaría como ya cobrado.
+        assertEquals(List.of(20L), buzon.entregar(BETO, beto).stream().map(Giro::cantidad).toList());
+        buzon.yaSeGuardo(BETO, beto);
+        assertEquals(2, buzon.pendientes().size());
+        beto.poner(500);
+        assertEquals(List.of(100L, 10L), buzon.entregar(BETO, beto).stream().map(Giro::cantidad).toList());
+        assertEquals(610, beto.saldo());
+        assertEquals(List.of(), buzon.entregar(BETO, beto));
+        buzon.yaSeGuardo(BETO, beto);
+        assertEquals(List.of(), buzon.pendientes());
+    }
+
+    @Test
     void unNombreEsDeUnaSolaPersona() {
         var buzon = new Buzon();
         assertTrue(buzon.conocer(ANA, "Ana"));

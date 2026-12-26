@@ -389,8 +389,9 @@ La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `
 
 ## En un terreno reclamado
 
-Los mods que protegen terrenos también detienen los clics a los NPCs. Con Open Parties and Claims, los jugadores ven «You are not allowed to interact with this entity» al querer hablar con ellos en tierra de otro. Para permitirlo, agrega `anything$rebalia_mod:npc` en `config/openpartiesandclaims-server.toml` y reinicia el servidor:
+Los mods que protegen terrenos también detienen los clics a los NPCs y al cajero. Con Open Parties and Claims, en tierra de otro los jugadores ven «You are not allowed to interact with this entity» al querer hablar con alguien, o «with this block» al tocar el cajero. Para permitirlo, agrega los dos a estas listas en `config/openpartiesandclaims-server.toml` y reinicia el servidor:
 
 ```toml
 forcedEntityProtectionExceptionList = ["minecraft:minecart", "anything$rebalia_mod:npc"]
+forcedBlockProtectionExceptionList = ["minecraft:crafting_table", "anything$rebalia_mod:cajero"]
 ```

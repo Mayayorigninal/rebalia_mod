@@ -2,8 +2,10 @@ package rebalia.mod.dinero;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 
@@ -59,9 +61,19 @@ public final class Buzon {
 
     /** Le entrega lo que tenga. Sigue aquí hasta {@link #yaSeGuardo}. */
     public List<Giro> entregar(UUID para, Cuenta suya) {
-        // En orden, porque la cuenta solo recuerda el último de cada quien.
-        return pendientes.stream().filter(giro -> giro.para().equals(para))
-                .sorted(Comparator.comparingLong(Giro::numero)).filter(suya::recibir).toList();
+        List<Giro> entregados = new ArrayList<>();
+        Set<UUID> esperan = new HashSet<>();
+        // En orden, porque la cuenta solo recuerda el último de cada quien. Por lo mismo, si uno no cupo, los que siguen
+        // de esa persona esperan con él: si pasaran, ese contaría como ya cobrado.
+        pendientes.stream().filter(giro -> giro.para().equals(para) && !suya.yaRecibio(giro))
+                .sorted(Comparator.comparingLong(Giro::numero)).forEach(giro -> {
+                    if (!esperan.contains(giro.de()) && suya.recibir(giro)) {
+                        entregados.add(giro);
+                    } else {
+                        esperan.add(giro.de());
+                    }
+                });
+        return entregados;
     }
 
     /** Esa cuenta ya está en su archivo con todo lo recibido. Devuelve si algo cambió aquí. */

@@ -103,7 +103,7 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Cambiar algo del pueblo de prueba**: edificios en `muestra/Pueblo` y `Edificios`, gente en `Habitantes`, diálogos y tiendas en `assets/rebalia_mod/muestra`.
 
-**Probar algo dentro del juego**: una `@GameTest` en `src/pruebas`, con su propio `batch`. `Escenario` escribe los archivos y `JugadorFalso` camina, hace clic (`hablarCon`), contesta (`elegir`) y guarda lo que le dicen. Para ver un caso a mano: `./gradlew runServer`, y por consola `/banco jugadores 1`, `/banco hablar id_del_npc` y `/execute as Falso0 run …`.
+**Probar algo dentro del juego**: una `@GameTest` en `src/pruebas`, con su propio `batch`. `Escenario` escribe los archivos y `JugadorFalso` camina, hace clic (`hablarCon`), contesta (`elegir`) y guarda lo que le dicen. Para ver un caso a mano: `./gradlew runServer`, y por consola `/banco jugadores 1`, `/banco hablar id_del_npc`, `/banco cajero x y z` y `/execute as Falso0 run …`.
 
 **Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo y el del `repertorio` como tal. Los `yml` son, en orden, el de `prendas/`, el de `dias/`, su agenda y el de `tiendas/`. Si cambias el ejemplo, debe seguir funcionando.
 
