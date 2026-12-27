@@ -2,7 +2,7 @@
 
 Mod de NPCs para Minecraft 1.21.1 con NeoForge: diálogos, rutinas, familia, oficios y economía, pensado para servidores de rol.
 
-**Estado: 0.8.0, en construcción.** Ya hay NPCs con rutina, diálogos, gestos y charlas entre ellos, un editor dentro del juego que acepta ropa y skins propias, monedas, tiendas, cajeros, misiones, cartas y combate. Faltan el crimen y la familia.
+**Estado: 0.8.1, en construcción.** Ya hay NPCs con rutina, diálogos, gestos y charlas entre ellos, un editor dentro del juego que acepta ropa y skins propias, monedas, tiendas, cajeros, misiones, cartas y combate. Faltan el crimen y la familia.
 
 ## Qué hace hoy
 

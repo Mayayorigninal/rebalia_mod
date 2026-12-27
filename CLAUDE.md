@@ -115,7 +115,7 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Mandar algo nuevo por la red**: un `record` en `charla/Red` con su `CODEC`, y sube `VERSION`. Lo que llega del jugador no se cree: se comprueba.
 
-**Cambiar cómo se ve la ventana**: colores en `herramientas/dibujar_ventana.py`, medidas en `VentanaDeDialogo`. Míralo con `./gradlew runClient -Pguion=herramientas/guiones/dialogos.txt`; sin pantalla, con `xvfb-run -a` delante. Las capturas quedan en `run-cliente/screenshots`.
+**Cambiar cómo se ve la ventana**: los marcos se dibujan con `Marco`, nunca con `blitSprite`: repite el centro en cuadritos, son cientos de envíos por cuadro y en una computadora modesta se caen los FPS. Mídelo con `herramientas/guiones/cuadros_de_ventanas.txt`. colores en `herramientas/dibujar_ventana.py`, medidas en `VentanaDeDialogo`. Míralo con `./gradlew runClient -Pguion=herramientas/guiones/dialogos.txt`; sin pantalla, con `xvfb-run -a` delante. Las capturas quedan en `run-cliente/screenshots`.
 
 **Cambiar algo del pueblo de prueba**: edificios en `muestra/Pueblo` y `Edificios`, gente en `Habitantes`, diálogos y tiendas en `assets/rebalia_mod/muestra`.
 

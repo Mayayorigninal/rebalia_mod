@@ -3,7 +3,7 @@
 
     python3 herramientas/dibujar_ventana.py
 
-Cada marco es una imagen chica que el juego estira por el centro sin deformar las orillas.
+Cada marco es una imagen chica que `Marco` estira por el centro sin deformar las orillas.
 """
 import json
 from pathlib import Path
@@ -15,7 +15,7 @@ ORILLA = 5
 
 # Contorno de afuera, línea de adentro, y relleno arriba y abajo.
 COLORES = {
-    "panel": ("#0d0a08f0", "#a5783cff", "#2a211aee", "#1c1611ee"),
+    "panel": ("#0d0a08ff", "#a5783cff", "#2a211aff", "#1c1611ff"),
     "retrato": ("#0d0a08ff", "#6b4e29ff", "#4a5a5cff", "#2f3a3dff"),
     "opcion": ("#0d0a08d8", "#4c3a26ff", "#231b15e0", "#1a1410e0"),
     "opcion_elegida": ("#0d0a08f0", "#e0b05cff", "#4a3823f0", "#37291af0"),

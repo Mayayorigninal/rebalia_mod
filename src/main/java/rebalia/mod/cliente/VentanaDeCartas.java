@@ -7,20 +7,18 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
-import rebalia.mod.RebaliaMod;
 import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.charla.RedDeCartas.Vista;
 import rebalia.mod.cliente.piezas.Boton;
 import rebalia.mod.cliente.piezas.Estilo;
+import rebalia.mod.cliente.piezas.Marco;
 
 /** Las cartas que llegaron: a la izquierda la lista y a la derecha la que se está leyendo. */
 public final class VentanaDeCartas extends Screen {
-    private static final ResourceLocation PANEL = ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "dialogo/panel");
     private static final int MARGEN = 8;
     private static final int RENGLON = 24;
     private static final int LETRA = 10;
@@ -189,7 +187,7 @@ public final class VentanaDeCartas extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {
-        dibujo.blitSprite(PANEL, izquierda, arriba, ancho, alto);
+        Marco.PANEL.dibujar(dibujo, izquierda, arriba, ancho, alto);
         dibujo.drawString(font, title, izquierda + MARGEN, arriba + MARGEN, Estilo.DORADO, false);
         lista(dibujo, cualEsta(ratonX, ratonY));
         papel(dibujo);

@@ -6,16 +6,15 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
-import rebalia.mod.RebaliaMod;
 import rebalia.mod.charla.Red;
+import rebalia.mod.cliente.piezas.Marco;
 
 /** Algo que se le puede contestar a un NPC, con su número. Si está bloqueado, debajo dice por qué. */
 final class BotonDeOpcion extends AbstractButton {
-    private static final ResourceLocation NORMAL = marco("opcion");
-    private static final ResourceLocation ELEGIDA = marco("opcion_elegida");
-    private static final ResourceLocation BLOQUEADA = marco("opcion_bloqueada");
+    private static final Marco NORMAL = new Marco("opcion");
+    private static final Marco ELEGIDA = new Marco("opcion_elegida");
+    private static final Marco BLOQUEADA = new Marco("opcion_bloqueada");
     private static final int MARGEN = 5;
     /** Lo que ocupa el número antes del texto. */
     private static final int SANGRIA = 11;
@@ -44,10 +43,6 @@ final class BotonDeOpcion extends AbstractButton {
         return Math.max(letra.width(opcion.texto()), motivo) + MARGEN * 2 + SANGRIA + 4;
     }
 
-    static ResourceLocation marco(String nombre) {
-        return ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "dialogo/" + nombre);
-    }
-
     @Override
     public void onPress() {
         alElegir.run();
@@ -56,7 +51,7 @@ final class BotonDeOpcion extends AbstractButton {
     @Override
     protected void renderWidget(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {
         boolean elegida = active && isHoveredOrFocused();
-        dibujo.blitSprite(!active ? BLOQUEADA : elegida ? ELEGIDA : NORMAL, getX(), getY(), width, height);
+        (!active ? BLOQUEADA : elegida ? ELEGIDA : NORMAL).dibujar(dibujo, getX(), getY(), width, height);
         int x = getX() + MARGEN;
         int y = getY() + 4;
         dibujo.drawString(letra, tecla, x, y, active ? 0xe0b05c : 0x5c5248, false);

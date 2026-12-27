@@ -1,0 +1,59 @@
+# Cuánto tarda cada cuadro con cada ventana abierta y sin ninguna.
+opcion distancia 6
+opcion fov 70
+opcion escala 3
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doWeatherCycle false
+comando gamerule doDaylightCycle false
+comando time set 3000
+comando execute positioned 0.5 -60 0.5 run rebalia prueba poblado 100 confirmar
+esperar 60
+comando gamemode adventure
+comando rebalia npc ir prueba_011
+comando rebalia npc ir prueba_015
+esperar 60
+comando execute as @e[type=rebalia_mod:npc,name="Flora Fuentes"] at @s run tp @a ^ ^ ^2.4 facing entity @s feet
+esperar 100
+cuadros sin_1 300
+cuadros sin_2 300
+comando rebalia npc hablar prueba_011
+esperar 2
+cuadros escribiendo 60
+esperar 80
+foto hablando
+cuadros hablando_1 300
+cuadros hablando_2 300
+tecla esc
+esperar 10
+cuadros sin_3 300
+comando rebalia npc hablar prueba_015
+esperar 80
+tecla 1
+esperar 20
+foto tienda
+cuadros tienda 200
+tecla esc
+esperar 5
+comando rebalia carta Dev prueba_gracias
+esperar 5
+comando rebalia cartas
+esperar 20
+foto cartas
+cuadros cartas 200
+tecla esc
+esperar 5
+comando rebalia editar prueba_011
+esperar 30
+foto editor
+cuadros editor 200
+clic Diálogo
+esperar 10
+cuadros editor_dialogo 200
+clic Ropa
+esperar 40
+cuadros editor_ropa 200
+tecla esc
+esperar 5
+cuadros sin_4 200
+fin

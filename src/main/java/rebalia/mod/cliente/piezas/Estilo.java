@@ -29,8 +29,11 @@ public final class Estilo {
     }
 
     public static void caja(GuiGraphics dibujo, int x, int y, int ancho, int alto, int fondo, int borde) {
-        dibujo.fill(x, y, x + ancho, y + alto, borde);
-        dibujo.fill(x + 1, y + 1, x + ancho - 1, y + alto - 1, fondo);
+        // Los dos en un solo envío a la tarjeta de video.
+        dibujo.drawManaged(() -> {
+            dibujo.fill(x, y, x + ancho, y + alto, borde);
+            dibujo.fill(x + 1, y + 1, x + ancho - 1, y + alto - 1, fondo);
+        });
     }
 
     /** El texto que cabe en ese ancho, con «…» si sobra. */

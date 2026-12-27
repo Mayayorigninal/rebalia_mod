@@ -6,11 +6,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 import rebalia.mod.charla.Red;
+import rebalia.mod.cliente.piezas.Marco;
 import rebalia.mod.cliente.piezas.Retratos;
 
 /**
@@ -18,7 +18,6 @@ import rebalia.mod.cliente.piezas.Retratos;
  * a la vista y no se detiene. Se maneja con el ratón o con Enter y las teclas del 1 al 9.
  */
 final class VentanaDeDialogo extends Screen {
-    private static final ResourceLocation PANEL = BotonDeOpcion.marco("panel");
     private static final int ANCHO_MAXIMO = 380;
     private static final int ALTO = 72;
     private static final int MARGEN = 8;
@@ -250,7 +249,7 @@ final class VentanaDeDialogo extends Screen {
     public void renderBackground(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {
         // Sin oscurecer ni desenfocar: el NPC se sigue viendo.
         Pagina actual = paginas.get(pagina);
-        dibujo.blitSprite(PANEL, izquierda, arriba, ancho, ALTO);
+        Marco.PANEL.dibujar(dibujo, izquierda, arriba, ancho, ALTO);
         actual.hablante().apariencia().ifPresent(apariencia ->
                 retratos.dibujar(dibujo, apariencia, izquierda + MARGEN, arriba + MARGEN, Retratos.LADO));
         int x = izquierda + inicioDelTexto(actual.hablante());

@@ -9,13 +9,12 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
-import rebalia.mod.RebaliaMod;
 import rebalia.mod.cliente.piezas.Campo;
 import rebalia.mod.cliente.piezas.Estilo;
+import rebalia.mod.cliente.piezas.Marco;
 import rebalia.mod.mercado.Dinero;
 import rebalia.mod.mercado.RedDelMercado;
 import rebalia.mod.mercado.RedDelMercado.Nota;
@@ -25,7 +24,6 @@ import rebalia.mod.mercado.RedDelMercado.Nota;
  * que algo cambia manda la ventana otra vez.
  */
 public abstract class VentanaDelMercado extends Screen {
-    private static final ResourceLocation PANEL = ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "dialogo/panel");
     static final int MARGEN = 8;
     /** Más dígitos que esto no caben en ninguna cuenta. */
     private static final int DIGITOS = 15;
@@ -148,7 +146,7 @@ public abstract class VentanaDelMercado extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {
-        dibujo.blitSprite(PANEL, izquierda, arriba, ancho, alto);
+        Marco.PANEL.dibujar(dibujo, izquierda, arriba, ancho, alto);
     }
 
     /** Hasta abajo de la ventana, en uno o más renglones. */
