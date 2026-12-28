@@ -17,8 +17,8 @@ import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.cliente.piezas.Marco;
 
 /**
- * Menú desplegable de acciones sociales que el servidor envía en {@link Red.Mostrar#acciones()}.
- * Nunca inventa ni filtra reglas propias: solo agrupa y muestra exactamente lo recibido.
+ * Columna lateral siempre visible de acciones sociales enviadas en {@link Red.Mostrar#acciones()}.
+ * Pegada al borde izquierdo (o derecho si el jugador intercambió los lados) para dejar el centro libre.
  */
 final class MenuDeAcciones {
     private static final Marco NORMAL = new Marco("opcion");
@@ -28,10 +28,9 @@ final class MenuDeAcciones {
     private static final String[] NOMBRES_GRUPO = {"Hablar", "Cariño", "Familia", "Enemigo", "Hacer"};
     private static final int[] COLORES_GRUPO = {0xff_d9c4a3, 0xff_e87a8c, 0xff_8bc47a, 0xff_e07a5c, 0xff_8cb8d9};
 
-    private static final int ALTO_BOTON = 18;
-    private static final int ALTO_CABECERA = 13;
-    private static final int ALTO_FILA = 16;
-    private static final int MARGEN = 5;
+    private static final int ALTO_CABECERA = 11;
+    private static final int ALTO_FILA = 14;
+    private static final int MARGEN = 4;
     private static final int ICONO = 9;
     private static final int COLOR_BLOQUEADA = 0xff_857a6c;
 
@@ -41,15 +40,10 @@ final class MenuDeAcciones {
     private final IntConsumer alElegir;
     private List<Red.Accion> acciones = List.of();
     private final List<Fila> filas = new ArrayList<>();
-    private boolean abierto;
     private boolean visible;
     private int desplazo;
     private int contenidoAlto;
 
-    // Geometría recalculada en colocar().
-    private int btnX;
-    private int btnY;
-    private int btnAncho;
     private int panelX;
     private int panelY;
     private int panelAncho;
@@ -61,54 +55,27 @@ final class MenuDeAcciones {
 
     void actualizar(List<Red.Accion> nuevas) {
         acciones = nuevas == null ? List.of() : List.copyOf(nuevas);
-        if (acciones.isEmpty()) {
-            abierto = false;
-        }
         rearmarFilas();
     }
 
-    boolean disponible() {
+    boolean visible() {
         return visible && !acciones.isEmpty();
     }
 
-    boolean abierto() {
-        return abierto && disponible();
+    int anchoOcupado() {
+        return visible() ? panelAncho + 8 : 0;
     }
 
-    int panelAncho() {
-        return panelAncho;
-    }
-
-    void cerrar() {
-        abierto = false;
-    }
-
-    boolean alternar() {
-        if (!disponible()) {
-            return false;
-        }
-        abierto = !abierto;
-        desplazo = 0;
-        return true;
-    }
-
-    void colocar(boolean mostrar, int izquierda, int arriba, int ancho) {
+    void colocar(boolean mostrar, boolean aLaDerecha, int anchoPantalla, int arribaDialogo) {
         visible = mostrar && !acciones.isEmpty();
         if (!visible) {
-            abierto = false;
             return;
         }
-        Font font = Minecraft.getInstance().font;
-        String textoBtn = abierto ? "✕ Acciones" : "✦ Acciones";
-        btnAncho = Math.max(font.width(textoBtn) + font.width(" [Tab]") + 14, 92);
-        btnX = izquierda;
-        btnY = arriba - ALTO_BOTON - 2;
-
-        panelAncho = Math.min(176, Math.max(110, ancho - 8));
-        panelX = izquierda;
-        int maxAlto = Math.max(48, arriba - 28);
-        panelAlto = Math.min(maxAlto, Math.max(36, contenidoAlto + MARGEN * 2));
-        panelY = arriba - 22 - panelAlto;
+        panelAncho = Math.clamp(anchoPantalla / 4, 102, 134);
+        panelX = aLaDerecha ? anchoPantalla - panelAncho - 4 : 4;
+        panelY = 6;
+        int maxAlto = Math.max(44, arribaDialogo - 10);
+        panelAlto = Math.min(maxAlto, Math.max(30, contenidoAlto + MARGEN * 2));
         desplazo = Math.clamp(desplazo, 0, maxDesplazo());
     }
 
@@ -146,16 +113,12 @@ final class MenuDeAcciones {
         return Math.max(0, contenidoAlto - Math.max(1, panelAlto - MARGEN * 2));
     }
 
-    private boolean sobreBoton(double x, double y) {
-        return disponible() && x >= btnX && x < btnX + btnAncho && y >= btnY && y < btnY + ALTO_BOTON;
-    }
-
     private boolean sobrePanel(double x, double y) {
-        return abierto() && x >= panelX && x < panelX + panelAncho && y >= panelY && y < panelY + panelAlto;
+        return visible() && x >= panelX && x < panelX + panelAncho && y >= panelY && y < panelY + panelAlto;
     }
 
     private Red.Accion accionEn(double ratonX, double ratonY) {
-        if (!abierto()) {
+        if (!sobrePanel(ratonX, ratonY)) {
             return null;
         }
         int relX = (int) ratonX - (panelX + MARGEN);
@@ -172,18 +135,12 @@ final class MenuDeAcciones {
     }
 
     boolean mouseClicked(double x, double y) {
-        if (sobreBoton(x, y)) {
-            sonar();
-            alternar();
-            return true;
-        }
         if (!sobrePanel(x, y)) {
             return false;
         }
         Red.Accion elegida = accionEn(x, y);
         if (elegida != null && elegida.motivo().isEmpty()) {
-            sonar();
-            abierto = false;
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
             alElegir.accept(elegida.numero());
         }
         return true;
@@ -193,30 +150,18 @@ final class MenuDeAcciones {
         if (!sobrePanel(x, y)) {
             return false;
         }
-        desplazo = Math.clamp(desplazo - (int) (deAlto * 16), 0, maxDesplazo());
+        desplazo = Math.clamp(desplazo - (int) (deAlto * 14), 0, maxDesplazo());
         return true;
     }
 
     void dibujar(GuiGraphics dibujo, Font font, int ratonX, int ratonY) {
-        if (!disponible()) {
-            return;
-        }
-        boolean hoverBtn = sobreBoton(ratonX, ratonY);
-        (abierto || hoverBtn ? ELEGIDA : NORMAL).dibujar(dibujo, btnX, btnY, btnAncho, ALTO_BOTON);
-        String etiqueta = abierto ? "✕ Acciones" : "✦ Acciones";
-        String pista = " [Tab]";
-        int tx = btnX + 6;
-        int ty = btnY + (ALTO_BOTON - 8) / 2;
-        dibujo.drawString(font, etiqueta, tx, ty, abierto || hoverBtn ? 0xff_ffffff : Estilo.DORADO, false);
-        dibujo.drawString(font, pista, tx + font.width(etiqueta), ty, Estilo.TENUE, false);
-
-        if (!abierto) {
+        if (!visible()) {
             return;
         }
         Marco.PANEL.dibujar(dibujo, panelX, panelY, panelAncho, panelAlto);
         int innerX = panelX + MARGEN;
         int innerY = panelY + MARGEN;
-        int innerW = panelAncho - MARGEN * 2;
+        int innerW = panelAncho - MARGEN * 2 - (maxDesplazo() > 0 ? 4 : 0);
         int innerH = panelAlto - MARGEN * 2;
         Red.Accion bajoRaton = accionEn(ratonX, ratonY);
 
@@ -229,8 +174,8 @@ final class MenuDeAcciones {
             if (fila.cabecera) {
                 int color = COLORES_GRUPO[fila.grupo];
                 String titulo = NOMBRES_GRUPO[fila.grupo];
-                dibujo.drawString(font, titulo, innerX + 2, fy + 2, color, false);
-                dibujo.fill(innerX + font.width(titulo) + 5, fy + 6, innerX + innerW - 2, fy + 7, (color & 0x00ffffff) | 0x55_000000);
+                dibujo.drawString(font, titulo, innerX + 2, fy + 1, color, false);
+                dibujo.fill(innerX + font.width(titulo) + 4, fy + 5, innerX + innerW - 1, fy + 6, (color & 0x00ffffff) | 0x55_000000);
                 continue;
             }
             Red.Accion accion = fila.accion;
@@ -238,20 +183,19 @@ final class MenuDeAcciones {
             boolean hover = !bloqueada && accion == bajoRaton;
             (bloqueada ? BLOQUEADA : hover ? ELEGIDA : NORMAL).dibujar(dibujo, innerX, fy, innerW, ALTO_FILA);
             int colorIcono = bloqueada ? COLOR_BLOQUEADA : COLORES_GRUPO[fila.grupo];
-            dibujarIcono(dibujo, accion.id(), fila.grupo, innerX + 4, fy + (ALTO_FILA - ICONO) / 2, colorIcono);
-            int maxTexto = innerW - ICONO - 12;
-            String nombreStr = accion.nombre().getString();
-            dibujo.drawString(font, Estilo.recortar(font, nombreStr, maxTexto), innerX + ICONO + 8, fy + (ALTO_FILA - 8) / 2,
-                    bloqueada ? COLOR_BLOQUEADA : hover ? 0xff_ffffff : Estilo.TEXTO, false);
+            dibujarIcono(dibujo, accion.id(), fila.grupo, innerX + 3, fy + (ALTO_FILA - ICONO) / 2, colorIcono);
+            int maxTexto = innerW - ICONO - 10;
+            dibujo.drawString(font, Estilo.recortar(font, accion.nombre().getString(), maxTexto), innerX + ICONO + 6,
+                    fy + (ALTO_FILA - 8) / 2, bloqueada ? COLOR_BLOQUEADA : hover ? 0xff_ffffff : Estilo.TEXTO, false);
         }
         dibujo.disableScissor();
 
         int maxD = maxDesplazo();
         if (maxD > 0) {
-            int trackX = panelX + panelAncho - 3;
+            int trackX = panelX + panelAncho - 5;
             int thumbH = Math.max(12, innerH * innerH / contenidoAlto);
             int thumbY = innerY + (innerH - thumbH) * desplazo / maxD;
-            dibujo.fill(trackX, innerY, trackX + 2, innerY + innerH, 0x44_000000);
+            dibujo.fill(trackX, innerY, trackX + 2, innerY + innerH, 0x55_000000);
             dibujo.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, Estilo.DORADO);
         }
 
@@ -259,10 +203,6 @@ final class MenuDeAcciones {
             Component motivo = bajoRaton.motivo().get().copy().withStyle(ChatFormatting.ITALIC);
             dibujo.renderTooltip(font, font.split(motivo, 170), ratonX, ratonY);
         }
-    }
-
-    private static void sonar() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
     }
 
     private static void dibujarIcono(GuiGraphics dibujo, String id, int grupo, int x, int y, int color) {

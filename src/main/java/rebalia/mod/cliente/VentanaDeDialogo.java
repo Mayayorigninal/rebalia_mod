@@ -12,6 +12,7 @@ import org.lwjgl.glfw.GLFW;
 import rebalia.mod.charla.Oidas;
 import rebalia.mod.charla.Red;
 import rebalia.mod.charla.RedDeFrases;
+import rebalia.mod.charla.RedDeVecinos;
 import rebalia.mod.cliente.piezas.Marco;
 import rebalia.mod.cliente.piezas.Retratos;
 
@@ -34,9 +35,11 @@ final class VentanaDeDialogo extends Screen {
     private final List<Pagina> paginas = new ArrayList<>();
     private final List<RedDeFrases.Trozo> corregibles = new ArrayList<>();
     private final BotonDeLapiz lapiz = new BotonDeLapiz();
+    private final BotonDeLapiz botonHistorial = BotonDeLapiz.historial();
     private final Retratos retratos = new Retratos();
     private final List<BotonDeOpcion> botones = new ArrayList<>();
     private final MenuDeAcciones menu = new MenuDeAcciones(this::contestar);
+    private final PanelDeVecino panelVecino = new PanelDeVecino();
     private int pagina;
     private double letras;
     /** Ya contestó y el servidor todavía no dice qué sigue. */
@@ -63,11 +66,31 @@ final class VentanaDeDialogo extends Screen {
     }
 
     static void terminar() {
-        if (Minecraft.getInstance().screen instanceof VentanaDeDialogo) {
+        Screen actual = Minecraft.getInstance().screen;
+        if (actual instanceof VentanaDeDialogo) {
             Minecraft.getInstance().setScreen(null);
-        } else if (Minecraft.getInstance().screen instanceof VentanaDeFrases frases) {
+        } else if (actual instanceof VentanaDeFrases frases) {
             frases.seCerroLaCharla();
+        } else if (actual instanceof VentanaDeHistorial historial) {
+            historial.seCerroLaCharla();
         }
+    }
+
+    static void recibirDeQuien(RedDeVecinos.DeQuien llegada) {
+        VentanaDeDialogo ventana = dialogoActivo();
+        if (ventana != null && ventana.mensaje.turno() == llegada.turno()) {
+            ventana.panelVecino.actualizar(llegada);
+            if (ventana.font != null) {
+                ventana.colocarLaterales();
+            }
+        }
+    }
+
+    private static VentanaDeDialogo dialogoActivo() {
+        Screen actual = Minecraft.getInstance().screen;
+        return actual instanceof VentanaDeDialogo d ? d
+                : actual instanceof VentanaDeFrases f ? f.dialogoDeOrigen()
+                : actual instanceof VentanaDeHistorial h ? h.dialogoDeOrigen() : null;
     }
 
     static void recibirCorregibles(RedDeFrases.Corregibles llegada) {
@@ -75,12 +98,7 @@ final class VentanaDeDialogo extends Screen {
             VentanaDeFrases.abrirRecientes(llegada.trozos());
             return;
         }
-        VentanaDeDialogo ventana = null;
-        if (Minecraft.getInstance().screen instanceof VentanaDeDialogo abierta) {
-            ventana = abierta;
-        } else if (Minecraft.getInstance().screen instanceof VentanaDeFrases frases) {
-            ventana = frases.dialogoDeOrigen();
-        }
+        VentanaDeDialogo ventana = dialogoActivo();
         if (ventana != null && ventana.mensaje.turno() == llegada.turno()) {
             ventana.corregibles.clear();
             ventana.corregibles.addAll(llegada.trozos());
@@ -101,12 +119,7 @@ final class VentanaDeDialogo extends Screen {
     }
 
     void actualizarTrozo(RedDeFrases.Trozo nuevo) {
-        for (int i = 0; i < corregibles.size(); i++) {
-            if (corregibles.get(i).numero() == nuevo.numero()) {
-                corregibles.set(i, nuevo);
-                return;
-            }
-        }
+        corregibles.replaceAll(uno -> uno.numero() == nuevo.numero() ? nuevo : uno);
     }
 
     private void seguir(Red.Mostrar nuevo) {
@@ -147,7 +160,7 @@ final class VentanaDeDialogo extends Screen {
             List<FormattedCharSequence> todos = font.split(frase.texto(), ancho - inicioDelTexto(hablante) - MARGEN);
             for (int i = 0; i < todos.size(); i += RENGLONES) {
                 List<FormattedCharSequence> suyos = todos.subList(i, Math.min(i + RENGLONES, todos.size()));
-                paginas.add(new Pagina(indice, hablante, suyos, suyos.stream().mapToInt(VentanaDeDialogo::contar).sum()));
+                paginas.add(new Pagina(indice, hablante, suyos, suyos.stream().mapToInt(PanelDeVecino::contar).sum()));
             }
         }
         pagina = Math.clamp(pagina, 0, paginas.size() - 1);
@@ -161,8 +174,8 @@ final class VentanaDeDialogo extends Screen {
     private void acomodarOpciones() {
         botones.forEach(this::removeWidget);
         botones.clear();
+        colocarLaterales();
         boolean listo = terminoDeHablar() && !soloSigue() && !esperando;
-        menu.colocar(listo, izquierda, arriba, ancho);
         if (!listo) {
             return;
         }
@@ -178,20 +191,25 @@ final class VentanaDeDialogo extends Screen {
         colocarOpciones();
     }
 
+    private void colocarLaterales() {
+        boolean intercambiar = AjustesDelCliente.INTERCAMBIAR_LADOS.get();
+        boolean accionesListas = !soloSigue() && !esperando;
+        menu.colocar(accionesListas, intercambiar, width, arriba);
+        panelVecino.colocar(font, !intercambiar, width);
+    }
+
     private int altoDeLasOpciones() {
         return botones.stream().mapToInt(boton -> boton.getHeight() + 2).sum();
     }
 
     private void colocarOpciones() {
-        menu.colocar(terminoDeHablar() && !soloSigue() && !esperando, izquierda, arriba, ancho);
-        boolean taparOpciones = menu.abierto() && !botones.isEmpty()
-                && izquierda + menu.panelAncho() + 6 > izquierda + ancho - botones.getFirst().getWidth();
-        // Si no caben, se ven las primeras y las demás salen con la rueda del ratón.
+        colocarLaterales();
+        boolean intercambiar = AjustesDelCliente.INTERCAMBIAR_LADOS.get();
         int y = Math.max(arriba - 2 - altoDeLasOpciones(), 4) - desplazo;
         for (BotonDeOpcion boton : botones) {
-            boton.setPosition(izquierda + ancho - boton.getWidth(), y);
+            boton.setPosition(intercambiar ? izquierda : izquierda + ancho - boton.getWidth(), y);
             y += boton.getHeight() + 2;
-            boton.visible = !taparOpciones && y <= arriba;
+            boton.visible = y <= arriba;
         }
     }
 
@@ -244,7 +262,6 @@ final class VentanaDeDialogo extends Screen {
     private void contestar(int opcion) {
         if (!esperando) {
             esperando = true;
-            menu.cerrar();
             PacketDistributor.sendToServer(new Red.Responder(mensaje.turno(), opcion));
             botones.forEach(boton -> boton.active = false);
         }
@@ -270,15 +287,6 @@ final class VentanaDeDialogo extends Screen {
 
     @Override
     public boolean keyPressed(int tecla, int codigo, int modificadores) {
-        if (tecla == GLFW.GLFW_KEY_ESCAPE && menu.abierto()) {
-            menu.cerrar();
-            colocarOpciones();
-            return true;
-        }
-        if (tecla == GLFW.GLFW_KEY_TAB && menu.alternar()) {
-            colocarOpciones();
-            return true;
-        }
         if (tecla >= GLFW.GLFW_KEY_1 && tecla <= GLFW.GLFW_KEY_9 || tecla >= GLFW.GLFW_KEY_KP_1 && tecla <= GLFW.GLFW_KEY_KP_9) {
             int cual = tecla >= GLFW.GLFW_KEY_KP_1 ? tecla - GLFW.GLFW_KEY_KP_1 : tecla - GLFW.GLFW_KEY_1;
             if (cual < botones.size() && botones.get(cual).active && botones.get(cual).visible) {
@@ -301,8 +309,11 @@ final class VentanaDeDialogo extends Screen {
                 () -> minecraft.setScreen(VentanaDeFrases.deDialogo(this, mensaje.turno(), trozosDeEstaPagina())))) {
             return true;
         }
+        if (boton == GLFW.GLFW_MOUSE_BUTTON_LEFT && botonHistorial.mouseClicked(x, y,
+                () -> VentanaDeHistorial.pedir(this, panelVecino.vecino() == null ? "" : panelVecino.vecino().clave()))) {
+            return true;
+        }
         if (boton == GLFW.GLFW_MOUSE_BUTTON_LEFT && menu.mouseClicked(x, y)) {
-            colocarOpciones();
             return true;
         }
         if (super.mouseClicked(x, y, boton)) {
@@ -334,8 +345,21 @@ final class VentanaDeDialogo extends Screen {
     public void render(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {
         super.render(dibujo, ratonX, ratonY, parcial);
         menu.dibujar(dibujo, font, ratonX, ratonY);
-        lapiz.colocar(!trozosDeEstaPagina().isEmpty(), izquierda + ancho - BotonDeLapiz.LADO - 5, arriba + 5);
+        panelVecino.dibujar(dibujo, font, ratonX, ratonY);
+        int anchoOcurrido = botones.isEmpty() ? ancho : Math.max(100, botones.getFirst().getX() - izquierda - 6);
+        panelVecino.dibujarOcurrido(dibujo, font, izquierda, arriba, anchoOcurrido, ratonX, ratonY);
+        boolean conLapiz = !trozosDeEstaPagina().isEmpty();
+        lapiz.colocar(conLapiz, izquierda + ancho - BotonDeLapiz.LADO - 5, arriba + 5);
         lapiz.dibujar(dibujo, font, ratonX, ratonY);
+        int hx = izquierda + ancho - BotonDeLapiz.LADO - 5 - (conLapiz ? BotonDeLapiz.LADO + 3 : 0);
+        botonHistorial.colocar(panelVecino.vecino() != null && !panelVecino.vecino().clave().isEmpty(), hx, arriba + 5);
+        botonHistorial.dibujar(dibujo, font, ratonX, ratonY);
+        if (!paginas.isEmpty()) {
+            Pagina actual = paginas.get(pagina);
+            PanelDeVecino.dibujarAvisoDelTexto(dibujo, font, actual.renglones(),
+                    izquierda + inicioDelTexto(actual.hablante()), arriba + MARGEN + 14, izquierda + ancho - MARGEN,
+                    ALTO_DEL_RENGLON, ratonX, ratonY);
+        }
     }
 
     @Override
@@ -354,8 +378,8 @@ final class VentanaDeDialogo extends Screen {
         y += 14;
         int quedan = (int) Math.min(letras, actual.letras());
         for (FormattedCharSequence renglon : actual.renglones()) {
-            dibujo.drawString(font, primeras(renglon, quedan), x, y, 0xf0e8da, false);
-            quedan -= Math.min(quedan, contar(renglon));
+            dibujo.drawString(font, PanelDeVecino.primeras(renglon, quedan), x, y, 0xf0e8da, false);
+            quedan -= Math.min(quedan, PanelDeVecino.contar(renglon));
             y += ALTO_DEL_RENGLON;
         }
         if (terminoDeEscribir() && botones.isEmpty() && !esperando) {
@@ -363,19 +387,6 @@ final class VentanaDeDialogo extends Screen {
             String pista = esElFinal ? "Terminar ▶" : "Seguir ▶";
             dibujo.drawString(font, pista, izquierda + ancho - font.width(pista) - 6, arriba + ALTO - 12, 0xa5783c, false);
         }
-    }
-
-    private static int contar(FormattedCharSequence renglon) {
-        int[] letras = {0};
-        renglon.accept((lugar, estilo, letra) -> ++letras[0] > 0);
-        return letras[0];
-    }
-
-    private static FormattedCharSequence primeras(FormattedCharSequence renglon, int cuantas) {
-        return destino -> {
-            int[] van = {0};
-            return renglon.accept((lugar, estilo, letra) -> van[0]++ >= cuantas || destino.accept(lugar, estilo, letra));
-        };
     }
 
     @Override

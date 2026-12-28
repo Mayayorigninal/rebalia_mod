@@ -16,6 +16,9 @@ final class AjustesDelCliente {
     static final ModConfigSpec.IntValue LETRAS_POR_SEGUNDO = HOJA
             .comment("Qué tan rápido se escribe lo que dice un NPC. Con 0 aparece todo de una vez.")
             .defineInRange("dialogos.letras_por_segundo", 60, 0, 1000);
+    static final ModConfigSpec.BooleanValue INTERCAMBIAR_LADOS = HOJA
+            .comment("Pone los datos del vecino a la izquierda y las acciones a la derecha. Por defecto: acciones a la izquierda y datos a la derecha.")
+            .define("dialogos.intercambiar_lados", false);
 
     static final ModConfigSpec.IntValue CODOS = HOJA
             .comment("Hasta cuántos bloques se dibujan con codos y rodillas que se doblan. Con 0, nunca.")

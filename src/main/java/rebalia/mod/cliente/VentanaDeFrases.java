@@ -34,6 +34,7 @@ public final class VentanaDeFrases extends Screen {
     private static Screen esperaRecientes;
 
     private final VentanaDeDialogo origen;
+    private final VentanaDeHistorial historialOrigen;
     private final Screen anterior;
     private final int turno;
     private final List<RedDeFrases.Trozo> trozos;
@@ -55,16 +56,25 @@ public final class VentanaDeFrases extends Screen {
             List<FormattedCharSequence> lineasError, int alto) {
     }
 
-    private VentanaDeFrases(VentanaDeDialogo origen, Screen anterior, int turno, List<RedDeFrases.Trozo> trozos) {
+    private VentanaDeFrases(VentanaDeDialogo origen, VentanaDeHistorial historialOrigen, Screen anterior, int turno, List<RedDeFrases.Trozo> trozos) {
         super(Component.literal(turno == Oidas.AL_AIRE ? "Últimas frases" : "Corregir frase"));
         this.origen = origen;
+        this.historialOrigen = historialOrigen;
         this.anterior = anterior;
         this.turno = turno;
         this.trozos = new ArrayList<>(trozos);
     }
 
     static VentanaDeFrases deDialogo(VentanaDeDialogo origen, int turno, List<RedDeFrases.Trozo> trozos) {
-        return new VentanaDeFrases(origen, null, turno, trozos);
+        return new VentanaDeFrases(origen, null, null, turno, trozos);
+    }
+
+    static VentanaDeFrases deHistorial(VentanaDeHistorial historial, String clave, List<RedDeFrases.Trozo> trozos) {
+        return new VentanaDeFrases(null, historial, historial, Oidas.HISTORIAL, trozos);
+    }
+
+    VentanaDeHistorial historialDeOrigen() {
+        return historialOrigen;
     }
 
     /** Pide al servidor las últimas 20 frases oídas (incluyendo globos) para abrirlas aquí. */
@@ -81,7 +91,7 @@ public final class VentanaDeFrases extends Screen {
             abierta.reemplazarLista(trozos);
             return;
         }
-        juego.setScreen(new VentanaDeFrases(null, volverA, Oidas.AL_AIRE, trozos));
+        juego.setScreen(new VentanaDeFrases(null, null, volverA, Oidas.AL_AIRE, trozos));
     }
 
     static void alCorregir(RedDeFrases.Corregida respuesta) {
@@ -92,11 +102,14 @@ public final class VentanaDeFrases extends Screen {
         } else if (juego.screen instanceof VentanaDeFrases abierta && abierta.origen != null && !abierta.dialogoCerrado) {
             dialogo = abierta.origen;
         }
-        if (dialogo != null && respuesta.error().isEmpty()) {
+        if (dialogo != null && respuesta.error().isEmpty() && respuesta.turno() != Oidas.HISTORIAL) {
             dialogo.actualizarFrase(respuesta.turno(), respuesta.trozo().frase(), respuesta.entera());
         }
         if (juego.screen instanceof VentanaDeFrases abierta) {
             abierta.recibirResultado(respuesta);
+            if (respuesta.error().isEmpty() && respuesta.turno() == Oidas.HISTORIAL && abierta.historialOrigen != null) {
+                abierta.historialOrigen.recargarActual();
+            }
         }
     }
 
@@ -106,6 +119,9 @@ public final class VentanaDeFrases extends Screen {
 
     void seCerroLaCharla() {
         dialogoCerrado = true;
+        if (historialOrigen != null) {
+            historialOrigen.seCerroLaCharla();
+        }
     }
 
     private void reemplazarLista(List<RedDeFrases.Trozo> nuevos) {

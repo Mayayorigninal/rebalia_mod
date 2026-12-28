@@ -8,12 +8,27 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import rebalia.mod.cliente.piezas.Estilo;
 
-/** Botón pequeño con un lápiz en el cuadro de diálogo para abrir {@link VentanaDeFrases}. */
+/** Botón pequeño de 14×14 en el cuadro de diálogo (lápiz para corregir frase o pergamino para historial). */
 final class BotonDeLapiz {
     static final int LADO = 14;
+    private final boolean esHistorial;
+    private final Component ayuda;
     private int x;
     private int y;
     private boolean visible;
+
+    BotonDeLapiz() {
+        this(false, "Corregir esta frase");
+    }
+
+    static BotonDeLapiz historial() {
+        return new BotonDeLapiz(true, "Historial de conversación");
+    }
+
+    private BotonDeLapiz(boolean esHistorial, String ayuda) {
+        this.esHistorial = esHistorial;
+        this.ayuda = Component.literal(ayuda);
+    }
 
     void colocar(boolean visible, int x, int y) {
         this.visible = visible;
@@ -39,6 +54,17 @@ final class BotonDeLapiz {
             return;
         }
         boolean senalado = en(ratonX, ratonY);
+        if (esHistorial) {
+            dibujarIconoHistorial(dibujo, x, y, senalado);
+        } else {
+            dibujarIconoLapiz(dibujo, x, y, senalado);
+        }
+        if (senalado) {
+            dibujo.renderTooltip(letra, ayuda, ratonX, ratonY);
+        }
+    }
+
+    static void dibujarIconoLapiz(GuiGraphics dibujo, int x, int y, boolean senalado) {
         Estilo.caja(dibujo, x, y, LADO, LADO, senalado ? 0xff_3a2d21 : Estilo.FONDO_DE_CAJA,
                 senalado ? Estilo.DORADO : Estilo.BORDE);
         int trazo = senalado ? Estilo.DORADO : Estilo.TENUE;
@@ -49,8 +75,18 @@ final class BotonDeLapiz {
         dibujo.fill(x + 4, y + 7, x + 7, y + 9, trazo);
         dibujo.fill(x + 3, y + 9, x + 6, y + 11, Estilo.TEXTO);
         dibujo.fill(x + 3, y + 10, x + 4, y + 11, Estilo.BORDE);
-        if (senalado) {
-            dibujo.renderTooltip(letra, Component.literal("Corregir esta frase"), ratonX, ratonY);
-        }
+    }
+
+    private static void dibujarIconoHistorial(GuiGraphics dibujo, int x, int y, boolean senalado) {
+        Estilo.caja(dibujo, x, y, LADO, LADO, senalado ? 0xff_3a2d21 : Estilo.FONDO_DE_CAJA,
+                senalado ? Estilo.DORADO : Estilo.BORDE);
+        int trazo = senalado ? Estilo.DORADO : Estilo.TENUE;
+        dibujo.fill(x + 3, y + 3, x + 11, y + 4, trazo);
+        dibujo.fill(x + 3, y + 3, x + 4, y + 11, trazo);
+        dibujo.fill(x + 10, y + 3, x + 11, y + 11, trazo);
+        dibujo.fill(x + 3, y + 10, x + 11, y + 11, trazo);
+        dibujo.fill(x + 5, y + 5, x + 9, y + 6, Estilo.TEXTO);
+        dibujo.fill(x + 5, y + 7, x + 9, y + 8, Estilo.TEXTO);
+        dibujo.fill(x + 5, y + 9, x + 8, y + 10, Estilo.APAGADO);
     }
 }

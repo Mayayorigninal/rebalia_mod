@@ -1,0 +1,22 @@
+# Ventana de diálogo estilo MCA (acciones a la izquierda, datos del vecino a la derecha) e historial.
+opcion distancia 4
+opcion fov 60
+opcion escala 2
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doDaylightCycle false
+comando time set 5000
+comando gamemode creative
+comando tp @s -1.0 -60 3.6 180 -3
+platica
+comando rebalia recargar
+esperar 40
+comando rebalia npc hablar platica_0
+esperar 25
+foto 01_dialogo_mca
+tecla esc
+esperar 10
+comando rebalia historial
+esperar 20
+foto 02_historial_conocidos
+fin
