@@ -147,11 +147,20 @@ public final class Presencia {
                 // Los brazos los mueve lo que lleva: la espada, el arco o el escudo.
                 return Gesto.NINGUNO;
             }
-            case HUYE, AVISA -> {
+            case HUYE -> {
                 return Gesto.HUIR;
             }
-            case SE_ESCONDE, SUPLICA -> {
+            case AVISA -> {
+                return Gesto.AVISAR;
+            }
+            case ACUDE -> {
+                return Gesto.ACUDIR;
+            }
+            case SE_ESCONDE -> {
                 return Gesto.ESCONDERSE;
+            }
+            case SUPLICA -> {
+                return Gesto.SUPLICAR;
             }
             default -> { }
         }

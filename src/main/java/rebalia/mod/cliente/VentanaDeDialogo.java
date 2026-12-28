@@ -32,6 +32,7 @@ final class VentanaDeDialogo extends Screen {
     private final List<Pagina> paginas = new ArrayList<>();
     private final Retratos retratos = new Retratos();
     private final List<BotonDeOpcion> botones = new ArrayList<>();
+    private final MenuDeAcciones menu = new MenuDeAcciones(this::contestar);
     private int pagina;
     private double letras;
     /** Ya contestó y el servidor todavía no dice qué sigue. */
@@ -68,10 +69,12 @@ final class VentanaDeDialogo extends Screen {
         if (nuevo.frases().isEmpty()) {
             // Dice lo mismo, pero ya no se puede contestar igual.
             mensaje = new Red.Mostrar(nuevo.turno(), mensaje.hablantes(), mensaje.frases(), nuevo.opciones(), nuevo.acciones());
+            menu.actualizar(mensaje.acciones());
             acomodarOpciones();
             return;
         }
         mensaje = nuevo;
+        menu.actualizar(mensaje.acciones());
         pagina = 0;
         letras = 0;
         paginar();
@@ -85,6 +88,7 @@ final class VentanaDeDialogo extends Screen {
         ancho = Math.min(width - 12, ANCHO_MAXIMO);
         izquierda = (width - ancho) / 2;
         arriba = height - ALTO - 2;
+        menu.actualizar(mensaje.acciones());
         paginar();
         acomodarOpciones();
     }
@@ -110,7 +114,9 @@ final class VentanaDeDialogo extends Screen {
     private void acomodarOpciones() {
         botones.forEach(this::removeWidget);
         botones.clear();
-        if (!terminoDeHablar() || soloSigue() || esperando) {
+        boolean listo = terminoDeHablar() && !soloSigue() && !esperando;
+        menu.colocar(listo, izquierda, arriba, ancho);
+        if (!listo) {
             return;
         }
         // Tan angostas como se pueda y a la derecha, para no taparle la cara al NPC, que está en el centro.
@@ -130,17 +136,23 @@ final class VentanaDeDialogo extends Screen {
     }
 
     private void colocarOpciones() {
+        menu.colocar(terminoDeHablar() && !soloSigue() && !esperando, izquierda, arriba, ancho);
+        boolean taparOpciones = menu.abierto() && !botones.isEmpty()
+                && izquierda + menu.panelAncho() + 6 > izquierda + ancho - botones.getFirst().getWidth();
         // Si no caben, se ven las primeras y las demás salen con la rueda del ratón.
         int y = Math.max(arriba - 2 - altoDeLasOpciones(), 4) - desplazo;
         for (BotonDeOpcion boton : botones) {
             boton.setPosition(izquierda + ancho - boton.getWidth(), y);
             y += boton.getHeight() + 2;
-            boton.visible = y <= arriba;
+            boton.visible = !taparOpciones && y <= arriba;
         }
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double deLado, double deAlto) {
+        if (menu.mouseScrolled(x, y, deAlto)) {
+            return true;
+        }
         int sobra = Math.max(0, altoDeLasOpciones() - (arriba - 6));
         desplazo = Math.clamp(desplazo - (long) (deAlto * 12), 0, sobra);
         colocarOpciones();
@@ -185,6 +197,7 @@ final class VentanaDeDialogo extends Screen {
     private void contestar(int opcion) {
         if (!esperando) {
             esperando = true;
+            menu.cerrar();
             PacketDistributor.sendToServer(new Red.Responder(mensaje.turno(), opcion));
             botones.forEach(boton -> boton.active = false);
         }
@@ -210,9 +223,18 @@ final class VentanaDeDialogo extends Screen {
 
     @Override
     public boolean keyPressed(int tecla, int codigo, int modificadores) {
+        if (tecla == GLFW.GLFW_KEY_ESCAPE && menu.abierto()) {
+            menu.cerrar();
+            colocarOpciones();
+            return true;
+        }
+        if (tecla == GLFW.GLFW_KEY_TAB && menu.alternar()) {
+            colocarOpciones();
+            return true;
+        }
         if (tecla >= GLFW.GLFW_KEY_1 && tecla <= GLFW.GLFW_KEY_9 || tecla >= GLFW.GLFW_KEY_KP_1 && tecla <= GLFW.GLFW_KEY_KP_9) {
             int cual = tecla >= GLFW.GLFW_KEY_KP_1 ? tecla - GLFW.GLFW_KEY_KP_1 : tecla - GLFW.GLFW_KEY_1;
-            if (cual < botones.size() && botones.get(cual).active) {
+            if (cual < botones.size() && botones.get(cual).active && botones.get(cual).visible) {
                 botones.get(cual).playDownSound(minecraft.getSoundManager());
                 botones.get(cual).onPress();
             }
@@ -228,6 +250,10 @@ final class VentanaDeDialogo extends Screen {
 
     @Override
     public boolean mouseClicked(double x, double y, int boton) {
+        if (boton == GLFW.GLFW_MOUSE_BUTTON_LEFT && menu.mouseClicked(x, y)) {
+            colocarOpciones();
+            return true;
+        }
         if (super.mouseClicked(x, y, boton)) {
             return true;
         }
@@ -244,6 +270,12 @@ final class VentanaDeDialogo extends Screen {
     }
 
     // ---- Dibujo ----
+
+    @Override
+    public void render(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {
+        super.render(dibujo, ratonX, ratonY, parcial);
+        menu.dibujar(dibujo, font, ratonX, ratonY);
+    }
 
     @Override
     public void renderBackground(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {

@@ -52,7 +52,8 @@ final class Listas {
 
     /** Los que tienen un nombre para leerse, como los valores y las fes. */
     static List<Escoger.Opcion> conNombre(List<Indice.Suelto> cuales) {
-        return cuales.stream().map(uno -> new Escoger.Opcion(uno.id(), uno.id(), uno.apodos().getFirst())).toList();
+        return cuales.stream().map(uno -> new Escoger.Opcion(uno.id(), uno.id(),
+                uno.apodos().isEmpty() ? "" : uno.apodos().getFirst())).toList();
     }
 
     static List<Escoger.Opcion> con(List<Escoger.Opcion> primeras, List<Escoger.Opcion> despues) {
