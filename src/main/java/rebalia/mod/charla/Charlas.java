@@ -110,6 +110,7 @@ public final class Charlas {
         if (sigue == null || !sigue.dichos().isEmpty()) {
             actual.respuestas().stream().filter(una -> una.opcion() == opcion).findFirst()
                     .ifPresent(una -> charla.pantalla.eligio(una.texto()));
+            actual.acciones().stream().filter(una -> una.numero() == opcion).findFirst().ifPresent(una -> charla.pantalla.eligio("*" + una.nombre() + "*"));
         }
         // Un comando del diálogo pudo cerrar esta charla o abrir otra.
         if (abiertas.get(jugador.getUUID()) != charla) {

@@ -276,6 +276,14 @@ Van en `si`. Una opción que no la cumple no se ve; si tiene `motivo`, se ve blo
 | `{vivio: regalo}` | Recuerda que le pasó ese [suceso](#sucesos). Con `quien: jugador`, si se lo hizo este jugador |
 | `{sabe: golpe}` | Se enteró de que este jugador hizo eso, porque lo vio o se lo contaron |
 | `{puede_contar: chisme}` | Tiene con qué llenar ese hueco: `causa`, `chisme`, `amigo`, `rival`, `familiar`, `recuerdo` o `de_ti` |
+| `{trato: amigo}`, `{rel: familia}`, `{animo: mal}` | Cómo lo recibe (`asustado`, `ofendido`, `agradecido`, `amigo`, `conocido` o `desconocido`), qué son (`nada`, `novios`, `pareja`, `hijo`, `familia` o `enemigo`) y si anda `bien`, `normal` o `mal` |
+| `{voz: seco}`, `{fe: ninguna}`, `{devocion: poca}`, `{faena: amasar}` | Cómo habla, en qué cree y en qué trabaja |
+| `{tema: pendiente}` | El jugador hizo algo importante y no lo han hablado. Con `conclusion`, cambió de opinión sobre él y no se lo ha dicho |
+| `{fue: malo}`, `{suceso: golpe}`, `{rol: familia}`, `{via: visto}`, `{grado: 1}` | De eso pendiente: si fue `malo` o `bueno`, qué suceso, qué tuvo que ver (`victima`, `familia`, `beneficiado`, `autoridad`, `enemigo`, `testigo` u `oidas`), cómo lo supo y qué tan exagerado |
+| `{emo: enojo}`, `{emo2: miedo}`, `{idea: cuidado_con}` | Lo que eso le hizo sentir, lo segundo que sintió, y lo que concluyó: `me_equivoque`, `se_puede_contar` o `cuidado_con` |
+| `{a: disculpa}`, `{fin: acepta}` | Lo último que el jugador contestó o le hizo, y cómo lo tomó |
+| `{otra_vez: sí}`, `{ayer: sí}` | Si hablaron hace un rato, o ayer |
+| `{le_cae: bien}`, `{cree: sí}`, `{soy: madre}`, `{habla_con: padre}` | Solo en [piezas/](#cómo-habla-cada-quien): qué piensa de `{otro}`, si cree el chisme, y quién le habla a quién entre padres e hijos |
 | `{murio: marta}` | Ese NPC [murió](#combate) y todavía nadie ocupa su lugar |
 | `{nivel: 10}` | El jugador tiene al menos ese nivel de experiencia |
 | `{logro: minecraft:story/mine_diamond}` | Ya lo consiguió |
@@ -304,6 +312,7 @@ Van en `hacer`, en una lista. Si algo de la lista no se puede quitar, la opción
 | `{atacar: sí}` | El NPC se lanza contra el jugador durante un minuto, y la charla se corta. Si no sabe [pelear](#combate), huye |
 | `{sentir: ayuda}` | Le pasa ese [suceso](#sucesos), y se lo hizo el jugador. Así una misión bien hecha le da gusto, o un insulto le duele |
 | `{regalar: sí}` | Toma uno de lo que trae en la mano y le da gusto, más si es de la etiqueta `rebalia_mod:buen_regalo`. No da nada a cambio |
+| `{responder: disculpa}` | Lo que el jugador contesta a algo pendiente: `disculpa`, `justifica`, `niega`, `pregunta_por`, `por_mi`, `por_el` o `gracias`. Cómo lo toma depende de su carácter y de cuánto le dolió; se pregunta con `{fin: acepta}` |
 | `{sonido: minecraft:block.bell.use}` | Suena en el NPC. También `volumen` y `tono` |
 | `{comando: "effect give {jugador} minecraft:speed 30"}` | Lo ejecuta el servidor. No puede usar los que piden ser operador, como `/op`, ni los de `comandos_bloqueados` en `ajustes.toml` |
 
@@ -488,13 +497,40 @@ platicar: sí
 - `valores`: lo que le importa, con la misma escala. Con más de 50 lo aprueba, y con menos le parece mal. Son `familia`, `amistad`, `trabajo`, `dinero`, `naturaleza`, `ley`, `justicia`, `paz`, `fe`, `tradicion`, `verdad`, `lealtad`, `alegria` y `honor`. Puedes agregar otros en `mente/valores.yml`.
 - `fe`: en qué cree, o `ninguna`. Si no la dices, le toca una con toda su familia: en un pueblo chico, la misma que a los demás. `devocion` dice qué tanto: `mucha`, `normal` o `poca`. Las fes se escriben en `mente/fes.yml`.
 - `lazos`: a quién quiere, de -100 a 100, y qué es suyo. Solo cuenta la primera vez; después manda lo que pase entre ellos. Basta escribirlo en uno de los dos.
-- `platicar: no`: quita la opción «¿Cómo estás?», que se agrega sola a los diálogos de quien tiene mente.
+- `edad`: en años. Sin ella se le toma por adulto, salvo que tenga estatura de niño, que su título lo diga o que en sus lazos tenga padre o madre: un hijo ya grande necesita su edad escrita. Nadie menor de 18 puede tener nada de pareja, y eso no se puede cambiar.
+- `voz`: cómo habla: `comun`, `grunon`, `ironico`, `seco`, `solemne`, `platicador`, `timido` o `nino`. Si no la dices, sale de su carácter.
+- `anhelo`: lo que más quiere, escrito como sigue a «quiero»: `"abrir mi propia panadería"`.
+- `platicar: no`: quita la opción «¿Cómo estás?», que se agrega sola a los diálogos de quien tiene mente, y el menú de acciones.
+- `romance: no`: a esta persona nadie la puede enamorar.
 
 **Por dentro**, cada quien siente cuatro cosas distintas por cada persona: cariño, confianza, respeto y miedo. Puede quererte y no creerte nada. También tiene su propia versión de lo que pasa: quien lo vio lo sabe, y a quien se lo contaron le puede llegar exagerado, con otro culpable, o no creerlo. Un chisme nunca basta para una multa ni para que un guardia ataque.
 
 **Lo que ve un jugador** es un corazón junto al nombre, que se llena si lo quieren y se rompe si le guardan rencor, y una flecha cuando sube o baja. Nadie ve un número. Quien está muy ofendido, o en plena crisis, puede no querer atenderlo ni venderle; se le pasa con el tiempo, con una disculpa o con un regalo. Para decir algo propio en ese caso, escribe una parte llamada `ofendido` en su diálogo.
 
 En los textos de quien tiene mente se puede usar `{emocion}`, `{causa}` («porque me pegaste»), `{chisme}`, `{amigo}`, `{rival}`, `{familiar}`, `{recuerdo}`, `{de_ti}`, `{animo}`, `{caracter}` y `{le_importa}`. Pide antes `{puede_contar: chisme}`, para que solo salga si hay uno.
+
+### Cómo habla cada quien
+
+Lo que dicen se arma con piezas: un saludo, lo que saben, lo que sienten, una pregunta. Así dos personas cuentan lo mismo de distinta manera, y nadie te repite una frase mientras le quede otra. El mod trae unas 700 y puedes agregar las tuyas en `piezas/`, en un archivo con el nombre que quieras:
+
+```yaml
+piezas:
+  - {m: apertura, si: {trato: amigo, clima: lluvia}, t: ["¡{jugador}! Métete, que te mojas."]}
+  - {m: como_estas, voz: grunon, t: ["Mojad{o}. ¿Contento?"]}
+  - {m: r, a: disculpa, si: {fin: acepta}, unica: sí, t: ["Mi abuela decía que perdonar cansa menos. Le voy a hacer caso."]}
+```
+
+- `m`: en qué momento va. Los más usados son `apertura`, `hecho`, `siento`, `pero`, `concluye`, `gancho`, `r` (contesta a lo que dijo el jugador, con `a`), `a` (contesta a una acción del menú, también con `a`), `cierre`, `como_estas`, `fe` y `hoy`, de donde sale `{hoy}`. Si escribes uno que no existe, el error te dice todos.
+- `si`: las mismas [condiciones](#condiciones). Aquí se pueden juntar varias en las mismas llaves. Gana la pieza que cumple más.
+- `voz`: solo la dice quien habla así. `unica: sí`: en todo el pueblo la dice una sola persona.
+- `t`: varias maneras de decirlo. `f`: las mismas para una mujer, si no basta con `{o}`.
+- Además de los huecos de arriba: `{victima}`, `{cuento}` («le pegaste a Pedro»), `{hoy}`, `{otro}`, `{su_fe}` y `{quiero}`. Una frase con un hueco que no se puede llenar no sale.
+
+Si un archivo se llama igual que uno del mod, como `todos.yml`, lo reemplaza entero. Al recargar se comprueba que ninguna situación se quede sin frase. En un diálogo propio se usan así: `lineas: [{piezas: [apertura, hecho]}]`.
+
+### El menú de acciones
+
+A quien tiene mente se le puede platicar, contar un chiste, consolar, abrazar, coquetear, insultar y más. Cómo le cae depende de su carácter, de lo que siente por ese jugador, de su ánimo, de si hay gente mirando y de cuántas veces se hizo ese día. Insistir después de un no cae peor. Se cambian en `mente/acciones.yml`, y ninguna da dinero ni objetos. `/rebalia mente ver` dice por qué le cayó como le cayó lo último.
 
 ### Sucesos
 

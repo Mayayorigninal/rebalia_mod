@@ -20,6 +20,7 @@ import rebalia.mod.dialogo.acciones.Olvidar;
 import rebalia.mod.dialogo.acciones.Pagar;
 import rebalia.mod.dialogo.acciones.Quitar;
 import rebalia.mod.dialogo.acciones.Regalar;
+import rebalia.mod.dialogo.acciones.Responder;
 import rebalia.mod.dialogo.acciones.Sentir;
 import rebalia.mod.dialogo.acciones.Sonido;
 
@@ -40,6 +41,7 @@ public final class Acciones {
             Map.entry("quitar", Quitar::leer),
             Map.entry("regalar", Regalar::leer),
             Map.entry("reiniciar_mision", CambiarMision::reiniciar),
+            Map.entry("responder", Responder::leer),
             Map.entry("sentir", Sentir::leer),
             Map.entry("sonido", Sonido::leer)));
 

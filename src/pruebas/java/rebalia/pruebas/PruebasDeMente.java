@@ -10,6 +10,7 @@ import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import rebalia.mod.RebaliaMod;
+import rebalia.mod.charla.Red;
 import rebalia.mod.mente.Emocion;
 import rebalia.mod.mente.Interior;
 import rebalia.mod.poblacion.Arbol;
@@ -54,6 +55,27 @@ public final class PruebasDeMente {
             prueba.assertTrue(interior(escenario, "lola", ana).cuantoLoQuiere() < 0, "A su hermana, que lo vio, le dio igual");
             ana.hablarCon(escenario.cuerpo("nora"));
             prueba.assertFalse(ana.leDicen().equals("Hola."), "La atendió como si nada");
+            prueba.succeed();
+        });
+    }
+
+    /** El menú viaja con la charla, y lo que la computadora mande de más no pasa. */
+    @GameTest(template = PATIO, batch = "menu")
+    public static void elMenuDeAcciones(GameTestHelper prueba) {
+        var escenario = conDosVecinas(prueba, "edad: 10\ndialogo: {a: {texto: Hola., opciones: [{texto: Adiós.}]}}\n");
+        var ana = escenario.jugador(13, 13.5);
+        prueba.runAfterDelay(20, () -> {
+            ana.hablarCon(escenario.cuerpo("nora"));
+            var deNina = ana.ventana.acciones().stream().map(Red.Accion::id).toList();
+            prueba.assertTrue(deNina.contains("chiste") && !deNina.contains("coquetear") && !deNina.contains("besar") && !deNina.contains("abrazar"), "A una niña: " + deNina);
+            ana.contestar(1006);
+            prueba.assertValueEqual(ana.leDicen(), "Hola.", "lo que no está en el menú");
+            ana.hablarCon(escenario.cuerpo("lola"));
+            var abrazo = ana.ventana.acciones().stream().filter(una -> una.id().equals("abrazar")).findFirst().orElseThrow();
+            int turno = ana.ventana.turno();
+            ana.contestar(abrazo.numero());
+            prueba.assertTrue(ana.ventana.turno() != turno && !ana.leDicen().equals("…"), "No contestó al abrazo");
+            prueba.assertTrue(interior(escenario, "lola", ana).mente().loDicho(interior(escenario, "lola", ana).oyente()).ultimo() != null, "No se enteró");
             prueba.succeed();
         });
     }

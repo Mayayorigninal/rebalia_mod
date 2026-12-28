@@ -141,8 +141,13 @@ class ConversacionTest {
             ana.interior.pueblo().paso(hechos.get(azar.nextInt(hechos.size())), azar.nextBoolean() ? ANA : "marta", "pedro", List.of("marta"));
             ana.azar = azar.nextInt(20);
             ana.mano = azar.nextBoolean() ? Pedido.ALGO : "";
+            ana.nuevaCharla();
             for (String parte : deTodos.partes().keySet()) {
                 vistas.add(parte);
+                if (parte.startsWith("lo_") && !parte.equals("lo_piensa")) {
+                    // A estas solo se llega con algo pendiente: están en PiezasTest.
+                    continue;
+                }
                 var turno = new Conversacion(deTodos, ana).irA(parte);
                 for (var dicho : turno.dichos()) {
                     assertFalse(dicho.texto().contains("{") || dicho.texto().contains("……") || dicho.texto().equals("…"),

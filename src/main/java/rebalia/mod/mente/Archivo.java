@@ -1,6 +1,7 @@
 package rebalia.mod.mente;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,9 @@ public final class Archivo {
         todo.put("numeros", pueblo.numeros);
         todo.put("ultima_pena", pueblo.ultimaPena);
         todo.put("relevos", new HashMap<>(pueblo.relevos));
+        Map<String, Object> unicas = new HashMap<>();
+        pueblo.unicas.forEach((frase, persona) -> unicas.put(frase.toString(), persona));
+        todo.put("unicas", unicas);
         Map<String, Object> nombres = new HashMap<>();
         pueblo.nombres.forEach((persona, quien) -> nombres.put(persona, (quien.mujer() ? "f" : "m") + quien.nombre()));
         todo.put("nombres", nombres);
@@ -58,6 +62,9 @@ public final class Archivo {
         todo.put("versiones", una.versiones.values().stream().map(cosa -> List.<Object>of(vacio(cosa.culpa()), vacio(cosa.de()),
                 cosa.suceso() + " " + cosa.grado() + " " + cosa.via().ordinal() + " " + corto(cosa.seguro()) + " " + cosa.saltos() + " " + cosa.cuando())).toList());
         todo.put("ideas", new HashMap<>(una.ideas));
+        Map<String, Object> dicho = new HashMap<>();
+        una.dicho.forEach((otra, suyo) -> dicho.put(otra, suyo.cuando + " " + suyo.hablado + suyo.frases.stream().map(cual -> " " + cual).reduce("", String::concat)));
+        todo.put("dicho", dicho);
         Map<String, Object> conclusiones = new HashMap<>();
         una.conclusiones.forEach((otra, cual) -> conclusiones.put(otra, cual.clase().ordinal() + (cual.dicha() ? " 1" : " 0")));
         todo.put("conclusiones", conclusiones);
@@ -82,6 +89,7 @@ public final class Archivo {
         var pueblo = new Comunidad(new Calendario((long) numero(todo, "hora"), jugadores), azar);
         pueblo.numeros = (int) numero(todo, "numeros");
         pueblo.ultimaPena = (long) numero(todo, "ultima_pena");
+        mapa(todo, "unicas").forEach((frase, persona) -> pueblo.unicas.put(Integer.parseInt(frase), persona.toString()));
         mapa(todo, "relevos").forEach((id, cual) -> pueblo.relevos.put(id, ((Number) cual).intValue()));
         mapa(todo, "nombres").forEach((persona, quien) ->
                 pueblo.nombres.put(persona, new Quien(quien.toString().substring(1), quien.toString().charAt(0) == 'f')));
@@ -136,6 +144,13 @@ public final class Archivo {
             una.versiones.put(suceso, new Version(suceso, nulo(partes.get(0)), Integer.parseInt(numeros[1]), Vivencia.Via.values()[Integer.parseInt(numeros[2])],
                     nulo(partes.get(1)), Double.parseDouble(numeros[3]), Integer.parseInt(numeros[4]), Long.parseLong(numeros[5])));
         }
+        mapa(todo, "dicho").forEach((otra, suyo) -> {
+            LoDicho nuevo = una.dicho(otra);
+            String[] partes = suyo.toString().split(" ");
+            nuevo.cuando = Long.parseLong(partes[0]);
+            nuevo.hablado = Long.parseLong(partes[1]);
+            Arrays.stream(partes).skip(2).forEach(cual -> nuevo.frases.add(Integer.parseInt(cual)));
+        });
         mapa(todo, "ideas").forEach((otra, cuanto) -> una.ideas.put(otra, ((Number) cuanto).doubleValue()));
         mapa(todo, "conclusiones").forEach((otra, cual) -> una.conclusiones.put(otra,
                 new Conclusion(Conclusion.Clase.values()[cual.toString().charAt(0) - '0'], cual.toString().endsWith("1"))));

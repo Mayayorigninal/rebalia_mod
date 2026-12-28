@@ -11,6 +11,7 @@ import rebalia.mod.datos.Parecidos;
 import rebalia.mod.dialogo.condiciones.Alguna;
 import rebalia.mod.dialogo.condiciones.Aprecia;
 import rebalia.mod.dialogo.condiciones.Clima;
+import rebalia.mod.dialogo.condiciones.DeLaPlatica;
 import rebalia.mod.dialogo.condiciones.EnLaMano;
 import rebalia.mod.dialogo.condiciones.EnMision;
 import rebalia.mod.dialogo.condiciones.Equipo;
@@ -63,6 +64,10 @@ public final class Condiciones {
             Map.entry("vivio", Vivio::leer),
             Map.entry("zona", Zona::leer)));
 
+    static {
+        DeLaPlatica.campos().forEach(uno -> TIPOS.put(uno, lectura -> DeLaPlatica.leer(uno, lectura)));
+    }
+
     private Condiciones() {
     }
 
@@ -77,6 +82,13 @@ public final class Condiciones {
             return todas.size() == 1 ? todas.getFirst() : new Todas(todas);
         }
         Campos campos = padre.de(nodo);
+        if (campos.nombres().stream().anyMatch(DeLaPlatica.campos()::contains)) {
+            // Lo de la plática se combina mucho, así que se puede escribir junto: {trato: amigo, voz: seco}.
+            var lectura = new Lectura(campos, menciones);
+            List<Condicion> juntas = campos.nombres().stream().filter(TIPOS::containsKey).map(uno -> TIPOS.get(uno).apply(lectura)).toList();
+            campos.cerrar();
+            return juntas.size() == 1 ? juntas.getFirst() : new Todas(juntas);
+        }
         Condicion condicion = unaDe(TIPOS, campos, menciones, "condición");
         return condicion == null ? Condicion.SIEMPRE : condicion;
     }

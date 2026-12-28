@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import rebalia.mod.dialogo.condiciones.DeLaPlatica;
 
 /**
  * Le agrega a un diálogo propio la pregunta «¿Cómo estás?», que lleva al diálogo que tienen todos los que sienten. Así no hay
@@ -12,6 +13,8 @@ import java.util.Map;
 public final class Injerto {
     /** La parte del diálogo de todos a la que se llega preguntando. */
     static final String PARTE = "como_estas";
+    /** Con lo que empieza quien tiene algo pendiente con el jugador. */
+    static final String PENDIENTE = "lo_que_paso";
     private static final String PREGUNTA = "¿Cómo estás?";
     /** Con esto empiezan los nombres de las partes injertadas, para que no choquen con las del diálogo propio. */
     private static final String PREFIJO = "mente:";
@@ -36,7 +39,12 @@ public final class Injerto {
             return propio;
         }
         deTodos.partes().values().forEach(una -> partes.put(PREFIJO + una.nombre(), mover(una)));
-        return new Dialogo(propio.id(), propio.archivo(), propio.enChat(), propio.entrada(), partes, propio.menciones());
+        List<Dialogo.Regla> entrada = new ArrayList<>(propio.entrada());
+        if (deTodos.partes().containsKey(PENDIENTE)) {
+            // Primero lo que se deben, y después lo que tenga que decir. Se habla una sola vez.
+            entrada.addFirst(new Dialogo.Regla(new DeLaPlatica("tema", List.of("pendiente")), PREFIJO + PENDIENTE));
+        }
+        return new Dialogo(propio.id(), propio.archivo(), propio.enChat(), List.copyOf(entrada), partes, propio.menciones());
     }
 
     /** Al final, o antes de la última opción si es para despedirse. */

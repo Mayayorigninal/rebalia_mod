@@ -59,6 +59,7 @@ final class ComandoMente {
         Comandos.decir(quien, Component.literal(vecino.ficha().nombre() + " " + suya.caracter().descripcion()).withStyle(ChatFormatting.GOLD));
         renglon(quien, "Carácter", Arrays.stream(Rasgo.values()).map(uno -> uno.nombre() + " " + suya.caracter().de(uno)).collect(Collectors.joining(", ")));
         renglon(quien, "Le importa", interior.leImporta() + "; cree en " + (suya.fe() == null ? "nada" : suya.fe().nombre() + " (" + suya.devocion().nombre() + ")"));
+        renglon(quien, "Habla", suya.voz().nombre() + (suya.esAdulto() ? "" : ", menor de edad") + (suya.anhelo() == null ? "" : ", quiere " + suya.anhelo()));
         var siente = interior.sentimiento();
         renglon(quien, "Siente", siente == null ? "nada en especial" : siente.emocion().palabra() + " " + (int) suya.intensidad(siente, calendario)
                 + ", porque " + interior.porque(siente));
@@ -66,6 +67,16 @@ final class ComandoMente {
                 + (suya.estaEnCrisis() ? ", en crisis hace " + suya.diasEnCrisis() + " días" : ""));
         renglon(quien, "Necesidades", Arrays.stream(Necesidad.values()).map(una -> una.nombre() + " " + (int) suya.nivel(una, calendario))
                 .collect(Collectors.joining(", ")));
+        if (quien.getPlayer() != null) {
+            var porTi = interior.lazo();
+            renglon(quien, "Por ti", "cariño %.0f, confianza %.0f, respeto %.0f, miedo %.0f, atracción %.0f. Te trata como %s".formatted(porTi.carino(), porTi.confianza(),
+                    porTi.respeto(), porTi.miedo(), porTi.gusta(), interior.trato().nombre()));
+            var dicho = suya.loDicho(interior.oyente());
+            if (dicho != null && dicho.ultimo() != null) {
+                renglon(quien, "  " + dicho.ultimo().accion().nombre(), dicho.ultimo().fin().nombre() + " (%.0f): ".formatted(dicho.ultimo().puntos())
+                        + dicho.ultimo().razones().stream().map(una -> una.cual() + " %+.0f".formatted(una.cuanto())).collect(Collectors.joining(", ")));
+            }
+        }
         List<String> lazos = suya.lazos().keySet().stream()
                 .sorted(Comparator.comparingDouble((String otra) -> -Math.abs(suya.aprecio(otra, calendario)))).limit(LAZOS_VISIBLES).toList();
         for (String otra : lazos) {

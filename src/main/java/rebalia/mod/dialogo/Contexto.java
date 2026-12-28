@@ -2,6 +2,7 @@ package rebalia.mod.dialogo;
 
 import java.util.List;
 import rebalia.mod.datos.Actividad;
+import rebalia.mod.datos.Faena;
 import rebalia.mod.mente.Interior;
 
 /** Lo que las condiciones y las acciones pueden ver y hacer. En las pruebas es uno de mentiras. */
@@ -27,6 +28,23 @@ public interface Contexto {
 
     /** Lo que el NPC siente y piensa del jugador, o null si no tiene mente. */
     Interior interior();
+
+    /** Lo que se está hablando, o null si no tiene mente. Es el mismo durante toda la charla. */
+    Hablando hablando();
+
+    /** Si se le puede preguntar cómo está y hacer lo del menú. */
+    boolean platica();
+
+    /** En qué trabaja hoy, o null. */
+    Faena faena();
+
+    /** Cuántos están viendo lo que pasa. */
+    int mirones();
+
+    /** Lo que vale ese campo en la plática, como «amigo» en «trato». Null si no viene al caso. */
+    default String deLaPlatica(String campo) {
+        return hablando() == null ? null : hablando().campo(campo);
+    }
 
     /** Un número al azar desde 0 hasta uno menos que ese. */
     int azar(int cuantos);

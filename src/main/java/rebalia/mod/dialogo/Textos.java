@@ -2,6 +2,7 @@ package rebalia.mod.dialogo;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -22,7 +23,20 @@ public final class Textos {
     static Set<String> conLosDeLaMente(String... otros) {
         Set<String> todos = new HashSet<>(Interior.HUECOS);
         todos.addAll(Arrays.asList(otros));
+        todos.addAll(Hablando.HUECOS);
         return todos;
+    }
+
+    /** {Hoy} se puede escribir como {hoy}: la mayúscula se pone sola al empezar una frase. */
+    static String enMinusculas(String texto) {
+        return HUECO.matcher(texto).replaceAll(hueco -> Matcher.quoteReplacement(hueco.group().toLowerCase(Locale.ROOT)));
+    }
+
+    /** Si hay con qué llenar todos sus huecos. */
+    static boolean sePuedeLlenar(String texto, Contexto contexto) {
+        return texto.indexOf('{') < 0 || HUECO.matcher(texto).results().map(uno -> uno.group(1)).allMatch(cual ->
+                Hablando.HUECOS.contains(cual) ? contexto.hablando() != null && contexto.hablando().hueco(cual) != null
+                        : !Interior.HUECOS.contains(cual) || contexto.interior() != null && contexto.interior().puedeContar(cual));
     }
 
     /** Para lo que se lee: {npc} es su nombre. */
@@ -74,7 +88,7 @@ public final class Textos {
                 case "monedas" -> Long.toString(contexto.monedas());
                 default -> nombre.startsWith(CUENTA)
                         ? Long.toString(contexto.memoria().valor(nombre.substring(CUENTA.length()).replace("{npc}", contexto.npc())))
-                        : Interior.HUECOS.contains(nombre) ? deLaMente(nombre, contexto, empiezaFrase(texto, hueco.start())) : hueco.group();
+                        : Interior.HUECOS.contains(nombre) || Hablando.HUECOS.contains(nombre) ? deLaMente(nombre, contexto, empiezaFrase(texto, hueco.start())) : hueco.group();
             };
             return Matcher.quoteReplacement(valor);
         });
@@ -82,7 +96,7 @@ public final class Textos {
 
     /** Lo que no tiene que contar se calla. */
     private static String deLaMente(String hueco, Contexto contexto, boolean alPrincipio) {
-        String cuenta = contexto.interior() == null ? null : contexto.interior().contar(hueco);
+        String cuenta = contexto.interior() == null ? null : Hablando.HUECOS.contains(hueco) ? contexto.hablando().hueco(hueco) : contexto.interior().contar(hueco);
         return cuenta == null || cuenta.isEmpty() ? "…" : alPrincipio ? conMayuscula(cuenta) : cuenta;
     }
 

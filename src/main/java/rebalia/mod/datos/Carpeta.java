@@ -20,6 +20,7 @@ import rebalia.mod.dialogo.Carta;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.LectorDeCarta;
 import rebalia.mod.dialogo.LectorDeDialogo;
+import rebalia.mod.dialogo.LectorDePiezas;
 import rebalia.mod.dialogo.LectorDeRepertorio;
 import rebalia.mod.dialogo.Repertorio;
 import rebalia.mod.dinero.LectorDeTienda;
@@ -115,7 +116,8 @@ public final class Carpeta {
             }
         }
 
-        Reglas reglas = Reglas.delMod().con(leerTodos(Reglas.CARPETA, (archivo, nodo) -> Reglas.leer(archivo, nodo, problemas::add)));
+        Reglas reglas = Reglas.delMod().con(leerTodos(Reglas.CARPETA, (archivo, nodo) -> Reglas.leer(archivo, nodo, problemas::add)),
+                leerTodos(LectorDePiezas.CARPETA, (archivo, nodo) -> Reglas.piezas(new Campos(archivo, nodo, problemas::add))));
         reglas.costumbres().faltantes().forEach(falta -> problemas.add(new Problema(Reglas.CARPETA, 0, falta, false)));
 
         List<Archivos.Npc> npcs = leerTodos("npcs", this::npc);

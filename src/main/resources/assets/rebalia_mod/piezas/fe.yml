@@ -1,0 +1,30 @@
+# Lo que solo dicen quienes creen en algo. Los nombres están en mente/fes.yml.
+#
+# Cada renglón es una pieza: «m» es en qué momento de la plática va, «si» cuándo se puede decir y «t» varias maneras de decirla.
+# «f» son las mismas para una mujer, si «{o}» no basta. «unica: sí» la dice una sola persona en todo el pueblo.
+# Gana la que cumple más cosas de su «si», y nadie repite una mientras le quede otra que venga al caso.
+# Para agregar las tuyas, haz un archivo en config/rebalia_mod/piezas/. Si se llama igual que este, lo reemplaza entero.
+
+piezas:
+  - {m: apertura, si: {fe: lampara, trato: conocido}, t: ["Que no se te apague, {jugador}.", "Buena luz, {jugador}."]}
+  - {m: apertura, si: {fe: lampara, trato: desconocido}, t: ["Buena luz. No te conocía.", "Que no se te apague. Así saludamos aquí. Tú contestas «ni a ti»."]}
+  - {m: apertura, si: {fe: lampara, trato: conocido, devocion: poca}, t: ["Que no se te… bueno, hola.", "Buena luz y todo eso."]}
+  - {m: apertura, si: {fe: raices, trato: conocido}, t: ["Pisa con cuidado, {jugador}. Así saludamos los de las Raíces."]}
+
+  - {m: cierre, si: {fe: lampara}, t: ["Que no se te apague.", "Vete con luz."]}
+  - {m: cierre, si: {fe: raices}, t: ["Que la tierra te sostenga."]}
+
+  - {m: siento, si: {emo: indignacion, fe: lampara, devocion: mucha}, t: ["Eso se hace a oscuras, {jugador}. Con luz, a nadie se le ocurre.", "Esta noche prendo dos mechas. Una es por ti."]}
+  - {m: siento, si: {emo: gratitud, fe: lampara}, t: ["Hoy pongo tu nombre junto a la Lámpara."]}
+
+  - {m: lluvia, si: {fe: lampara}, t: ["Con este viento hay que cuidar la mecha.", "Tres noches de lluvia y la Lámpara sigue prendida. Por algo será."]}
+  - {m: lluvia, si: {fe: raices}, t: ["Deja que llueva. Alguien allá abajo tenía sed."]}
+
+  - {m: fe, si: {fe: lampara, devocion: mucha}, t: ["Mientras alguien la cuide, no se apaga. Y mientras no se apague, amanece. Es así de sencillo y así de pesado."]}
+  - {m: fe, si: {fe: lampara, devocion: normal}, t: ["Me toca cuidarla los martes. No le doy muchas vueltas.", "Creo, sí. Los días buenos sin pensarlo y los malos a propósito.", "De niñ{o} me daba miedo que se apagara. Ahora me da miedo que me toque a mí."]}
+  - {m: fe, si: {fe: lampara, devocion: poca}, t: ["Yo la saludo cuando paso. Por si acaso.", "Es una lámpara. Alumbra. Hasta ahí llego yo.", "Voy los domingos porque va todo el mundo. Es el único rato en que me entero de algo."]}
+  - {m: fe, si: {fe: lampara, devocion: poca, trato: amigo}, unica: sí, t: ["Una vez se apagó, ¿sabes? Yo estaba de turno. Amaneció igual. No se lo he dicho a nadie."]}
+  - {m: fe, si: {fe: ninguna}, t: ["Aquí todos saludan con lo de la luz. Yo digo «buenas» y se hace un silencio que no te imaginas."]}
+  - {m: fe, si: {fe: raices, devocion: mucha}, t: ["Todo lo que se cae alimenta algo. Yo también, algún día. No me da miedo."]}
+  - {m: fe, si: {fe: raices, devocion: normal}, t: ["Antes de cortar un árbol le pido permiso. Nunca me ha dicho que no."]}
+  - {m: fe, si: {fe: raices, devocion: poca}, t: ["Mi familia le habla a los árboles. Yo nada más los saludo."]}

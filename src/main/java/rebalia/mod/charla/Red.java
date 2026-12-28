@@ -20,7 +20,7 @@ import rebalia.mod.entidad.AparienciaEnRed;
 /** Lo que el servidor y la computadora del jugador se dicen cuando un NPC habla. */
 public final class Red {
     /** Si el mensaje cambia, este número también, para que un juego con otra versión del mod no entre a medias. */
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     /** En {@link Responder}: el jugador cerró la ventana. */
     public static final int CERRAR = -1;
 
@@ -44,14 +44,30 @@ public final class Red {
                 ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs::optional), Opcion::motivo, Opcion::new);
     }
 
+    /**
+     * Algo que se le puede hacer a quien habla, como abrazarlo. Se elige con {@link Responder}, igual que una opción.
+     *
+     * @param numero siempre desde 1000, así que no se confunde con el de una opción
+     * @param id     el de mente/acciones.yml, por si tiene dibujo
+     * @param grupo  el lugar de {@link rebalia.mod.mente.AccionDelMenu.Grupo}
+     * @param motivo por qué todavía no se puede, si es que no se puede
+     */
+    public record Accion(int numero, String id, int grupo, Component nombre, Optional<Component> motivo) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Accion> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Accion::numero, ByteBufCodecs.STRING_UTF8, Accion::id, ByteBufCodecs.VAR_INT, Accion::grupo,
+                ComponentSerialization.STREAM_CODEC, Accion::nombre, ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs::optional), Accion::motivo,
+                Accion::new);
+    }
+
     /** Del servidor al jugador: lo que sigue en la charla. Sin frases, solo cambiaron las opciones. */
-    public record Mostrar(int turno, List<Hablante> hablantes, List<Frase> frases, List<Opcion> opciones)
+    public record Mostrar(int turno, List<Hablante> hablantes, List<Frase> frases, List<Opcion> opciones, List<Accion> acciones)
             implements CustomPacketPayload {
         static final Type<Mostrar> TIPO = tipo("mostrar");
         static final StreamCodec<RegistryFriendlyByteBuf, Mostrar> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Mostrar::turno, Hablante.CODEC.apply(ByteBufCodecs.list()), Mostrar::hablantes,
                 Frase.CODEC.apply(ByteBufCodecs.list()), Mostrar::frases,
-                Opcion.CODEC.apply(ByteBufCodecs.list()), Mostrar::opciones, Mostrar::new);
+                Opcion.CODEC.apply(ByteBufCodecs.list()), Mostrar::opciones,
+                Accion.CODEC.apply(ByteBufCodecs.list()), Mostrar::acciones, Mostrar::new);
 
         @Override
         public Type<Mostrar> type() {

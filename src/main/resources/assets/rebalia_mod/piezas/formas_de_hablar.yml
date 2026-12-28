@@ -1,0 +1,128 @@
+# Las mismas cosas, dichas a la manera de cada quien. «voz» sale de su carácter, o la escribe su NPC.
+#
+# Cada renglón es una pieza: «m» es en qué momento de la plática va, «si» cuándo se puede decir y «t» varias maneras de decirla.
+# «f» son las mismas para una mujer, si «{o}» no basta. «unica: sí» la dice una sola persona en todo el pueblo.
+# Gana la que cumple más cosas de su «si», y nadie repite una mientras le quede otra que venga al caso.
+# Para agregar las tuyas, haz un archivo en config/rebalia_mod/piezas/. Si se llama igual que este, lo reemplaza entero.
+
+piezas:
+  - {m: apertura, si: {trato: ofendido}, voz: ironico, t: ["Mira nada más. El pueblo entero libre y vienes a pararte aquí.", "Qué honor. ¿A quién le toca hoy?"]}
+  - {m: apertura, si: {trato: ofendido}, voz: grunon, t: ["No tengo tiempo. Y para ti, menos.", "¿Otra vez tú? Habla rápido."]}
+  - {m: apertura, si: {trato: ofendido}, voz: seco, t: ["Alto ahí. Contigo quería hablar.", "{jugador}. No te vayas."]}
+  - {m: apertura, si: {trato: ofendido}, voz: solemne, t: ["Siéntate, {jugador}. Hoy no te voy a decir que te ves bien."]}
+  - {m: apertura, si: {fe: lampara, trato: ofendido}, voz: solemne, t: ["Que la Lámpara te guarde, {jugador}. Buena falta te hace."]}
+  - {m: apertura, si: {trato: asustado}, voz: timido, t: ["¡Ah! Eh… hola. No te vi. Bueno, sí te vi.", "Hola. ¿Está todo bien? Dime que está todo bien.", "Perdón, perdón. Ya me quito."]}
+  - {m: apertura, si: {trato: agradecido}, voz: grunon, t: ["Pásale, {jugador}. Y límpiate las botas, que el cariño no barre.", "Tú sí puedes pasar. Los demás que esperen."]}
+  - {m: apertura, si: {trato: agradecido}, voz: ironico, t: ["Vaya, la única visita que no me quita el tiempo.", "Pasa. Hoy hasta te ofrezco silla."]}
+  - {m: apertura, si: {trato: amigo}, voz: ironico, t: ["{jugador}. Traes cara de no haber dormido. Te queda.", "Pasa, pasa. Estaba por hablar mal de alguien y me hacías falta."]}
+  - {m: apertura, si: {trato: amigo}, voz: seco, t: ["{jugador}. Todo tranquilo.", "Buenas. Qué bueno que eres tú."]}
+  - {m: apertura, si: {trato: amigo}, voz: solemne, t: ["Que el día te sea leve, {jugador}."]}
+  - {m: apertura, si: {fe: lampara, trato: amigo}, voz: solemne, t: ["Ven acá, {jugador}, que hoy prendí una vela por ti."]}
+  - {m: apertura, si: {trato: amigo}, voz: platicador, t: ["¡{jugador}! Siéntate, que esto se cuenta sentado.", "¡Faltabas tú! Digo, para bien."]}
+  - {m: apertura, si: {trato: conocido}, voz: grunon, t: ["¿Qué se te ofrece?", "Dime, pero sin tocar nada."]}
+  - {m: apertura, si: {trato: conocido}, voz: seco, t: ["Buenas.", "{jugador}."]}
+  - {m: apertura, si: {trato: conocido}, voz: ironico, t: ["Buenas. ¿Vienes a platicar o a taparme la luz?", "Ah, gente. Qué raro."]}
+  - {m: apertura, si: {trato: conocido}, voz: solemne, t: ["La paz contigo, {jugador}.", "Buenos días nos dé quien los da."]}
+  - {m: apertura, si: {trato: conocido}, voz: platicador, t: ["¡{jugador}! Acércate, que esto no se dice a gritos.", "¡Epa! Llegas justo, estaba sol{o} con mis pensamientos y no son buena compañía."]}
+  - {m: apertura, si: {trato: conocido}, voz: timido, t: ["Hola… {jugador}, ¿verdad?", "Buenas. Yo nada más estoy aquí. Trabajando. Casi."]}
+  - {m: apertura, si: {trato: [desconocido, conocido, amigo]}, voz: grunon, t: ["Si vienes a mirar, mira rápido.", "¿Qué se rompió ahora?", "Habla fuerte, que con este ruido.", "Llegas tarde. No sé a qué, pero llegas tarde."]}
+  - {m: apertura, si: {trato: [desconocido, conocido, amigo]}, voz: timido, t: ["Ah, eres tú. Menos mal.", "Hola. Perdón. Hola.", "¿Me hablabas a mí?", "Estaba… nada. Hola."]}
+  - {m: apertura, si: {trato: [desconocido, conocido, amigo]}, voz: ironico, t: ["Llegó la diversión. O tú. Alguno de los dos.", "Pasa, el desorden es a propósito.", "Mira, si es la persona más puntual de las que nunca avisan.", "Dime que traes chisme."]}
+  - {m: apertura, si: {trato: [desconocido, conocido, amigo]}, voz: seco, t: ["¿Sí?", "Hola.", "Aquí.", "Te escucho."]}
+  - {m: apertura, si: {trato: [desconocido, conocido, amigo]}, voz: solemne, t: ["La paz contigo, y con tus zapatos, que vienen cansados.", "Llegas en buen momento. Casi todos lo son.", "Qué gusto verte de pie.", "Siéntate un momento, que el mundo no se acaba hoy."]}
+  - {m: apertura, si: {trato: [desconocido, conocido, amigo]}, voz: platicador, t: ["¡Ahí está! Justo hablábamos de ti. Bien, casi todo.", "¡Siéntate, que esto va para largo!", "No sabes lo que pasó. Bueno, tampoco yo, pero ya casi.", "¡{jugador}! Dime que no tienes prisa."]}
+  - {m: apertura, si: {trato: [desconocido, conocido, amigo]}, voz: nino, t: ["¡Hola, hola, hola!", "¿Jugamos?", "¿Eso es una espada de verdad?", "¡Te gané! …A llegar. Aquí."]}
+
+  - {m: como_estas, si: {animo: bien}, voz: grunon, t: ["Bien. No se lo digas a nadie, que luego piden fiado."]}
+  - {m: como_estas, si: {animo: normal}, voz: grunon, t: ["De pie, que ya es algo.", "Peor que ayer y mejor que mañana."]}
+  - {m: como_estas, si: {animo: mal}, voz: grunon, t: ["¿Tengo cara de estar bien? Entonces para qué preguntas."]}
+  - {m: como_estas, si: {animo: bien}, voz: ironico, t: ["Tan bien que ya me dio desconfianza."]}
+  - {m: como_estas, si: {animo: normal}, voz: ironico, t: ["Viv{o}. El resto son detalles.", "Remendando. La ropa y lo demás."]}
+  - {m: como_estas, si: {animo: mal}, voz: ironico, t: ["De maravilla. Se nota, ¿no?"]}
+  - {m: como_estas, si: {animo: bien}, voz: seco, t: ["Bien.", "Sin novedad. Me gusta sin novedad."]}
+  - {m: como_estas, si: {animo: normal}, voz: seco, t: ["En pie."]}
+  - {m: como_estas, si: {animo: mal}, voz: seco, t: ["Cansad{o}. Se pasa.", "Mal. Siguiente pregunta."]}
+  - {m: como_estas, si: {animo: bien}, voz: platicador, t: ["¡Como si me hubiera sacado la rifa! No me la saqué, pero compré boleto."]}
+  - {m: como_estas, si: {animo: normal}, voz: platicador, t: ["Pues mira, me duele una rodilla, me ladró un perro y vendí tres tarros. En resumen, bien."]}
+  - {m: como_estas, si: {animo: mal}, voz: platicador, t: ["Hoy te toca hablar a ti. Imagínate cómo ando."]}
+  - {m: como_estas, si: {animo: bien}, voz: timido, t: ["Bien. Creo. Sí, bien. ¿Y tú?"]}
+  - {m: como_estas, si: {animo: normal}, voz: timido, t: ["Eh… normal. ¿Se me nota algo?"]}
+  - {m: como_estas, si: {animo: mal}, voz: timido, t: ["Bien, bien. …No. Pero bien."]}
+  - {m: como_estas, si: {animo: bien}, voz: solemne, t: ["Agradecid{o} de que las piernas todavía me obedezcan."]}
+  - {m: como_estas, si: {animo: normal}, voz: solemne, t: ["A mi edad, amanecer ya es una noticia."]}
+  - {m: como_estas, si: {animo: mal}, voz: solemne, t: ["Con el corazón pesado. Pero se carga."]}
+  - {m: como_estas, si: {animo: [bien, normal]}, voz: grunon, t: ["Viv{o}. ¿Algo más?", "{hoy}. ¿Te parece que así se puede estar bien?", "Me duele la espalda, luego existo."]}
+  - {m: como_estas, si: {animo: [bien, normal]}, voz: timido, t: ["Bien. ¿Por qué? ¿Me veo mal?", "{hoy}. No es nada. Bueno, un poco sí es.", "Normal. Creo que normal."]}
+  - {m: como_estas, si: {animo: [bien, normal]}, voz: ironico, t: ["De lujo. Pregúntale a mis ojeras.", "{hoy}. Así que imagínate la fiesta.", "Bien, gracias. Era broma lo de bien."]}
+  - {m: como_estas, si: {animo: [bien, normal]}, voz: seco, t: ["Bien.", "{hoy}.", "De pie."]}
+  - {m: como_estas, si: {animo: [bien, normal]}, voz: solemne, t: ["Con lo necesario, que nunca es mucho.", "{hoy}, y todavía no es de noche. Ya veremos.", "Cansancio del bueno."]}
+  - {m: como_estas, si: {animo: [bien, normal]}, voz: platicador, t: ["¡Uy! ¿Cuánto tiempo tienes?", "{hoy}, y eso que todavía ni te cuento lo de mi primo.", "Bien, pero podría estar bien y con público."]}
+  - {m: como_estas, si: {animo: [bien, normal]}, voz: nino, t: ["¡Me caí! Pero ya no me duele. ¡Mira!", "{hoy}. ¡Y todavía falta la tarde!", "Tengo hambre. Siempre tengo hambre."]}
+
+  - {m: opina, si: {le_cae: mal}, voz: grunon, t: ["Si {otro} se cae al pozo, yo aviso. Mañana."]}
+  - {m: opina, si: {le_cae: bien}, voz: grunon, t: ["{otro} es buena gente. Se lo dije una vez, hace años. No hay que abusar."]}
+  - {m: opina, si: {le_cae: mal}, voz: ironico, t: ["{otro} tiene muchas cualidades. Las guarda muy bien."]}
+  - {m: opina, si: {le_cae: bien}, voz: ironico, t: ["Con {otro} me llevo bien hasta en lunes. No sé decir nada más bonito."]}
+  - {m: opina, si: {le_cae: mal}, voz: seco, t: ["{otro}. Está en mi cuaderno."]}
+  - {m: opina, si: {le_cae: bien}, voz: seco, t: ["{otro} cumple. No hay muchos."]}
+
+  - {m: r, a: por_mi, voz: ironico, t: ["Por lo menos no mientes. Es más de lo que esperaba."]}
+  - {m: r, a: por_el, voz: ironico, t: ["Entonces vuelve. El que ayuda una vez presume; el que ayuda dos, ayuda."]}
+  - {m: r, a: disculpa, si: {fin: acepta}, voz: ironico, t: ["Está bien. No te acostumbres a que me ablande. Vete antes de que me arrepienta."]}
+  - {m: r, a: disculpa, si: {fin: duda}, voz: ironico, t: ["¿Eso lo ensayaste? Digo, para ser un ensayo no estuvo mal. Falta la función."]}
+  - {m: r, a: justifica, si: {fin: acepta}, voz: seco, t: ["Se lo ganó, sí. Pero no lo cobras tú. Esa es toda la diferencia entre un pueblo y un corral."]}
+  - {m: r, a: justifica, si: {suceso: golpe, fin: rechaza}, voz: ironico, t: ["Claro. Y cuando a ti te falte algo, ¿te pego yo, o hacemos fila?"]}
+  - {m: r, a: justifica, si: {fin: rechaza}, voz: solemne, t: ["Todos merecemos algo, {jugador}. Reza para que nadie venga a dártelo."]}
+  - {m: r, a: niega, si: {via: visto, fin: descubierto}, voz: solemne, t: ["Yo te vi. Tengo los ojos viejos, no los tengo cerrados."]}
+  - {m: r, a: niega, si: {fin: cree}, voz: platicador, t: ["¡Lo sabía! Digo, ya lo había apostado del otro lado, pero lo sabía."]}
+
+  - {m: concluye, si: {idea: me_equivoque}, voz: ironico, t: ["Me equivoqué contigo. No me pasa seguido, así que disfrútalo: no lo voy a decir en la plaza."]}
+
+  - {m: a, a: coquetear, si: {fin: bien}, voz: ironico, t: ["Cuidado. Me estás empezando a caer bien y eso me sale caro."]}
+  - {m: a, a: besar, si: {fin: mal}, voz: ironico, t: ["No, no, no. Primero se platica, luego se pasea, y dentro de un año hablamos de mejillas."]}
+  - {m: a, a: besar, si: {fin: bien}, voz: ironico, t: ["*Te besa.* Ya. No pongas esa cara, que la gente se da cuenta."]}
+  - {m: a, a: besar, si: {fin: muy_bien}, voz: ironico, t: ["*Te besa a media frase.* Estabas hablando mucho."]}
+  - {m: a, a: chiste, si: {fin: bien}, voz: grunon, t: ["*Se tapa la boca con la mano.* No me reí."]}
+  - {m: a, a: chiste, si: {fin: incomodo}, voz: grunon, t: ["¿Terminaste? Bien. Se agradece el final."]}
+  - {m: a, a: chiste, si: {fin: incomodo}, voz: seco, t: ["Conozco esa taberna. No fue gracioso."]}
+  - {m: a, a: chiste, si: {fin: bien}, voz: seco, t: ["*Exhala por la nariz.* Bueno."]}
+  - {m: a, a: chiste, si: {fin: muy_bien}, voz: platicador, t: ["¡JA! Espérate, espérate, que lo apunto. ¿El creeper pagó o no pagó?"]}
+  - {m: a, a: chiste, si: {fe: lampara, fin: bien}, voz: solemne, t: ["*Se ríe y luego mira hacia la Lámpara.* Perdón. Pero estuvo bueno."]}
+  - {m: a, a: chiste, si: {fin: incomodo}, voz: timido, t: ["Ja. Ja, ja. …¿Había un creeper de verdad?"]}
+  - {m: a, a: chiste, si: {fin: bien}, voz: ironico, t: ["Malísimo. Cuéntame otro."]}
+  - {m: a, a: chiste, si: {fin: incomodo}, voz: ironico, t: ["Ese ya era viejo cuando se lo contaron a mi abuela."]}
+  - {m: a, a: chiste, si: {fin: mal}, voz: timido, t: ["Perdón, es que… hoy no puedo."]}
+  - {m: a, a: chiste, si: {fin: muy_bien}, voz: nino, t: ["¡Otra vez! ¡Cuéntalo otra vez! ¿Y explotó TODA la taberna?"]}
+
+  - {m: hecho, si: {suceso: golpe, rol: victima}, voz: timido, t: ["Todavía me duele aquí, donde me pegaste."]}
+  - {m: hecho, si: {fue: malo, rol: autoridad}, voz: seco, t: ["Vi el final. Me contaron el principio."]}
+  - {m: hecho, si: {fue: malo, rol: testigo}, voz: timido, t: ["Yo estaba ahí. Detrás de la cerca. Vi… vi todo."]}
+
+  - {m: siento, si: {emo: gratitud}, voz: grunon, t: ["No sé dar las gracias, así que no me hagas repetirlo: gracias."]}
+  - {m: siento, si: {emo: satisfaccion}, voz: grunon, t: ["No me alegro. Bueno, sí. Para qué te miento."]}
+  - {m: siento, si: {emo: indignacion}, voz: solemne, t: ["He enterrado a hombres que empezaron igual, con una razón muy buena."]}
+  - {m: siento, si: {suceso: golpe, rol: autoridad, emo: indignacion}, voz: seco, t: ["Para pegar en este pueblo estoy yo. Y yo casi nunca pego.", "Si cada quien cobra lo suyo, sobro yo. Y no me gusta sobrar."]}
+  - {m: siento, si: {emo: miedo}, voz: timido, t: ["Yo no hice nada, ¿eh? Por si estás preguntando."]}
+  - {m: siento, si: {suceso: robo, emo: miedo, rol: testigo}, voz: timido, t: ["Desde ayer cuento mis cosas para ver que todas sean mías."]}
+  - {m: siento, si: {suceso: golpe, emo: diversion}, voz: platicador, t: ["¡Hacía meses que no teníamos una buena! Desde lo del puerco en la boda.", "Media taberna está contigo y la otra media está apostando."]}
+
+  - {m: pero, si: {suceso: golpe, emo2: respeto, rol: autoridad}, voz: seco, t: ["Y te diré algo que no voy a repetir: yo iba tarde. Alguien tenía que llegar."]}
+  - {m: pero, si: {suceso: golpe, emo2: verguenza, rol: autoridad}, voz: seco, t: ["Y sí, ese era mi turno. Estaba del otro lado del pueblo. Ya me lo dije yo, no hace falta que me lo digas."]}
+  - {m: pero, si: {suceso: golpe, emo2: pena, rol: testigo}, voz: solemne, t: ["Tú también tenías miedo, ¿verdad? Los que pegan casi siempre tienen."]}
+  - {m: pero, si: {emo2: pena, rol: testigo}, voz: timido, t: ["Le guardé un queso. No le digas que fui yo."]}
+
+  - {m: gancho, si: {trato: ofendido, rol: familia}, voz: ironico, t: ["Te escucho. Pero párate allá, donde te vea las manos."]}
+  - {m: gancho, si: {suceso: golpe, trato: ofendido, rol: familia}, voz: ironico, t: ["Entonces dime. ¿Te quedó buena la mano, o vienes a otra cosa?"]}
+  - {m: gancho, si: {rol: autoridad}, voz: seco, t: ["¿Lo vuelves a hacer, o me vienes a buscar?", "Tu versión. Corta."]}
+  - {m: gancho, si: {rol: testigo}, voz: solemne, t: ["¿Y tú? ¿Pudiste dormir?"]}
+  - {m: gancho, si: {suceso: golpe, rol: testigo}, voz: solemne, t: ["Dime una cosa: ¿qué viste cuando le viste la cara?"]}
+  - {m: gancho, si: {rol: testigo}, voz: timido, t: ["¿Te… te enojaste conmigo por haber visto?"]}
+  - {m: gancho, si: {suceso: golpe, rol: testigo}, voz: timido, t: ["¿Le vas a volver a pegar a alguien? Es para no estar ahí."]}
+  - {m: gancho, si: {suceso: golpe, rol: oidas}, voz: platicador, t: ["¿Fue con la izquierda? Dime que con la izquierda, que tengo dinero puesto.", "A ver, cuéntamelo tú. Con detalles. Si no hay, los ponemos."]}
+  - {m: gancho, si: {rol: victima}, voz: timido, t: ["¿Me puedo ir ya?"]}
+
+  - {m: cierre, si: {fin: rechaza}, voz: ironico, t: ["Cierra al salir. Con cuidado. Aquí las cosas sí se cuidan."]}
+  - {m: cierre, voz: seco, t: ["Sigue derecho. Yo te miro.", "Circula."]}
+  - {m: cierre, voz: grunon, t: ["Vete, que espantas a la clientela."]}
+  - {m: cierre, voz: solemne, t: ["Ve con cuidado. Y con hambre de ser mejor."]}
+  - {m: cierre, voz: platicador, t: ["¡No te vayas sin…! Ya se fue."]}

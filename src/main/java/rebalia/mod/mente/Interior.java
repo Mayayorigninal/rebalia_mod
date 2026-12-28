@@ -1,7 +1,9 @@
 package rebalia.mod.mente;
 
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -17,7 +19,7 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
     public static final List<String> TEMAS = List.of("causa", "chisme", "amigo", "rival", "familiar", "recuerdo", "de_ti");
     /** Lo que llena la mente en un texto. */
     public static final Set<String> HUECOS = Set.of("causa", "chisme", "amigo", "rival", "familiar", "recuerdo", "de_ti", "emocion", "animo", "caracter",
-            "le_importa", "o");
+            "le_importa", "o", "su_fe", "quiero");
     /** Con esto algo ya se cuenta como recuerdo y no solo como lo de hoy. */
     private static final double SE_CUENTA = 20;
     private static final double OFENDIDO = -45;
@@ -71,6 +73,50 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
                 && una.emocion().es("enojo") && una.via() == Vivencia.Via.VIVIDO && mente.intensidad(una, calendario()) >= MUY_ENOJADO);
     }
 
+    /** Todo lo que siente por quien le habla. */
+    public Lazo lazo() {
+        return mente.lazo(oyente, calendario());
+    }
+
+    public Trato trato() {
+        return Trato.de(mente, oyente, calendario());
+    }
+
+    /** Lo que tiene pendiente con él, o null. */
+    public Asunto pendiente() {
+        return Asunto.pendiente(this);
+    }
+
+    /** Lo que decidió sobre él y todavía no le dice, o null. */
+    public Conclusion porDecir() {
+        Conclusion cual = mente.conclusiones.get(oyente);
+        return cual == null || cual.dicha() ? null : cual;
+    }
+
+    public void yaLaDijo() {
+        mente.conclusiones.computeIfPresent(oyente, (quien, cual) -> new Conclusion(cual.clase(), true));
+    }
+
+    void mover(Lazo.Cambia cuanto) {
+        mente.mover(oyente, cuanto, calendario());
+    }
+
+    void gusta(double cuanto) {
+        mente.lazos.computeIfPresent(oyente, (quien, lazo) -> lazo.conGusta(lazo.ahora(calendario().de(oyente)).gusta() + cuanto));
+    }
+
+    /** Las acciones del menú y por qué no se puede cada una, o null si se puede. Las que no vienen al caso no están. */
+    public Map<AccionDelMenu, String> menu() {
+        Map<AccionDelMenu, String> todas = new LinkedHashMap<>();
+        for (AccionDelMenu una : pueblo.costumbres().acciones().values()) {
+            String motivo = Permiso.motivo(una, this);
+            if (motivo == null || !motivo.isEmpty()) {
+                todas.put(una, motivo);
+            }
+        }
+        return todas;
+    }
+
     /** Quien le habla le hizo eso. */
     public void sentir(String hecho) {
         pueblo.paso(hecho, oyente, mente.persona(), List.of());
@@ -81,6 +127,9 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
     /** Lo que dice de eso, o null si no tiene nada que decir. */
     public String cuenta(String tema) {
         return switch (tema) {
+            case "su_fe" -> mente.fe == null ? null : mente.fe.nombre();
+            case "quiero" -> mente.anhelo;
+            case "hoy" -> porque(masFuerte(una -> !oyente.equals(una.quien()) && calendario().de(una.quien()) - una.cuando() < Calendario.DIA / 2));
             case "o" -> pueblo.quien(mente.persona()).mujer() ? "a" : "o";
             case "emocion" -> sentimiento() == null ? "calma" : sentimiento().emocion().palabra();
             case "animo" -> animo();
@@ -178,7 +227,7 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
     }
 
     /** «Marta», o «mi hermana Marta» si es su familia. */
-    private String nombrar(String persona) {
+    public String nombrar(String persona) {
         if (persona == null) {
             return null;
         }

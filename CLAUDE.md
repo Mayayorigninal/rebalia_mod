@@ -13,7 +13,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 ## Cómo funciona
 
-1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/`, `mente/` y `npcs/`. Son la única fuente de verdad; de los NPCs solo se guarda en el mundo quién murió (`Difuntos`) y lo que sienten (`Mentes`). `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
+1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/`, `mente/`, `piezas/` y `npcs/`. Son la única fuente de verdad; de los NPCs solo se guarda en el mundo quién murió (`Difuntos`) y lo que sienten (`Mentes`). `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo. Antes `Agenda` escoge las horas según los `Dia` que toquen. La lluvia es lo único que cambia un plan a medio día: se corta en la próxima esquina, para que nadie salte, y quien no le teme conserva sus tramos.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
 4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
@@ -40,7 +40,10 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
     - `Caracter` suma `Capa`: lo propio (`Mente.propio`, lo único que se guarda), la familia y la fe. Las reparte `Pertenencia`. Los valores no son un enum: están en `mente/valores.yml`.
 23. **La mente no trabaja cada tick.** El `Calendario` avanza solo con alguien conectado y cada jugador lleva su propio reloj; lo que se desvanece se calcula al leerlo. `Sentidos` junta una vez por hora del juego a quienes coinciden según su plan, aunque nadie los vea, y le cuenta a la comunidad lo que pasa: `paso(suceso, quién, víctima)`. Qué se siente con cada suceso está en `assets/rebalia_mod/mente/sucesos.yml`.
 24. `Interior` es lo único que ven los diálogos: lo que alguien siente por quien le habla. `Injerto` agrega «¿Cómo estás?» a los diálogos propios. `Corazones` manda a cada jugador un nivel de -10 a 10 y una flecha; el número exacto solo sale en `/rebalia mente ver`.
-25. Una calle sabe cuánto mide (`Calle.ancho`), y cada vecino tiene su `lado`, de 0 a 1: `Ruta.carril` lo vuelve bloques a la derecha del centro. Al grabar un camino, `Grabacion` pregunta primero a `Carril` si es otra pasada de una calle que ya estaba; si no, `Calzada` busca las orillas por el suelo pisado y corrige el centro, y `Enlaces` la une con las que cruza. Esas tres solo ven el mundo por `Suelo`, así que se prueban sin Minecraft (`CalzadaTest`).
+25. Lo que dice quien tiene mente se arma con `Pieza`: una frase por momento (`apertura`, `hecho`, `siento`…). `Hablando` lleva lo que dura una charla: el `Asunto` pendiente (algo importante que hizo el jugador y no han hablado), qué contestó y cómo lo tomó. Escoge entre lo que no le ha dicho (`LoDicho`) lo que cumple más condiciones, con un poco de suerte. Las condiciones de la plática (`trato`, `rol`, `voz`…) comparten un archivo, `DeLaPlatica`, y se pueden juntar en las mismas llaves. `RevisionDePiezas` comprueba que ninguna situación se quede sin frase.
+    - Lo que el jugador contesta es una `Respuesta` (acción `responder`); lo que le hace desde el menú, una `AccionDelMenu` de `mente/acciones.yml`. `Intento` suma razones y sale un `Fin`. El menú viaja en `Red.Mostrar` con números desde 1000 y se contesta con el mismo `Responder`.
+    - **Lo de pareja es solo entre adultos sin parentesco.** Lo deciden `Edades` y `Permiso`, se pregunta al armar el menú y al recibir la acción, y ningún archivo ni ajuste lo cambia. Todo lo nuevo de romance pasa por `Permiso.puedeHaberAmor`.
+26. Una calle sabe cuánto mide (`Calle.ancho`), y cada vecino tiene su `lado`, de 0 a 1: `Ruta.carril` lo vuelve bloques a la derecha del centro. Al grabar un camino, `Grabacion` pregunta primero a `Carril` si es otra pasada de una calle que ya estaba; si no, `Calzada` busca las orillas por el suelo pisado y corrige el centro, y `Enlaces` la une con las que cruza. Esas tres solo ven el mundo por `Suelo`, así que se prueban sin Minecraft (`CalzadaTest`).
 
 ## Dónde está cada cosa
 
@@ -95,6 +98,12 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Cambiar lo que sienten**: el suceso, en `mente/sucesos.yml`; las reglas, en `Comunidad` y `Mente`. Después corre `PuebloTest`, que vive 60 días en 20 pueblos de 50: un cambio pequeño puede dejar a todos peleados o enterados de todo, y ahí se ve. Un suceso nuevo se cuenta con `poblacion.sentidos().paso("nombre", quien, vecino)`. Míralo con `herramientas/guiones/mente.txt`. Si cambia lo que se guarda, sube `Archivo.VERSION` y sigue leyendo lo de antes.
 
+**Agregar frases**: un renglón en `assets/rebalia_mod/piezas/`. Si algo lo diría cualquiera, va en `todos.yml` o `acciones.yml` y no lleva `voz`, `fe` ni huecos que a veces no se llenan. Corre `PiezasTest`.
+
+**Agregar una acción al menú**: un renglón en `mente/acciones.yml` y sus cuatro respuestas en `piezas/acciones.yml`. No lleva código, salvo que pida algo nuevo (`Pide` y `Permiso`).
+
+**Agregar una condición de la plática**: su valor en `Hablando.campo` y su renglón en `DeLaPlatica.CAMPOS` y en la tabla del `LEEME.md`.
+
 **Agregar un campo a las tiendas**: léelo en `LectorDeTienda`, súmalo a `Tienda` o a `Renglon`, úsalo en `Tratos`, ponlo en `cliente/editor/Tiendas` y en la tabla de «Tiendas» del `LEEME.md` de recursos. Si el jugador debe verlo, va también en `RedDelMercado.Oferta`.
 
 **Cobrar o pagar desde código nuevo** (una misión, una multa): `Caja.cobrar(jugador, cantidad, con, detalle)` y `Caja.pagar(…, tope)`. Devuelven null si se hizo. Si además se entrega o se quita algo, usa `Caja.hacer` con todos los pasos juntos. Si es un premio nuevo, el dueño del servidor lo aprueba antes. Después de tocar algo de `dinero` o `Caja`, prueba caídas de verdad: `/banco jugadores 6`, `/banco dinero`, `kill -9` al servidor, ábrelo otra vez, `/banco jugadores 6` y `/banco dinero contar`, que debe dar lo mismo. Necesita una tienda `banco` que venda y compre pan a 3 con `tope: 0`, y `tope_total = 0`.
@@ -131,7 +140,7 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Probar algo dentro del juego**: una `@GameTest` en `src/pruebas`, con su propio `batch`. `Escenario` escribe los archivos (quien no diga su `tipo` queda sin mente, para que no estorbe) y `JugadorFalso` camina, hace clic (`hablarCon`), contesta (`elegir`) y guarda lo que le dicen. Para ver un caso a mano: `./gradlew runServer`, y por consola `/banco jugadores 1`, `/banco hablar id_del_npc`, `/banco cajero x y z` y `/execute as Falso0 run …`.
 
-**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo, el séptimo como el de las misiones y el octavo como repertorio. Los `yml` son, en orden, el de `prendas/`, el de `dias/`, su agenda, el de `cartas/`, el de `tiendas/`, el de la mente de un NPC, el de `mente/sucesos/` y el del guardia. Si cambias el ejemplo, debe seguir funcionando.
+**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo, el séptimo como el de las misiones, el octavo como repertorio y el noveno como piezas. Los `yml` son, en orden, el de `prendas/`, el de `dias/`, su agenda, el de `cartas/`, el de `tiendas/`, el de la mente de un NPC, el de `mente/sucesos/` y el del guardia. Si cambias el ejemplo, debe seguir funcionando.
 
 ## Rendimiento
 

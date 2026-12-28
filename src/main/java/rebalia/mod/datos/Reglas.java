@@ -7,13 +7,18 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.LectorDeDialogo;
+import rebalia.mod.dialogo.LectorDePiezas;
 import rebalia.mod.dialogo.LoQueDicen;
+import rebalia.mod.dialogo.Piezas;
+import rebalia.mod.mente.AccionDelMenu;
 import rebalia.mod.mente.Costumbres;
 import rebalia.mod.mente.Fe;
 import rebalia.mod.mente.Hecho;
+import rebalia.mod.mente.LectorDeAcciones;
 import rebalia.mod.mente.LectorDeCostumbres;
 import rebalia.mod.mente.LectorDeHechos;
 
@@ -21,15 +26,22 @@ import rebalia.mod.mente.LectorDeHechos;
  * Cómo sienten, hablan y deciden todos los que tienen mente. El mod trae las suyas en assets/rebalia_mod/mente, y lo que haya
  * en mente/ de la carpeta del servidor las cambia: los sucesos y los valores, uno por uno; los demás archivos, enteros.
  */
-public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases) {
+public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, Map<String, Piezas> archivosDePiezas, Piezas piezas) {
+    private static final List<String> PIEZAS = List.of("todos", "acciones", "formas_de_hablar", "relaciones", "fe", "entre_vecinos", "consecuencias", "dia");
     static final String CARPETA = "mente";
     static final String SUCESOS = "sucesos";
     static final String DIALOGO = "dialogo";
     static final String FRASES = "frases";
     static final String VALORES = "valores";
     static final String FES = "fes";
+    static final String ACCIONES = "acciones";
     /** Lo que hay en el mod, para que se pueda copiar y cambiar. */
-    public static final List<String> ARCHIVOS = List.of(SUCESOS, VALORES, FES, DIALOGO, FRASES);
+    public static final List<String> ARCHIVOS = List.of(SUCESOS, VALORES, FES, ACCIONES, DIALOGO, FRASES);
+    /** De «archivosDePiezas» sale «piezas», que es lo que se usa al hablar. */
+    private static Reglas nueva(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, Map<String, Piezas> piezas) {
+        return new Reglas(costumbres, dialogo, frases, piezas, Piezas.juntar(piezas.values()));
+    }
+
     private static Reglas delMod;
 
     /** Las que trae el mod. */
@@ -38,9 +50,14 @@ public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases) 
             Consumer<Problema> fallar = problema -> {
                 throw new IllegalStateException(problema.toString());
             };
-            delMod = new Reglas(new Costumbres(LectorDeHechos.todos(incluido(SUCESOS, fallar)),
-                    LectorDeCostumbres.valores(incluido(VALORES, fallar)), LectorDeCostumbres.fes(incluido(FES, fallar))), dialogo(incluido(DIALOGO, fallar)),
-                    LoQueDicen.leer(CARPETA, incluido(FRASES, fallar)));
+            Map<String, Piezas> piezas = new TreeMap<>();
+            for (String cual : PIEZAS) {
+                piezas.put(cual, piezas(incluido(LectorDePiezas.CARPETA, cual, fallar)));
+            }
+            delMod = nueva(new Costumbres(LectorDeHechos.todos(incluido(SUCESOS, fallar)),
+                    LectorDeCostumbres.valores(incluido(VALORES, fallar)), LectorDeCostumbres.fes(incluido(FES, fallar)),
+                    LectorDeAcciones.todas(incluido(ACCIONES, fallar))), dialogo(incluido(DIALOGO, fallar)),
+                    LoQueDicen.leer(CARPETA, incluido(FRASES, fallar)), piezas);
         }
         return delMod;
     }
@@ -51,10 +68,17 @@ public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases) 
         return switch (Carpeta.nombreCorto(archivo)) {
             case DIALOGO -> dialogo(campos);
             case FRASES -> LoQueDicen.leer(CARPETA, campos);
-            case VALORES -> new Costumbres(Map.of(), LectorDeCostumbres.valores(campos), Map.of());
-            case FES -> new Costumbres(Map.of(), Map.of(), LectorDeCostumbres.fes(campos));
-            default -> new Costumbres(LectorDeHechos.todos(campos), Map.of(), Map.of());
+            case VALORES -> new Costumbres(Map.of(), LectorDeCostumbres.valores(campos), Map.of(), Map.of());
+            case FES -> new Costumbres(Map.of(), Map.of(), LectorDeCostumbres.fes(campos), Map.of());
+            case ACCIONES -> new Costumbres(Map.of(), Map.of(), Map.of(), LectorDeAcciones.todas(campos));
+            default -> new Costumbres(LectorDeHechos.todos(campos), Map.of(), Map.of(), Map.of());
         };
+    }
+
+    static Piezas piezas(Campos campos) {
+        Piezas leidas = LectorDePiezas.leer(Carpeta.nombreCorto(campos.archivo()), campos.archivo(), campos);
+        campos.cerrar();
+        return leidas;
     }
 
     private static Dialogo dialogo(Campos campos) {
@@ -64,10 +88,11 @@ public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases) 
     }
 
     /** Estas, con lo escrito en la carpeta del servidor encima. */
-    Reglas con(List<Object> suyos) {
+    Reglas con(List<Object> suyos, List<Piezas> suyasDePiezas) {
         Map<String, Hecho> hechos = new HashMap<>(costumbres.hechos());
         Map<String, String> valores = new HashMap<>(costumbres.valores());
         Map<String, Fe> fes = costumbres.fes();
+        Map<String, AccionDelMenu> acciones = costumbres.acciones();
         Dialogo suyo = dialogo;
         LoQueDicen suyas = frases;
         for (Object uno : suyos) {
@@ -78,11 +103,14 @@ public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases) 
                     hechos.putAll(otras.hechos());
                     valores.putAll(otras.valores());
                     fes = otras.fes().isEmpty() ? fes : otras.fes();
+                    acciones = otras.acciones().isEmpty() ? acciones : otras.acciones();
                 }
                 default -> throw new IllegalStateException(uno.toString());
             }
         }
-        return new Reglas(new Costumbres(Map.copyOf(hechos), Map.copyOf(valores), Map.copyOf(fes)), suyo, suyas);
+        Map<String, Piezas> piezas = new TreeMap<>(archivosDePiezas);
+        suyasDePiezas.forEach(una -> piezas.put(una.id(), una));
+        return nueva(new Costumbres(Map.copyOf(hechos), Map.copyOf(valores), Map.copyOf(fes), acciones), suyo, suyas, piezas);
     }
 
     public Map<String, Hecho> hechos() {
@@ -90,9 +118,13 @@ public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases) 
     }
 
     private static Campos incluido(String nombre, Consumer<Problema> fallar) {
-        try (InputStream entrada = Reglas.class.getResourceAsStream("/assets/rebalia_mod/mente/" + nombre + ".yml")) {
+        return incluido(CARPETA, nombre, fallar);
+    }
+
+    private static Campos incluido(String carpeta, String nombre, Consumer<Problema> fallar) {
+        try (InputStream entrada = Reglas.class.getResourceAsStream("/assets/rebalia_mod/" + carpeta + "/" + nombre + ".yml")) {
             String texto = new String(entrada.readAllBytes(), StandardCharsets.UTF_8);
-            String archivo = CARPETA + "/" + nombre + ".yml";
+            String archivo = carpeta + "/" + nombre + ".yml";
             return new Campos(archivo, LectorYaml.leer(archivo, texto, fallar), fallar);
         } catch (IOException error) {
             throw new UncheckedIOException(error);

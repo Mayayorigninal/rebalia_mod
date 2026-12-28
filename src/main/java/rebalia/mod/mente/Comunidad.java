@@ -16,6 +16,8 @@ import java.util.TreeMap;
  * hecha de lo que su gente vio u oyó. No usa nada de Minecraft.
  */
 public final class Comunidad {
+    /** Días sin verse, en ticks, para olvidar lo que se platicó con alguien que ni se conoce. */
+    private static final long SE_OLVIDA_UNA_CARA = 30 * Calendario.DIA;
     final Map<String, Mente> mentes = new TreeMap<>();
     /** Quién ocupa ahora cada id: 0 es la primera persona. */
     final Map<String, Integer> relevos = new HashMap<>();
@@ -26,6 +28,8 @@ public final class Comunidad {
     final Calendario calendario;
     final Random azar;
     int numeros;
+    /** Quién dijo ya cada frase que en un pueblo solo dice una persona, por el número de la frase. */
+    final Map<Integer, String> unicas = new TreeMap<>();
     /** El último día en que alguien murió de tristeza, en ticks del pueblo. */
     long ultimaPena = -Calendario.DIA * 1000;
     /** Quienes murieron y podrían volver. Mientras tanto ni sienten ni platican. */
@@ -95,6 +99,16 @@ public final class Comunidad {
         nombres.put(persona, new Quien(nombre, mujer));
     }
 
+    /** Si esa persona puede decir algo que en el pueblo solo dice una. */
+    public boolean leToca(String frase, String persona) {
+        String quien = unicas.get(frase.hashCode());
+        return quien == null || quien.equals(persona) || !mentes.containsKey(quien);
+    }
+
+    public void esDe(String frase, String persona) {
+        unicas.put(frase.hashCode(), persona);
+    }
+
     // ---- Quién llega y quién falta ----
 
     /** Alguien que no estaba. */
@@ -114,11 +128,12 @@ public final class Comunidad {
      * Lo que su archivo dice ahora: su nombre, cómo es y a quién quiere. Lo escrito manda; lo que ya vivió con otros no se
      * toca. Al terminar con todos hay que llamar a {@link #pertenecer}.
      */
-    public void alDia(String id, Quien quien, Alma alma, boolean autoridad) {
+    public void alDia(String id, Quien quien, Alma alma, boolean autoridad, boolean adulto) {
         Mente suya = de(id);
         nombres.put(suya.persona, quien);
         suya.propio = suya.propio.con(alma.caracter(), alma.valores());
         suya.autoridad = autoridad;
+        suya.adulto = adulto;
         alma.lazos().forEach((otro, lazo) -> {
             String persona = personaDe(otro);
             suya.lazos.merge(persona, Lazo.nuevo(lazo.carino(), lazo.es(), calendario.ahora()), (antes, escrito) -> antes.con(escrito.es()));
@@ -238,6 +253,7 @@ public final class Comunidad {
         }
         sucesos.keySet().retainAll(quedan);
         for (Mente una : mentes.values()) {
+            una.dicho.keySet().removeIf(otra -> !una.lazos.containsKey(otra) && calendario.de(otra) - una.dicho.get(otra).cuando > SE_OLVIDA_UNA_CARA);
             una.contadas.removeIf(cual -> !quedan.contains(Integer.parseInt(cual.substring(0, cual.indexOf('@')))));
             if (ausentes.contains(una.persona)) {
                 continue;

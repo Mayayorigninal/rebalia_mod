@@ -52,6 +52,22 @@ amenaza:
     lo_que_hiciste: "amenazaste a {victima}"
     chisme: "{quien} amenazó a {victima}"
 
+insulto:
+  fuerza: 24
+  emociones:
+    enojo: {sube_con: genio}
+    tristeza: {sube_con: nervios}
+  aprecio: -6
+  dano: 0.3
+  valores: {paz: -0.3, honor: -0.5}
+  dura: 4
+  se_cuenta: 0.2
+  cuenta_como:
+    a_ti: "me insultaste"
+    de_otro: "{quien} me insultó"
+    lo_que_hiciste: "insultaste a {victima}"
+    chisme: "{quien} insultó a {victima}"
+
 regalo:
   fuerza: 34
   emociones:
@@ -81,8 +97,9 @@ regalo_cualquiera:
     a_ti: "me diste una cosa cualquiera"
     de_otro: "{quien} me dio una cosa cualquiera"
 
+# Tan poca fuerza que no lo cuenta como lo más importante de su día.
 platica:
-  fuerza: 16
+  fuerza: 11
   emociones:
     alegria: {sube_con: sociable}
   aprecio: 2.5

@@ -9,6 +9,7 @@ import rebalia.mod.datos.Carpeta;
 import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Problema;
 import rebalia.mod.dialogo.RevisionDeDialogos;
+import rebalia.mod.dialogo.RevisionDePiezas;
 import rebalia.mod.dinero.RevisionDeTiendas;
 import rebalia.mod.rutina.Revision;
 
@@ -27,6 +28,7 @@ public final class Validador {
         List<Problema> problemas = new ArrayList<>(lectura.problemas());
         problemas.addAll(Revision.avisos(lectura.datos()));
         problemas.addAll(RevisionDeDialogos.avisos(lectura.datos()));
+        problemas.addAll(RevisionDePiezas.avisos(lectura.datos().reglas()));
         problemas.addAll(RevisionDeTiendas.avisos(lectura.datos()));
         problemas.forEach(System.out::println);
         System.out.printf("%d NPCs, %d agendas, %d diálogos y %d puntos cargados. %d errores y %d avisos.%n",

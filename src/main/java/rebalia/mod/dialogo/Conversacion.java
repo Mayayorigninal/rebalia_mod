@@ -33,9 +33,10 @@ public final class Conversacion {
     /**
      * Lo que se le muestra al jugador de una vez. Sin respuestas, es lo último.
      *
-     * @param dichos vacío si solo cambiaron las respuestas
+     * @param dichos   vacío si solo cambiaron las respuestas
+     * @param acciones lo que además le puede hacer, como abrazarlo
      */
-    public record Turno(int numero, List<Dicho> dichos, List<Respuesta> respuestas) {
+    public record Turno(int numero, List<Dicho> dichos, List<Respuesta> respuestas, List<Menu.Accion> acciones) {
     }
 
     private final Dialogo dialogo;
@@ -81,16 +82,37 @@ public final class Conversacion {
         List<Dicho> dichos = new ArrayList<>();
         for (Dialogo.Linea linea : parte.lineas()) {
             if (linea.si().seCumple(contexto)) {
-                String frase = linea.alternativas().get(contexto.azar(linea.alternativas().size()));
-                dichos.add(new Dicho(linea.quien(), linea.como() == null ? null : Textos.llenar(linea.como(), contexto),
-                        Textos.llenar(frase, contexto)));
+                String frase = frase(linea);
+                if (frase != null) {
+                    dichos.add(new Dicho(linea.quien(), linea.como() == null ? null : Textos.llenar(linea.como(), contexto), frase));
+                }
             }
         }
         if (dichos.isEmpty()) {
             dichos.add(new Dicho(null, null, "…"));
         }
-        turno = new Turno(NUMEROS.incrementAndGet(), dichos, respuestas());
+        if (contexto.hablando() != null) {
+            contexto.hablando().hablaron();
+        }
+        turno = turno(dichos, respuestas());
         return turno;
+    }
+
+    private Turno turno(List<Dicho> dichos, List<Respuesta> respuestas) {
+        // Si ya no hay nada que contestar la charla terminó, y a un dormido no se le cuentan chistes.
+        return new Turno(NUMEROS.incrementAndGet(), dichos, respuestas, respuestas.isEmpty() || dormido ? List.of() : Menu.de(contexto));
+    }
+
+    /** Lo que dice esa línea, o null si no tiene nada que decir. */
+    private String frase(Dialogo.Linea linea) {
+        if (!linea.piezas().isEmpty() && contexto.hablando() != null) {
+            String armada = contexto.hablando().decir(linea.piezas(), linea.alternativas().stream()
+                    .map(una -> new Piezas.Opcion(una, linea.si().peso(), false)).toList());
+            if (armada != null) {
+                return armada;
+            }
+        }
+        return linea.alternativas().isEmpty() ? null : Textos.llenar(linea.alternativas().get(contexto.azar(linea.alternativas().size())), contexto);
     }
 
     /**
@@ -99,6 +121,11 @@ public final class Conversacion {
      * @return lo que sigue; el mismo turno si esa opción ya no vale; o null si la charla terminó
      */
     public Turno elegir(int numero, int opcion) {
+        if (turno != null && turno.numero() == numero && turno.acciones().stream().anyMatch(una -> una.numero() == opcion)) {
+            String contesta = Menu.hacer(opcion, contexto);
+            turno = turno(contesta == null ? List.of() : List.of(new Dicho(null, null, contesta)), respuestas());
+            return turno;
+        }
         if (turno == null || turno.numero() != numero || turno.respuestas().stream().noneMatch(r -> r.opcion() == opcion)) {
             return turno;
         }
@@ -106,7 +133,7 @@ public final class Conversacion {
         if (ahora.stream().noneMatch(respuesta -> respuesta.opcion() == opcion && !respuesta.estaBloqueada())) {
             // Algo cambió desde que la vio: ya no tiene el objeto, o pasó la hora.
             if (!ahora.equals(turno.respuestas())) {
-                turno = new Turno(NUMEROS.incrementAndGet(), List.of(), ahora);
+                turno = turno(List.of(), ahora);
             }
             return turno;
         }

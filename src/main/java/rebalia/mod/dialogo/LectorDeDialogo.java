@@ -107,7 +107,7 @@ public final class LectorDeDialogo {
         List<Dialogo.Linea> lineas = new ArrayList<>();
         Nodo varias = parte.nodo("lineas");
         if (varias == null) {
-            lineas.add(new Dialogo.Linea(null, null, Condicion.SIEMPRE, frases(parte)));
+            lineas.add(new Dialogo.Linea(null, null, Condicion.SIEMPRE, frases(parte), List.of()));
         } else if (parte.tiene("texto")) {
             parte.error(varias.linea(), "usa «texto» o «lineas», no los dos");
         } else if (!varias.esLista() || varias.lista().isEmpty()) {
@@ -129,7 +129,7 @@ public final class LectorDeDialogo {
 
     private Dialogo.Linea linea(Nodo nodo) {
         if (nodo.esTexto()) {
-            return new Dialogo.Linea(null, null, Condicion.SIEMPRE, List.of(revisar(nodo.texto().strip(), nodo.linea())));
+            return new Dialogo.Linea(null, null, Condicion.SIEMPRE, List.of(revisar(nodo.texto().strip(), nodo.linea())), List.of());
         }
         Campos linea = campos.de(nodo);
         var lectura = new Lectura(linea, menciones);
@@ -138,7 +138,11 @@ public final class LectorDeDialogo {
         if (quien != null && como != null) {
             linea.error(linea.linea("como"), "usa «quien» para un NPC o «como» para un nombre cualquiera, no los dos");
         }
-        var leida = new Dialogo.Linea(quien, como, lectura.condicion("si"), frases(linea));
+        List<String> piezas = linea.tiene("piezas") ? lectura.unoDe("piezas", LectorDePiezas.MOMENTOS.keySet().stream().sorted().toList()) : List.of();
+        if (!piezas.isEmpty() && (quien != null || como != null)) {
+            linea.error(linea.linea("piezas"), "«piezas» es para lo que dice el NPC de esta charla, sin «quien» ni «como»");
+        }
+        var leida = new Dialogo.Linea(quien, como, lectura.condicion("si"), piezas.isEmpty() || linea.tiene("texto") ? frases(linea) : List.of(), piezas);
         linea.cerrar();
         return leida;
     }

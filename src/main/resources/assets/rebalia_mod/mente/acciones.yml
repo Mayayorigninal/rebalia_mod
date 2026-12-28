@@ -1,0 +1,42 @@
+# Lo que un jugador le puede hacer a alguien con mente, en el orden del menú. Lo que le contestan está en piezas/acciones.yml.
+#
+# grupo   hablar, carino, familia, enemigo o hacer: en qué parte del menú va
+# nombre  lo que se lee en el botón
+# base    qué tan fácil sale bien. Con 40 puntos o más le cae muy bien, desde 10 bien, desde -15 le incomoda y con menos le cae mal
+# quiere  cuánto pesa el cariño que le tiene al jugador; normalmente 0.35
+# sube    los rasgos y valores que ayudan, y cuánto. baja, los que estorban
+# lazo    cuánto cambia lo que siente si sale bien; si sale mal, cambia al revés
+# gusta   lo mismo, con cuánto le atrae el jugador
+# deja    el suceso que recuerda según cómo salga; están en sucesos.yml
+# pide    lo que hace falta: pareja, novios, se_llevan_mal, anda_mal, o gusta con un número
+#
+# También cuentan la confianza, el miedo, su ánimo, si hay gente mirando y cuántas veces se hizo hoy.
+# Lo de pareja es solo entre adultos que no son familia. Eso no se puede cambiar aquí.
+# Para cambiarlo, copia este archivo a config/rebalia_mod/mente/acciones.yml: el tuyo reemplaza a este entero.
+
+platicar:
+  {grupo: hablar, nombre: "Platicar", base: 25, sube: {sociable: 15}, lazo: {carino: 1, confianza: 1}, deja: {muy_bien: platica, bien: platica}}
+halagar:
+  {grupo: hablar, nombre: "Decirle algo bonito", base: 10, sube: {orgullo: 15}, lazo: {carino: 4, respeto: 1}}
+chiste:
+  {grupo: hablar, nombre: "Contar un chiste", base: 5, sube: {sociable: 20, alegria: 20}, baja: {genio: 10}, lazo: {carino: 3, confianza: 1}, deja: {muy_bien: buen_rato}}
+historia:
+  {grupo: hablar, nombre: "Contar una historia", base: 10, sube: {sociable: 10}, lazo: {carino: 3, confianza: 1, respeto: 2}}
+consolar:
+  {grupo: hablar, nombre: "Consolar", base: 5, sube: {bondad: 10}, baja: {orgullo: 15}, lazo: {carino: 3, confianza: 4}, deja: {muy_bien: consuelo, bien: consuelo}, pide: {anda_mal: sí}}
+abrazar:
+  {grupo: carino, nombre: "Abrazar", base: -25, quiere: 1, sube: {bondad: 10, sociable: 8}, baja: {orgullo: 8}, lazo: {carino: 5, confianza: 3}}
+coquetear:
+  {grupo: carino, nombre: "Coquetear", base: -10, quiere: 0.6, sube: {sociable: 8}, baja: {nervios: 8}, lazo: {carino: 3, confianza: 1}, gusta: 6}
+besar:
+  {grupo: carino, nombre: "Besar", base: -70, quiere: 1.3, lazo: {carino: 5, confianza: 3}, gusta: 5, pide: {gusta: 50}}
+tener_hijo:
+  {grupo: carino, nombre: "Hablar de tener un hijo", base: -60, quiere: 1.2, lazo: {carino: 6, confianza: 6}, pide: {pareja: sí}}
+casarse:
+  {grupo: carino, nombre: "Pedirle matrimonio", base: -80, quiere: 1.3, lazo: {carino: 8, confianza: 8}, pide: {novios: sí, gusta: 80}}
+paces:
+  {grupo: enemigo, nombre: "Hacer las paces", base: 10, quiere: 0.6, sube: {bondad: 20, paz: 15}, baja: {orgullo: 20}, lazo: {carino: 10, confianza: 4}, deja: {muy_bien: disculpa, bien: disculpa}, pide: {se_llevan_mal: sí}}
+insultar:
+  {grupo: enemigo, nombre: "Insultar", base: -40, lazo: {carino: -6, confianza: -3, respeto: -4}, deja: {incomodo: insulto, mal: insulto}}
+amenazar:
+  {grupo: enemigo, nombre: "Amenazar", base: -30, sube: {valor: 10}, lazo: {carino: -4, confianza: -8}, deja: {incomodo: amenaza, mal: amenaza}}

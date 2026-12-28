@@ -1,0 +1,40 @@
+# Lo que pasa cuando un amor le molesta a alguien.
+#
+# Cada renglón es una pieza: «m» es en qué momento de la plática va, «si» cuándo se puede decir y «t» varias maneras de decirla.
+# «f» son las mismas para una mujer, si «{o}» no basta. «unica: sí» la dice una sola persona en todo el pueblo.
+# Gana la que cumple más cosas de su «si», y nadie repite una mientras le quede otra que venga al caso.
+# Para agregar las tuyas, haz un archivo en config/rebalia_mod/piezas/. Si se llama igual que este, lo reemplaza entero.
+
+piezas:
+  - {m: tiene_pareja, t: ["Sabes que no vivo sin compañía, ¿verdad?", "Esto no está bien. Y no quiero que te vayas.", "Si alguien nos ve, no sé qué voy a decir."]}
+  - {m: tiene_pareja, voz: ironico, t: ["Dos platos en mi mesa, y ninguno es tuyo. Piénsalo antes de sonreírme así."]}
+  - {m: tiene_pareja, voz: timido, t: ["No me mires así. Se me nota todo. Todo."]}
+  - {m: tiene_pareja, voz: seco, t: ["Tengo casa. Tengo promesa. Vete."]}
+
+  - {m: celos, t: ["Ya sé lo que hay entre ustedes.", "En mi casa se habla de ti sin decir tu nombre.", "Aléjate de mi familia."]}
+  - {m: celos, voz: grunon, t: ["Te fié pan. Te presté herramienta. Y tú, mira.", "Voy a decirlo una vez: esa puerta, para ti, es pared."]}
+  - {m: celos, voz: ironico, t: ["Pásale, si ya conoces la casa."]}
+  - {m: celos, voz: solemne, t: ["No te maldigo. Me quedé con ganas, pero no te maldigo."]}
+  - {m: celos, voz: timido, t: ["Nada más dime si fue por algo que hice."]}
+
+  - {m: se_separan, t: ["Se acabó en mi casa. No digas nada. Hoy no.", "Dormí en otra parte. Ya me acostumbraré."]}
+
+  - {m: familia_opone, t: ["No nos gustas para nuestra familia.", "Primero demuestra quién eres. Después hablamos."]}
+  - {m: familia_opone, voz: grunon, t: ["Le he visto tres amores. Contigo es con quien menos tranquil{o} duermo, y uno de ellos se robó una vaca."]}
+  - {m: familia_opone, voz: seco, t: ["Te estoy viendo. Siempre."]}
+  - {m: familia_opone, voz: solemne, t: ["El cariño entra solo a una casa. El respeto toca la puerta."]}
+
+  - {m: familia_cede, t: ["Me costó, pero ya te veo con otros ojos.", "Siéntate a la mesa. Ya hay plato."]}
+  - {m: familia_cede, voz: grunon, t: ["Ya, siéntate. Si vas a estar viniendo, al menos come."]}
+
+  - {m: rival_amor, t: ["Yo llegué primero. No sirvió de nada, pero llegué primero.", "Haz que valga la pena. Si no, aquí sigo."]}
+  - {m: rival_amor, voz: timido, t: ["Le iba a decir el jueves. Llevaba tres jueves practicando."]}
+  - {m: rival_amor, voz: platicador, t: ["¡Felicidades! No me hagas caso, siempre brindo con esta cara."]}
+
+  - {m: fe_opone, t: ["Mi fe no ve esto con buenos ojos. Yo sí, y ese es el problema."]}
+
+  - {m: pueblo_murmura, t: ["Todos saben. Nadie dice. Es peor.", "Hoy se callaron cuando entré."]}
+
+  - {m: tu_pareja_sabe, t: ["No me lo dijiste tú. Eso fue lo que dolió.", "¿Vas a venir a cenar, o cenas allá?"]}
+  - {m: tu_pareja_sabe, voz: ironico, t: ["Me contaron que somos más. Hubiera puesto otra silla."]}
+  - {m: tu_pareja_sabe, voz: seco, t: ["Ya lo sé. Siéntate. Habla."]}

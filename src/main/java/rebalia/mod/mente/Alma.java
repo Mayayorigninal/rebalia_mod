@@ -13,13 +13,17 @@ import rebalia.mod.datos.Parecidos;
  * @param fe       el id de una fe, «ninguna», o null si es la que le toque
  * @param devocion qué tanto cree, o null
  * @param lazos    a quién quiere o no, y qué es suyo. Solo cuenta la primera vez: después manda lo que pase
+ * @param edad     en años, o -1 si no la dice. Sin ella manda {@link Edades}
+ * @param voz      cómo habla, o null si sale de su carácter
+ * @param anhelo   lo que más quiere, después de «quiero», o null
  * @param platicar si se le puede preguntar cómo está
+ * @param romance  si alguien lo puede enamorar
  */
 public record Alma(Tipo tipo, Map<Rasgo, Integer> caracter, Map<String, Integer> valores, String fe, Fe.Devocion devocion,
-                   Map<String, Lazo> lazos, boolean platicar) {
-    public static final Alma COMUN = new Alma(Tipo.ALDEANO, Map.of(), Map.of(), null, null, Map.of(), true);
+                   Map<String, Lazo> lazos, int edad, Voz voz, String anhelo, boolean platicar, boolean romance) {
+    public static final Alma COMUN = new Alma(Tipo.ALDEANO, Map.of(), Map.of(), null, null, Map.of(), -1, null, null, true, true);
 
-    /** Lee «tipo», «caracter», «valores», «fe», «devocion», «lazos» y «platicar». */
+    /** Lee «tipo», «caracter», «valores», «fe», «devocion», «lazos», «edad», «voz», «anhelo», «platicar» y «romance». */
     public static Alma leer(Campos campos) {
         String escrito = campos.texto("tipo", Tipo.ALDEANO.nombre());
         Tipo tipo = Tipo.conNombre(escrito);
@@ -37,12 +41,18 @@ public record Alma(Tipo tipo, Map<Rasgo, Integer> caracter, Map<String, Integer>
             campos.error(campos.linea("devocion"), "«devocion» puede ser: " + String.join(", ", Fe.Devocion.nombres()));
         }
         Map<String, Lazo> lazos = lazos(campos.dentro("lazos"));
-        for (String campo : new String[] {"caracter", "valores", "fe", "devocion", "lazos"}) {
+        String como = campos.texto("voz", null);
+        Voz voz = como == null ? null : Voz.conNombre(como);
+        if (como != null && voz == null) {
+            campos.error(campos.linea("voz"), "«voz» puede ser: " + String.join(", ", Voz.nombres()) + Parecidos.pista(como, Voz.nombres()));
+        }
+        for (String campo : new String[] {"caracter", "valores", "fe", "devocion", "lazos", "voz", "anhelo", "romance"}) {
             if (!tipo.tieneMente() && campos.tiene(campo)) {
                 campos.aviso(campos.linea(campo), "«" + campo + "» no hace nada en un NPC de tipo «" + tipo.nombre() + "», que no tiene mente");
             }
         }
-        return new Alma(tipo, caracter, valores, campos.texto("fe", null), devocion, lazos, campos.siNo("platicar", true));
+        return new Alma(tipo, caracter, valores, campos.texto("fe", null), devocion, lazos, (int) campos.numero("edad", -1, 0, 150), voz,
+                campos.texto("anhelo", null), campos.siNo("platicar", true), campos.siNo("romance", true));
     }
 
     private static Map<String, Lazo> lazos(Campos campos) {

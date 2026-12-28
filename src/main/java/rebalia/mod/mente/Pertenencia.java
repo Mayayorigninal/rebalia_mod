@@ -16,6 +16,8 @@ final class Pertenencia {
     /** De un pueblo grande, cuántos no creen en lo mismo que los demás. En uno chico, nadie. */
     private static final double DE_OTRA_FE = 0.12;
     private static final int PUEBLO_CHICO = 20;
+    /** Hasta esta edad se habla como niño. */
+    private static final int NINEZ = 12;
     private static final double POR_PERSONA = 0.004;
 
     private Pertenencia() {
@@ -42,6 +44,9 @@ final class Pertenencia {
                     : deFamilia(una.familia, costumbres));
             capas.add(una.fe == null ? Capa.NADA : una.fe.capa().por(una.devocion.cuanto));
             una.caracter = una.propio.mas(capas);
+            una.voz = alma.voz() != null ? alma.voz() : alma.edad() >= 0 && alma.edad() < NINEZ ? Voz.NINO : Voz.de(una.caracter);
+            una.anhelo = alma.anhelo();
+            una.romance = alma.romance();
         }
     }
 

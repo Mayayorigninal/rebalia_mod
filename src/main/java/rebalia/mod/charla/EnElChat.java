@@ -9,6 +9,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import rebalia.mod.dialogo.Conversacion;
+import rebalia.mod.dialogo.Menu;
 
 /** Escribe la charla en el chat, solo para ese jugador. Las opciones se eligen con un clic. */
 final class EnElChat implements Pantalla {
@@ -41,7 +42,29 @@ final class EnElChat implements Pantalla {
         for (Conversacion.Respuesta respuesta : turno.respuestas()) {
             pendientes.add(new Renglon(opcion(turno.numero(), numero++, respuesta), 0));
         }
+        if (!turno.acciones().isEmpty()) {
+            pendientes.add(new Renglon(acciones(turno), 0));
+        }
         esperaRespuesta = !turno.respuestas().isEmpty();
+    }
+
+    /** Todas en un renglón, para no llenar el chat. */
+    private static Component acciones(Conversacion.Turno turno) {
+        MutableComponent todas = Component.literal("  También puedes: ").withStyle(ChatFormatting.GRAY);
+        String separador = "";
+        for (Menu.Accion una : turno.acciones()) {
+            if (una.motivo() == null) {
+                todas.append(separador).append(alElegir(Component.literal(una.nombre()), turno.numero(), una.numero()));
+                separador = " · ";
+            }
+        }
+        return todas;
+    }
+
+    private static MutableComponent alElegir(MutableComponent texto, int turno, int numero) {
+        return texto.withStyle(estilo -> estilo.withColor(ChatFormatting.AQUA)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/rebalia responder " + turno + " " + numero))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Clic para elegirla"))));
     }
 
     private Component opcion(int turno, int numero, Conversacion.Respuesta respuesta) {
@@ -51,10 +74,7 @@ final class EnElChat implements Pantalla {
         if (motivo != null) {
             return texto.append(Component.literal(" (").append(motivo).append(")")).withStyle(ChatFormatting.DARK_GRAY);
         }
-        return texto.withStyle(estilo -> estilo.withColor(ChatFormatting.AQUA)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,
-                        "/rebalia responder " + turno + " " + respuesta.opcion()))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Clic para contestar"))));
+        return alElegir(texto, turno, respuesta.opcion());
     }
 
     @Override

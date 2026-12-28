@@ -8,6 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.phys.Vec3;
@@ -18,16 +20,20 @@ import rebalia.mod.Registros;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Dia;
+import rebalia.mod.datos.Faena;
+import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Punto;
 import rebalia.mod.dialogo.Contexto;
+import rebalia.mod.dialogo.Hablando;
 import rebalia.mod.dialogo.Instante;
 import rebalia.mod.dialogo.Memoria;
 import rebalia.mod.dialogo.Misiones;
 import rebalia.mod.dialogo.Pedido;
 import rebalia.mod.dinero.LectorDeTienda;
+import rebalia.mod.entidad.NpcEntity;
+import rebalia.mod.mente.Interior;
 import rebalia.mod.mercado.Caja;
 import rebalia.mod.mercado.Tratos;
-import rebalia.mod.mente.Interior;
 import rebalia.mod.poblacion.Poblacion;
 import rebalia.mod.poblacion.Vecino;
 
@@ -37,12 +43,15 @@ public final class ContextoDelJuego implements Contexto {
 
     private final ServerPlayer jugador;
     /** El id del NPC, o "" si no hay ninguno. */
+    /** A cuántos bloques todavía se nota que alguien está mirando. */
+    private static final double LEJOS_PARA_MIRAR = 8;
     private final String npc;
     /** Null si ya no existe, que solo pasa con quien mandó una carta. */
     private final Vecino vecino;
     /** De dónde sale lo que pasa, para el registro. */
     private final String origen;
     private String porAbrir;
+    private Hablando hablando;
 
     public ContextoDelJuego(ServerPlayer jugador, Vecino vecino) {
         this.jugador = jugador;
@@ -102,6 +111,36 @@ public final class ContextoDelJuego implements Contexto {
     @Override
     public Interior interior() {
         return vecino == null ? null : vecino.poblacion().mentes().interior(vecino, jugador);
+    }
+
+    @Override
+    public Hablando hablando() {
+        if (hablando == null) {
+            Interior suyo = interior();
+            hablando = suyo == null ? null : new Hablando(suyo, datos().reglas().piezas(), this);
+        }
+        return hablando;
+    }
+
+    @Override
+    public boolean platica() {
+        return vecino != null && vecino.ficha().alma().platicar();
+    }
+
+    @Override
+    public Faena faena() {
+        return vecino == null ? null : vecino.ficha().pasos().stream().filter(paso -> paso.actividad() == Actividad.TRABAJAR).map(Ficha.Paso::faena).findFirst().orElse(null);
+    }
+
+    /** Vecinos despiertos y jugadores que estén a la vista. */
+    @Override
+    public int mirones() {
+        if (vecino == null || vecino.cuerpo() == null) {
+            return 0;
+        }
+        return jugador.level().getEntitiesOfClass(LivingEntity.class, vecino.cuerpo().getBoundingBox().inflate(LEJOS_PARA_MIRAR), una ->
+                una != jugador && una != vecino.cuerpo() && (una instanceof Player || una instanceof NpcEntity npc && npc.actividad() != Actividad.DORMIR)
+                        && una.hasLineOfSight(vecino.cuerpo())).size();
     }
 
     @Override

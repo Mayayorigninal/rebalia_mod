@@ -97,6 +97,11 @@ final class Sentir {
         return recordar(antes, ahora);
     }
 
+    /** Si alguien así aprueba o reprueba algo, de -1 a 1. */
+    static double juicio(Caracter suyo, Hecho hecho) {
+        return Math.max(-1, Math.min(1, hecho.valores().entrySet().stream().mapToDouble(par -> suyo.inclina(par.getKey()) * par.getValue()).sum()));
+    }
+
     /** Qué tan bien y qué tan mal le parece, por separado: por eso se puede quedar en medio. */
     private void juzgar() {
         for (var par : hecho.valores().entrySet()) {

@@ -29,7 +29,9 @@ final class EnVentana implements Pantalla {
         }
         List<Red.Opcion> opciones = turno.respuestas().stream().map(respuesta -> new Red.Opcion(respuesta.opcion(),
                 Formato.leer(respuesta.texto()), Optional.ofNullable(charla.motivo(respuesta)))).toList();
-        PacketDistributor.sendToPlayer(charla.jugador, new Red.Mostrar(turno.numero(), hablantes, frases, opciones));
+        List<Red.Accion> acciones = turno.acciones().stream().map(una -> new Red.Accion(una.numero(), una.id(), una.grupo().ordinal(),
+                Formato.leer(una.nombre()), Optional.ofNullable(una.motivo()).map(Formato::leer))).toList();
+        PacketDistributor.sendToPlayer(charla.jugador, new Red.Mostrar(turno.numero(), hablantes, frases, opciones, acciones));
     }
 
     private Red.Hablante hablante(Conversacion.Dicho dicho) {

@@ -23,8 +23,10 @@ import rebalia.mod.mente.Archivo;
 import rebalia.mod.mente.Calendario;
 import rebalia.mod.mente.Caracter;
 import rebalia.mod.mente.Comunidad;
+import rebalia.mod.mente.Edades;
 import rebalia.mod.mente.Interior;
 import rebalia.mod.mente.Mente;
+import rebalia.mod.mente.Parentesco;
 import rebalia.mod.mente.Pasado;
 import rebalia.mod.mente.Personas;
 import rebalia.mod.mente.Quien;
@@ -87,7 +89,7 @@ public final class Mentes extends SavedData {
         List<Ficha> suyas = datos.fichas().values().stream().filter(ficha -> ficha.alma().tipo().tieneMente()).toList();
         suyas.stream().filter(ficha -> pueblo.de(ficha.id()) == null).forEach(this::llega);
         for (Ficha ficha : suyas) {
-            pueblo.alDia(ficha.id(), quien(ficha), ficha.alma(), cuidaElOrden(ficha));
+            pueblo.alDia(ficha.id(), quien(ficha), ficha.alma(), cuidaElOrden(ficha), esAdulto(ficha));
             pueblo.falta(pueblo.personaDe(ficha.id()), difuntos.tiene(ficha.id()));
         }
         pueblo.pertenecer(suyas.stream().collect(Collectors.toMap(Ficha::id, Ficha::alma)));
@@ -105,6 +107,12 @@ public final class Mentes extends SavedData {
         pueblo.llega(ficha.id(), quien.nombre(), quien.mujer(),
                 Caracter.nuevo(Semilla.azar(persona, 61), ficha.alma().caracter(), ficha.alma().valores(),
                         pueblo.costumbres().valores().keySet(), List.of()), Map.of());
+    }
+
+    /** A quien su archivo no le diga la edad se le ve en la estatura, en el título y en su familia. */
+    private static boolean esAdulto(Ficha ficha) {
+        boolean tienePadres = ficha.alma().lazos().values().stream().anyMatch(lazo -> lazo.es() == Parentesco.PADRES);
+        return Edades.esAdulto(ficha.alma(), ficha.apariencia().estatura(), ficha.nombre(), ficha.titulo(), tienePadres);
     }
 
     /** Los que trabajan vigilando. */

@@ -122,7 +122,12 @@ final class JugadorFalso extends ServerPlayer {
 
     /** Elige esa opción de su ventana, contando desde 0 las que se ven. */
     void elegir(int cual) {
-        RebaliaMod.charlas().contestar(this, ventana.turno(), ventana.opciones().get(cual).numero());
+        contestar(ventana.opciones().get(cual).numero());
+    }
+
+    /** Manda ese número, esté o no entre lo que ve. */
+    void contestar(int numero) {
+        RebaliaMod.charlas().contestar(this, ventana.turno(), numero);
         leerPaquetes();
     }
 

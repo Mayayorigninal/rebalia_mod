@@ -1,0 +1,53 @@
+# De aquí sale {hoy}: algo que hizo en el día, según en qué trabaja, cómo anda y si llueve. Van sin mayúscula ni punto.
+#
+# Cada renglón es una pieza: «m» es en qué momento de la plática va, «si» cuándo se puede decir y «t» varias maneras de decirla.
+# «f» son las mismas para una mujer, si «{o}» no basta. «unica: sí» la dice una sola persona en todo el pueblo.
+# Gana la que cumple más cosas de su «si», y nadie repite una mientras le quede otra que venga al caso.
+# Para agregar las tuyas, haz un archivo en config/rebalia_mod/piezas/. Si se llama igual que este, lo reemplaza entero.
+
+piezas:
+  - {m: hoy, si: {faena: amasar, animo: bien}, t: ["se acabó el pan antes de mediodía", "la masa subió como debe"]}
+  - {m: hoy, si: {faena: amasar, animo: normal}, t: ["llevo amasando desde que amaneció", "horneé tres tandas", "me quedé sin harina de la buena"]}
+  - {m: hoy, si: {faena: amasar, animo: mal}, t: ["se me quemó una tanda", "se me olvidó la sal"]}
+  - {m: hoy, si: {faena: martillar, animo: bien}, t: ["me salió una hoja derecha a la primera", "terminé un encargo de semanas"]}
+  - {m: hoy, si: {faena: martillar, animo: normal}, t: ["llevo todo el día junto al fuego", "arreglé dos bisagras y un cerrojo"]}
+  - {m: hoy, si: {faena: martillar, animo: mal}, t: ["se me apagó la fragua", "salió torcida una bisagra", "me di un martillazo en el dedo"]}
+  - {m: hoy, si: {faena: clavar, animo: bien}, t: ["quedó derecha una pared", "me sobró madera, y eso no pasa nunca"]}
+  - {m: hoy, si: {faena: clavar, animo: normal}, t: ["clavé tablas hasta perder la cuenta", "medí todo dos veces"]}
+  - {m: hoy, si: {faena: clavar, animo: mal}, t: ["corté una tabla al revés", "se me doblaron todos los clavos"]}
+  - {m: hoy, si: {faena: mezclar, animo: bien}, t: ["no sobró ni una cucharada", "me pidieron la receta"]}
+  - {m: hoy, si: {faena: mezclar, animo: normal}, t: ["pelé papas toda la mañana", "hice sopa para medio pueblo"]}
+  - {m: hoy, si: {faena: mezclar, animo: mal}, t: ["se me pegó la olla", "se me pasó la mano con la sal"]}
+  - {m: hoy, si: {faena: cortar, animo: bien}, t: ["el cuchillo cortó como nuevo", "terminé temprano"]}
+  - {m: hoy, si: {faena: cortar, animo: normal}, t: ["afilé todo dos veces", "llevo todo el día cortando"]}
+  - {m: hoy, si: {faena: cortar, animo: mal}, t: ["me corté un dedo", "perdí el filo del cuchillo bueno"]}
+  - {m: hoy, si: {faena: cosechar, animo: bien}, t: ["salieron unas zanahorias enormes", "la tierra está como a mí me gusta"]}
+  - {m: hoy, si: {faena: cosechar, animo: normal}, t: ["limpié tres surcos", "regué todo antes de que calentara"]}
+  - {m: hoy, si: {faena: cosechar, animo: mal}, t: ["algo se comió media siembra", "tengo la espalda partida en dos"]}
+  - {m: hoy, si: {faena: picar, animo: bien}, t: ["di con una buena veta", "salí de la mina antes de que oscureciera"]}
+  - {m: hoy, si: {faena: picar, animo: normal}, t: ["piqué piedra, nada más que piedra", "traigo polvo hasta en las orejas"]}
+  - {m: hoy, si: {faena: picar, animo: mal}, t: ["se me rompió el pico", "se me apagó la antorcha allá abajo"]}
+  - {m: hoy, si: {faena: barrer, animo: bien}, t: ["quedó todo tan limpio que da pena pisarlo"]}
+  - {m: hoy, si: {faena: barrer, animo: normal}, t: ["barrí dos veces lo mismo", "saqué más polvo del que cabe"]}
+  - {m: hoy, si: {faena: barrer, animo: mal}, t: ["pasaron con las botas sucias justo cuando terminé"]}
+  - {m: hoy, si: {faena: pescar, animo: bien}, t: ["picaron desde temprano", "saqué uno así de grande"]}
+  - {m: hoy, si: {faena: pescar, animo: normal}, t: ["saqué dos peces y una bota", "estuve callad{o} toda la mañana, por los peces"]}
+  - {m: hoy, si: {faena: pescar, animo: mal}, t: ["se me fue el más grande", "no picó nada"]}
+  - {m: hoy, si: {faena: leer, animo: bien}, t: ["encontré la página que buscaba", "terminé un libro larguísimo"]}
+  - {m: hoy, si: {faena: leer, animo: normal}, t: ["leí la misma página cuatro veces", "ordené los libros por color, y me arrepentí"]}
+  - {m: hoy, si: {faena: leer, animo: mal}, t: ["le faltaba el final al libro", "me arden los ojos"]}
+  - {m: hoy, si: {faena: escribir, animo: bien}, t: ["me quedó un mapa precioso", "no hice ni una mancha"]}
+  - {m: hoy, si: {faena: escribir, animo: normal}, t: ["copié cartas toda la mañana", "gasté media botella de tinta"]}
+  - {m: hoy, si: {faena: escribir, animo: mal}, t: ["tiré la tinta sobre lo que ya tenía", "tengo la mano acalambrada"]}
+  - {m: hoy, si: {faena: atender, animo: bien}, t: ["vino mucha gente, y casi toda saludó", "se fue contento hasta el que siempre se queja"]}
+  - {m: hoy, si: {faena: atender, animo: normal}, t: ["vino gente a mirar y nada más", "acomodé todo dos veces"]}
+  - {m: hoy, si: {faena: atender, animo: mal}, t: ["no entró nadie en toda la mañana", "me discutieron cada precio"]}
+  - {m: hoy, si: {faena: vigilar, animo: bien}, t: ["no pasó nada, que es lo mejor que puede pasar"]}
+  - {m: hoy, si: {faena: vigilar, animo: normal}, t: ["di doce vueltas al mismo muro", "vi pasar a todo el mundo dos veces"]}
+  - {m: hoy, si: {faena: vigilar, animo: mal}, t: ["me tocó la guardia más larga", "me duelen los pies de estar de pie"]}
+  - {m: hoy, si: {faena: manos, animo: bien}, t: ["terminé todo lo que tenía pendiente", "me salió bien a la primera"]}
+  - {m: hoy, si: {faena: manos, animo: normal}, t: ["trabajé toda la mañana", "hice lo de siempre, ni más ni menos"]}
+  - {m: hoy, si: {faena: manos, animo: mal}, t: ["tuve que hacerlo todo dos veces", "no me salió nada"]}
+  - {m: hoy, si: [{animo: normal}, {clima: [lluvia, tormenta]}], t: ["me empapé viniendo para acá", "se me metió el agua a la casa"]}
+  - {m: hoy, si: [{animo: mal}, {clima: [lluvia, tormenta]}], t: ["traigo los pies mojados desde temprano"]}
+  - {m: hoy, si: [{animo: bien}, {clima: despejado}], t: ["me dio el sol en la cara un buen rato"]}

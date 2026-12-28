@@ -67,7 +67,7 @@ final class VentanaDeDialogo extends Screen {
         esperando = false;
         if (nuevo.frases().isEmpty()) {
             // Dice lo mismo, pero ya no se puede contestar igual.
-            mensaje = new Red.Mostrar(nuevo.turno(), mensaje.hablantes(), mensaje.frases(), nuevo.opciones());
+            mensaje = new Red.Mostrar(nuevo.turno(), mensaje.hablantes(), mensaje.frases(), nuevo.opciones(), nuevo.acciones());
             acomodarOpciones();
             return;
         }

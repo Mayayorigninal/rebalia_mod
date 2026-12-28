@@ -1,5 +1,8 @@
 # Lo que contesta quien tiene mente y no tiene un diálogo propio. A quien sí tiene uno se le agrega «¿Cómo estás?», que lleva
 # a la parte «como_estas». Quien está muy ofendido contesta con la parte «ofendido», tenga el diálogo que tenga.
+# «piezas» arma lo que dice con una frase de cada uno de esos momentos, según cómo habla, lo que siente y lo que ya dijo. Están en
+# piezas/. Si la línea también lleva «texto», esas frases compiten con las del primero.
+#
 # Para cambiarlo, copia este archivo a config/rebalia_mod/mente/dialogo.yml.
 #
 # Huecos: {causa} por qué siente lo que siente, {emocion}, {animo}, {chisme}, {amigo}, {rival}, {familiar}, {recuerdo},
@@ -7,6 +10,8 @@
 
 entrada:
   - {si: {siente: crisis}, ir_a: crisis}
+  # Si el jugador hizo algo importante que todavía no han hablado, eso va primero. Los textos están en piezas/.
+  - {si: {tema: pendiente}, ir_a: lo_que_paso}
   - {si: {aprecio: disgusto}, ir_a: saludo_frio}
   - {si: {aprecio: amistad}, ir_a: saludo_de_amigo}
   - {ir_a: saludo}
@@ -18,6 +23,7 @@ dialogo:
       - {si: {siente: miedo}, texto: ["¡Ay! Me asustaste.", "¿Quién…? Ah, eres tú."]}
       - {si: {siente: [tristeza, soledad]}, texto: ["Hola… perdona, no estoy muy animad{o}.", "Ah, hola. No te vi llegar."]}
       - si: {no: {siente: [enojo, miedo, tristeza, soledad]}}
+        piezas: apertura
         texto: ["Hola, {jugador}.", "Buenas. ¿Qué te trae por aquí?", "¡Ah, hola! ¿Qué tal?", "Dime, {jugador}."]
     opciones: &opciones
       - {texto: "¿Cómo estás?", ir_a: como_estas}
@@ -31,11 +37,14 @@ dialogo:
     lineas:
       - {si: {siente: [tristeza, soledad]}, texto: ["{jugador}… qué bueno que eres tú.", "Me alegra verte, {jugador}. Hoy lo necesitaba."]}
       - si: {no: {siente: [tristeza, soledad]}}
+        piezas: apertura
         texto: ["¡{jugador}! ¡Qué gusto verte!", "¡Mira quién llegó! Pasa, pasa.", "Justo estaba pensando en ti, {jugador}.", "¡Hola! ¿Ya comiste?"]
     opciones: *opciones
 
   saludo_frio:
-    texto: ["Ah. Eres tú.", "¿Y ahora qué quieres?", "Que sea rápido.", "No tengo mucho que decirte."]
+    lineas:
+      - piezas: apertura
+        texto: ["Ah. Eres tú.", "¿Y ahora qué quieres?", "Que sea rápido.", "No tengo mucho que decirte."]
     opciones: *opciones
 
   como_estas:
@@ -58,6 +67,7 @@ dialogo:
       - si: [{siente: soledad}, {puede_contar: causa}]
         texto: ["Un poco sol{o}. {causa}.", "Echando de menos a la gente. {causa}."]
       - si: {no: [{siente: algo}, {puede_contar: causa}]}
+        piezas: como_estas
         texto: ["Como siempre, y eso ya es algo.", "Bien, gracias por preguntar.", "Ahí vamos, {jugador}. ¿Y tú?", "No me quejo."]
       - si: [{puede_contar: recuerdo}, {no: {siente: algo}}]
         texto: ["Aunque todavía me acuerdo de cuando {recuerdo}.", "Eso sí, no se me olvida que {recuerdo}."]
@@ -99,8 +109,43 @@ dialogo:
       - {si: [{puede_contar: de_ti}, {aprecio: disgusto}], texto: "Y no se me olvida que {de_ti}."}
     opciones:
       - {texto: "¿Cómo estás hoy?", ir_a: como_estas}
+      - {texto: "¿Y en qué crees?", ir_a: fe}
       - {texto: "Volvamos a lo de antes.", ir_a: inicio}
       - {texto: "Me dio gusto platicar.", cerrar: sí}
+
+  # Sin mente nadie llega aquí. «hecho» marca el asunto como hablado, así que la siguiente vez saluda como siempre.
+  lo_que_paso:
+    lineas:
+      - {piezas: [apertura, hecho, siento, pero, concluye, gancho]}
+    opciones:
+      - {texto: "Me pasé. Perdóname.", si: {fue: malo}, hacer: {responder: disculpa}, ir_a: lo_toma}
+      - {texto: "Se lo merecía.", si: {fue: malo, rol: [autoridad, enemigo, testigo, oidas, familia, beneficiado]}, hacer: {responder: justifica}, ir_a: lo_toma}
+      - {texto: "Yo no fui.", si: {fue: malo}, hacer: {responder: niega}, ir_a: lo_toma}
+      - {texto: "¿Cómo está {victima}?", si: {rol: [autoridad, enemigo, testigo, oidas, familia]}, hacer: {responder: pregunta_por}, ir_a: lo_toma}
+      - {texto: "Lo haría por cualquiera.", si: {fue: bueno}, hacer: {responder: por_el}, ir_a: lo_toma}
+      - {texto: "Lo hice por mí, para poder dormir.", si: {fue: bueno}, hacer: {responder: por_mi}, ir_a: lo_toma}
+      - {texto: "Gracias por decírmelo.", si: {fue: bueno}, hacer: {responder: gracias}, ir_a: lo_toma}
+      - {texto: "Hablemos de otra cosa.", ir_a: inicio}
+      - {texto: "Me tengo que ir.", cerrar: sí}
+
+  lo_toma:
+    lineas:
+      - {piezas: [r]}
+    opciones:
+      - {texto: "Volvamos a lo de antes.", ir_a: inicio}
+      - {texto: "Me voy.", ir_a: se_despide}
+
+  se_despide:
+    lineas:
+      - {piezas: [cierre]}
+
+  fe:
+    lineas:
+      - {piezas: [fe]}
+    opciones:
+      - {texto: "¿Cómo estás hoy?", ir_a: como_estas}
+      - {texto: "Volvamos a lo de antes.", ir_a: inicio}
+      - {texto: "Gracias por contarme.", cerrar: sí}
 
   regalo:
     lineas:

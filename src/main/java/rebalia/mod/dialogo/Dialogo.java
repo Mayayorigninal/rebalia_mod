@@ -31,8 +31,9 @@ public record Dialogo(String id, String archivo, boolean enChat, List<Regla> ent
      * @param quien        id del NPC que la dice, o null si es el de siempre
      * @param como         un nombre cualquiera, para quien no es un NPC, o null
      * @param alternativas se dice una al azar
+     * @param piezas       los momentos con los que quien tiene mente arma lo que dice, o vacía. Si hay alternativas, compiten con el primero
      */
-    public record Linea(String quien, String como, Condicion si, List<String> alternativas) {
+    public record Linea(String quien, String como, Condicion si, List<String> alternativas, List<String> piezas) {
     }
 
     /** Lo que pasa al llegar a una parte, si se cumple. */

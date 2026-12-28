@@ -22,6 +22,7 @@ import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Problema;
 import rebalia.mod.dialogo.RevisionDeDialogos;
+import rebalia.mod.dialogo.RevisionDePiezas;
 import rebalia.mod.dinero.RevisionDeTiendas;
 import rebalia.mod.mercado.RevisionDelMercado;
 import rebalia.mod.rutina.Revision;
@@ -55,6 +56,7 @@ public final class Archivador {
         List<Problema> problemas = new ArrayList<>(lectura.problemas());
         problemas.addAll(Revision.avisos(lectura.datos()));
         problemas.addAll(RevisionDeDialogos.avisos(lectura.datos()));
+        problemas.addAll(RevisionDePiezas.avisos(lectura.datos().reglas()));
         problemas.addAll(RevisionDeTiendas.avisos(lectura.datos()));
         problemas.addAll(objetosQueNoExisten(lectura.datos(), poblacion.servidor().registryAccess()));
         problemas.addAll(NombresDelJuego.avisos(lectura.datos(), poblacion.servidor()));

@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import rebalia.mod.datos.Actividad;
+import rebalia.mod.datos.Faena;
+import rebalia.mod.datos.Reglas;
 import rebalia.mod.mente.Interior;
 
 /** Un jugador, un NPC y un mundo de mentiras: lo que se ponga en sus campos es lo que hay. */
@@ -23,6 +25,8 @@ final class ContextoFalso implements Contexto {
     int nivel;
     int azar;
     Interior interior;
+    private Hablando hablando;
+    int mirones;
     long monedas;
     long porPagarle = Long.MAX_VALUE;
 
@@ -64,6 +68,37 @@ final class ContextoFalso implements Contexto {
     @Override
     public Interior interior() {
         return interior;
+    }
+
+    @Override
+    public Hablando hablando() {
+        if (interior == null) {
+            return null;
+        }
+        if (hablando == null || hablando.interior() != interior) {
+            nuevaCharla();
+        }
+        return hablando;
+    }
+
+    /** Lo que ya se dijeron queda en su mente; lo que estaban hablando, no. */
+    void nuevaCharla() {
+        hablando = new Hablando(interior, Reglas.delMod().piezas(), this);
+    }
+
+    @Override
+    public boolean platica() {
+        return true;
+    }
+
+    @Override
+    public Faena faena() {
+        return Faena.AMASAR;
+    }
+
+    @Override
+    public int mirones() {
+        return mirones;
     }
 
     @Override

@@ -1,0 +1,62 @@
+# Lo que contesta cualquiera a cada acción del menú, según cómo le cayó: muy_bien, bien, incomodo o mal.
+#
+# Cada renglón es una pieza: «m» es en qué momento de la plática va, «si» cuándo se puede decir y «t» varias maneras de decirla.
+# «f» son las mismas para una mujer, si «{o}» no basta. «unica: sí» la dice una sola persona en todo el pueblo.
+# Gana la que cumple más cosas de su «si», y nadie repite una mientras le quede otra que venga al caso.
+# Para agregar las tuyas, haz un archivo en config/rebalia_mod/piezas/. Si se llama igual que este, lo reemplaza entero.
+
+piezas:
+  - {m: a, a: halagar, si: {fin: muy_bien}, t: ["¡Ay, gracias! Me alegraste el día.", "¿De verdad? Qué bonito que lo digas."]}
+  - {m: a, a: halagar, si: {fin: bien}, t: ["Gracias, {jugador}.", "Se hace lo que se puede."]}
+  - {m: a, a: halagar, si: {fin: incomodo}, t: ["Eh… gracias, supongo.", "¿Y eso a qué viene?"]}
+  - {m: a, a: halagar, si: {fin: mal}, t: ["No me adules.", "¿Qué quieres?"]}
+
+  - {m: a, a: chiste, si: {fin: muy_bien}, t: ["¡Ja, ja, ja! Ese se lo cuento a todos.", "¡Ay, ya, que me duele la panza!"]}
+  - {m: a, a: chiste, si: {fin: bien}, t: ["Je. Ese estuvo bueno.", "Ja, ja. Tenías que ser tú."]}
+  - {m: a, a: chiste, si: {fin: incomodo}, t: ["…No le entendí.", "Ah. Era chiste."]}
+  - {m: a, a: chiste, si: {fin: mal}, t: ["No tiene gracia.", "Hoy no estoy para chistes."]}
+
+  - {m: a, a: historia, si: {fin: muy_bien}, t: ["¡Cuéntame más!", "No te creo. ¿Y luego?"]}
+  - {m: a, a: historia, si: {fin: bien}, t: ["Qué buena historia.", "Mira nada más."]}
+  - {m: a, a: historia, si: {fin: incomodo}, t: ["Ajá. Sí. Ajá.", "Creo que esa ya me la habías contado."]}
+  - {m: a, a: historia, si: {fin: mal}, t: ["Eso no te lo crees ni tú.", "Tengo cosas que hacer."]}
+
+  - {m: a, a: consolar, si: {fin: muy_bien}, t: ["Gracias. Lo necesitaba.", "Quédate un ratito más."]}
+  - {m: a, a: consolar, si: {fin: bien}, t: ["Ya se me pasará. Gracias."]}
+  - {m: a, a: consolar, si: {fin: incomodo}, t: ["Estoy bien. De verdad.", "Prefiero no hablar de eso."]}
+  - {m: a, a: consolar, si: {fin: mal}, t: ["Déjame en paz un rato."]}
+
+  - {m: a, a: insultar, si: {fin: muy_bien}, t: ["¡Ja! Tú tampoco cantas mal."]}
+  - {m: a, a: insultar, si: {fin: bien}, t: ["Viniendo de ti, casi es un cumplido."]}
+  - {m: a, a: insultar, si: {fin: incomodo}, t: ["¿Y eso por qué?", "Qué feo hablas."]}
+  - {m: a, a: insultar, si: {fin: mal}, t: ["Repítelo si te atreves.", "Vete de aquí."]}
+
+  - {m: a, a: abrazar, si: {fin: muy_bien}, t: ["Hacía falta uno de estos.", "*Te abraza fuerte.*"]}
+  - {m: a, a: abrazar, si: {fin: bien}, t: ["*Te abraza.*", "Gracias."]}
+  - {m: a, a: abrazar, si: {fin: incomodo}, t: ["*Te da dos palmadas en la espalda.*", "Eh… bueno."]}
+  - {m: a, a: abrazar, si: {fin: mal}, t: ["No me toques.", "*Da un paso atrás.*"]}
+
+  - {m: a, a: coquetear, si: {fin: muy_bien}, t: ["*Se sonroja.* ¿Y me lo dices así, sin avisar?", "Sigue, sigue. No te detengas."]}
+  - {m: a, a: coquetear, si: {fin: bien}, t: ["Qué cosas dices.", "*Sonríe y mira a otro lado.*"]}
+  - {m: a, a: coquetear, si: {fin: incomodo}, t: ["Eres amable, pero… mejor hablemos de otra cosa.", "No sé qué decirte."]}
+  - {m: a, a: coquetear, si: {fin: mal}, t: ["No me interesa.", "Eso no me gustó."]}
+
+  - {m: a, a: besar, si: {fin: muy_bien}, t: ["*Te devuelve el beso.*"]}
+  - {m: a, a: besar, si: {fin: bien}, t: ["*Te besa y se ríe bajito.*"]}
+  - {m: a, a: besar, si: {fin: incomodo}, t: ["*Pone la mejilla.*", "Aquí no, que nos ven."]}
+  - {m: a, a: besar, si: {fin: mal}, t: ["¡Oye! ¿Quién te dijo que podías?", "*Te aparta.* No."]}
+
+  - {m: a, a: tener_hijo, si: {fin: muy_bien}, t: ["Sí. Hace tiempo que quiero que me lo preguntes."]}
+  - {m: a, a: tener_hijo, si: {fin: bien}, t: ["Sí. Vamos a necesitar otra cuna."]}
+  - {m: a, a: tener_hijo, si: {fin: incomodo}, t: ["Todavía no. Pregúntame más adelante."]}
+  - {m: a, a: tener_hijo, si: {fin: mal}, t: ["No. Así como estamos, no."]}
+
+  - {m: a, a: amenazar, si: {fin: muy_bien}, t: ["Ja. Casi me lo creo."]}
+  - {m: a, a: amenazar, si: {fin: bien}, t: ["Bájale. No va contigo ese tono."]}
+  - {m: a, a: amenazar, si: {fin: incomodo}, t: ["¿Me estás amenazando?", "Voy a hacer como que no oí."]}
+  - {m: a, a: amenazar, si: {fin: mal}, t: ["¡Guardia!", "Inténtalo."]}
+
+  - {m: a, a: platicar, si: {fin: muy_bien}, t: ["Contigo se me va la tarde.", "Quédate, que apenas empezamos."]}
+  - {m: a, a: platicar, si: {fin: bien}, t: ["Pues mira, aquí, en lo de siempre.", "Siéntate, si quieres."]}
+  - {m: a, a: platicar, si: {fin: incomodo}, t: ["Ajá.", "Otro día platicamos con calma."]}
+  - {m: a, a: platicar, si: {fin: mal}, t: ["No tengo ganas de hablar."]}

@@ -36,6 +36,13 @@ public final class Mente {
     /** En qué cree, o null. */
     Fe fe;
     Fe.Devocion devocion = Fe.Devocion.NORMAL;
+    Voz voz = Voz.COMUN;
+    /** Lo que más quiere, después de «quiero», o null. */
+    String anhelo;
+    /** Si es mayor de edad. Mientras nadie lo diga, no: de aquí depende con quién se puede coquetear. */
+    boolean adulto;
+    /** Si alguien lo puede enamorar. */
+    boolean romance = true;
     /** Si cuida el orden, como un guardia. */
     boolean autoridad;
     final List<Vivencia> vivencias = new ArrayList<>();
@@ -48,6 +55,8 @@ public final class Mente {
     final Map<String, Conclusion> conclusiones = new TreeMap<>();
     /** Lo que ya le contó a cada jugador, como «12@uuid». */
     final Set<String> contadas = new HashSet<>();
+    /** Lo que le ha dicho a cada jugador. */
+    final Map<String, LoDicho> dicho = new TreeMap<>();
     final List<Cambio> cambios = new ArrayList<>();
     double estres;
     /** Días seguidos en crisis sin que nadie lo consuele. */
@@ -102,6 +111,29 @@ public final class Mente {
 
     public boolean esAutoridad() {
         return autoridad;
+    }
+
+    public Voz voz() {
+        return voz;
+    }
+
+    /** Lo que más quiere, después de «quiero», o null. */
+    public String anhelo() {
+        return anhelo;
+    }
+
+    public boolean esAdulto() {
+        return adulto;
+    }
+
+    /** Lo que le ha dicho a esa persona, o null si nunca han hablado. */
+    public LoDicho loDicho(String otra) {
+        return dicho.get(otra);
+    }
+
+    /** Lo mismo, y empieza a llevar la cuenta. */
+    public LoDicho dicho(String otra) {
+        return dicho.computeIfAbsent(otra, nueva -> new LoDicho());
     }
 
     public List<Cambio> cambios() {

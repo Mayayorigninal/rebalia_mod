@@ -1,0 +1,31 @@
+# Lo que se dicen entre ellos: un chisme (v_abre, v_cuenta, v_oye, v_cierra) y un padre o una madre con su hijo (p_abre, p_hijo, p_sigue, p_fin).
+#
+# Cada renglón es una pieza: «m» es en qué momento de la plática va, «si» cuándo se puede decir y «t» varias maneras de decirla.
+# «f» son las mismas para una mujer, si «{o}» no basta. «unica: sí» la dice una sola persona en todo el pueblo.
+# Gana la que cumple más cosas de su «si», y nadie repite una mientras le quede otra que venga al caso.
+# Para agregar las tuyas, haz un archivo en config/rebalia_mod/piezas/. Si se llama igual que este, lo reemplaza entero.
+
+piezas:
+  - {m: v_abre, t: ["¿Ya supiste lo de {victima}?", "Oye, ¿te enteraste?"]}
+  - {m: v_abre, voz: platicador, t: ["Ven, ven, que te vas a caer de espaldas. Lo de {victima}."]}
+
+  - {m: v_cuenta, t: ["Dicen que {chisme}.", "Pues que {chisme}."]}
+  - {m: v_cuenta, voz: platicador, t: ["¡{chisme}! Así como te lo cuento. O casi."]}
+  - {m: v_cuenta, si: {via: visto}, voz: solemne, t: ["{chisme}. Lo vi yo, y ojalá no lo hubiera visto."]}
+  - {m: v_cuenta, voz: grunon, t: ["{chisme}. Y ya era hora."]}
+  - {m: v_cuenta, voz: timido, t: ["Es que… {chisme}. No digas que te dije."]}
+
+  - {m: v_oye, si: {cree: sí, emo: indignacion}, t: ["Qué barbaridad."]}
+  - {m: v_oye, si: {cree: sí}, t: ["No me digas.", "¿De veras?"]}
+  - {m: v_oye, si: {cree: no}, t: ["No te creo.", "¿Quién te dijo eso?"]}
+  - {m: v_oye, si: {cree: no}, voz: ironico, t: ["¿Eso lo viste tú o te lo contó el vino?"]}
+  - {m: v_oye, si: {cree: no}, voz: seco, t: ["¿Quién lo vio? Nombre."]}
+  - {m: v_oye, si: {cree: sí}, voz: grunon, t: ["Bah. En mis tiempos eso ni se contaba."]}
+  - {m: v_oye, si: {cree: sí}, voz: platicador, t: ["¡No! ¿Con esta mano o con la otra? Es importante."]}
+  - {m: v_oye, si: {cree: sí}, voz: timido, t: ["Ay, no. ¿Y si viene para acá?"]}
+
+  - {m: v_cierra, t: ["Bueno, yo no dije nada.", "Ya se sabrá.", "Bueno, sigo con lo mío.", "Ahí nos vemos.", "Mejor no le muevas."]}
+  - {m: v_cierra, voz: platicador, t: ["Yo no te dije nada. Ahora se lo voy a no decir a los demás."]}
+  - {m: v_cierra, voz: solemne, t: ["Prende una vela y ponte a trabajar."]}
+
+  - {m: chiste, t: ["¿Qué le dijo un zombi a otro? «Te ves pálido». «Es que hoy no he comido a nadie».", "Un creeper entra a una taberna. Fin del chiste y de la taberna.", "Mi gallina puso un huevo cuadrado. Lo único que ha dicho desde entonces es «ay»."]}
