@@ -1,5 +1,6 @@
 package rebalia.mod.cliente.editor;
 
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -9,6 +10,7 @@ import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.Nodo;
 import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.LectorDePiezas;
 
 /** Lo que el NPC dice en una parte del diálogo y lo que se le puede contestar. */
 final class ParteDeDialogo {
@@ -77,7 +79,10 @@ final class ParteDeDialogo {
                     List<String> frases = hoja.textos(texto);
                     hoja.poner("- " + Hoja.citar(frases.isEmpty() ? "…" : frases.getFirst()), Pestana.mas(ruta, "lineas"));
                     hoja.quitar(texto);
-                })).ayuda("Una plática entre este NPC y otros"));
+                })).ayuda("Una plática entre este NPC y otros"), new Boton("Por piezas", () -> pestana.cambiar(hoja -> {
+                    hoja.poner("- {piezas: [apertura]}", Pestana.mas(ruta, "lineas"));
+                    hoja.quitar(texto);
+                })).ayuda("Arma lo que dice este NPC con las piezas de la mente"));
         panel.nota("{jugador} es el nombre de quien le habla. *Así* sale en cursiva y **así** en negrita.");
     }
 
@@ -86,18 +91,44 @@ final class ParteDeDialogo {
             Object[] una = Pestana.mas(ruta, i);
             Nodo nodo = hoja().nodo(una);
             boolean conQuien = nodo != null && nodo.esMapa();
-            String quien = conQuien ? hoja().texto(Pestana.mas(una, "quien")) + hoja().texto(Pestana.mas(una, "como")) : "";
+            boolean conPiezas = conQuien && hoja().tiene(Pestana.mas(una, "piezas"));
             panel.abrirCaja();
-            panel.agregar(new Letrero("Dice", 28, Estilo.TENUE), Selector.de("Quién lo dice", quien, "Este NPC", () -> Listas.con(
-                    List.of(new Escoger.Opcion("", "Este NPC", "")), Listas.npcs()), true, elegido -> pestana.cambiar(hoja ->
-                            hablante(hoja, elegido, una))), quitar(una));
-            area(panel, "Lo que dice", null, conQuien ? Pestana.mas(una, "texto") : una);
+            if (conPiezas) {
+                Object[] piezasRuta = Pestana.mas(una, "piezas");
+                panel.agregar(new Letrero("Por piezas", 0, Estilo.DORADO), quitar(una));
+                List<String> elegidas = hoja().textos(piezasRuta);
+                Nodo nodoPiezas = hoja().nodo(piezasRuta);
+                for (int j = 0; j < elegidas.size(); j++) {
+                    String momento = elegidas.get(j);
+                    Object[] rutaPieza = nodoPiezas != null && nodoPiezas.esLista() ? Pestana.mas(piezasRuta, j) : piezasRuta;
+                    String desc = LectorDePiezas.MOMENTOS.getOrDefault(momento, "");
+                    String etiqueta = desc.isEmpty() ? momento : momento + " — " + desc;
+                    panel.agregar(new Letrero(etiqueta, 0, Estilo.TEXTO),
+                            Boton.justo("×", () -> pestana.cambiar(hoja -> hoja.quitar(rutaPieza)))
+                                    .ayuda("Quitar pieza").activo(elegidas.size() > 1));
+                }
+                panel.agregar(Selector.de("Qué pieza agregar", "", "＋ Pieza", () -> LectorDePiezas.MOMENTOS.entrySet().stream()
+                        .sorted(Comparator.comparing(java.util.Map.Entry::getKey))
+                        .map(e -> new Escoger.Opcion(e.getKey(), e.getKey(), e.getValue())).toList(), false,
+                        elegida -> pestana.cambiar(hoja -> hoja.agregar(elegida, piezasRuta))));
+                if (hoja().tiene(Pestana.mas(una, "texto"))) {
+                    area(panel, "Lo que dice además", null, Pestana.mas(una, "texto"));
+                }
+            } else {
+                String quien = conQuien ? hoja().texto(Pestana.mas(una, "quien")) + hoja().texto(Pestana.mas(una, "como")) : "";
+                panel.agregar(new Letrero("Dice", 28, Estilo.TENUE), Selector.de("Quién lo dice", quien, "Este NPC", () -> Listas.con(
+                        List.of(new Escoger.Opcion("", "Este NPC", "")), Listas.npcs()), true, elegido -> pestana.cambiar(hoja ->
+                                hablante(hoja, elegido, una))), quitar(una));
+                area(panel, "Lo que dice", null, conQuien ? Pestana.mas(una, "texto") : una);
+            }
             if (conQuien && hoja().tiene(Pestana.mas(una, "si"))) {
                 formas.condiciones(panel, Pestana.mas(una, "si"));
             }
             panel.cerrarCaja();
         }
-        panel.agregar(new Boton("＋ Alguien más habla", () -> pestana.cambiar(hoja -> hoja.agregar("\"…\"", ruta))));
+        panel.agregar(new Boton("＋ Alguien más habla", () -> pestana.cambiar(hoja -> hoja.agregar("\"…\"", ruta))),
+                new Boton("＋ Por piezas", () -> pestana.cambiar(hoja -> hoja.agregar("{piezas: [apertura]}", ruta)))
+                        .ayuda("El NPC arma lo que dice según lo que siente y sabe"));
         panel.nota("Al escoger quién habla puedes escribir un nombre cualquiera, como «Una voz».");
     }
 

@@ -11,6 +11,7 @@ import rebalia.mod.cliente.piezas.Estilo;
 import rebalia.mod.datos.Hoja;
 import rebalia.mod.datos.Nodo;
 import rebalia.mod.dinero.LectorDeTienda;
+import rebalia.mod.mente.Fe;
 
 /** Los renglones para cambiar un «si» o un «hacer»: cada condición o acción con sus campos. */
 final class ListaDeFormas {
@@ -119,6 +120,9 @@ final class ListaDeFormas {
             case DIA -> Selector.de("Qué día", actual, "Escoger", () -> Listas.compartidos(Mostrador.indice().dias()), true,
                     elegido -> pestana.poner(elegido, ruta));
             case NPC -> Selector.de("Quién", actual, "Escoger", Listas::npcs, false, elegido -> pestana.poner(elegido, ruta));
+            case FE -> Selector.de("Qué fe", actual, "Escoger", () -> Listas.con(
+                    List.of(new Escoger.Opcion(Fe.NINGUNA, "Ninguna", "")),
+                    Listas.conNombre(Mostrador.indice().fes())), true, elegido -> pestana.poner(elegido, ruta));
             case CARTA -> Selector.de("Qué carta", actual, "Escoger", () -> Listas.compartidos(Mostrador.indice().cartas()), true,
                     elegida -> pestana.poner(elegida, ruta));
             case TIENDA -> Selector.entre("Qué abre", actual, Listas.con(List.of(
