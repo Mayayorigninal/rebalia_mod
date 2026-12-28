@@ -1,0 +1,49 @@
+# Frases para casos más concretos: un golpe, un oficio, un hijo con su padre. Ninguna situación depende solo de ellas.
+#
+# Cada renglón es una pieza: «m» es en qué momento de la plática va, «si» cuándo se puede decir y «t» varias maneras de decirla.
+# «f» son las mismas para una mujer, si «{o}» no basta. «unica: sí» la dice una sola persona en todo el pueblo.
+# Gana la que cumple más cosas de su «si», y nadie repite una mientras le quede otra que venga al caso.
+# Para agregar las tuyas, haz un archivo en config/rebalia_mod/piezas/. Si se llama igual que este, lo reemplaza entero.
+
+piezas:
+  - {m: hecho, si: {suceso: golpe, rol: enemigo}, voz: grunon, t: ["Así que alguien por fin le enseñó modales a {victima}."]}
+  - {m: hecho, si: {suceso: golpe, rol: enemigo, via: oido}, voz: grunon, t: ["Me contaron lo de {victima}. Lo hice repetir dos veces, del gusto."]}
+  - {m: hecho, si: {suceso: golpe, rol: oidas, grado: 3}, voz: platicador, t: ["Dicen que {cuento} en plena plaza. Yo dije: «¿{jugador}? Imposible». Y luego dije: «Bueno»."]}
+  - {m: hecho, si: {suceso: golpe, rol: oidas}, voz: platicador, t: ["Ya sé que {cuento}. Yo no pregunto. Pero si quieres contar, tengo toda la tarde."]}
+
+  - {m: siento, si: {fue: bueno, emo: sorpresa}, voz: ironico, t: ["No sé qué hacer con eso. Contigo ya me había hecho una idea, y era cómoda."]}
+  - {m: siento, si: {suceso: defendido, emo: gratitud, rol: familia}, voz: ironico, t: ["No me sale el chiste. Dame un momento."]}
+  - {m: pero, si: {suceso: golpe, emo2: pena, rol: testigo}, voz: solemne, t: ["Y por {victima} ya recé dos veces. La tercera es por ti."]}
+  - {m: gancho, si: {fue: bueno, rol: familia}, voz: ironico, t: ["¿Lo hiciste por {victima}, o para poder dormir?"]}
+
+  - {m: r, a: gracias, t: ["No hay de qué."]}
+  - {m: r, a: disculpa, si: {fin: acepta}, voz: seco, t: ["Bien. Queda anotado. Lo otro también."]}
+  - {m: r, a: disculpa, si: {suceso: golpe, rol: [familia, autoridad, enemigo, testigo, oidas, beneficiado], fin: acepta}, voz: grunon, t: ["A mí no me pidas perdón. Pídeselo al que se sobó."]}
+  - {m: r, a: disculpa, si: {suceso: golpe, rol: [familia, autoridad, enemigo, testigo, oidas, beneficiado], fin: acepta}, voz: solemne, t: ["Eso cuesta más que pegar. Anda, ve y díselo a {victima}, que a mí no me dolió."]}
+  - {m: r, a: disculpa, si: {suceso: golpe, rol: [familia, testigo], fin: duda}, voz: ironico, t: ["Suena bonito. Lo malo es que las palabras no le bajan la hinchazón. Ya veremos."]}
+  - {m: r, a: disculpa, si: {suceso: golpe, rol: familia, fin: rechaza}, voz: ironico, t: ["No. Hoy no. Hoy tengo que hervir trapos para su cara, así que perdóname tú, que estoy ocupad{o}."]}
+  - {m: r, a: justifica, si: {rol: autoridad, fin: rechaza}, voz: seco, t: ["Eso lo decide un juez. Y como no tenemos, lo decido yo. Y no lo decidí."]}
+  - {m: r, a: pregunta_por, si: {suceso: golpe, rol: familia}, voz: ironico, t: ["Come sopa, porque masticar todavía no. ¿De verdad te importa, o es cortesía?"]}
+
+  - {m: cierre, si: {suceso: golpe, rol: [familia, testigo], fin: acepta}, voz: ironico, t: ["Anda. Y si ves a {victima}, saluda. Se va a asustar, pero saluda."]}
+  - {m: cierre, si: {faena: amasar}, voz: grunon, t: ["Ya, ya. Se me quema lo del horno."]}
+
+  - {m: v_oye, si: {rol: familia}, t: ["¿A {victima}? ¿Dónde está?", "Ya lo sé. Vengo de ver a {victima}."]}
+  - {m: v_oye, si: {suceso: golpe, rol: familia, grado: [2, 3]}, voz: ironico, t: ["Una golpiza. Ayer era un golpe. Mañana, según tú, voy a tener que enterrar a {victima}."]}
+  - {m: v_oye, si: {suceso: golpe, cree: sí}, voz: solemne, t: ["Hay que hablar menos de eso y llevarle más sopa."]}
+
+  - {m: a, a: coquetear, si: {rel: nada, fin: incomodo}, voz: ironico, t: ["Muy bonito. ¿Te lo aprendiste, o lo lees de la manga?"]}
+  - {m: a, a: tener_hijo, si: {fin: muy_bien}, voz: ironico, t: ["Ya cosí una cobijita. Hace dos meses. Era para ver si preguntabas."]}
+  - {m: a, a: insultar, si: {rel: enemigo, fin: mal, faena: martillar}, voz: grunon, t: ["He herrado mulas con mejor boca que la tuya."]}
+  - {m: apertura, si: {rel: enemigo, faena: martillar}, voz: grunon, t: ["El fierro está caliente y la paciencia no. Habla."]}
+  - {m: apertura, si: {trato: [conocido, amigo, agradecido], rel: pareja}, voz: ironico, t: ["Llegaste en una pieza. Ya con eso cumpliste."]}
+  - {m: fe_opone, si: {fe: lampara}, t: ["En el templo ya nadie se sienta a mi lado."]}
+
+  - {m: orgullo, si: {rel: hijo}, voz: nino, t: ["Le dije a {amigo} que tú mataste un zombi. Me dijo que no. ¿Verdad que sí?"]}
+  - {m: p_abre, si: {soy: padre, faena: martillar}, voz: grunon, t: ["Agarra el martillo. No, por el otro lado. Por el otro… Ese."]}
+  - {m: p_abre, si: {soy: madre}, voz: grunon, t: ["Falta un pan. Y tú tienes migajas en la oreja. En la OREJA."]}
+  - {m: p_hijo, si: {habla_con: padre}, voz: nino, t: ["¿Cuando sea grande voy a tener los brazos como tú?"]}
+  - {m: p_hijo, si: {habla_con: madre}, voz: nino, t: ["No era para mí. Era para {amigo}. Es que no pide."]}
+
+  - {m: mania, si: {faena: amasar}, unica: sí, t: ["…treinta y nueve, cuarenta, cuarenta y… Ya me hiciste perder la cuenta. Uno, dos…"]}
+  - {m: mania, unica: sí, t: ["Ese botón se te va a caer el jueves. No digo más.", "*Se revisa los botones, uno por uno, antes de contestar.*"]}
