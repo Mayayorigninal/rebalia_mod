@@ -100,6 +100,11 @@ public final class Mentes extends SavedData {
             pueblo.alDia(ficha.id(), quien(ficha), ficha.alma(), cuidaElOrden(ficha), esAdulto(ficha) && (ficha.alma().edad() >= Edades.ADULTO || !conPadres.contains(ficha.id())), ficha.vida().mortal());
             pueblo.falta(pueblo.personaDe(ficha.id()), difuntos.tiene(ficha.id()));
         }
+        // Quien no tiene mente puede ser familia de alguien que sí.
+        datos.fichas().values().stream().filter(ficha -> !ficha.alma().tipo().tieneMente()).forEach(ficha -> {
+            Quien quien = quien(ficha);
+            pueblo.conocer(pueblo.personaDe(ficha.id()), quien.nombre(), quien.mujer());
+        });
         pueblo.pertenecer(suyas.stream().collect(Collectors.toMap(Ficha::id, Ficha::alma)));
         if (esNuevo && suyas.size() > 1) {
             long antes = System.nanoTime();

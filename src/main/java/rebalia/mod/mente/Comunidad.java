@@ -124,6 +124,11 @@ public final class Comunidad {
         return Personas.npc(id, relevos.getOrDefault(id, 0));
     }
 
+    /** Si alguien que existió ya no está, o si otra persona ocupa su lugar. De un jugador, nunca: siempre vuelve. */
+    public boolean murio(String persona) {
+        return !Personas.esJugador(persona) && (ausentes.contains(persona) || !persona.equals(personaDe(Personas.id(persona))));
+    }
+
     public Quien quien(String persona) {
         return nombres.getOrDefault(persona, Quien.ALGUIEN);
     }
@@ -260,6 +265,15 @@ public final class Comunidad {
                 amores.seEntera(quien, suceso, version);
             }
         }
+    }
+
+    /** Cómo se le dice a alguien lo que le hizo a esa persona, tal como fue: «Le pegaste a Marta». Null si no es de contarse. */
+    public String loQueHizo(String cual, String victima) {
+        Hecho hecho = hechos().get(cual);
+        String texto = hecho == null ? "" : Hecho.Relato.en(hecho.relato().loQueHiciste(), 1);
+        // Si su archivo no lo dice, lo que hay ahí es cómo lo cuenta otro.
+        return !texto.contains("{victima}") || texto.contains("{quien}") ? null
+                : Character.toUpperCase(texto.charAt(0)) + texto.substring(1).replace("{victima}", quien(victima).primero());
     }
 
     /** Todos se enteran el mismo día, como de una muerte. */

@@ -15,6 +15,10 @@ public record Sentir(String hecho) implements Accion {
     public void hacer(Contexto contexto) {
         if (contexto.interior() != null) {
             contexto.interior().sentir(hecho);
+            String hizo = contexto.interior().loQueHizo(hecho);
+            if (hizo != null) {
+                contexto.ocurrio(hizo);
+            }
         }
     }
 }

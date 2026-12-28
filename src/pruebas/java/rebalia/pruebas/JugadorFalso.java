@@ -34,6 +34,7 @@ import rebalia.mod.RebaliaMod;
 import rebalia.mod.charla.Red;
 import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.charla.RedDeFrases;
+import rebalia.mod.charla.RedDeVecinos;
 import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.entidad.RedDePrendas;
@@ -224,6 +225,7 @@ final class JugadorFalso extends ServerPlayer {
                     oidos.add(decir);
                 } else if (propio.payload().getClass().getEnclosingClass() == RedDelEditor.class
                         || propio.payload().getClass().getEnclosingClass() == RedDeFrases.class
+                        || propio.payload().getClass().getEnclosingClass() == RedDeVecinos.class
                         || propio.payload() instanceof RedDePrendas.Llega) {
                     delEditor.add(propio.payload());
                 }

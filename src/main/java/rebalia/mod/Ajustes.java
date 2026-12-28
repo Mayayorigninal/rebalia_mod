@@ -71,6 +71,9 @@ public final class Ajustes {
     public static final IntValue MINUTOS_ENTRE_SALUDOS = entero("frases.saludar_cada", 10, 0, 1440,
             "Minutos que un NPC tarda en volver a saludar al mismo jugador. Con 0 no saludan.");
 
+    public static final IntValue HISTORIAL = entero("frases.historial", 80, 0, 400,
+            "Cuántas frases se guardan de lo que cada jugador habla con cada NPC, para volver a leerlas. Con 0 no se guarda nada nuevo.");
+
     public static final BooleanValue SE_NIEGAN = HOJA
             .comment("Si un NPC con mente puede negarse a atender a quien lo ofendió, aunque venda algo. Siempre acepta una disculpa.")
             .define("mente.se_niegan_a_atender", true);

@@ -15,7 +15,7 @@ import rebalia.mod.dialogo.RevisionDeDialogos;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
 
-/** Todo lo que se escribe después de /rebalia. Salvo «version», «cartas», «responder», «editar» y «frase», es para quien administra el servidor. */
+/** Todo lo que se escribe después de /rebalia. Salvo «version», «cartas», «historial», «responder», «editar» y «frase», es para quien administra el servidor. */
 public final class Comandos {
     static final DynamicCommandExceptionType ERROR =
             new DynamicCommandExceptionType(mensaje -> Component.literal(mensaje.toString()));
@@ -38,6 +38,7 @@ public final class Comandos {
                 .then(ComandoEditar.crear())
                 .then(ComandoEditar.crearEditores())
                 .then(ComandoFrase.crear())
+                .then(ComandoFrase.historial())
                 .then(ComandoConsumo.crear())
                 .then(ComandoNpc.crear())
                 .then(ComandoMente.crear())
@@ -56,11 +57,12 @@ public final class Comandos {
     private static int ayuda(CommandSourceStack quien) {
         if (!administra(quien)) {
             decir(quien, (ComandoEditar.puede(quien) ? "/rebalia editar: crear y cambiar NPCs\n/rebalia frase: corregir lo último que oíste decir a un NPC\n" : "")
-                    + "/rebalia cartas: las que te mandaron los NPCs\n/rebalia version: qué versión del mod tiene el servidor");
+                    + "/rebalia historial: lo que has hablado con cada NPC\n/rebalia cartas: las que te mandaron los NPCs\n/rebalia version: qué versión del mod tiene el servidor");
             return 1;
         }
         decir(quien, """
                 /rebalia editar: crear y cambiar NPCs en una ventana
+                /rebalia historial: lo que has hablado con cada NPC
                 /rebalia frase: corregir lo último que oíste decir a un NPC, o marcar que no te gusta
                 /rebalia editores: quién más puede usarla
                 /rebalia recargar: vuelve a leer los archivos de los NPCs

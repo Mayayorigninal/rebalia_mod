@@ -103,7 +103,7 @@ public final class RedDeFrases {
      *
      * @param error   "" si se guardó; si no, qué hay que cambiar, y lo demás viene como estaba
      * @param trozo   como quedó
-     * @param turno   en qué turno se dijo, o {@link Oidas#AL_AIRE}
+     * @param turno   en qué turno se dijo, {@link Oidas#AL_AIRE} o {@link Oidas#HISTORIAL}. En este, «frase» es su lugar en el historial y «entera» no sirve
      * @param entera  lo que ahora diría la frase completa, para ponerla en su lugar en la ventana
      */
     public record Corregida(String error, Trozo trozo, int turno, Component entera) implements CustomPacketPayload {
@@ -112,8 +112,8 @@ public final class RedDeFrases {
                 ByteBufCodecs.STRING_UTF8, Corregida::error, Trozo.CODEC, Corregida::trozo, ByteBufCodecs.INT, Corregida::turno,
                 ComponentSerialization.STREAM_CODEC, Corregida::entera, Corregida::new);
 
-        public static Corregida de(String error, Oidas.Oida una) {
-            return new Corregida(error, Trozo.de(una), una.turno(), Formato.leer(una.entera()));
+        public static Corregida de(ServerPlayer jugador, String error, Oidas.Oida una) {
+            return new Corregida(error, Trozo.de(una), una.turno(), Formato.leer(una.entera(), jugador.registryAccess()));
         }
 
         @Override

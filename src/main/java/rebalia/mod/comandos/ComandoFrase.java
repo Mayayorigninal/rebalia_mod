@@ -19,6 +19,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.charla.Oidas;
+import rebalia.mod.charla.Recordador;
 import rebalia.mod.charla.RedDeFrases;
 import rebalia.mod.dialogo.Trozo;
 import rebalia.mod.editor.MesaDeFrases;
@@ -40,6 +41,14 @@ final class ComandoFrase {
                         .executes(contexto -> corregir(contexto, RedDeFrases.CAMBIAR, StringArgumentType.getString(contexto, "texto"))))))
                 .then(Commands.literal("no_me_gusta").then(numero().executes(contexto -> corregir(contexto, RedDeFrases.NO_ME_GUSTA, ""))))
                 .then(Commands.literal("volver").then(numero().executes(contexto -> corregir(contexto, RedDeFrases.VOLVER, ""))));
+    }
+
+    /** Lo que ha hablado con cada personaje. Lo puede usar cualquiera; corregirlo, no. */
+    static LiteralArgumentBuilder<CommandSourceStack> historial() {
+        return Commands.literal("historial").executes(contexto -> {
+            Recordador.pedir(contexto.getSource().getPlayerOrException(), "");
+            return 1;
+        });
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, Integer> numero() {

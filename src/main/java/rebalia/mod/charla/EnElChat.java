@@ -2,6 +2,7 @@ package rebalia.mod.charla;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -35,7 +36,7 @@ final class EnElChat implements Pantalla {
             Conversacion.Dicho dicho = turno.dichos().get(i);
             boolean ultimo = i == turno.dichos().size() - 1;
             pendientes.add(new Renglon(Component.literal(charla.nombre(dicho) + ": ").withStyle(ChatFormatting.GOLD)
-                    .append(Formato.leer(dicho.texto()).withStyle(ChatFormatting.WHITE)),
+                    .append(Formato.leer(dicho.partes(), charla.jugador.registryAccess()).withStyle(ChatFormatting.WHITE)),
                     ultimo ? 10 : Math.clamp(dicho.texto().length(), PAUSA_MINIMA, PAUSA_MAXIMA)));
         }
         int numero = 1;
@@ -46,6 +47,11 @@ final class EnElChat implements Pantalla {
             pendientes.add(new Renglon(acciones(turno), 0));
         }
         esperaRespuesta = !turno.respuestas().isEmpty();
+    }
+
+    @Override
+    public void ocurrio(List<Component> que) {
+        que.forEach(uno -> pendientes.add(new Renglon(Component.literal("✦ ").append(uno).withStyle(ChatFormatting.GRAY), 0)));
     }
 
     /** Todas en un renglón, para no llenar el chat. */

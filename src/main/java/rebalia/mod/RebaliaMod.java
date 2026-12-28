@@ -29,6 +29,7 @@ import rebalia.mod.charla.Oidas;
 import rebalia.mod.charla.Red;
 import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.charla.RedDeFrases;
+import rebalia.mod.charla.RedDeVecinos;
 import rebalia.mod.comandos.Comandos;
 import rebalia.mod.combate.Oidos;
 import rebalia.mod.combate.Vigilancia;
@@ -58,6 +59,7 @@ public final class RebaliaMod {
         busDelMod.addListener(Red::registrar);
         busDelMod.addListener(RedDeCartas::registrar);
         busDelMod.addListener(RedDeFrases::registrar);
+        busDelMod.addListener(RedDeVecinos::registrar);
         busDelMod.addListener(RedDelEditor::registrar);
         busDelMod.addListener(RedDePrendas::registrar);
         busDelMod.addListener(RedDelMercado::registrar);

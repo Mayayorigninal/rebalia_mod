@@ -25,7 +25,7 @@ final class EnVentana implements Pantalla {
             if (!hablantes.contains(hablante)) {
                 hablantes.add(hablante);
             }
-            frases.add(new Red.Frase(hablantes.indexOf(hablante), Formato.leer(dicho.texto())));
+            frases.add(new Red.Frase(hablantes.indexOf(hablante), Formato.leer(dicho.partes(), charla.jugador.registryAccess())));
         }
         List<Red.Opcion> opciones = turno.respuestas().stream().map(respuesta -> new Red.Opcion(respuesta.opcion(),
                 Formato.leer(respuesta.texto()), Optional.ofNullable(charla.motivo(respuesta)))).toList();

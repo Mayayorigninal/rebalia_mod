@@ -8,6 +8,7 @@
 # lazo    cuánto cambia lo que siente si sale bien; si sale mal, cambia al revés
 # gusta   lo mismo, con cuánto le atrae el jugador
 # deja    el suceso que recuerda según cómo salga; están en sucesos.yml
+# paso    cómo se cuenta lo que pasó, en la ventana y en el historial. no_paso, lo mismo si le incomodó o le cayó mal
 # pide    lo que hace falta: pareja, novios, se_llevan_mal, anda_mal, o gusta con un número
 #
 # También cuentan la confianza, el miedo, su ánimo, si hay gente mirando y cuántas veces se hizo hoy.
@@ -15,28 +16,41 @@
 # Para cambiarlo, copia este archivo a config/rebalia_mod/mente/acciones.yml: el tuyo reemplaza a este entero.
 
 platicar:
-  {grupo: hablar, nombre: "Platicar", base: 25, sube: {sociable: 15}, lazo: {carino: 1, confianza: 1}, deja: {muy_bien: platica, bien: platica}}
+  {grupo: hablar, nombre: "Platicar", base: 25, sube: {sociable: 15}, lazo: {carino: 1, confianza: 1}, deja: {muy_bien: platica, bien: platica},
+   paso: "Platicaste con {npc}"}
 halagar:
-  {grupo: hablar, nombre: "Decirle algo bonito", base: 10, sube: {orgullo: 15}, lazo: {carino: 4, respeto: 1}}
+  {grupo: hablar, nombre: "Decirle algo bonito", base: 10, sube: {orgullo: 15}, lazo: {carino: 4, respeto: 1},
+   paso: "Le dijiste algo bonito a {npc}"}
 chiste:
-  {grupo: hablar, nombre: "Contar un chiste", base: 5, sube: {sociable: 20, alegria: 20}, baja: {genio: 10}, lazo: {carino: 3, confianza: 1}, deja: {muy_bien: buen_rato}}
+  {grupo: hablar, nombre: "Contar un chiste", base: 5, sube: {sociable: 20, alegria: 20}, baja: {genio: 10}, lazo: {carino: 3, confianza: 1}, deja: {muy_bien: buen_rato},
+   paso: "Le contaste un chiste a {npc}"}
 historia:
-  {grupo: hablar, nombre: "Contar una historia", base: 10, sube: {sociable: 10}, lazo: {carino: 3, confianza: 1, respeto: 2}}
+  {grupo: hablar, nombre: "Contar una historia", base: 10, sube: {sociable: 10}, lazo: {carino: 3, confianza: 1, respeto: 2},
+   paso: "Le contaste una historia a {npc}"}
 consolar:
-  {grupo: hablar, nombre: "Consolar", base: 5, sube: {bondad: 10}, baja: {orgullo: 15}, lazo: {carino: 3, confianza: 4}, deja: {muy_bien: consuelo, bien: consuelo}, pide: {anda_mal: sí}}
+  {grupo: hablar, nombre: "Consolar", base: 5, sube: {bondad: 10}, baja: {orgullo: 15}, lazo: {carino: 3, confianza: 4}, deja: {muy_bien: consuelo, bien: consuelo}, pide: {anda_mal: sí},
+   paso: "Consolaste a {npc}", no_paso: "Quisiste consolar a {npc}"}
 abrazar:
-  {grupo: carino, nombre: "Abrazar", base: -25, quiere: 1, sube: {bondad: 10, sociable: 8}, baja: {orgullo: 8}, lazo: {carino: 5, confianza: 3}}
+  {grupo: carino, nombre: "Abrazar", base: -25, quiere: 1, sube: {bondad: 10, sociable: 8}, baja: {orgullo: 8}, lazo: {carino: 5, confianza: 3},
+   paso: "Abrazaste a {npc}", no_paso: "Quisiste abrazar a {npc}"}
 coquetear:
-  {grupo: carino, nombre: "Coquetear", base: -10, quiere: 0.6, sube: {sociable: 8}, baja: {nervios: 8}, lazo: {carino: 3, confianza: 1}, gusta: 6}
+  {grupo: carino, nombre: "Coquetear", base: -10, quiere: 0.6, sube: {sociable: 8}, baja: {nervios: 8}, lazo: {carino: 3, confianza: 1}, gusta: 6,
+   paso: "Coqueteaste con {npc}"}
 besar:
-  {grupo: carino, nombre: "Besar", base: -70, quiere: 1.3, lazo: {carino: 5, confianza: 3}, gusta: 5, pide: {gusta: 50}}
+  {grupo: carino, nombre: "Besar", base: -70, quiere: 1.3, lazo: {carino: 5, confianza: 3}, gusta: 5, pide: {gusta: 50},
+   paso: "Besaste a {npc}", no_paso: "Quisiste besar a {npc}"}
 tener_hijo:
-  {grupo: carino, nombre: "Hablar de tener un hijo", base: -60, quiere: 1.2, lazo: {carino: 6, confianza: 6}, pide: {pareja: sí}}
+  {grupo: carino, nombre: "Hablar de tener un hijo", base: -60, quiere: 1.2, lazo: {carino: 6, confianza: 6}, pide: {pareja: sí},
+   paso: "Le hablaste a {npc} de tener un hijo"}
 casarse:
-  {grupo: carino, nombre: "Pedirle matrimonio", base: -80, quiere: 1.3, lazo: {carino: 8, confianza: 8}, pide: {novios: sí, gusta: 80}}
+  {grupo: carino, nombre: "Pedirle matrimonio", base: -80, quiere: 1.3, lazo: {carino: 8, confianza: 8}, pide: {novios: sí, gusta: 80},
+   paso: "Le pediste matrimonio a {npc}"}
 paces:
-  {grupo: enemigo, nombre: "Hacer las paces", base: 10, quiere: 0.6, sube: {bondad: 20, paz: 15}, baja: {orgullo: 20}, lazo: {carino: 10, confianza: 4}, deja: {muy_bien: disculpa, bien: disculpa}, pide: {se_llevan_mal: sí}}
+  {grupo: enemigo, nombre: "Hacer las paces", base: 10, quiere: 0.6, sube: {bondad: 20, paz: 15}, baja: {orgullo: 20}, lazo: {carino: 10, confianza: 4}, deja: {muy_bien: disculpa, bien: disculpa}, pide: {se_llevan_mal: sí},
+   paso: "Hiciste las paces con {npc}", no_paso: "Quisiste hacer las paces con {npc}"}
 insultar:
-  {grupo: enemigo, nombre: "Insultar", base: -40, lazo: {carino: -6, confianza: -3, respeto: -4}, deja: {incomodo: insulto, mal: insulto}}
+  {grupo: enemigo, nombre: "Insultar", base: -40, lazo: {carino: -6, confianza: -3, respeto: -4}, deja: {incomodo: insulto, mal: insulto},
+   paso: "Insultaste a {npc}"}
 amenazar:
-  {grupo: enemigo, nombre: "Amenazar", base: -30, sube: {valor: 10}, lazo: {carino: -4, confianza: -8}, deja: {incomodo: amenaza, mal: amenaza}}
+  {grupo: enemigo, nombre: "Amenazar", base: -30, sube: {valor: 10}, lazo: {carino: -4, confianza: -8}, deja: {incomodo: amenaza, mal: amenaza},
+   paso: "Amenazaste a {npc}"}

@@ -39,7 +39,7 @@ public final class MesaDeFrases {
         corregir(jugador, pedido.numero(), pedido.que(), pedido.texto(), error -> {
             Oidas.Oida una = RebaliaMod.oidas() == null ? null : RebaliaMod.oidas().buscar(jugador, pedido.numero());
             if (una != null) {
-                PacketDistributor.sendToPlayer(jugador, RedDeFrases.Corregida.de(error, una));
+                PacketDistributor.sendToPlayer(jugador, RedDeFrases.Corregida.de(jugador, error, una));
             } else {
                 Mesa.decir(jugador, error, true);
             }
@@ -56,6 +56,7 @@ public final class MesaDeFrases {
             despues.accept(Editores.puede(jugador) ? "Esa frase ya pasó hace mucho. Espera a oírla otra vez" : "No tienes permiso para corregir frases");
             return;
         }
+        RebaliaMod.charlas().sigueAhi(jugador);
         Trozo trozo = una.trozo();
         Correccion nueva;
         try {

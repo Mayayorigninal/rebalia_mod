@@ -6,11 +6,18 @@ import java.nio.file.Files;
 import java.util.List;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import rebalia.mod.Ajustes;
 import rebalia.mod.RebaliaMod;
+import rebalia.mod.Registros;
+import rebalia.mod.charla.HistorialGuardado;
+import rebalia.mod.charla.Recordador;
 import rebalia.mod.charla.RedDeFrases;
+import rebalia.mod.charla.RedDeVecinos;
+import rebalia.mod.dialogo.Historial;
 import rebalia.mod.dialogo.LectorDeCorrecciones;
 import rebalia.mod.editor.MesaDeFrases;
 import rebalia.mod.poblacion.Archivador;
@@ -76,6 +83,71 @@ public final class PruebasDeFrases {
                 .thenSucceed();
     }
 
+    @GameTest(template = PATIO, batch = "historial", timeoutTicks = PACIENCIA)
+    public static void loQueSeHanDichoSeLeeYSeCorrige(GameTestHelper prueba) {
+        var escenario = conNora(prueba, List.of("Falso0"));
+        var ana = escenario.jugador(11.5, 13.5);
+        ana.setData(Registros.HISTORIAL, new Historial());
+        prueba.startSequence().thenIdle(20).thenExecute(() -> {
+            ana.hablarCon(escenario.cuerpo("nora"));
+            var quien = ana.ultimo(RedDeVecinos.DeQuien.class);
+            prueba.assertTrue(quien.turno() == ana.ventana.turno() && quien.nombre().equals("Nora"), "No dice quién es: " + quien);
+            prueba.assertValueEqual(quien.datos().getFirst().texto(), "Sin trabajo", "trabajo");
+            ana.elegir(0);
+            Recordador.pedir(ana, "");
+            Recordador.pedir(ana, quien.clave());
+            ana.leer();
+            prueba.assertValueEqual(ana.ultimo(RedDeVecinos.Conocidos.class).todos().getFirst().nombre(), "Nora", "con quién ha hablado");
+            var lineas = ana.ultimo(RedDeVecinos.Historial.class).lineas();
+            prueba.assertValueEqual(lineas.stream().map(una -> una.quien() + ": " + una.texto().getString()).filter(una -> !una.contains("*")).toList().toString(),
+                    "[Nora: Hola, Falso0., : Adiós.]", "lo que se dijeron");
+            var trozo = lineas.getFirst().trozos().getFirst();
+            ana.delEditor.clear();
+            MesaDeFrases.corregir(ana, new RedDeFrases.Corregir(trozo.numero(), RedDeFrases.CAMBIAR, "Buenas."));
+        }).thenWaitUntil(() -> {
+            ana.leer();
+            prueba.assertTrue(ana.ultimo(RedDeFrases.Corregida.class) != null, "Todavía no contesta");
+        }).thenExecute(() -> {
+            prueba.assertValueEqual(ana.ultimo(RedDeFrases.Corregida.class).error(), "", "error");
+            ana.hablarCon(escenario.cuerpo("nora"));
+            prueba.assertValueEqual(ana.leDicen(), "Buenas.", "la próxima vez");
+            var guardado = HistorialGuardado.CODEC.encodeStart(NbtOps.INSTANCE, ana.getData(Registros.HISTORIAL)).getOrThrow();
+            prueba.assertValueEqual(HistorialGuardado.CODEC.parse(NbtOps.INSTANCE, guardado).getOrThrow().enOrden(),
+                    ana.getData(Registros.HISTORIAL).enOrden(), "lo que queda en su archivo");
+        }).thenSucceed();
+    }
+
+    /** Lo que pasó de verdad se enseña aparte de lo que dicen. */
+    @GameTest(template = PATIO, batch = "lo_que_paso", timeoutTicks = PACIENCIA)
+    public static void loQuePasaNoEsDialogo(GameTestHelper prueba) {
+        var escenario = conNora(prueba, List.of());
+        escenario.escribir("npcs/nora.yml", "nombre: Nora\ntipo: aldeano\nagenda: [{hora: 6:00, hacer: esperar, en: aqui}]\n"
+                + "dialogo: {a: {texto: Hola., opciones: [{texto: ¿Me das pan?, hacer: {dar: minecraft:bread, cantidad: 2}, ir_a: b}]}, b: {texto: Toma.}}\n");
+        escenario.cargar();
+        var ana = escenario.jugador(11.5, 13.5);
+        ana.setData(Registros.HISTORIAL, new Historial());
+        prueba.startSequence().thenIdle(20).thenExecute(() -> {
+            ana.hablarCon(escenario.cuerpo("nora"));
+            prueba.assertTrue(ana.ultimo(RedDeVecinos.DeQuien.class).datos().stream().anyMatch(uno -> uno.icono().equals("personalidad")), "No dice cómo es");
+            var chiste = ana.ventana.acciones().stream().filter(una -> una.id().equals("chiste")).findFirst().orElseThrow();
+            RebaliaMod.charlas().contestar(ana, ana.ventana.turno(), chiste.numero());
+            ana.leer();
+            prueba.assertValueEqual(ocurrido(ana), "[Le contaste un chiste a Nora]", "lo que pasó");
+            ana.elegir(0);
+            prueba.assertValueEqual(ocurrido(ana), "[Nora te dio 2 × Bread]", "lo que le dio");
+            var poblacion = RebaliaMod.poblacion();
+            poblacion.sentidos().paso("golpe", ana, poblacion.vecino("nora"));
+            Recordador.pedir(ana, ana.ultimo(RedDeVecinos.DeQuien.class).clave());
+            ana.leer();
+            var tipos = ana.ultimo(RedDeVecinos.Historial.class).lineas().stream().map(una -> una.tipo().equals("evento") ? una.texto().getString() : una.tipo()).toList();
+            prueba.assertValueEqual(tipos.toString(), "[dicho, Le contaste un chiste a Nora, dicho, jugador, Nora te dio 2 × Bread, dicho, Le pegaste a Nora]", "el historial");
+        }).thenSucceed();
+    }
+
+    private static String ocurrido(JugadorFalso jugador) {
+        return jugador.ultimo(RedDeVecinos.DeQuien.class).ocurrido().stream().map(Component::getString).toList().toString();
+    }
+
     @GameTest(template = PATIO, batch = "corregir_sin_permiso", timeoutTicks = PACIENCIA)
     public static void sinPermisoNoSePuede(GameTestHelper prueba) {
         var escenario = conNora(prueba, List.of());
@@ -86,6 +158,10 @@ public final class PruebasDeFrases {
             for (int numero = 1; numero < 50; numero++) {
                 MesaDeFrases.corregir(ana, new RedDeFrases.Corregir(numero, RedDeFrases.CAMBIAR, "Ja"));
             }
+            Recordador.pedir(ana, "nora");
+            ana.leer();
+            var lineas = ana.ultimo(RedDeVecinos.Historial.class).lineas();
+            prueba.assertTrue(!lineas.isEmpty() && lineas.stream().allMatch(una -> una.trozos().isEmpty()), "Puede leer, pero no corregir: " + lineas);
             prueba.runAfterDelay(20, () -> {
                 prueba.assertValueEqual(enDisco(), "", "correcciones");
                 prueba.succeed();

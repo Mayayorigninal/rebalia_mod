@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import rebalia.mod.Ajustes;
+import rebalia.mod.charla.Recordador;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Posicion;
 import rebalia.mod.entidad.NpcEntity;
@@ -208,6 +209,10 @@ public final class Sentidos {
             pueblo().conocer(persona, jugador.getGameProfile().getName(), false);
         }
         pueblo().paso(hecho, persona, pueblo().personaDe(victima.ficha().id()), testigos(victima));
+        String hizo = quien instanceof ServerPlayer ? pueblo().loQueHizo(hecho, pueblo().personaDe(victima.ficha().id())) : null;
+        if (hizo != null) {
+            Recordador.ocurrio((ServerPlayer) quien, victima, hizo);
+        }
         mentes.setDirty();
     }
 

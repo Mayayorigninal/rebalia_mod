@@ -47,6 +47,7 @@ public final class Menu {
         if (sale == null) {
             return null;
         }
+        contexto.ocurrio(cual.ocurrio(sale.fin(), contexto.nombreDelNpc()));
         Hablando hablando = contexto.hablando();
         hablando.contesta(cual.id(), sale.fin().nombre());
         List<Trozo> dice = hablando.trozos(List.of(LectorDePiezas.A_UNA_ACCION));

@@ -140,27 +140,46 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
         pueblo.paso(hecho, oyente, mente.persona(), List.of());
     }
 
+    /** Lo que quien le habla le hizo con eso, para contárselo a él: «Le pegaste a Marta». Null si no hay nada que contar. */
+    public String loQueHizo(String hecho) {
+        return pueblo.loQueHizo(hecho, mente.persona());
+    }
+
     // ---- Lo que cuenta ----
+
+    /** De dónde sale lo que cuenta de ese tema, o null si no es de algo que recuerde. */
+    private Vivencia vivencia(String tema) {
+        return switch (tema) {
+            case "hoy" -> masFuerte(una -> !oyente.equals(una.quien()) && calendario().de(una.quien()) - una.cuando() < Calendario.DIA / 2);
+            case "causa" -> sentimiento();
+            case "recuerdo" -> masFuerte(una -> !oyente.equals(una.quien()) && una != sentimiento());
+            case "de_ti" -> masFuerte(una -> oyente.equals(una.quien()));
+            default -> null;
+        };
+    }
+
+    /** Si eso solo lo sabe porque se lo contaron. */
+    public boolean seLoContaron(String tema) {
+        Vivencia una = vivencia(tema);
+        return tema.equals("chisme") || una != null && una.via() == Vivencia.Via.OIDO;
+    }
 
     /** Lo que dice de eso, o null si no tiene nada que decir. */
     public String cuenta(String tema) {
         return switch (tema) {
             case "su_fe" -> mente.fe == null ? null : mente.fe.nombre();
             case "quiero" -> mente.anhelo;
-            case "hoy" -> porque(masFuerte(una -> !oyente.equals(una.quien()) && calendario().de(una.quien()) - una.cuando() < Calendario.DIA / 2));
+            case "hoy", "causa", "recuerdo", "de_ti" -> porque(vivencia(tema));
             case "o" -> pueblo.quien(mente.persona()).mujer() ? "a" : "o";
             case "emocion" -> sentimiento() == null ? "calma" : sentimiento().emocion().palabra();
             case "animo" -> animo();
             case "caracter" -> mente.caracter().descripcion();
             case "le_importa" -> leImporta();
-            case "causa" -> porque(sentimiento());
             case "chisme" -> chisme();
             case "amigo" -> alguien(true);
             case "rival" -> alguien(false);
             case "familiar" -> mente.lazos().entrySet().stream().filter(par -> par.getValue().esFamilia() && vive(par.getKey()))
                     .map(par -> nombrar(par.getKey())).findFirst().orElse(null);
-            case "recuerdo" -> porque(masFuerte(una -> !oyente.equals(una.quien()) && una != sentimiento()));
-            case "de_ti" -> porque(masFuerte(una -> oyente.equals(una.quien())));
             default -> null;
         };
     }

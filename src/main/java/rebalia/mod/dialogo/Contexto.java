@@ -123,6 +123,9 @@ public interface Contexto {
     /** Una de cartas/, que tarda esos días del juego en llegar. */
     void enviarCarta(String carta, int dias);
 
+    /** Pasó de verdad entre el jugador y ese NPC, y se le enseña aparte de lo que dicen. */
+    void ocurrio(String que);
+
     /** Ya quedó anotado en su memoria. Falta avisarle a FTB Quests, si está. */
     void cambioDeMision(String mision, Misiones.Estado antes, Misiones.Estado ahora);
 }

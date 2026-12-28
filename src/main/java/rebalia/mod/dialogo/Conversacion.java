@@ -24,6 +24,10 @@ public final class Conversacion {
         static Dicho de(String quien, String como, List<Trozo> trozos) {
             return new Dicho(quien, como, Trozo.juntar(trozos), trozos);
         }
+
+        public List<Parte> partes() {
+            return trozos.isEmpty() ? List.of(Parte.dicho(texto)) : Trozo.partes(trozos);
+        }
     }
 
     /**
@@ -125,7 +129,7 @@ public final class Conversacion {
             return List.of();
         }
         List<String> buenas = contexto.correcciones().sinLasQueNoGustan(linea.alternativas(), una -> contexto.correcciones().noGusta(origen, una));
-        return List.of(contexto.correcciones().trozo(origen, buenas.get(contexto.azar(buenas.size())), texto -> Textos.llenar(texto, contexto)));
+        return List.of(contexto.correcciones().trozo(origen, buenas.get(contexto.azar(buenas.size())), contexto));
     }
 
     /**

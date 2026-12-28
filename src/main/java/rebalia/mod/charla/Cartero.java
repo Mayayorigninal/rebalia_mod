@@ -19,6 +19,7 @@ import rebalia.mod.dialogo.Carta;
 import rebalia.mod.dialogo.Cartas;
 import rebalia.mod.dialogo.Instante;
 import rebalia.mod.dialogo.Textos;
+import rebalia.mod.poblacion.Vecino;
 
 /** Manda, avisa y enseña las cartas. Lo que llega del jugador se vuelve a comprobar aquí. */
 public final class Cartero {
@@ -114,10 +115,15 @@ public final class Cartero {
                 suyas(jugador).tirar(sobre);
             }
         } else if (carta != null && !sobre.leida()) {
-            String motivo = jugador.isAlive() && !jugador.isSpectator() ? carta.recibir(contexto(jugador, sobre)) : "Ahora no la puedes abrir";
+            var contexto = contexto(jugador, sobre);
+            String motivo = jugador.isAlive() && !jugador.isSpectator() ? carta.recibir(contexto) : "Ahora no la puedes abrir";
             nota = motivo == null ? "" : motivo;
             if (motivo == null) {
                 suyas(jugador).yaSeLeyo(sobre);
+                Vecino vecino = RebaliaMod.poblacion().vecino(sobre.npc());
+                if (vecino != null) {
+                    Recordador.ocurrio(jugador, vecino, contexto.loOcurrido());
+                }
                 REGISTRO.info("{} abrió la carta «{}»", jugador.getGameProfile().getName(), carta.id());
             }
         }

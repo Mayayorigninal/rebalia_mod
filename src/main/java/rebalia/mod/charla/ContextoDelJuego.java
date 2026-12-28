@@ -1,6 +1,7 @@
 package rebalia.mod.charla;
 
 import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
@@ -30,11 +31,13 @@ import rebalia.mod.dialogo.Hablando;
 import rebalia.mod.dialogo.Instante;
 import rebalia.mod.dialogo.Memoria;
 import rebalia.mod.dialogo.Misiones;
+import rebalia.mod.dialogo.Parte;
 import rebalia.mod.dialogo.Pedido;
 import rebalia.mod.dinero.LectorDeTienda;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.mente.Interior;
 import rebalia.mod.mercado.Caja;
+import rebalia.mod.mercado.Dinero;
 import rebalia.mod.mercado.Tratos;
 import rebalia.mod.poblacion.Poblacion;
 import rebalia.mod.poblacion.Vecino;
@@ -53,6 +56,7 @@ public final class ContextoDelJuego implements Contexto {
     private final Vecino vecino;
     /** De dónde sale lo que pasa, para el registro. */
     private final String origen;
+    private final List<Parte> ocurrido = new ArrayList<>();
     private String porAbrir;
     private Hablando hablando;
     /** Con qué otro vecino habla, si no es con el jugador. */
@@ -186,6 +190,7 @@ public final class ContextoDelJuego implements Contexto {
             return;
         }
         REGISTRO.info("{} recibió un regalo de {}: {}", npc(), jugador(), mano.getItemHolder().getRegisteredName());
+        anotar("Le regalaste a " + nombreDelNpc(), mano.getItemHolder().getRegisteredName());
         String hecho = mano.is(Objetos.BUEN_REGALO) || mano.getRarity() != Rarity.COMMON ? "regalo" : "regalo_cualquiera";
         mano.shrink(1);
         if (interior() != null) {
@@ -286,6 +291,7 @@ public final class ContextoDelJuego implements Contexto {
     public void dar(String objeto, int cantidad) {
         if (Objetos.dar(jugador, objeto, cantidad)) {
             REGISTRO.info("{} dio {} × {} a {} ({})", npc(), cantidad, objeto, jugador(), origen);
+            anotar(nombreDelNpc() + " te dio " + cantidad + " ×", objeto);
         } else {
             REGISTRO.warn("{} quiso dar «{}», que no existe", origen, objeto);
         }
@@ -295,22 +301,42 @@ public final class ContextoDelJuego implements Contexto {
     public void quitar(String objeto, int cantidad) {
         Objetos.quitar(jugador, objeto, cantidad);
         REGISTRO.info("{} recibió {} × {} de {} ({})", npc(), cantidad, objeto, jugador(), origen);
+        anotar("Le entregaste a " + nombreDelNpc() + " " + cantidad + " ×", objeto);
     }
 
     @Override
     public void cobrar(long cantidad) {
-        avisarSi(Caja.cobrar(jugador, cantidad, npc(), origen), "cobrarle", cantidad);
+        avisarSi(Caja.cobrar(jugador, cantidad, npc(), origen), "cobrarle", cantidad, "Le pagaste " + Dinero.texto(cantidad) + " a " + nombreDelNpc());
     }
 
     @Override
     public void pagar(long cantidad, boolean cuentaParaElTope) {
-        avisarSi(Caja.pagar(jugador, cantidad, npc(), origen, cuentaParaElTope ? tope() : null), "pagarle", cantidad);
+        avisarSi(Caja.pagar(jugador, cantidad, npc(), origen, cuentaParaElTope ? tope() : null), "pagarle", cantidad, nombreDelNpc() + " te pagó " + Dinero.texto(cantidad));
     }
 
-    private void avisarSi(String motivo, String que, long cantidad) {
+    private void avisarSi(String motivo, String que, long cantidad, String hecho) {
         if (motivo != null) {
             REGISTRO.warn("{} no pudo {} {} a {} ({}): {}", npc(), que, cantidad, jugador(), origen, motivo);
+        } else {
+            anotar(hecho, "");
         }
+    }
+
+    /** @param objeto con el que termina, o "" */
+    private void anotar(String que, String objeto) {
+        ocurrido.add(Parte.evento(que, objeto));
+    }
+
+    @Override
+    public void ocurrio(String que) {
+        anotar(que, "");
+    }
+
+    /** Lo que ha pasado desde la última vez que se preguntó. */
+    List<Parte> loOcurrido() {
+        List<Parte> todo = List.copyOf(ocurrido);
+        ocurrido.clear();
+        return todo;
     }
 
     @Override
@@ -358,5 +384,8 @@ public final class ContextoDelJuego implements Contexto {
     public void cambioDeMision(String mision, Misiones.Estado antes, Misiones.Estado ahora) {
         REGISTRO.info("La misión «{}» de {} pasó de {} a {} ({})", mision, jugador(), antes.nombre(), ahora.nombre(), origen);
         PuenteDeMisiones.avisar(jugador, mision, antes, ahora);
+        if (antes != ahora && ahora != Misiones.Estado.SIN_EMPEZAR) {
+            anotar((ahora == Misiones.Estado.ACTIVA ? "Empezaste" : "Terminaste") + " la misión «" + mision.replace('_', ' ') + "»", "");
+        }
     }
 }

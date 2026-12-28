@@ -16,10 +16,12 @@ import java.util.Set;
  * @param cambia  lo que cambia lo que siente, si sale bien
  * @param gusta   lo mismo, con cuánto le atrae
  * @param deja    el suceso que recuerda, según cómo salga
+ * @param paso    cómo se cuenta lo que pasó, con {npc}
+ * @param noPaso  lo mismo, si no salió bien
  * @param pide    lo que hace falta para que se pueda
  */
 public record AccionDelMenu(String id, Grupo grupo, String nombre, double base, double quiere, Map<String, Double> inclina, Lazo.Cambia cambia,
-                            double gusta, Map<Fin, String> deja, Pide pide) {
+                            double gusta, Map<Fin, String> deja, String paso, String noPaso, Pide pide) {
     /** Estas son de pareja, digan lo que digan los archivos. */
     private static final Set<String> DE_PAREJA = Set.of("coquetear", "besar", "salir_juntos", "casarse", "tener_hijo");
 
@@ -69,6 +71,11 @@ public record AccionDelMenu(String id, Grupo grupo, String nombre, double base, 
      * @param gusta  cuánto le debe atraer, de 0 a 100
      */
     public record Pide(boolean pareja, boolean novios, boolean mal, boolean animo, double gusta) {
+    }
+
+    /** Lo que de verdad pasó, sin lo que cada quien sintió. */
+    public String ocurrio(Fin fin, String npc) {
+        return (fin == Fin.MUY_BIEN || fin == Fin.BIEN ? paso : noPaso).replace("{npc}", npc);
     }
 
     /** Si es de pareja, y por eso solo entre adultos sin parentesco. */

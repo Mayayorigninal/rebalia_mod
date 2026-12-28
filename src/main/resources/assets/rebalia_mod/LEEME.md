@@ -50,6 +50,18 @@ correcciones:
 
 Si después cambias esa frase en su propio archivo, la corrección deja de aplicarse, porque ya no dice lo mismo.
 
+### Lo que han hablado
+
+Lo que cada jugador habla con cada NPC se guarda, con sus respuestas y el día en que fue. `/rebalia historial` lo enseña, y lo puede leer cualquiera. Quien puede editar corrige ahí mismo las frases viejas. Se guardan las últimas 80 con cada quien; el número es `frases.historial` en `ajustes.toml`.
+
+Ahí y en la ventana se distinguen tres cosas:
+
+- **Lo que alguien dice**, de lo que vio, hizo o siente. Va en el color de siempre.
+- **Un rumor**: lo que le contaron, y todo `{chisme}`. Va en morado y avisa que puede no ser cierto; nunca dice si lo es.
+- **Algo que pasó de verdad**: un golpe, un abrazo, un regalo, un pago, una misión. Va en verde y aparte, porque no lo dice nadie.
+
+Cómo se cuenta lo que pasó está en `paso` y `no_paso` de cada acción de `mente/acciones.yml`, y en `lo_que_hiciste` de `mente/sucesos.yml`. Un suceso sin `lo_que_hiciste` no sale.
+
 ### Quién puede editar
 
 Puede editar quien administra el servidor y quien esté en la lista: `/rebalia editores agregar Ana`. Un mod de permisos también puede darlo con `rebalia_mod.editar`. Un diálogo puede dar objetos y ejecutar comandos, así que agrega solo a gente de confianza.
@@ -690,6 +702,7 @@ Todo esto se ajusta en la parte `combate` de `ajustes.toml`: cuántos golpes se 
 |---|---|
 | `/rebalia recargar` | Vuelve a leer esta carpeta |
 | `/rebalia editar` | Abre la ventana para crear y cambiar NPCs. Con un id, abre ese NPC |
+| `/rebalia historial` | [Lo que has hablado](#lo-que-han-hablado) con cada NPC. La puede usar cualquiera |
 | `/rebalia frase` | Las últimas frases que oíste, para [corregirlas](#corregir-una-frase-que-no-te-gusta) o marcar que no te gustan |
 | `/rebalia editores` | Quién puede usarla sin administrar el servidor. `agregar Ana` y `quitar Ana` cambian la lista |
 | `/rebalia npc lista` | Quién es quién y qué hace ahora |

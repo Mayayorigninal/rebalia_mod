@@ -156,16 +156,33 @@ public final class Caracter {
 
     /** «Tiene mal genio y se preocupa por todo»: lo que más se le nota. */
     public String descripcion() {
-        List<Rasgo> notables = new ArrayList<>(List.of(RASGOS));
-        notables.removeIf(rasgo -> !seNota(de(rasgo)));
-        notables.sort((a, b) -> Math.abs(de(b) - 50) - Math.abs(de(a) - 50));
-        List<String> frases = notables.stream().limit(3).map(rasgo -> rasgo.frase(alto(rasgo))).toList();
+        List<String> frases = notables().stream().map(rasgo -> rasgo.frase(alto(rasgo))).toList();
         return switch (frases.size()) {
             case 0 -> "es como cualquiera";
             case 1 -> frases.getFirst();
             case 2 -> frases.get(0) + " y " + frases.get(1);
             default -> frases.get(0) + ", " + frases.get(1) + " y " + frases.get(2);
         };
+    }
+
+    /** Hasta tres, primero lo que más se le nota. */
+    private List<Rasgo> notables() {
+        return Arrays.stream(RASGOS).filter(rasgo -> seNota(de(rasgo)))
+                .sorted((a, b) -> Math.abs(de(b) - 50) - Math.abs(de(a) - 50)).limit(3).toList();
+    }
+
+    /** «Valiente, enojona», para una etiqueta. */
+    String enCorto(boolean mujer) {
+        String todas = String.join(", ", notables().stream().map(rasgo -> rasgo.palabra(alto(rasgo), mujer)).toList());
+        return todas.isEmpty() ? "Como cualquiera" : Character.toUpperCase(todas.charAt(0)) + todas.substring(1);
+    }
+
+    /** Lo mismo explicado, un renglón por cosa, y lo que más le importa. */
+    List<String> loQueSeNota(String leImporta) {
+        List<String> todas = new ArrayList<>(notables().stream().map(rasgo -> rasgo.frase(alto(rasgo)))
+                .map(frase -> Character.toUpperCase(frase.charAt(0)) + frase.substring(1)).toList());
+        todas.add("Le importa: " + leImporta);
+        return todas;
     }
 
     /** Lo que más valora, hasta dos. */

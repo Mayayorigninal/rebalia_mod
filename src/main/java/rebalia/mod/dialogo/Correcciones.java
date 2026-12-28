@@ -70,10 +70,21 @@ public final class Correcciones {
         return trozo(origen, original, llenar, false);
     }
 
+    /** Lo mismo, con sus huecos llenos de lo que hay en esa plática. */
+    public Trozo trozo(Origen origen, String original, Contexto contexto) {
+        Correccion una = de(origen, original);
+        String dice = una == null || una.ahora() == null ? original : una.ahora();
+        // Antes de llenarla: al contar un chisme deja de tenerlo pendiente.
+        var clase = Textos.clase(dice, contexto);
+        // Si la corrigen a media charla, debe seguir contando el mismo.
+        String chisme = Textos.chisme(dice, contexto);
+        return trozo(origen, original, texto -> Textos.llenar(Textos.poner(texto, "chisme", chisme), contexto)).como(clase);
+    }
+
     Trozo trozo(Origen origen, String original, UnaryOperator<String> llenar, boolean dentro) {
         Correccion una = de(origen, original);
         String texto = una == null || una.ahora() == null ? original : una.ahora();
-        return new Trozo(origen, original, texto, una != null && una.noMeGusta(), llenar.apply(texto), dentro, llenar);
+        return new Trozo(origen, original, texto, una != null && una.noMeGusta(), llenar.apply(texto), dentro, Parte.Clase.DICHO, llenar);
     }
 
     /** Las que no están marcadas, o todas si no hay otra. */

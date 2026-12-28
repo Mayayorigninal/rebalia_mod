@@ -13,6 +13,7 @@ import rebalia.mod.mente.Fe;
 import rebalia.mod.mente.Interior;
 import rebalia.mod.mente.LoDicho;
 import rebalia.mod.mente.Respuesta;
+import rebalia.mod.mente.Vivencia;
 
 /**
  * Lo que lleva alguien con mente a una plática con un jugador: de qué quiere hablar, qué le acaban de contestar y qué ya le
@@ -99,6 +100,11 @@ public final class Hablando {
             case "le_cae" -> leCae();
             default -> asunto == null ? null : delAsunto(cual);
         };
+    }
+
+    /** Si de lo que quiere hablar solo sabe lo que le contaron. */
+    boolean seLoContaron() {
+        return asunto != null && asunto.vivencia().via() == Vivencia.Via.OIDO;
     }
 
     private String delAsunto(String cual) {
@@ -243,8 +249,8 @@ public final class Hablando {
     }
 
     private void agregar(Piezas.Opcion una, List<Trozo> partes) {
-        Trozo trozo = contexto.correcciones().trozo(una.origen(), una.texto(), texto -> Textos.llenar(texto, contexto));
-        partes.add(trozo);
+        Trozo trozo = contexto.correcciones().trozo(una.origen(), una.texto(), contexto);
+        partes.add(una.origen().momento().equals("hecho") && seLoContaron() ? trozo.como(Parte.Clase.RUMOR) : trozo);
         if (trozoDeHoy != null && trozo.texto().contains("{hoy}")) {
             partes.add(trozoDeHoy);
         }

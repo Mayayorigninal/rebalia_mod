@@ -20,8 +20,10 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.charla.BloqueBuzon;
 import rebalia.mod.charla.CartasGuardadas;
+import rebalia.mod.charla.HistorialGuardado;
 import rebalia.mod.charla.MemoriaGuardada;
 import rebalia.mod.dialogo.Cartas;
+import rebalia.mod.dialogo.Historial;
 import rebalia.mod.dialogo.Memoria;
 import rebalia.mod.dinero.Cuenta;
 import rebalia.mod.dinero.Monedas;
@@ -66,6 +68,11 @@ public final class Registros {
     public static final Supplier<AttachmentType<Cartas>> CARTAS = DATOS_ANEXOS.register("cartas",
             () -> AttachmentType.builder(() -> new Cartas())
                     .serialize(CartasGuardadas.CODEC, cartas -> !cartas.todas().isEmpty()).copyOnDeath().build());
+
+    /** Lo que ha hablado con cada personaje. */
+    public static final Supplier<AttachmentType<Historial>> HISTORIAL = DATOS_ANEXOS.register("historial",
+            () -> AttachmentType.builder(() -> new Historial())
+                    .serialize(HistorialGuardado.CODEC, historial -> !historial.enOrden().isEmpty()).copyOnDeath().build());
 
     private static final DeferredRegister.Items OBJETOS = DeferredRegister.createItems(RebaliaMod.ID);
     private static final DeferredRegister.Blocks BLOQUES = DeferredRegister.createBlocks(RebaliaMod.ID);

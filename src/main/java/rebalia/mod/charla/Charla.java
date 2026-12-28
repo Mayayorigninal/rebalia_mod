@@ -4,11 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import rebalia.mod.Ajustes;
 import net.neoforged.neoforge.network.PacketDistributor;
+import rebalia.mod.Ajustes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.dialogo.Conversacion;
 import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.Parte;
 import rebalia.mod.entidad.Animo;
 import rebalia.mod.mercado.Dinero;
 import rebalia.mod.poblacion.Vecino;
@@ -24,6 +25,8 @@ public final class Charla {
     private final boolean deLejos;
     /** Los NPCs que dijeron algo. Se quedan escuchando mientras dure la charla. */
     private final List<Vecino> presentes = new ArrayList<>();
+    /** Lo que pasó y todavía no ve. */
+    final List<Parte> porEnsenar = new ArrayList<>();
     private int sinContestar;
 
     Charla(ServerPlayer jugador, Vecino vecino, Dialogo dialogo, boolean deLejos) {
@@ -44,7 +47,15 @@ public final class Charla {
                 presentes.add(quien);
             }
         }
+        anotarLoOcurrido();
+        List<Component> ocurrido = porEnsenar.stream().<Component>map(una -> Formato.leer(List.of(una), jugador.registryAccess())).toList();
+        porEnsenar.clear();
+        pantalla.ocurrio(ocurrido);
         pantalla.mostrar(turno);
+        Recordador.anotar(this, turno.dichos());
+        if (pantalla instanceof EnVentana) {
+            PacketDistributor.sendToPlayer(jugador, Recordador.deQuien(this, turno.numero(), ocurrido));
+        }
         List<Oidas.Oida> oidas = new ArrayList<>();
         for (int i = 0; i < turno.dichos().size(); i++) {
             Conversacion.Dicho dicho = turno.dichos().get(i);
@@ -53,6 +64,18 @@ public final class Charla {
         if (!oidas.isEmpty() && pantalla instanceof EnVentana) {
             PacketDistributor.sendToPlayer(jugador, RedDeFrases.corregibles(turno.numero(), oidas));
         }
+    }
+
+    /** Lo que hizo el diálogo, como darle algo, pasa a su historial. */
+    void anotarLoOcurrido() {
+        List<Parte> todo = contexto.loOcurrido();
+        Recordador.ocurrio(jugador, vecino, todo);
+        porEnsenar.addAll(todo);
+    }
+
+    /** Está haciendo algo con la charla abierta, como corregir una frase: que no se cierre todavía. */
+    void sigueAhi() {
+        sinContestar = 0;
     }
 
     /** Null si no lo dice un NPC, o si ese NPC no existe. */
@@ -83,6 +106,7 @@ public final class Charla {
         if (contexto.porAbrir() == null) {
             return false;
         }
+        anotarLoOcurrido();
         RebaliaMod.mercado().abrir(jugador, vecino, contexto.porAbrir(), deLejos);
         return true;
     }

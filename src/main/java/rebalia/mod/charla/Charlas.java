@@ -11,6 +11,7 @@ import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.dialogo.Conversacion;
 import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.Parte;
 import rebalia.mod.editor.Editores;
 import rebalia.mod.editor.Mesa;
 import rebalia.mod.entidad.Animo;
@@ -115,8 +116,8 @@ public final class Charlas {
         }
         if (sigue == null || !sigue.dichos().isEmpty()) {
             actual.respuestas().stream().filter(una -> una.opcion() == opcion).findFirst()
-                    .ifPresent(una -> charla.pantalla.eligio(una.texto()));
-            actual.acciones().stream().filter(una -> una.numero() == opcion).findFirst().ifPresent(una -> charla.pantalla.eligio("*" + una.nombre() + "*"));
+                    .ifPresent(una -> eligio(charla, una.texto()));
+            charla.anotarLoOcurrido();
         }
         // Un comando del diálogo pudo cerrar esta charla o abrir otra.
         if (abiertas.get(jugador.getUUID()) != charla) {
@@ -131,6 +132,27 @@ public final class Charlas {
             charla.mostrar(sigue);
         }
         return true;
+    }
+
+    private static void eligio(Charla charla, String texto) {
+        charla.pantalla.eligio(texto);
+        Recordador.contesto(charla, texto);
+    }
+
+    /** Pasó algo entre los dos sin que el diálogo lo hiciera. */
+    void ocurrio(ServerPlayer jugador, Vecino vecino, Parte que) {
+        Charla suya = abiertas.get(jugador.getUUID());
+        if (suya != null && suya.vecino == vecino) {
+            suya.porEnsenar.add(que);
+        }
+    }
+
+    /** No ha contestado, pero está leyendo o corrigiendo lo que le dijeron. */
+    public void sigueAhi(ServerPlayer jugador) {
+        Charla suya = abiertas.get(jugador.getUUID());
+        if (suya != null) {
+            suya.sigueAhi();
+        }
     }
 
     public void tick() {

@@ -39,6 +39,23 @@ public final class Textos {
                         && (!Interior.HUECOS.contains(cual) || contexto.interior() != null && contexto.interior().puedeContar(cual)));
     }
 
+    /** Si con esos huecos cuenta algo que le contaron. Un chisme siempre lo es, aunque quien lo cuente diga que lo vio. */
+    static Parte.Clase clase(String texto, Contexto contexto) {
+        if (texto.indexOf('{') < 0 || contexto.interior() == null) {
+            return Parte.Clase.DICHO;
+        }
+        return HUECO.matcher(texto).results().map(uno -> uno.group(1)).anyMatch(cual -> cual.equals("cuento")
+                ? contexto.hablando() != null && contexto.hablando().seLoContaron() : contexto.interior().seLoContaron(cual))
+                ? Parte.Clase.RUMOR : Parte.Clase.DICHO;
+    }
+
+    /** El chisme que va a contar con esa frase, o "" si no cuenta ninguno o ya se sabe cuál. */
+    static String chisme(String texto, Contexto contexto) {
+        String cuenta = !texto.contains("{chisme}") || contexto.interior() == null || contexto.hablando().hueco("chisme") != null ? null
+                : contexto.interior().contar("chisme");
+        return cuenta == null ? "" : cuenta;
+    }
+
     /** Para lo que se lee: {npc} es su nombre. */
     public static String llenar(String texto, Contexto contexto) {
         return llenar(texto, contexto, contexto.jugador(), contexto.nombreDelNpc());

@@ -8,8 +8,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import net.minecraft.server.level.ServerPlayer;
+import rebalia.mod.RebaliaMod;
 import rebalia.mod.dialogo.Correcciones;
+import rebalia.mod.dialogo.Historial;
+import rebalia.mod.dialogo.Parte;
 import rebalia.mod.dialogo.Trozo;
 import rebalia.mod.editor.Editores;
 
@@ -19,6 +24,8 @@ public final class Oidas {
     private static final int CUANTAS = 60;
     /** En {@link Frase#turno}: la dijo alguien sin que le hablaran. */
     public static final int AL_AIRE = -1;
+    /** En {@link Frase#turno}: la está leyendo en su historial. */
+    public static final int HISTORIAL = -2;
 
     /**
      * Algo que alguien dijo, armado con uno o más trozos.
@@ -62,12 +69,14 @@ public final class Oidas {
         }
 
         /** Lo que se leería ahora en lugar de toda la frase. */
-        public String entera() {
-            return Trozo.juntar(frase.trozos);
+        public List<Parte> entera() {
+            return Trozo.partes(frase.trozos);
         }
     }
 
     private final Map<UUID, Deque<Oida>> porJugador = new HashMap<>();
+    /** Lo que tiene abierto de su historial. */
+    private final Map<UUID, List<Oida>> leyendo = new HashMap<>();
     private int ultimo;
 
     /** @return lo que se anotó, o vacía si ese jugador no puede corregir */
@@ -76,14 +85,39 @@ public final class Oidas {
             return List.of();
         }
         Deque<Oida> suyas = porJugador.computeIfAbsent(jugador.getUUID(), nuevo -> new ArrayDeque<>());
-        var frase = new Frase(quien, turno, lugar, new ArrayList<>(trozos));
-        List<Oida> nuevas = new ArrayList<>();
-        for (int i = 0; i < trozos.size(); i++) {
-            nuevas.add(new Oida(++ultimo, frase, i));
-        }
+        List<Oida> nuevas = numerar(new Frase(quien, turno, lugar, new ArrayList<>(trozos)));
         suyas.addAll(nuevas);
         while (suyas.size() > CUANTAS) {
             suyas.removeFirst();
+        }
+        return nuevas;
+    }
+
+    /**
+     * Las de su historial, para que también se puedan corregir. Reemplazan a las del que hubiera abierto antes.
+     *
+     * @return las de cada línea, o vacía si ese jugador no puede corregir
+     */
+    List<List<Oida>> leer(ServerPlayer jugador, List<Historial.Linea> lineas) {
+        leyendo.remove(jugador.getUUID());
+        if (!Editores.puede(jugador)) {
+            return List.of();
+        }
+        Correcciones correcciones = RebaliaMod.poblacion().datos().reglas().correcciones();
+        List<List<Oida>> todas = new ArrayList<>();
+        for (Historial.Linea una : lineas) {
+            // Ya no se sabe con qué se llenaron sus huecos.
+            todas.add(numerar(new Frase(una.quien(), HISTORIAL, todas.size(), new ArrayList<>(una.escritas().stream().map(escrita ->
+                    correcciones.trozo(escrita.origen(), escrita.texto(), UnaryOperator.identity())).toList()))));
+        }
+        leyendo.put(jugador.getUUID(), todas.stream().flatMap(List::stream).toList());
+        return todas;
+    }
+
+    private List<Oida> numerar(Frase frase) {
+        List<Oida> nuevas = new ArrayList<>();
+        for (int i = 0; i < frase.trozos.size(); i++) {
+            nuevas.add(new Oida(++ultimo, frase, i));
         }
         return nuevas;
     }
@@ -100,15 +134,18 @@ public final class Oidas {
 
     /** Null si ya pasó mucho desde que la leyó. */
     public Oida buscar(ServerPlayer jugador, int numero) {
-        return porJugador.getOrDefault(jugador.getUUID(), new ArrayDeque<>()).stream().filter(una -> una.numero == numero).findFirst().orElse(null);
+        return Stream.concat(porJugador.getOrDefault(jugador.getUUID(), new ArrayDeque<>()).stream(),
+                leyendo.getOrDefault(jugador.getUUID(), List.of()).stream()).filter(una -> una.numero == numero).findFirst().orElse(null);
     }
 
     /** Pone en lo ya leído lo que ahora dice cada frase. */
     public void corregir(Correcciones correcciones) {
-        porJugador.values().forEach(suyas -> suyas.forEach(una -> una.frase.trozos.replaceAll(trozo -> trozo.con(correcciones))));
+        Stream.concat(porJugador.values().stream().flatMap(Deque::stream), leyendo.values().stream().flatMap(List::stream))
+                .map(una -> una.frase).distinct().forEach(frase -> frase.trozos.replaceAll(trozo -> trozo.con(correcciones)));
     }
 
     public void olvidar(ServerPlayer jugador) {
         porJugador.remove(jugador.getUUID());
+        leyendo.remove(jugador.getUUID());
     }
 }

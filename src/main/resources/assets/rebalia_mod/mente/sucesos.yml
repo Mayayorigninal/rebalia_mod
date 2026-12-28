@@ -96,6 +96,7 @@ regalo_cualquiera:
   cuenta_como:
     a_ti: "me diste una cosa cualquiera"
     de_otro: "{quien} me dio una cosa cualquiera"
+    lo_que_hiciste: "le diste una cosa cualquiera a {victima}"
 
 # Tan poca fuerza que no lo cuenta como lo más importante de su día.
 platica:
@@ -124,6 +125,7 @@ disculpa:
   cuenta_como:
     a_ti: "me pediste perdón"
     de_otro: "{quien} me pidió perdón"
+    lo_que_hiciste: "le pediste perdón a {victima}"
 
 defendido:
   fuerza: 60
@@ -204,6 +206,7 @@ buen_rato:
   cuenta_como:
     a_ti: "pasamos un buen rato"
     de_otro: "pasé un buen rato con {quien}"
+    lo_que_hiciste: "pasaste un buen rato con {victima}"
 
 ayuda:
   fuerza: 28
@@ -234,6 +237,7 @@ consuelo:
   cuenta_como:
     a_ti: "me escuchaste cuando estaba mal"
     de_otro: "{quien} me escuchó cuando estaba mal"
+    lo_que_hiciste: "escuchaste a {victima} cuando estaba mal"
 
 grito:
   fuerza: 24
@@ -265,6 +269,7 @@ visita:
   cuenta_como:
     a_ti: "me fuiste a ver"
     de_otro: "{quien} me fue a ver"
+    lo_que_hiciste: "fuiste a ver a {victima}"
 
 amorio:
   fuerza: 26

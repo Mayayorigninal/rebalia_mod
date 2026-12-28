@@ -247,6 +247,11 @@ final class ContextoFalso implements Contexto {
     }
 
     @Override
+    public void ocurrio(String que) {
+        hechos.add("ocurrió: " + que);
+    }
+
+    @Override
     public void cambioDeMision(String mision, Misiones.Estado antes, Misiones.Estado ahora) {
         hechos.add(mision + " " + ahora.nombre());
     }

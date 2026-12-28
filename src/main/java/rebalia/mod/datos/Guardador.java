@@ -2,6 +2,7 @@ package rebalia.mod.datos;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.locks.LockSupport;
 import java.util.regex.Pattern;
 import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.apariencia.Dibujo;
@@ -24,6 +26,8 @@ public final class Guardador {
     /** Solo dentro de esas carpetas y sin puntos en el nombre, para que nadie escriba en otro lado del servidor. */
     private static final Pattern PERMITIDO =
             Pattern.compile("(npcs|agendas|dias|dialogos|repertorios|tiendas|cartas|caminos|casas|prendas|apariencias|correcciones)(/[\\p{L}\\d_-]+)+\\.ya?ml");
+    /** Con todos se espera poco más de un segundo. */
+    private static final int INTENTOS = 10;
     public static final int LARGO_MAXIMO = 200_000;
 
     public enum Fin {
@@ -168,6 +172,21 @@ public final class Guardador {
         Files.createDirectories(ruta.getParent());
         Path aparte = ruta.resolveSibling(ruta.getFileName() + ".nuevo");
         Files.writeString(aparte, texto);
+        for (int intento = 1; ; intento++) {
+            try {
+                cambiar(aparte, ruta);
+                return;
+            } catch (AccessDeniedException ocupado) {
+                // En Windows no se puede cambiar un archivo mientras otro programa lo lee, como un antivirus. Casi siempre es un instante.
+                if (intento == INTENTOS) {
+                    throw new IOException("otro programa tiene abierto «" + ruta.getFileName() + "». Ciérralo e inténtalo otra vez", ocupado);
+                }
+                LockSupport.parkNanos(intento * 20_000_000L);
+            }
+        }
+    }
+
+    private static void cambiar(Path aparte, Path ruta) throws IOException {
         try {
             Files.move(aparte, ruta, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
         } catch (AtomicMoveNotSupportedException noSePuede) {

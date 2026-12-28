@@ -26,7 +26,6 @@ import rebalia.mod.dialogo.LoQueDicen;
 import rebalia.mod.dialogo.Origen;
 import rebalia.mod.dialogo.Repertorio;
 import rebalia.mod.dialogo.Suceso;
-import rebalia.mod.dialogo.Textos;
 import rebalia.mod.dialogo.Trozo;
 import rebalia.mod.entidad.Animo;
 import rebalia.mod.entidad.NpcEntity;
@@ -174,7 +173,9 @@ public final class Ambiente {
             return false;
         }
         estado.saludados.put(jugador.getUUID(), ahora);
-        decir(vecino, jugador, Red.Decir.SALUDO, frase.clave(), trozos(vecino, Repertorio::saludos, frase, frase.texto(), contexto));
+        List<Trozo> dice = trozos(vecino, Repertorio::saludos, frase, frase.texto(), contexto);
+        decir(vecino, jugador, Red.Decir.SALUDO, frase.clave(), dice);
+        Recordador.saludo(jugador, vecino, dice);
         return true;
     }
 
@@ -319,7 +320,7 @@ public final class Ambiente {
 
     private static <T extends Repertorio.Ocasion> List<Trozo> trozos(Vecino vecino, Function<Repertorio, List<T>> cuales, T una, String texto,
                                                                     Contexto contexto) {
-        return List.of(contexto.correcciones().trozo(Origen.de(archivo(vecino, cuales, una)), texto, otro -> Textos.llenar(otro, contexto)));
+        return List.of(contexto.correcciones().trozo(Origen.de(archivo(vecino, cuales, una)), texto, contexto));
     }
 
     // ---- Decirlo ----

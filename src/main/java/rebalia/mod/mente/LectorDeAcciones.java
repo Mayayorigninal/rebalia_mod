@@ -35,9 +35,11 @@ public final class LectorDeAcciones {
         }
         Map<String, Double> inclina = new HashMap<>(LectorDeCaracter.numeros(una, "sube", 100));
         LectorDeCaracter.numeros(una, "baja", 100).forEach((cual, cuanto) -> inclina.put(cual, -cuanto));
-        return new AccionDelMenu(id, AccionDelMenu.Grupo.values()[Math.max(0, AccionDelMenu.Grupo.nombres().indexOf(grupo))], una.textoObligatorio("nombre"),
+        String nombre = una.textoObligatorio("nombre");
+        String paso = una.texto("paso", "Elegiste «" + nombre + "» con {npc}");
+        return new AccionDelMenu(id, AccionDelMenu.Grupo.values()[Math.max(0, AccionDelMenu.Grupo.nombres().indexOf(grupo))], nombre,
                 una.numero("base", 0, -200, 200), una.numero("quiere", CARINO, 0, 5), Map.copyOf(inclina), cambia(una), una.numero("gusta", 0, 0, 50),
-                deja(una), pide(una));
+                deja(una), paso, una.texto("no_paso", paso), pide(una));
     }
 
     private static Lazo.Cambia cambia(Campos una) {
