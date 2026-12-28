@@ -3,6 +3,7 @@ package rebalia.mod.datos;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 
 /**
  * Lo que hace alguien mientras trabaja. Cada una es una animación de assets/rebalia_mod/animaciones/npc.json, que también
@@ -68,6 +69,17 @@ public enum Faena {
     /** La del primer oficio que esté en esa lista, como las etiquetas de una prenda. */
     static Faena conAlguna(List<String> partes) {
         return Arrays.stream(TODAS).filter(una -> una.ropa.stream().anyMatch(partes::contains)).findFirst().orElse(MANOS);
+    }
+
+    /** La de un oficio, como «panadero», o la que se llame así, como «mezclar». Null si no existe. */
+    public static Faena delOficio(String oficio) {
+        Faena una = conNombre(oficio);
+        return una != null ? una : Arrays.stream(TODAS).filter(otra -> otra.ropa.contains(oficio)).findFirst().orElse(null);
+    }
+
+    /** Los oficios que se conocen, y las faenas que no son de ninguno. */
+    public static List<String> oficios() {
+        return Arrays.stream(TODAS).flatMap(una -> una.ropa.isEmpty() ? Stream.of(una.nombre()) : una.ropa.stream()).toList();
     }
 
     public static List<String> nombres() {

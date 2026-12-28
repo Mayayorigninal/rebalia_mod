@@ -1,6 +1,7 @@
 package rebalia.mod.datos;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -96,7 +97,11 @@ public final class Plantilla {
         datos.archivos().keySet().stream().filter(uno -> uno.startsWith("npcs/")).map(Carpeta::nombreCorto).forEach(ids::add);
 
         String cama = camas(original).findFirst().orElse(null);
-        List<String> camas = cama == null ? List.of() : camasComo(cama);
+        boolean porCasa = !new Hoja(texto).texto("vive").isEmpty();
+        // Quien dice en qué casa vive no necesita cama propia: basta con una casa donde quepa.
+        List<String> casas = !porCasa ? List.of() : datos.casas().conCupo().stream().flatMap(casa ->
+                Collections.nCopies(casa.cupo() - datos.casas().vivenEn(casa.id()).size(), casa.id()).stream()).toList();
+        List<String> camas = porCasa || cama == null ? List.of() : camasComo(cama);
         Map<String, String> archivos = new LinkedHashMap<>();
         List<String> nuevos = new ArrayList<>();
         boolean mujer = original.apariencia().mujer();
@@ -111,12 +116,15 @@ public final class Plantilla {
             hoja.quitar("id");
             hoja.escribir(nombre, "nombre");
             vestir(hoja, original.apariencia(), suGenero, pedido.ropa);
+            if (i < casas.size()) {
+                hoja.escribir(casas.get(i), "vive");
+            }
             if (i < camas.size()) {
                 mudar(hoja, Partido.de(cama), Partido.de(camas.get(i)));
             }
             archivos.put(carpeta + id + ".yml", hoja.texto());
         }
-        return new Sacados(archivos, nuevos, cama == null ? 0 : Math.max(0, pedido.cuantos - camas.size()));
+        return new Sacados(archivos, nuevos, cama == null ? 0 : Math.max(0, pedido.cuantos - camas.size() - casas.size()));
     }
 
     // ---- Cómo se ve ----

@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.Set;
 
 /** El mapa de puntos y calles marcadas a mano. Aquí se buscan las rutas, sin mirar los bloques del mundo. */
 public final class Caminos {
@@ -18,10 +20,17 @@ public final class Caminos {
     private final int[][] vecinos;
     /** El ancho de la calle hacia cada vecino, en el mismo orden. */
     private final double[][] anchos;
+    /** Las calles que nadie escribió: las de adentro de las casas y cómo llegan a la calle. */
+    private final Set<Long> agregados = new HashSet<>();
     private final Map<Integer, int[]> arboles = new HashMap<>();
     private final Map<Long, Ruta> rutas = new HashMap<>();
 
     public Caminos(Collection<Punto> puntos, Collection<Calle> calles) {
+        this(puntos, calles, List.of());
+    }
+
+    /** @param agregadas las que pone el mod por su cuenta; se caminan igual, pero no salen en {@link #tramos} */
+    public Caminos(Collection<Punto> puntos, Collection<Calle> calles, Collection<Calle> agregadas) {
         this.puntos = List.copyOf(puntos);
         for (int i = 0; i < this.puntos.size(); i++) {
             indices.put(this.puntos.get(i).nombre(), i);
@@ -29,17 +38,31 @@ public final class Caminos {
         List<Map<Integer, Double>> lados = new ArrayList<>();
         this.puntos.forEach(punto -> lados.add(new LinkedHashMap<>()));
         for (Calle calle : calles) {
-            for (int i = 1; i < calle.puntos().size(); i++) {
-                int a = indices.get(calle.puntos().get(i - 1));
-                int b = indices.get(calle.puntos().get(i));
-                if (a != b) {
-                    lados.get(a).merge(b, calle.ancho(), Math::max);
-                    lados.get(b).merge(a, calle.ancho(), Math::max);
-                }
-            }
+            unir(calle, lados, false);
+        }
+        for (Calle calle : agregadas) {
+            unir(calle, lados, true);
         }
         vecinos = lados.stream().map(uno -> uno.keySet().stream().mapToInt(Integer::intValue).toArray()).toArray(int[][]::new);
         anchos = lados.stream().map(uno -> uno.values().stream().mapToDouble(Double::doubleValue).toArray()).toArray(double[][]::new);
+    }
+
+    private void unir(Calle calle, List<Map<Integer, Double>> lados, boolean agregada) {
+        for (int i = 1; i < calle.puntos().size(); i++) {
+            int a = indices.get(calle.puntos().get(i - 1));
+            int b = indices.get(calle.puntos().get(i));
+            if (a != b) {
+                if (agregada && !lados.get(a).containsKey(b)) {
+                    agregados.add(clave(Math.min(a, b), Math.max(a, b)));
+                }
+                lados.get(a).merge(b, calle.ancho(), Math::max);
+                lados.get(b).merge(a, calle.ancho(), Math::max);
+            }
+        }
+    }
+
+    private static long clave(int a, int b) {
+        return (long) a << 32 | b;
     }
 
     /** Cuánto mide de orilla a orilla la calle entre dos puntos seguidos, o 0 si no se sabe. */
@@ -69,12 +92,12 @@ public final class Caminos {
         return indices.keySet();
     }
 
-    /** Cada calle una sola vez, como pareja de puntos. */
+    /** Cada calle escrita, una sola vez y como pareja de puntos. */
     public List<Punto[]> tramos() {
         List<Punto[]> tramos = new ArrayList<>();
         for (int a = 0; a < vecinos.length; a++) {
             for (int b : vecinos[a]) {
-                if (a < b) {
+                if (a < b && !agregados.contains(clave(a, b))) {
                     tramos.add(new Punto[] {puntos.get(a), puntos.get(b)});
                 }
             }
@@ -89,7 +112,7 @@ public final class Caminos {
         if (a == null || b == null) {
             return null;
         }
-        long clave = (long) a << 32 | b;
+        long clave = clave(a, b);
         Ruta ruta = rutas.get(clave);
         if (ruta == null && !rutas.containsKey(clave)) {
             ruta = buscar(a, b);

@@ -190,6 +190,7 @@ public final class PruebasDelEditor {
                 List.of(new Indice.Suelto("mercado", "dias/mercado.yml", 0, List.of())), List.of(), List.of(), List.of(),
                 List.of(new Indice.Suelto("gracias", "cartas/gracias.yml", 1, List.of())),
                 List.of(new Indice.Suelto("paz", "", 0, List.of("vivir en paz"))), List.of(new Indice.Suelto("lampara", "", 0, List.of("la Lámpara"))),
+                List.of(new Indice.Suelto("casa_3", "casas/centro.yml", 2, List.of("la Casa 3"))),
                 List.of(new Punto("plaza", "minecraft:overworld", 0.5, 64, -3.5, Float.NaN, 0, false)),
                 List.of(new Prenda("capa", "prendas/capa.yml", "Capa", Prenda.Tipo.SKIN, "todos", List.of("gala"), "Ana", "12345678", true)),
                 List.of(new Indice.Persona("vigia", "apariencias/vigia.yml", "Vigía", "", nora.apariencia())));

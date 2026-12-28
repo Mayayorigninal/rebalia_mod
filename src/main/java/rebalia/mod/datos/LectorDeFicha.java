@@ -27,11 +27,13 @@ final class LectorDeFicha {
      * @param frasesPropias lo que dice sin que le hablen, si está en el mismo archivo, o null
      * @param tienda        el nombre de un archivo de tiendas/, «cajero», o null
      * @param combate       cómo pelea, o null
+     * @param vive          el id de su casa, o null
+     * @param trabaja       el id de donde trabaja, o null
      * @param alma          qué tanta mente tiene y cómo es
      */
     record Leida(String nombre, String titulo, String agenda, Agenda agendaPropia, Map<String, String> lugares,
                  String mano, Faena faena, double velocidad, Apariencia apariencia, String dialogo, Dialogo dialogoPropio,
-                 List<String> repertorios, Repertorio frasesPropias, String tienda, Vida vida, Combate combate, Alma alma) {
+                 List<String> repertorios, Repertorio frasesPropias, String tienda, Vida vida, Combate combate, Alma alma, String vive, String trabaja) {
     }
 
     private final Campos campos;
@@ -63,6 +65,8 @@ final class LectorDeFicha {
                 lugares.put(apodo, apodos.texto(apodo, ""));
             }
         }
+        String vive = campos.texto("vive", null);
+        String trabaja = campos.texto("trabaja", null);
         String mano = campos.texto("mano", null);
         Faena faena = LectorDeAgenda.faena(campos);
         Campos apariencia = campos.dentro("apariencia");
@@ -88,7 +92,7 @@ final class LectorDeFicha {
         Alma alma = Alma.leer(campos);
         campos.cerrar();
         return new Leida(nombre, titulo, agenda, propia, Map.copyOf(lugares), mano, faena, velocidad, vista, dialogo,
-                dialogoPropio, repertorios, frasesPropias, tienda, vida, combate, alma);
+                dialogoPropio, repertorios, frasesPropias, tienda, vida, combate, alma, vive, trabaja);
     }
 
     /** Esos campos acompañan a las partes del diálogo, que no están en este archivo. */

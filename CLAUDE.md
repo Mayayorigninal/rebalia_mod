@@ -13,7 +13,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 ## Cómo funciona
 
-1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/`, `mente/`, `piezas/` y `npcs/`. Son la única fuente de verdad; de los NPCs solo se guarda en el mundo quién murió (`Difuntos`) y lo que sienten (`Mentes`). `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
+1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `casas/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/`, `mente/`, `piezas/` y `npcs/`. Son la única fuente de verdad; de los NPCs solo se guarda en el mundo quién murió (`Difuntos`) y lo que sienten (`Mentes`). `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo. Antes `Agenda` escoge las horas según los `Dia` que toquen. La lluvia es lo único que cambia un plan a medio día: se corta en la próxima esquina, para que nadie salte, y quien no le teme conserva sus tramos.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
 4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
@@ -47,12 +47,14 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
     - Lo que el jugador contesta es una `Respuesta` (acción `responder`); lo que le hace desde el menú, una `AccionDelMenu` de `mente/acciones.yml`. `Intento` suma razones y sale un `Fin`. El menú viaja en `Red.Mostrar` con números desde 1000 y se contesta con el mismo `Responder`.
     - **Lo de pareja es solo entre adultos sin parentesco.** Lo deciden `Edades` y `Permiso`, se pregunta al armar el menú y al recibir la acción, y ningún archivo ni ajuste lo cambia. Todo lo nuevo de romance pasa por `Permiso.puedeHaberAmor`.
 26. Una calle sabe cuánto mide (`Calle.ancho`), y cada vecino tiene su `lado`, de 0 a 1: `Ruta.carril` lo vuelve bloques a la derecha del centro. Al grabar un camino, `Grabacion` pregunta primero a `Carril` si es otra pasada de una calle que ya estaba; si no, `Calzada` busca las orillas por el suelo pisado y corrige el centro, y `Enlaces` la une con las que cruza. Esas tres solo ven el mundo por `Suelo`, así que se prueban sin Minecraft (`CalzadaTest`).
+27. Una `Casa` (`casas/`) dice dónde se para la gente en su cama, su mesa y su puesto. `Enlazador` la vuelve puntos del mapa (`casa_3_cama_1`) y la une a la calle; esas calles agregadas no salen en `Caminos.tramos()`, que solo da las escritas, porque es lo que cambian la grabación y el editor. `Reparto` decide, antes de que `Resolvedor` arme las fichas, qué puntos son `cama`, `mesa` y `trabajo` para cada quien.
 
 ## Dónde está cada cosa
 
 | Paquete | Contenido | ¿Usa Minecraft? |
 |---|---|---|
 | `datos` | Lectura de los archivos, mapa de caminos, y cambiarlos: `Hoja`, `Guardador`, `Copias` y `HojaDeCaminos` | No |
+| `casas` | Las casas: lectura, puntos, unión con la calle y a quién le toca cada cama | No |
 | `rutina` | El plan del día | No |
 | `apariencia` | Catálogo de partes, dibujos de fuera, formas de caminar y mezcla de texturas | No |
 | `dialogo` | Diálogos y repertorios: lectura, condiciones, acciones, memoria y el paso de una parte a otra | No |

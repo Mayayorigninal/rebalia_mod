@@ -23,13 +23,14 @@ import rebalia.mod.mente.Fe;
  *
  * @param valores     lo que a alguien le puede importar; su apodo es cómo se dice
  * @param fes         en qué se puede creer, igual
+ * @param casas       sus usos son cuántos viven ahí, y su apodo cómo se llama
  * @param apariencias las guardadas, como si fueran personas: solo les falta el título
  */
 public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dias, List<Suelto> dialogos, List<Suelto> repertorios,
-                     List<Suelto> tiendas, List<Suelto> cartas, List<Suelto> valores, List<Suelto> fes,
+                     List<Suelto> tiendas, List<Suelto> cartas, List<Suelto> valores, List<Suelto> fes, List<Suelto> casas,
                      List<Punto> puntos, List<Prenda> prendas, List<Persona> apariencias) {
     public static final Indice VACIO = new Indice(List.of(), List.of(), List.of(),
-            List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+            List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
     /** @param apariencia null si su archivo está mal escrito y por eso no aparece en el mundo */
     public record Persona(String id, String archivo, String nombre, String titulo, Apariencia apariencia) {
@@ -78,6 +79,8 @@ public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dias
                 datos.cartas().values().stream().map(una -> new Suelto(una.id(), una.archivo(), quienesLaMandan(datos, una.id()), List.of())).toList(),
                 sueltos(datos.reglas().costumbres().valores()),
                 sueltos(datos.reglas().costumbres().fes().values().stream().collect(Collectors.toMap(Fe::id, Fe::nombre))),
+                datos.casas().todas().values().stream().map(casa -> new Suelto(casa.id(), casa.archivo(), datos.casas().vivenEn(casa.id()).size(),
+                        casa.seLlama() == null ? List.of() : List.of(casa.seLlama()))).toList(),
                 datos.caminos().puntos(), List.copyOf(datos.prendas().todas().values()),
                 datos.apariencias().values().stream().map(una -> new Persona(una.id(), una.archivo(), una.nombre(), "", una.apariencia())).toList());
     }

@@ -10,6 +10,8 @@ import java.util.stream.Stream;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.apariencia.Prenda;
+import rebalia.mod.casas.Casas;
+import rebalia.mod.casas.Reparto;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.Injerto;
 import rebalia.mod.dialogo.Repertorio;
@@ -20,6 +22,8 @@ import rebalia.mod.dinero.Tienda;
 
 /** Une a un NPC con lo que nombra de otros archivos: su agenda, sus lugares, su diálogo, sus repertorios y su tienda. */
 final class Resolvedor {
+    private static final Set<String> DE_SU_CASA = Set.of("casa", "cama", "mesa", "trabajo");
+
     private final Archivos.Npc npc;
     private final Catalogo catalogo;
     private final Caminos caminos;
@@ -36,6 +40,7 @@ final class Resolvedor {
     /** Para decir una sola vez que un lugar no existe, aunque la agenda lo use muchas. */
     private final Set<String> yaAvisados = new HashSet<>();
     private boolean sirve = true;
+    private Casas.Hogar hogar = Casas.Hogar.NINGUNO;
 
     Resolvedor(Archivos.Npc npc, Catalogo catalogo, Caminos caminos, Map<String, Agenda> agendas, Map<String, Dia> dias,
                Map<String, Dialogo> dialogos, Map<String, Repertorio> repertorios, Map<String, Tienda> tiendas, Reglas reglas,
@@ -64,8 +69,14 @@ final class Resolvedor {
         problemas.add(new Problema(npc.archivo(), linea, mensaje, false));
     }
 
+    Reparto.Vecino dondeVive() {
+        return new Reparto.Vecino(npc.id(), npc.archivo(), leida.vive(), campos.linea("vive"), leida.trabaja(), campos.linea("trabaja"), leida.lugares(),
+                leida.faena() != null ? leida.faena() : porSuRopa());
+    }
+
     /** Devuelve null si algo no existe. */
-    Ficha ficha() {
+    Ficha ficha(Casas casas) {
+        hogar = casas.de(npc.id());
         Agenda agenda = leida.agendaPropia() != null ? leida.agendaPropia() : agendas.get(leida.agenda());
         if (agenda == null) {
             error(campos.linea("agenda"), "no existe la agenda «" + leida.agenda() + "»"
@@ -161,6 +172,9 @@ final class Resolvedor {
     private List<Ficha.Paso> pasos(List<Agenda.Entrada> entradas) {
         List<Ficha.Paso> pasos = new ArrayList<>();
         Faena suya = leida.faena() != null ? leida.faena() : porSuRopa();
+        if (leida.faena() == null && suya == Faena.MANOS && hogar.oficio() != null) {
+            suya = Faena.delOficio(hogar.oficio());
+        }
         for (Agenda.Entrada entrada : entradas) {
             List<String> puntos = entrada.lugares().stream().map(this::punto).filter(uno -> uno != null).toList();
             Faena faena = entrada.faena() != null ? entrada.faena() : suya;
@@ -179,7 +193,7 @@ final class Resolvedor {
 
     /** El punto del mapa al que se refiere la agenda, o null si no existe. */
     private String punto(String lugar) {
-        String nombre = leida.lugares().getOrDefault(lugar, lugar);
+        String nombre = leida.lugares().getOrDefault(lugar, hogar.lugares().getOrDefault(lugar, lugar));
         Punto punto = caminos.punto(nombre);
         if (punto != null) {
             mundos.add(punto.mundo());
@@ -189,7 +203,8 @@ final class Resolvedor {
         if (yaAvisados.add(lugar)) {
             error(campos.linea("lugares"), leida.lugares().containsKey(lugar)
                     ? "«" + lugar + "» apunta a «" + nombre + "», que no existe" + Parecidos.pista(nombre, caminos.nombres())
-                    : "su agenda usa «" + lugar + "» y no es un punto del mapa. Escribe «lugares: {" + lugar + ": nombre_del_punto}»");
+                    : "su agenda usa «" + lugar + "» y no es un punto del mapa. Escribe «lugares: {" + lugar + ": nombre_del_punto}»"
+                    + (DE_SU_CASA.contains(lugar) ? ", o en qué casa es: «" + (lugar.equals("trabajo") ? "trabaja" : "vive") + ": nombre_de_la_casa»" : ""));
         }
         return null;
     }

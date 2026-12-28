@@ -99,6 +99,36 @@ caminos:
 
 Los NPCs abren y cierran puertas de madera y rejas. No usan escaleras de mano.
 
+## Casas
+
+Marcar punto por punto cada cama y cada silla es lento. Con una casa en `casas/`, basta con que el vecino diga `vive: casa_3` y `trabaja: panaderia`: la cama, la mesa y el puesto le tocan solos. Un archivo puede tener muchas casas, como `casas/centro.yml`:
+
+```
+mundo: minecraft:overworld
+casa_3:
+  se_llama: la Casa 3
+  caja: [[10, 63, 4], [18, 70, 12]]
+  puertas: [[14, 64, 4]]
+  camas: [[11, 64, 10], [13, 64, 10]]
+  asientos: [[12, 64, 6]]
+  pasillos:
+    - [[14, 64, 3], [14, 64, 4], [14, 64, 6], [12, 64, 6]]
+    - [[14, 64, 6], [13, 64, 10], [11, 64, 10]]
+panaderia:
+  se_llama: la panadería
+  puertas: [[24, 64, 4]]
+  puestos: [{en: [26, 64, 8], mira: 90, de: panadero}]
+```
+
+- Cada posición es **donde se para la persona**, a dos bloques o menos de su cama o de su silla. Con números enteros es el centro de ese bloque.
+- `caja`: dos esquinas opuestas de la casa. Adentro no llueve.
+- `camas`: cada una es un lugar para alguien. Si viven más personas que camas, el servidor avisa.
+- `puestos`: `de` es un oficio, como `panadero`. Se le da primero a quien sabe hacerlo, y quien no tiene oficio trabaja de lo que toque en su puesto.
+- `pasillos`: por dónde se camina adentro, empezando afuera de la puerta. Sin ellos se va derecho desde la primera puerta.
+- La casa se une sola a la calle más cercana, a 24 bloques o menos. Si prefieres hacerlo a mano, usa `casa_3_puerta_1` en un camino y el mod ya no la une.
+
+En la agenda se escribe `casa`, `cama`, `mesa` y `trabajo`, y para cada quien son los suyos. Lo que diga en `lugares` gana. Cada mueble también es un punto del mapa: `casa_3_cama_1`, `casa_3_asiento_1`, `casa_3_puesto_1`.
+
 ## Agendas
 
 ```yaml
@@ -169,7 +199,7 @@ apariencia:
   ropa: panadero
 ```
 
-Solo hacen falta `nombre` y `agenda`. También acepta `faena`, para que siempre trabaje de esa forma, `velocidad`, en bloques por tick, y `tienda`, con el nombre de una de [`tiendas/`](#dinero-y-tiendas) o `cajero`. Lo que no digas de la apariencia se elige al azar, y siempre sale igual para el mismo id.
+Solo hacen falta `nombre` y `agenda`. También acepta `vive` y `trabaja`, con el nombre de una de [`casas/`](#casas); `faena`, para que siempre trabaje de esa forma, `velocidad`, en bloques por tick, y `tienda`, con el nombre de una de [`tiendas/`](#dinero-y-tiendas) o `cajero`. Lo que no digas de la apariencia se elige al azar, y siempre sale igual para el mismo id.
 
 | En `apariencia` | Qué acepta |
 |---|---|

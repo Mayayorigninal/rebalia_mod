@@ -5,6 +5,7 @@ import java.nio.charset.MalformedInputException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -16,6 +17,11 @@ import java.util.TreeSet;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import rebalia.mod.apariencia.Catalogo;
+import rebalia.mod.casas.Casa;
+import rebalia.mod.casas.Casas;
+import rebalia.mod.casas.Enlazador;
+import rebalia.mod.casas.LectorDeCasas;
+import rebalia.mod.casas.Reparto;
 import rebalia.mod.dialogo.Carta;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.LectorDeCarta;
@@ -27,7 +33,7 @@ import rebalia.mod.dinero.LectorDeTienda;
 import rebalia.mod.dinero.Tienda;
 
 /**
- * Lee la carpeta del servidor: caminos/, agendas/, dias/, dialogos/, repertorios/, tiendas/, cartas/, prendas/, apariencias/,
+ * Lee la carpeta del servidor: caminos/, casas/, agendas/, dias/, dialogos/, repertorios/, tiendas/, cartas/, prendas/, apariencias/,
  * mente/ y npcs/. No usa nada de Minecraft, así que también funciona desde la terminal (ver {@link Validador}).
  */
 public final class Carpeta {
@@ -66,7 +72,15 @@ public final class Carpeta {
 
         List<Archivos.Mapa> mapas = leerTodos("caminos",
                 (archivo, nodo) -> Archivos.mapa(archivo, nodo, problemas::add));
-        Caminos caminos = juntar(mapas);
+        Map<String, Casa> casas = new TreeMap<>();
+        for (Casa casa : leerTodos(LectorDeCasas.CARPETA, (archivo, nodo) -> LectorDeCasas.leer(new Campos(archivo, nodo, problemas::add))).stream()
+                .flatMap(leidas -> leidas.casas().stream()).toList()) {
+            Casa otra = casas.putIfAbsent(casa.id(), casa);
+            if (otra != null) {
+                problemas.add(new Problema(casa.archivo(), casa.linea(), "ya hay una casa «" + casa.id() + "» en " + otra.archivo()));
+            }
+        }
+        Caminos caminos = juntar(mapas, casas.values());
 
         Map<String, Agenda> agendas = new TreeMap<>();
         List<Agenda> leidas = leerTodos("agendas", (archivo, nodo) ->
@@ -122,7 +136,7 @@ public final class Carpeta {
         reglas.costumbres().faltantes().forEach(falta -> problemas.add(new Problema(Reglas.CARPETA, 0, falta, false)));
 
         List<Archivos.Npc> npcs = leerTodos("npcs", this::npc);
-        Map<String, Ficha> fichas = new TreeMap<>();
+        List<Resolvedor> porResolver = new ArrayList<>();
         Map<String, String> dueno = new HashMap<>();
         for (Archivos.Npc npc : npcs) {
             String otro = dueno.putIfAbsent(npc.id(), npc.archivo());
@@ -130,12 +144,18 @@ public final class Carpeta {
                 problemas.add(new Problema(npc.archivo(), 0, "el id «" + npc.id() + "» ya lo usa " + otro));
                 continue;
             }
-            Ficha ficha = new Resolvedor(npc, catalogo, caminos, agendas, dias, dialogos, repertorios, tiendas, reglas, problemas).ficha();
+            porResolver.add(new Resolvedor(npc, catalogo, caminos, agendas, dias, dialogos, repertorios, tiendas, reglas, problemas));
+        }
+        Casas reparto = Reparto.hacer(casas, porResolver.stream().map(Resolvedor::dondeVive).filter(uno -> uno.vive() != null || uno.trabaja() != null).toList(),
+                problemas::add);
+        Map<String, Ficha> fichas = new TreeMap<>();
+        for (Resolvedor uno : porResolver) {
+            Ficha ficha = uno.ficha(reparto);
             if (ficha != null) {
                 fichas.put(ficha.id(), ficha);
             }
         }
-        var datos = new Datos(caminos, agendas, dias, dialogos, repertorios, tiendas, cartas, fichas,
+        var datos = new Datos(caminos, agendas, dias, dialogos, repertorios, tiendas, cartas, fichas, reparto,
                 Puestos.repartir(caminos, fichas.values()), reglas, prendas, apariencias, archivos);
         return new Datos.Lectura(datos, List.copyOf(problemas));
     }
@@ -214,7 +234,7 @@ public final class Carpeta {
         return archivo.substring(archivo.lastIndexOf('/') + 1, archivo.lastIndexOf('.'));
     }
 
-    private Caminos juntar(List<Archivos.Mapa> mapas) {
+    private Caminos juntar(List<Archivos.Mapa> mapas, Collection<Casa> casas) {
         Map<String, Punto> puntos = new LinkedHashMap<>();
         Map<String, String> dueno = new HashMap<>();
         for (Archivos.Mapa mapa : mapas) {
@@ -227,6 +247,7 @@ public final class Carpeta {
                 }
             });
         }
+        var enlazador = new Enlazador(puntos, casas, problemas::add);
         List<Calle> calles = new ArrayList<>();
         for (Archivos.Mapa mapa : mapas) {
             for (Calle calle : mapa.calles()) {
@@ -241,7 +262,7 @@ public final class Carpeta {
                 }
             }
         }
-        return new Caminos(puntos.values(), calles);
+        return enlazador.unir(calles);
     }
 
     private Dialogo dialogo(String archivo, Nodo raizNodo) {
