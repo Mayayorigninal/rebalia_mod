@@ -24,9 +24,12 @@ final class Huida extends Suelto {
     private boolean escondida;
     private boolean corria;
 
-    Huida(NpcEntity npc, Entity quien, Vec3 de) {
+    /** @param seAgacha si antes que correr prefiere que no lo vean */
+    Huida(NpcEntity npc, Entity quien, Vec3 de, boolean seAgacha) {
         super(npc);
         huirDe(quien, de);
+        escondida = seAgacha;
+        agachado = seAgacha ? DURA : 0;
     }
 
     /** Pasó algo más mientras corría. */

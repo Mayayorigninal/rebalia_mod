@@ -15,17 +15,19 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import rebalia.mod.Ajustes;
-import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Combate;
 import rebalia.mod.datos.Posicion;
 import rebalia.mod.dialogo.Suceso;
 import rebalia.mod.entidad.Animo;
 import rebalia.mod.entidad.NpcEntity;
-import rebalia.mod.entidad.Suelto;
+import rebalia.mod.mente.Situacion;
 import rebalia.mod.poblacion.Consumo;
 import rebalia.mod.poblacion.Poblacion;
 import rebalia.mod.poblacion.Vecino;
+
+import static rebalia.mod.combate.Reacciones.exclamar;
+import static rebalia.mod.combate.Reacciones.voltear;
 
 /**
  * Decide quién pelea, quién huye y quién solo mira. Una vez por segundo junta los peligros del mundo en una sola lista
@@ -42,18 +44,22 @@ public final class Vigilancia {
     /** Cuánto se alejan de su puesto persiguiendo, más de lo que cuidan. */
     private static final double DE_MAS = 8;
     private static final double ALTO = 8;
-    private static final int MINUTO = 20 * 60;
     private static final int EN_PAZ = 20 * 30;
-
-    /** Los golpes de un jugador en el último minuto. */
-    private static final class Agravio {
-        int golpes;
-        long desde;
-        /** Hasta cuándo lo persiguen, en ticks. */
-        long hasta;
-    }
+    /** Cuánto dura una llamada de auxilio. */
+    private static final int LLAMADO = 20 * 30;
+    /** A cuántos bloques ya le preocupa un monstruo a quien tiene mente, aunque todavía no corra. */
+    private static final double LO_VE_A = 14;
+    private static final int MUCHOS = 3;
+    private static final double ENCIMA = 8;
+    private static final double GRAVE = 0.3;
+    /** Cómo pelea quien no sabe: a golpes, y sin alejarse. */
+    private static final Combate A_GOLPES = new Combate("", null, false, List.of(), List.of(), null, 10, null);
 
     private record EnPaz(UUID quien, long hasta) {
+    }
+
+    /** Lo llamaron a pelear lejos de su puesto. */
+    private record Llamado(Vec3 lugar, long hasta) {
     }
 
     private record Visto(Mob criatura, boolean peligro) {
@@ -61,12 +67,15 @@ public final class Vigilancia {
 
     private final Poblacion poblacion;
     private final Map<ServerLevel, List<Visto>> vistos = new HashMap<>();
-    private final Map<UUID, Agravio> agravios = new HashMap<>();
+    private final Agravios agravios = new Agravios();
+    private final Reacciones reacciones;
+    private final Map<Vecino, Llamado> llamados = new WeakHashMap<>();
     private final Map<Vecino, EnPaz> enPaz = new WeakHashMap<>();
     private long ahora;
 
     public Vigilancia(Poblacion poblacion) {
         this.poblacion = poblacion;
+        this.reacciones = new Reacciones(poblacion, this);
     }
 
     public void tick() {
@@ -75,7 +84,7 @@ public final class Vigilancia {
             return;
         }
         long antes = System.nanoTime();
-        agravios.values().removeIf(uno -> uno.hasta < ahora && uno.desde + MINUTO < ahora);
+        agravios.limpiar(ahora);
         mirarAlrededor();
         for (Vecino vecino : poblacion.vecinos()) {
             if (estaAtento(vecino)) {
@@ -112,7 +121,22 @@ public final class Vigilancia {
         });
     }
 
-    private static boolean estaAtento(Vecino vecino) {
+    long ahora() {
+        return ahora;
+    }
+
+    /** Lo último que decidió ante un peligro, o null. */
+    public Reacciones.Decision ultimaDecision(Vecino vecino) {
+        return reacciones.ultima(vecino);
+    }
+
+    /** Cómo pelea, también si no sabe. */
+    static Combate combateDe(Vecino vecino) {
+        Combate suyo = vecino.ficha().combate();
+        return suyo == null ? A_GOLPES : suyo;
+    }
+
+    static boolean estaAtento(Vecino vecino) {
         NpcEntity cuerpo = vecino.cuerpo();
         return cuerpo != null && cuerpo.isAlive() && cuerpo.actividad() != Actividad.DORMIR;
     }
@@ -122,24 +146,45 @@ public final class Vigilancia {
         if (vecino.ficha().combate() != null) {
             LivingEntity enemigo = cuerpo.animo() == Animo.PELEA ? null : enemigoDe(vecino);
             if (enemigo != null) {
-                pelear(vecino, enemigo, Suceso.MONSTRUO);
+                enfrentar(vecino, enemigo, Suceso.MONSTRUO);
             }
             return;
         }
         if (cuerpo.animo() != Animo.TRANQUILO) {
             return;
         }
+        double alcance = poblacion.mentes().de(vecino) == null ? HUYE_A : LO_VE_A;
         Mob cerca = null;
         for (Visto uno : vistos.getOrDefault((ServerLevel) cuerpo.level(), List.of())) {
-            if (uno.peligro && uno.criatura.isAlive() && cuerpo.distanceToSqr(uno.criatura) < HUYE_A * HUYE_A
+            if (uno.peligro && uno.criatura.isAlive() && cuerpo.distanceToSqr(uno.criatura) < alcance * alcance
                     && (cerca == null || cuerpo.distanceToSqr(uno.criatura) < cuerpo.distanceToSqr(cerca))
                     && cuerpo.hasLineOfSight(uno.criatura)) {
                 cerca = uno.criatura;
             }
         }
         if (cerca != null) {
-            huir(vecino, cerca, cerca.position(), Suceso.MONSTRUO);
+            enfrentar(vecino, cerca, Suceso.MONSTRUO);
         }
+    }
+
+    /** Lo tiene a la vista: decide qué hacer, si no lo acaba de decidir. */
+    private void enfrentar(Vecino vecino, LivingEntity enemigo, Suceso suceso) {
+        Situacion cual = queTanGrave(vecino, enemigo, enemigo instanceof Mob criatura && criatura.getTarget() != vecino.cuerpo()
+                && criatura.distanceToSqr(vecino.cuerpo()) > HUYE_A * HUYE_A / 4);
+        if (!reacciones.sostiene(vecino, cual)) {
+            reacciones.ante(cual, vecino, enemigo, enemigo.position(), suceso, valeLaPena(vecino, enemigo));
+        }
+    }
+
+    private Situacion queTanGrave(Vecino vecino, LivingEntity enemigo, boolean lejos) {
+        NpcEntity cuerpo = vecino.cuerpo();
+        if (cuerpo.getHealth() < cuerpo.getMaxHealth() * GRAVE) {
+            return Situacion.MALHERIDO;
+        }
+        long encima = vistos.getOrDefault((ServerLevel) cuerpo.level(), List.of()).stream()
+                .filter(uno -> uno.peligro && uno.criatura.isAlive() && cuerpo.distanceToSqr(uno.criatura) < ENCIMA * ENCIMA).count();
+        return encima >= MUCHOS ? Situacion.SON_MUCHOS : enemigo instanceof Mob && !Enemigos.esPersona(enemigo)
+                ? lejos ? Situacion.VE_UN_MONSTRUO : Situacion.LO_PERSIGUE_UN_MONSTRUO : Situacion.LE_PEGAN;
     }
 
     /** Un monstruo sin nadie a quien atacar escoge al NPC más cercano, si a ese NPC se le puede hacer algo. */
@@ -183,9 +228,9 @@ public final class Vigilancia {
             }
         }
         boolean aJugadores = combate.ataca().contains(Combate.JUGADORES);
-        if (aJugadores || !agravios.isEmpty()) {
+        if (aJugadores || agravios.hay()) {
             for (ServerPlayer jugador : ((ServerLevel) cuerpo.level()).players()) {
-                if (jugador.isAlive() && (esAgresor(jugador) || aJugadores && Enemigos.loAtaca(vecino, jugador))) {
+                if (jugador.isAlive() && (agravios.loPersiguen(jugador, ahora) || aJugadores && Enemigos.loAtaca(vecino, jugador))) {
                     mejor = elMejor(vecino, puesto, mejor, jugador);
                 }
             }
@@ -196,10 +241,24 @@ public final class Vigilancia {
     private LivingEntity elMejor(Vecino vecino, Vec3 puesto, LivingEntity mejor, LivingEntity otro) {
         NpcEntity cuerpo = vecino.cuerpo();
         double cuida = vecino.ficha().combate().cuida();
-        boolean sirve = otro.distanceToSqr(puesto) <= cuida * cuida && Math.abs(otro.getY() - puesto.y) <= ALTO
+        boolean sirve = (loAlcanza(puesto, otro, cuida) || loAlcanza(llamado(vecino), otro, cuida))
                 && (mejor == null || cuerpo.distanceToSqr(otro) < cuerpo.distanceToSqr(mejor))
                 && !loDejoEnPaz(vecino, otro) && cuerpo.hasLineOfSight(otro);
         return sirve ? otro : mejor;
+    }
+
+    private static boolean loAlcanza(Vec3 desde, LivingEntity otro, double bloques) {
+        return desde != null && otro.distanceToSqr(desde) <= bloques * bloques && Math.abs(otro.getY() - desde.y) <= ALTO;
+    }
+
+    /** Alguien necesita que pelee ahí, aunque esté lejos de su puesto. */
+    void llamar(Vecino vecino, Vec3 lugar) {
+        llamados.put(vecino, new Llamado(lugar, ahora + LLAMADO));
+    }
+
+    private Vec3 llamado(Vecino vecino) {
+        Llamado suyo = llamados.get(vecino);
+        return suyo == null || suyo.hasta < ahora ? null : suyo.lugar;
     }
 
     /** Dónde le toca estar ahora. Quien patrulla lleva su puesto consigo. */
@@ -211,12 +270,13 @@ public final class Vigilancia {
 
     /** Si conviene seguir peleando con él. */
     boolean valeLaPena(Vecino vecino, LivingEntity enemigo) {
-        double hasta = vecino.ficha().combate().cuida() + DE_MAS;
-        if (enemigo.distanceToSqr(puesto(vecino)) > hasta * hasta) {
+        double hasta = combateDe(vecino).cuida() + DE_MAS;
+        Vec3 otro = llamado(vecino);
+        if (enemigo.distanceToSqr(puesto(vecino)) > hasta * hasta && (otro == null || enemigo.distanceToSqr(otro) > hasta * hasta)) {
             return false;
         }
         return !(enemigo instanceof ServerPlayer jugador) || jugador.canBeSeenAsEnemy()
-                && (esAgresor(jugador) || Enemigos.loAtaca(vecino, jugador));
+                && (agravios.loPersiguen(jugador, ahora) || vecino.ficha().combate() != null && Enemigos.loAtaca(vecino, jugador));
     }
 
     /** No pudo alcanzarlo: por un rato hace como que no lo ve. */
@@ -229,48 +289,38 @@ public final class Vigilancia {
         return suyo != null && suyo.hasta > ahora && suyo.quien.equals(otro.getUUID());
     }
 
-    private boolean esAgresor(ServerPlayer jugador) {
-        Agravio agravio = agravios.get(jugador.getUUID());
-        return agravio != null && agravio.hasta > ahora && Ajustes.DEFIENDEN_DE_JUGADORES.get() && jugador.canBeSeenAsEnemy();
-    }
-
-    private void culpar(ServerPlayer jugador, boolean deUnaVez) {
-        Agravio agravio = agravios.computeIfAbsent(jugador.getUUID(), nuevo -> new Agravio());
-        if (agravio.desde + MINUTO < ahora) {
-            agravio.golpes = 0;
-            agravio.desde = ahora;
-        }
-        if (++agravio.golpes > Ajustes.GOLPES_PERDONADOS.get() || deUnaVez) {
-            agravio.hasta = ahora + MINUTO;
-        }
+    /** Se le fue. Devuelve si ya le dio otra cosa que hacer: seguirlo o atender a alguien. */
+    boolean seEscapo(Vecino vecino, LivingEntity enemigo) {
+        return reacciones.seEscapo(vecino, enemigo, enemigo instanceof ServerPlayer jugador && sePerdona(jugador));
     }
 
     /** Un diálogo lo volvió su enemigo. Quien no sabe pelear, huye. */
     public void provocar(Vecino vecino, ServerPlayer jugador) {
         if (estaAtento(vecino)) {
-            agravios.computeIfAbsent(jugador.getUUID(), nuevo -> new Agravio()).hasta = ahora + MINUTO;
-            defenderse(vecino, jugador, Suceso.ATACAR);
+            agravios.provocar(jugador, ahora);
+            enfrentar(vecino, jugador, Suceso.ATACAR);
         }
     }
 
     /** Ya no lo persiguen: murió o se fue. */
     public void perdonar(ServerPlayer jugador) {
-        agravios.remove(jugador.getUUID());
+        agravios.perdonar(jugador);
     }
 
     // ---- Lo que pasa cerca ----
 
     public void golpe(Vecino vecino, LivingEntity quien) {
         if (quien instanceof ServerPlayer jugador) {
-            culpar(jugador, false);
+            agravios.culpar(jugador, false, ahora);
         }
         enPaz.remove(vecino);
         poblacion.sentidos().paso(Enemigos.esPersona(quien) ? "golpe" : "ataque_de_monstruo", quien, vecino);
-        if (sePerdona(quien)) {
+        boolean perdona = sePerdona(quien);
+        if (perdona && (poblacion.mentes().de(vecino) == null || !((ServerPlayer) quien).canBeSeenAsEnemy())) {
             exclamar(vecino, Suceso.GOLPE);
             voltear(vecino, quien.position(), 40);
         } else {
-            defenderse(vecino, quien, Suceso.GOLPE);
+            reacciones.ante(queTanGrave(vecino, quien, false), vecino, quien, quien.position(), Suceso.GOLPE, !perdona && valeLaPena(vecino, quien));
         }
         avisarAOtros(vecino, quien, Suceso.PELEA);
     }
@@ -282,7 +332,7 @@ public final class Vigilancia {
         poblacion.sentidos().murio(vecino, origen.getEntity());
         if (origen.getEntity() instanceof LivingEntity quien) {
             if (quien instanceof ServerPlayer jugador) {
-                culpar(jugador, true);
+                agravios.culpar(jugador, true, ahora);
             }
             avisarAOtros(vecino, quien, Suceso.MUERTE);
         }
@@ -298,14 +348,14 @@ public final class Vigilancia {
                 exclamar(otro, suceso);
                 voltear(otro, quien.position(), 40);
             } else {
-                defenderse(otro, quien, suceso);
+                reacciones.defender(otro, victima, quien, suceso, valeLaPena(otro, quien));
             }
         }
     }
 
     /** Un jugador que apenas le dio un golpe a alguien, o que está en creativo. */
     private boolean sePerdona(LivingEntity quien) {
-        return quien instanceof ServerPlayer jugador && !esAgresor(jugador);
+        return quien instanceof ServerPlayer jugador && !agravios.loPersiguen(jugador, ahora);
     }
 
     /** Una explosión en ese lugar. */
@@ -325,9 +375,7 @@ public final class Vigilancia {
             }
             if (estaCerca(vecino, nivel, lugar, asusta)) {
                 poblacion.sentidos().susto(vecino, lugar);
-            }
-            if (vecino.ficha().combate() == null && estaCerca(vecino, nivel, lugar, asusta)) {
-                huir(vecino, null, lugar, suceso);
+                reacciones.ante(Situacion.RUIDO, vecino, null, lugar, suceso, false);
             } else {
                 exclamar(vecino, suceso);
                 voltear(vecino, lugar, 60);
@@ -337,49 +385,5 @@ public final class Vigilancia {
 
     private static boolean estaCerca(Vecino vecino, Level nivel, Vec3 lugar, double bloques) {
         return vecino.cuerpo().level() == nivel && vecino.cuerpo().distanceToSqr(lugar) < bloques * bloques;
-    }
-
-    // ---- Qué hace cada quien ----
-
-    private void defenderse(Vecino vecino, LivingEntity de, Suceso suceso) {
-        if (vecino.ficha().combate() != null && valeLaPena(vecino, de)) {
-            pelear(vecino, de, suceso);
-        } else {
-            huir(vecino, de, de.position(), suceso);
-        }
-    }
-
-    private static void pelear(Vecino vecino, LivingEntity enemigo, Suceso suceso) {
-        NpcEntity cuerpo = vecino.cuerpo();
-        exclamar(vecino, suceso);
-        Suelto haciendo = cuerpo.caminante().aparte();
-        if (haciendo instanceof Pelea pelea) {
-            // Con alguien ya enfrente no se distrae, salvo que el nuevo esté más cerca.
-            if (pelea.enemigo() == null || cuerpo.distanceToSqr(enemigo) < cuerpo.distanceToSqr(pelea.enemigo())) {
-                pelea.contra(enemigo);
-            }
-        } else {
-            cuerpo.caminante().apartar(new Pelea(cuerpo, enemigo));
-        }
-    }
-
-    private static void huir(Vecino vecino, Entity de, Vec3 lugar, Suceso suceso) {
-        NpcEntity cuerpo = vecino.cuerpo();
-        exclamar(vecino, suceso);
-        if (!Ajustes.HUYEN.get() || vecino.ficha().combate() != null) {
-            voltear(vecino, lugar, 40);
-        } else if (cuerpo.caminante().aparte() instanceof Huida huida) {
-            huida.huirDe(de, lugar);
-        } else {
-            cuerpo.caminante().apartar(new Huida(cuerpo, de, lugar));
-        }
-    }
-
-    private static void voltear(Vecino vecino, Vec3 lugar, int ticks) {
-        vecino.mirar(lugar, ticks);
-    }
-
-    private static void exclamar(Vecino vecino, Suceso suceso) {
-        RebaliaMod.ambiente().exclamar(vecino, suceso);
     }
 }

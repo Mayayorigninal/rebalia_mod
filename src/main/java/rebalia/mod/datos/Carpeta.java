@@ -118,6 +118,7 @@ public final class Carpeta {
 
         Reglas reglas = Reglas.delMod().con(leerTodos(Reglas.CARPETA, (archivo, nodo) -> Reglas.leer(archivo, nodo, problemas::add)),
                 leerTodos(LectorDePiezas.CARPETA, (archivo, nodo) -> Reglas.piezas(new Campos(archivo, nodo, problemas::add))));
+        reglas.peligros().faltantes(reglas.costumbres().valores().keySet()).forEach(falta -> problemas.add(new Problema(Reglas.CARPETA, 0, falta, false)));
         reglas.costumbres().faltantes().forEach(falta -> problemas.add(new Problema(Reglas.CARPETA, 0, falta, false)));
 
         List<Archivos.Npc> npcs = leerTodos("npcs", this::npc);

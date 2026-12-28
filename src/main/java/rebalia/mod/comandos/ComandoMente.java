@@ -15,6 +15,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import rebalia.mod.RebaliaMod;
 import rebalia.mod.mente.Aprecio;
 import rebalia.mod.mente.Comunidad;
 import rebalia.mod.mente.Interior;
@@ -67,6 +68,10 @@ final class ComandoMente {
                 + (suya.estaEnCrisis() ? ", en crisis hace " + suya.diasEnCrisis() + " días" : ""));
         renglon(quien, "Necesidades", Arrays.stream(Necesidad.values()).map(una -> una.nombre() + " " + (int) suya.nivel(una, calendario))
                 .collect(Collectors.joining(", ")));
+        var decidio = RebaliaMod.vigilancia().ultimaDecision(vecino);
+        if (decidio != null) {
+            renglon(quien, "Ante el peligro", decidio.ante().nombre().replace('_', ' ') + ": " + decidio.hace().frase());
+        }
         if (quien.getPlayer() != null) {
             var porTi = interior.lazo();
             renglon(quien, "Por ti", "cariño %.0f, confianza %.0f, respeto %.0f, miedo %.0f, atracción %.0f. Te trata como %s".formatted(porTi.carino(), porTi.confianza(),

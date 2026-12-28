@@ -21,12 +21,14 @@ import rebalia.mod.mente.Hecho;
 import rebalia.mod.mente.LectorDeAcciones;
 import rebalia.mod.mente.LectorDeCostumbres;
 import rebalia.mod.mente.LectorDeHechos;
+import rebalia.mod.mente.Peligros;
 
 /**
  * Cómo sienten, hablan y deciden todos los que tienen mente. El mod trae las suyas en assets/rebalia_mod/mente, y lo que haya
  * en mente/ de la carpeta del servidor las cambia: los sucesos y los valores, uno por uno; los demás archivos, enteros.
  */
-public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, Map<String, Piezas> archivosDePiezas, Piezas piezas) {
+public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, Map<String, Piezas> archivosDePiezas, Piezas piezas,
+                     Peligros peligros) {
     private static final List<String> PIEZAS = List.of("todos", "acciones", "formas_de_hablar", "relaciones", "fe", "entre_vecinos", "consecuencias", "dia");
     static final String CARPETA = "mente";
     static final String SUCESOS = "sucesos";
@@ -35,11 +37,12 @@ public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, 
     static final String VALORES = "valores";
     static final String FES = "fes";
     static final String ACCIONES = "acciones";
+    static final String PELIGROS = "peligros";
     /** Lo que hay en el mod, para que se pueda copiar y cambiar. */
-    public static final List<String> ARCHIVOS = List.of(SUCESOS, VALORES, FES, ACCIONES, DIALOGO, FRASES);
+    public static final List<String> ARCHIVOS = List.of(SUCESOS, VALORES, FES, ACCIONES, PELIGROS, DIALOGO, FRASES);
     /** De «archivosDePiezas» sale «piezas», que es lo que se usa al hablar. */
-    private static Reglas nueva(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, Map<String, Piezas> piezas) {
-        return new Reglas(costumbres, dialogo, frases, piezas, Piezas.juntar(piezas.values()));
+    private static Reglas nueva(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, Map<String, Piezas> piezas, Peligros peligros) {
+        return new Reglas(costumbres, dialogo, frases, piezas, Piezas.juntar(piezas.values()), peligros);
     }
 
     private static Reglas delMod;
@@ -57,7 +60,7 @@ public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, 
             delMod = nueva(new Costumbres(LectorDeHechos.todos(incluido(SUCESOS, fallar)),
                     LectorDeCostumbres.valores(incluido(VALORES, fallar)), LectorDeCostumbres.fes(incluido(FES, fallar)),
                     LectorDeAcciones.todas(incluido(ACCIONES, fallar))), dialogo(incluido(DIALOGO, fallar)),
-                    LoQueDicen.leer(CARPETA, incluido(FRASES, fallar)), piezas);
+                    LoQueDicen.leer(CARPETA, incluido(FRASES, fallar)), piezas, Peligros.leer(incluido(PELIGROS, fallar)));
         }
         return delMod;
     }
@@ -70,6 +73,7 @@ public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, 
             case FRASES -> LoQueDicen.leer(CARPETA, campos);
             case VALORES -> new Costumbres(Map.of(), LectorDeCostumbres.valores(campos), Map.of(), Map.of());
             case FES -> new Costumbres(Map.of(), Map.of(), LectorDeCostumbres.fes(campos), Map.of());
+            case PELIGROS -> Peligros.leer(campos);
             case ACCIONES -> new Costumbres(Map.of(), Map.of(), Map.of(), LectorDeAcciones.todas(campos));
             default -> new Costumbres(LectorDeHechos.todos(campos), Map.of(), Map.of(), Map.of());
         };
@@ -95,10 +99,12 @@ public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, 
         Map<String, AccionDelMenu> acciones = costumbres.acciones();
         Dialogo suyo = dialogo;
         LoQueDicen suyas = frases;
+        Peligros ante = peligros;
         for (Object uno : suyos) {
             switch (uno) {
                 case Dialogo otro -> suyo = otro;
                 case LoQueDicen otras -> suyas = otras;
+                case Peligros otros -> ante = ante.con(otros);
                 case Costumbres otras -> {
                     hechos.putAll(otras.hechos());
                     valores.putAll(otras.valores());
@@ -110,7 +116,7 @@ public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, 
         }
         Map<String, Piezas> piezas = new TreeMap<>(archivosDePiezas);
         suyasDePiezas.forEach(una -> piezas.put(una.id(), una));
-        return nueva(new Costumbres(Map.copyOf(hechos), Map.copyOf(valores), Map.copyOf(fes), acciones), suyo, suyas, piezas);
+        return nueva(new Costumbres(Map.copyOf(hechos), Map.copyOf(valores), Map.copyOf(fes), acciones), suyo, suyas, piezas, ante);
     }
 
     public Map<String, Hecho> hechos() {

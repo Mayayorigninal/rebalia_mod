@@ -588,7 +588,33 @@ combate:
 
 El arma la saca al pelear. Para que siempre se le vea, ponla también en `mano`; quien tiene la faena `vigilar` ya la lleva mientras trabaja.
 
-**Los demás huyen** si ven un monstruo a menos de 9 bloques, si algo explota o si les pegan. Corren, y si no tienen por dónde se agachan. Cuando pasa el peligro regresan a lo suyo. Un disparo o una pelea ajena los hace voltear y decir algo: escríbelo en [`sustos`](#saludos-frases-y-charlas).
+**Los demás casi siempre huyen** si ven un monstruo, si algo explota o si les pegan. Corren, y si no tienen por dónde se agachan. Cuando pasa el peligro regresan a lo suyo. Quien tiene [mente](#mente) [decide](#decisiones-ante-el-peligro). Un disparo o una pelea ajena los hace voltear y decir algo: escríbelo en [`sustos`](#saludos-frases-y-charlas).
+
+### Decisiones ante el peligro
+
+Quien tiene mente escoge entre al menos dos cosas, según su carácter: alguien nervioso huye más y alguien valiente o de mal genio pelea más. Quien no la tiene siempre huye, o siempre pelea si sabe. Los niños nunca pelean.
+
+| Si pasa esto | Quien no pelea | Quien lleva `combate` |
+|---|---|---|
+| `le_pegan` | huye, va por ayuda o, rara vez, se defiende a golpes | pelea o primero exige que pare |
+| `lo_persigue_un_monstruo` | huye, va por ayuda o se defiende | pelea o retrocede |
+| `ve_un_monstruo` | corre a su casa o va por ayuda | lo ataca o cuida su puesto |
+| `atacan_a_quien_quiere` | va por ayuda, lo defiende o huye | pelea o atiende al herido |
+| `atacan_a_otro` | huye o va por ayuda | pelea o llama a otro que también pelee |
+| `malherido` | huye o suplica | retrocede o resiste |
+| `son_muchos`, tres o más encima | huye o se agacha | se junta con otro que pelea o resiste |
+| `se_escapa` el enemigo | vuelve a lo suyo o atiende a un herido | lo persigue o regresa |
+| `ruido`, como una explosión | se agacha o corre a su casa | va a ver qué fue o cuida su puesto |
+
+Ir por ayuda es correr hasta alguien que pelee: ese va al lugar aunque quede lejos de lo que cuida. Qué tan seguido escogen cada cosa se cambia en `mente/peligros.yml`, una situación a la vez:
+
+```
+ve_un_monstruo:
+  vecino: {refugiarse: 60, pedir_ayuda: 40}
+  guerrero: {pelear: 70, cuidar_su_puesto: 30}
+```
+
+`/rebalia mente ver` dice qué fue lo último que decidió.
 
 **Los monstruos atacan** a los NPCs que pelean y a los que pueden morir. A los creepers, al warden y a los jefes nadie los provoca, para que no destruyan el pueblo.
 

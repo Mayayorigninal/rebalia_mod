@@ -1,0 +1,55 @@
+# Qué hace la gente ante un peligro. Los números dicen qué tan seguido escoge cada cosa alguien común: con {huir: 60, pedir_ayuda: 30},
+# el doble de veces huye. Su carácter los mueve, de la cuarta parte a cuatro veces más. Quien no tiene mente siempre huye, o siempre
+# pelea si sabe. «vecino» es quien no sabe pelear y «guerrero», quien lleva «combate» en su archivo.
+#
+# huir, refugiarse (en su casa), esconderse (se agacha), pedir_ayuda (corre por alguien que pelee), suplicar, pelear,
+# exigir (que pare), retroceder (a curarse), reagruparse (con otro que pelee), llamar (a los demás, y pelea), perseguir,
+# volver, atender (a un herido), investigar y cuidar_su_puesto.
+#
+# Lo que en ese momento no se puede, como pedir ayuda donde no hay guardias, no cuenta. Los niños nunca pelean.
+# Para cambiar una situación, cópiala a config/rebalia_mod/mente/peligros.yml: la tuya reemplaza a esa y las demás siguen igual.
+
+le_pegan:
+  vecino: {huir: 60, pedir_ayuda: 30, pelear: 10}
+  guerrero: {pelear: 75, exigir: 25}
+lo_persigue_un_monstruo:
+  vecino: {huir: 70, pedir_ayuda: 25, pelear: 5}
+  guerrero: {pelear: 90, retroceder: 10}
+ve_un_monstruo:
+  vecino: {refugiarse: 60, pedir_ayuda: 40}
+  guerrero: {pelear: 70, cuidar_su_puesto: 30}
+atacan_a_quien_quiere:
+  vecino: {pedir_ayuda: 50, pelear: 30, huir: 20}
+  guerrero: {pelear: 95, atender: 5}
+atacan_a_otro:
+  vecino: {huir: 60, pedir_ayuda: 40}
+  guerrero: {pelear: 80, llamar: 20}
+malherido:
+  vecino: {huir: 80, suplicar: 20}
+  guerrero: {retroceder: 60, pelear: 40}
+son_muchos:
+  vecino: {huir: 70, esconderse: 30}
+  guerrero: {reagruparse: 60, pelear: 40}
+se_escapa:
+  vecino: {volver: 60, atender: 40}
+  guerrero: {perseguir: 50, volver: 50}
+ruido:
+  vecino: {esconderse: 50, refugiarse: 50}
+  guerrero: {investigar: 60, cuidar_su_puesto: 40}
+
+# Los rasgos y valores que hacen más probable cada cosa. Con menos, la hacen menos probable.
+inclina:
+  huir: {nervios: 0.4, valor: -0.5, genio: -0.2}
+  refugiarse: {nervios: 0.3}
+  esconderse: {nervios: 0.4, valor: -0.4}
+  pedir_ayuda: {sociable: 0.3, orgullo: -0.3}
+  suplicar: {orgullo: -0.7, valor: -0.4}
+  pelear: {valor: 0.8, genio: 0.6, nervios: -0.6, paz: -0.4}
+  exigir: {ley: 0.4, bondad: 0.3, genio: -0.5}
+  retroceder: {valor: -0.5, orgullo: -0.3}
+  reagruparse: {orgullo: -0.4, amistad: 0.3}
+  llamar: {sociable: 0.3}
+  perseguir: {genio: 0.6, valor: 0.4}
+  atender: {bondad: 0.6, amistad: 0.3}
+  investigar: {valor: 0.5, trabajo: 0.2}
+  cuidar_su_puesto: {trabajo: 0.4, valor: -0.2}

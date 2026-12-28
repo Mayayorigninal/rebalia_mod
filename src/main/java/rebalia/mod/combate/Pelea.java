@@ -27,6 +27,8 @@ final class Pelea extends Suelto {
     /** Ticks sin poder hacerle nada antes de rendirse. */
     private static final int PACIENCIA = 120;
     private static final int RESPIRO = 20;
+    /** Lo que aguanta peleando quien no sabe. */
+    private static final int SIN_SABER = 160;
 
     private final Combate combate;
     private LivingEntity enemigo;
@@ -38,7 +40,7 @@ final class Pelea extends Suelto {
 
     Pelea(NpcEntity npc, LivingEntity enemigo) {
         super(npc);
-        combate = vecino.ficha().combate();
+        combate = Vigilancia.combateDe(vecino);
         npc.tomar(combate.arma());
         contra(enemigo);
     }
@@ -75,6 +77,13 @@ final class Pelea extends Suelto {
         ticks++;
         paraGolpear--;
         abrirPuertas();
+        if (vecino.ficha().combate() == null && ticks > SIN_SABER) {
+            return false;
+        }
+        if (enemigo != null && ticks % 10 == 0 && enemigo.isAlive() && !RebaliaMod.vigilancia().valeLaPena(vecino, enemigo)
+                && RebaliaMod.vigilancia().seEscapo(vecino, enemigo) && npc.caminante().aparte() != this) {
+            return true;
+        }
         if (enemigo != null && !sigueSiendo()) {
             enemigo = null;
             npc.setTarget(null);

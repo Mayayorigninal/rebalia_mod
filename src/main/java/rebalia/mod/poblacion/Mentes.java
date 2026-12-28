@@ -110,7 +110,7 @@ public final class Mentes extends SavedData {
     }
 
     /** A quien su archivo no le diga la edad se le ve en la estatura, en el título y en su familia. */
-    private static boolean esAdulto(Ficha ficha) {
+    public static boolean esAdulto(Ficha ficha) {
         boolean tienePadres = ficha.alma().lazos().values().stream().anyMatch(lazo -> lazo.es() == Parentesco.PADRES);
         return Edades.esAdulto(ficha.alma(), ficha.apariencia().estatura(), ficha.nombre(), ficha.titulo(), tienePadres);
     }
