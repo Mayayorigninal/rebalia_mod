@@ -20,7 +20,9 @@ import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.casas.Casa;
 import rebalia.mod.casas.Casas;
 import rebalia.mod.casas.Enlazador;
+import rebalia.mod.casas.LectorDeBloques;
 import rebalia.mod.casas.LectorDeCasas;
+import rebalia.mod.casas.Mueble;
 import rebalia.mod.casas.Reparto;
 import rebalia.mod.dialogo.Carta;
 import rebalia.mod.dialogo.Dialogo;
@@ -33,7 +35,7 @@ import rebalia.mod.dinero.LectorDeTienda;
 import rebalia.mod.dinero.Tienda;
 
 /**
- * Lee la carpeta del servidor: caminos/, casas/, agendas/, dias/, dialogos/, repertorios/, tiendas/, cartas/, prendas/, apariencias/,
+ * Lee la carpeta del servidor: caminos/, casas/, bloques/, agendas/, dias/, dialogos/, repertorios/, tiendas/, cartas/, prendas/, apariencias/,
  * mente/ y npcs/. No usa nada de Minecraft, así que también funciona desde la terminal (ver {@link Validador}).
  */
 public final class Carpeta {
@@ -80,6 +82,8 @@ public final class Carpeta {
                 problemas.add(new Problema(casa.archivo(), casa.linea(), "ya hay una casa «" + casa.id() + "» en " + otra.archivo()));
             }
         }
+        Map<String, Mueble> bloques = new TreeMap<>();
+        leerTodos(LectorDeBloques.CARPETA, (archivo, nodo) -> LectorDeBloques.leer(new Campos(archivo, nodo, problemas::add))).forEach(bloques::putAll);
         Caminos caminos = juntar(mapas, casas.values());
 
         Map<String, Agenda> agendas = new TreeMap<>();
@@ -155,7 +159,7 @@ public final class Carpeta {
                 fichas.put(ficha.id(), ficha);
             }
         }
-        var datos = new Datos(caminos, agendas, dias, dialogos, repertorios, tiendas, cartas, fichas, reparto,
+        var datos = new Datos(caminos, agendas, dias, dialogos, repertorios, tiendas, cartas, fichas, reparto, bloques,
                 Puestos.repartir(caminos, fichas.values()), reglas, prendas, apariencias, archivos);
         return new Datos.Lectura(datos, List.copyOf(problemas));
     }

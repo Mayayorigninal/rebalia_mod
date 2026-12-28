@@ -75,7 +75,7 @@ public final class Reparto {
             return cual == null ? null : casas.get(cual);
         }
         problemas.accept(new Problema(uno.archivo, linea, "«" + campo + ": " + cual + "»: no existe esa casa" + Parecidos.pista(cual, casas.keySet())
-                + ". Las casas se escriben en la carpeta casas/", false));
+                + ". Se escriben en casas/, o se hacen con una foto a su puerta", false));
         return null;
     }
 
@@ -101,7 +101,7 @@ public final class Reparto {
             List<Vecino> suyos = vecinos.stream().filter(uno -> casa.id().equals(uno.vive) && !uno.lugares.containsKey("cama")).toList();
             if (suyos.size() > casa.cupo()) {
                 problemas.accept(new Problema(casa.archivo(), casa.linea(), "en la casa «" + casa.id() + "» viven " + suyos.size() + " y hay "
-                        + casa.cupo() + (casa.cupo() == 1 ? " cama" : " camas") + ". Pon más camas, o cambia a alguien de casa", false));
+                        + casa.cupo() + (casa.cupo() == 1 ? " cama" : " camas") + ". Pon más camas y tómale otra foto a la puerta, o cambia a alguien de casa", false));
             }
         }
     }
