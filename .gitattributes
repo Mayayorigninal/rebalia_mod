@@ -3,3 +3,9 @@
 # are changed when only line endings change.
 src/generated/**/.cache/* text eol=lf
 src/generated/**/*.json text eol=lf
+# Las pruebas comparan estos archivos letra por letra: en Windows también van con LF
+*.java text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.csv text eol=lf
