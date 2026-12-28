@@ -19,6 +19,7 @@ public final class Presencia {
     private static final int TURNO = 300;
     private static final int DURA_UN_BRAZO = 170;
     private static final int DURA_RASCARSE = 45;
+    private static final int DURA_EL_SEMBLANTE = 110;
     private static final int DURA_EL_SALUDO = 36;
     private static final float GIRO_DEL_CUERPO = 10;
 
@@ -188,10 +189,25 @@ public final class Presencia {
         }
         boolean brazosLibres = !npc.estaSentado() && npc.getMainHandItem().isEmpty();
         int cual = (int) (azar % 100);
+        Gesto semblante = de(npc.semblante());
+        if (semblante != Gesto.NINGUNO && esperando() && brazosLibres && (azar / 100) % 2 == 0) {
+            return van < DURA_EL_SEMBLANTE ? semblante : Gesto.NINGUNO;
+        }
         if (cual < 50) {
             return brazosLibres && van < DURA_UN_BRAZO ? cual < 30 ? Gesto.CRUZAR_BRAZOS : Gesto.MANOS_EN_LA_CINTURA : Gesto.NINGUNO;
         }
         return cual < 70 && van < DURA_RASCARSE ? Gesto.RASCARSE : Gesto.NINGUNO;
+    }
+
+    private static Gesto de(Semblante semblante) {
+        return switch (semblante) {
+            case ALEGRIA -> Gesto.ALEGRIA;
+            case TRISTEZA -> Gesto.TRISTEZA;
+            case ENOJO -> Gesto.ENOJO;
+            case MIEDO -> Gesto.MIEDO;
+            case VERGUENZA -> Gesto.VERGUENZA;
+            case NINGUNO -> Gesto.NINGUNO;
+        };
     }
 
     /** El del mundo, corrido distinto para cada quien. */

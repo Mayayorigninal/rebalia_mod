@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -15,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import rebalia.mod.caminos.Grabacion;
 import rebalia.mod.caminos.Sesion;
+import rebalia.mod.mente.Necesidad;
 
 /** «/rebalia camino»: marcar caminos caminando, sin escribir coordenadas. */
 final class ComandoCamino {
@@ -51,6 +53,28 @@ final class ComandoCamino {
                     sesion.mirar(jugador, punto);
                     return "Quien llegue a «" + punto + "» mirará hacia allá";
                 }))
+                .then(Commands.literal("sirve_para").then(Commands.argument(NOMBRE, StringArgumentType.greedyString())
+                        .suggests((contexto, opciones) -> {
+                            String resto = opciones.getRemaining();
+                            int espacio = resto.lastIndexOf(' ');
+                            if (espacio < 0) {
+                                return SharedSuggestionProvider.suggest(Comandos.poblacion().datos().caminos().nombres(), opciones);
+                            }
+                            return SharedSuggestionProvider.suggest(
+                                    Stream.concat(Necesidad.nombres().stream(), Stream.of("nada")),
+                                    opciones.createOffset(opciones.getStart() + espacio + 1));
+                        })
+                        .executes(contexto -> en(contexto, StringArgumentType.getString(contexto, NOMBRE), (sesion, jugador, escritos) -> {
+                            String[] partes = escritos.strip().split("\\s+");
+                            String punto = partes[0];
+                            List<String> necesidades = partes.length > 1 ? List.of(partes).subList(1, partes.length) : List.of();
+                            List<String> limpias = necesidades.stream()
+                                    .filter(una -> !una.isBlank() && !una.equals("nada") && !una.equals("ninguna"))
+                                    .distinct().toList();
+                            sesion.sirvePara(jugador, punto, necesidades);
+                            return limpias.isEmpty() ? "«" + punto + "» ya no tiene «sirve_para»"
+                                    : "«" + punto + "» ahora sirve para: " + String.join(", ", limpias);
+                        }))))
                 .then(conPunto("borrar", (sesion, jugador, punto) -> {
                     sesion.borrar(jugador, punto);
                     return "«" + punto + "» borrado. Los caminos que pasaban por ahí siguen de largo";

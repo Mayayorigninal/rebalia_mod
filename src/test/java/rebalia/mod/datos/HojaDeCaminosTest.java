@@ -124,4 +124,25 @@ class HojaDeCaminosTest {
         hoja.cambiarTramo(List.of("almacén", "faro", "muelle"), 7);
         assertEquals(true, hoja.texto().contains("- {por: [muelle, faro, almacén], ancho: 7}"), hoja.texto());
     }
+
+    @Test
+    void sirveParaSeEscribeYSeQuita() {
+        hoja.ponerPunto("templo", 10, 64, 5);
+        hoja.ponerDato("templo", "sirve_para", "[fe, tranquilidad]");
+        assertEquals(List.of(), hoja.problemas("caminos/pueblo.yml"));
+        assertEquals(true, hoja.texto().contains("templo: {en: [10, 64, 5], sirve_para: [fe, tranquilidad]}"), hoja.texto());
+        hoja.quitarDato("templo", "sirve_para");
+        assertEquals(List.of(), hoja.problemas("caminos/pueblo.yml"));
+        assertEquals(true, hoja.texto().contains("templo: [10, 64, 5]"), hoja.texto());
+
+        hoja.ponerDato("plaza", "sirve_para", "compania");
+        assertEquals(List.of(), hoja.problemas("caminos/pueblo.yml"));
+        hoja.quitarDato("plaza", "sirve_para");
+        assertEquals(true, hoja.texto().contains("plaza: {en: [0, 64, 0], radio: 4}"), hoja.texto());
+
+        hoja.ponerDato("almacén", "sirve_para", "novedad");
+        assertEquals(List.of(), hoja.problemas("caminos/pueblo.yml"));
+        hoja.quitarDato("almacén", "sirve_para");
+        assertEquals(true, hoja.texto().contains("    almacén:\n        en: [30.5, 64, 8]\n        mira: 90\n"), hoja.texto());
+    }
 }

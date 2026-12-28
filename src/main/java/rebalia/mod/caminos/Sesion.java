@@ -208,6 +208,22 @@ public final class Sesion {
                 hoja -> hoja.ponerDato(cual, "mira", Integer.toString(grados)));
     }
 
+    /** Anota qué necesidades se satisfacen en ese punto, o las quita si no se da ninguna. */
+    public void sirvePara(ServerPlayer jugador, String cual, List<String> necesidades) throws IOException {
+        exigir(cual);
+        List<String> limpias = necesidades.stream()
+                .filter(una -> !una.isBlank() && !una.equals("nada") && !una.equals("ninguna"))
+                .distinct().toList();
+        cambiar(jugador, List.of(datos().archivoDelPunto(cual)), hoja -> {
+            if (limpias.isEmpty()) {
+                hoja.quitarDato(cual, "sirve_para");
+            } else {
+                hoja.ponerDato(cual, "sirve_para",
+                        limpias.size() == 1 ? limpias.getFirst() : "[" + String.join(", ", limpias) + "]");
+            }
+        });
+    }
+
     /** Vuelve a mirar qué puntos de este archivo tienen techo, por si se construyó algo después. Devuelve cuántos cambiaron. */
     public int techos(ServerPlayer jugador) throws IOException {
         List<Punto> suyos = caminos().puntos().stream().filter(punto -> archivo().equals(datos().archivoDelPunto(punto.nombre())))
