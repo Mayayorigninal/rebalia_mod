@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
@@ -15,28 +16,44 @@ public final class Caminos {
     private final List<Punto> puntos;
     private final Map<String, Integer> indices = new HashMap<>();
     private final int[][] vecinos;
+    /** El ancho de la calle hacia cada vecino, en el mismo orden. */
+    private final double[][] anchos;
     private final Map<Integer, int[]> arboles = new HashMap<>();
     private final Map<Long, Ruta> rutas = new HashMap<>();
 
-    /** Una calle: varios puntos seguidos que se pueden caminar en los dos sentidos. */
-    public Caminos(Collection<Punto> puntos, Collection<List<String>> calles) {
+    public Caminos(Collection<Punto> puntos, Collection<Calle> calles) {
         this.puntos = List.copyOf(puntos);
         for (int i = 0; i < this.puntos.size(); i++) {
             indices.put(this.puntos.get(i).nombre(), i);
         }
-        List<List<Integer>> lados = new ArrayList<>();
-        this.puntos.forEach(punto -> lados.add(new ArrayList<>()));
-        for (List<String> calle : calles) {
-            for (int i = 1; i < calle.size(); i++) {
-                int a = indices.get(calle.get(i - 1));
-                int b = indices.get(calle.get(i));
-                if (a != b && !lados.get(a).contains(b)) {
-                    lados.get(a).add(b);
-                    lados.get(b).add(a);
+        List<Map<Integer, Double>> lados = new ArrayList<>();
+        this.puntos.forEach(punto -> lados.add(new LinkedHashMap<>()));
+        for (Calle calle : calles) {
+            for (int i = 1; i < calle.puntos().size(); i++) {
+                int a = indices.get(calle.puntos().get(i - 1));
+                int b = indices.get(calle.puntos().get(i));
+                if (a != b) {
+                    lados.get(a).merge(b, calle.ancho(), Math::max);
+                    lados.get(b).merge(a, calle.ancho(), Math::max);
                 }
             }
         }
-        vecinos = lados.stream().map(lista -> lista.stream().mapToInt(Integer::intValue).toArray()).toArray(int[][]::new);
+        vecinos = lados.stream().map(uno -> uno.keySet().stream().mapToInt(Integer::intValue).toArray()).toArray(int[][]::new);
+        anchos = lados.stream().map(uno -> uno.values().stream().mapToDouble(Double::doubleValue).toArray()).toArray(double[][]::new);
+    }
+
+    /** Cuánto mide de orilla a orilla la calle entre dos puntos seguidos, o 0 si no se sabe. */
+    public double ancho(String desde, String hasta) {
+        return ancho(indices.get(desde), (int) indices.get(hasta));
+    }
+
+    private double ancho(int desde, int hasta) {
+        for (int i = 0; i < vecinos[desde].length; i++) {
+            if (vecinos[desde][i] == hasta) {
+                return anchos[desde][i];
+            }
+        }
+        return 0;
     }
 
     public Punto punto(String nombre) {
@@ -87,11 +104,13 @@ public final class Caminos {
             return null;
         }
         List<Punto> recorrido = new ArrayList<>();
+        List<Double> medidas = new ArrayList<>();
         for (int i = hasta; i != desde; i = previo[i]) {
             recorrido.add(puntos.get(i));
+            medidas.add(ancho(previo[i], i));
         }
         recorrido.add(puntos.get(desde));
-        return new Ruta(recorrido.reversed());
+        return new Ruta(recorrido.reversed(), medidas.reversed());
     }
 
     /** Dijkstra: para cada punto, cuál es el anterior en la ruta más corta desde el origen. */

@@ -23,6 +23,8 @@ public final class Marcha {
     private static final int PACIENCIA = 60;
     /** Por la orilla del camino solo se pisa lo que está casi al mismo nivel: nadie se sube a una silla. */
     private static final double ESCALON = 0.6;
+    /** Si le falta más que esto para llegar a su carril, se hace a un lado antes de seguir. Y de a cuánto prueba. */
+    private static final double DE_LADO = 0.7;
     private static final int TIEMPO_PARA_COLARSE = 300;
     private static final long NINGUNA = Long.MIN_VALUE;
 
@@ -73,14 +75,14 @@ public final class Marcha {
         olvidarObstaculo();
         ruta = Puertas.deFrente(nivel(), nueva);
         avance = desde;
-        carrilMeta = vecino.carril();
+        carrilMeta = ruta.carril(desde, vecino.lado());
         desviadoHasta = 0;
         sinEsperarHasta = 0;
     }
 
     /** Pone el cuerpo en la ruta, sin caminar hasta ella. */
     void colocar() {
-        carril = vecino.carril();
+        carril = ruta.carril(avance, vecino.lado());
         ruta.en(avance, carril, aqui);
         if (!Terreno.cabe(nivel(), aqui.x, Terreno.sueloCercano(nivel(), aqui.x, aqui.y, aqui.z), aqui.z)) {
             carril = 0;
@@ -127,8 +129,10 @@ public final class Marcha {
             espera -= ticks;
             return false;
         }
-        double nuevo = avance + vecino.ficha().velocidad() * prisa * ticks;
-        carril = Mth.approach((float) carril, (float) carrilMeta, 0.08f * ticks);
+        // Quien va por la orilla de una calle ancha y topa con algo primero se hace a un lado, y casi no avanza.
+        boolean deLado = avance <= desviadoHasta && Math.abs(carril - carrilMeta) > DE_LADO;
+        double nuevo = avance + vecino.ficha().velocidad() * prisa * ticks * (deLado ? 0.3 : 1);
+        carril = Mth.approach((float) carril, (float) carrilMeta, (deLado ? 0.11f : 0.08f) * ticks);
         mirarDelante(Math.min(Math.max(avance + VISTA, nuevo), ruta.largo()));
         if (tapado) {
             esperarHueco(ticks);
@@ -170,7 +174,7 @@ public final class Marcha {
     /** Revisa el lugar al que va a llegar. Solo mira de nuevo cuando cambia de celda. */
     private void mirarDelante(double hasta) {
         if (avance > desviadoHasta) {
-            carrilMeta = vecino.carril();
+            carrilMeta = ruta.carril(hasta, vecino.lado());
         }
         ruta.en(hasta, carrilMeta, delante);
         if (celda(delante) == celdaDelante) {
@@ -178,21 +182,33 @@ public final class Marcha {
         }
         double desnivel = desnivel(delante, carrilMeta != 0);
         if (carrilMeta != 0 && !(Math.abs(desnivel) < ESCALON)) {
-            // Por la orilla no cabe, o tendría que treparse a algo: prueba por el centro del camino.
-            ruta.en(hasta, 0, delante);
-            double alCentro = desnivel(delante, false);
-            if (Double.isNaN(desnivel) || Math.abs(alCentro) < Math.abs(desnivel)) {
-                desviarse(0, 4);
-                desnivel = alCentro;
-            } else {
-                ruta.en(hasta, carrilMeta, delante);
-            }
+            desnivel = masAlCentro(hasta, desnivel);
         }
         tapado = Double.isNaN(desnivel);
         celdaDelante = celda(delante);
         if (!tapado) {
             tiempoTapado = 0;
         }
+    }
+
+    /** Por la orilla no cabe, o tendría que treparse a algo: prueba cada vez más cerca del centro del camino. */
+    private double masAlCentro(double hasta, double desnivel) {
+        for (double otro = carrilMeta - DE_LADO; otro > DE_LADO; otro -= DE_LADO) {
+            ruta.en(hasta, otro, delante);
+            double suyo = desnivel(delante, true);
+            if (Math.abs(suyo) < ESCALON) {
+                desviarse(otro, 4);
+                return suyo;
+            }
+        }
+        ruta.en(hasta, 0, delante);
+        double alCentro = desnivel(delante, false);
+        if (Double.isNaN(desnivel) || Math.abs(alCentro) < Math.abs(desnivel)) {
+            desviarse(0, 4);
+            return alCentro;
+        }
+        ruta.en(hasta, carrilMeta, delante);
+        return desnivel;
     }
 
     /** Las celdas miden medio bloque. Si midieran uno, no vería las cercas, que solo ocupan el centro. */

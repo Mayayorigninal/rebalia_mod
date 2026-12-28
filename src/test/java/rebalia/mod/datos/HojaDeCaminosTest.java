@@ -75,7 +75,7 @@ class HojaDeCaminosTest {
 
     @Test
     void unirAgregaUnaCalle() {
-        hoja.unir(List.of("plaza", "almacén"));
+        hoja.unir(List.of("plaza", "almacén"), 0);
         queda(ESCRITA_A_MANO + "    - [plaza, almacén]\n");
     }
 
@@ -84,7 +84,7 @@ class HojaDeCaminosTest {
         HojaDeCaminos nueva = HojaDeCaminos.nueva("minecraft:the_nether");
         nueva.ponerPunto("a", 1, 2, 3);
         nueva.ponerPunto("b", 4, 5, 6);
-        nueva.unir(List.of("a", "b"));
+        nueva.unir(List.of("a", "b"), 0);
         assertEquals(List.of(), nueva.problemas("x"));
         assertEquals("minecraft:the_nether", nueva.mundo());
         assertEquals("mundo: minecraft:the_nether\npuntos:\n  a: [1, 2, 3]\n  b: [4, 5, 6]\ncaminos:\n  - [a, b]\n",
@@ -99,5 +99,29 @@ class HojaDeCaminosTest {
         assertThrows(IllegalStateException.class, () -> enUnaLinea.borrar("a"));
         assertEquals(antes, enUnaLinea.texto());
         assertThrows(IllegalStateException.class, () -> new HojaDeCaminos("puntos: [").tiene("a"));
+    }
+
+    @Test
+    void unaCalleConAnchoSeEscribeYSeBorraIgual() {
+        hoja.unir(List.of("plaza", "almacén", "muelle"), 5);
+        String escrita = ESCRITA_A_MANO + "    - {por: [plaza, almacén, muelle], ancho: 5}\n";
+        queda(escrita);
+        hoja.borrar("almacén");
+        assertEquals(true, hoja.texto().endsWith("    - {por: [plaza, muelle], ancho: 5}\n"), hoja.texto());
+    }
+
+    @Test
+    void unTramoPuedePasarPorOtroPuntoOMedirOtraCosa() {
+        hoja.ponerPunto("faro", 10, 64, 2);
+        String conFaro = hoja.texto();
+        hoja.cambiarTramo(List.of("plaza", "faro", "muelle"), Double.NaN);
+        queda(conFaro.replace("[plaza, muelle, almacén]", "[plaza, faro, muelle, almacén]").replace("[muelle, plaza]", "[muelle, faro, plaza]"));
+        hoja.cambiarTramo(List.of("muelle", "almacén"), 7);
+        queda(conFaro.replace("[plaza, muelle, almacén]", "[plaza, faro, muelle]\n    - {por: [muelle, almacén], ancho: 7}")
+                .replace("[muelle, plaza]", "[muelle, faro, plaza]"));
+        hoja.cambiarTramo(List.of("faro", "almacén"), 7);
+        hoja.cambiarTramo(List.of("almacén", "muelle"), 7);
+        hoja.cambiarTramo(List.of("almacén", "faro", "muelle"), 7);
+        assertEquals(true, hoja.texto().contains("- {por: [muelle, faro, almacén], ancho: 7}"), hoja.texto());
     }
 }

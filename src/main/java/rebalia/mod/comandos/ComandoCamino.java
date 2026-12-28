@@ -13,6 +13,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import rebalia.mod.caminos.Grabacion;
 import rebalia.mod.caminos.Sesion;
 
 /** «/rebalia camino»: marcar caminos caminando, sin escribir coordenadas. */
@@ -62,12 +63,23 @@ final class ComandoCamino {
                 .then(conPunto("grabar", (sesion, jugador, punto) -> {
                     sesion.grabar(jugador, punto);
                     return "Grabando desde «" + punto + "». Camina al otro lugar y escribe /rebalia camino terminar <nombre>";
-                }))
+                }).executes(contexto -> en(contexto, "", (sesion, jugador, nada) -> {
+                    sesion.grabar(jugador, "");
+                    return "Grabando. Camina hasta el final de la calle y escribe /rebalia camino terminar";
+                })))
                 .then(conPunto("terminar", (sesion, jugador, punto) -> {
-                    List<String> puntos = sesion.terminar(jugador, punto);
-                    return "Camino guardado hasta «" + punto + "» con " + puntos.size() + " puntos"
-                            + aviso(sesion.estorbados(jugador, puntos));
-                }));
+                    return guardado(sesion, jugador, punto);
+                }).executes(contexto -> en(contexto, "", ComandoCamino::guardado)));
+    }
+
+    private static String guardado(Sesion sesion, ServerPlayer jugador, String hasta) throws IOException {
+        Grabacion.Resultado camino = sesion.terminar(jugador, hasta);
+        String ancho = camino.ancho() == 0 ? "" : " de " + Math.round(camino.ancho()) + " bloques de ancho";
+        String dicho = camino.carrilDe() != null
+                ? "Es otro carril de la calle de «" + camino.carrilDe() + "». Queda como una sola calle" + ancho
+                : "Camino guardado" + (hasta.isEmpty() ? "" : " hasta «" + hasta + "»") + ancho + " con " + camino.puntos().size() + " puntos";
+        return dicho + (camino.cruces() == 0 ? "" : camino.cruces() == 1 ? ". Se unió con la calle que cruza"
+                : ". Se unió con las " + camino.cruces() + " calles que cruza") + aviso(sesion.estorbados(jugador, camino.puntos()));
     }
 
     private static String aviso(List<String> estorbados) {

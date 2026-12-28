@@ -174,7 +174,7 @@ public final class Planificador {
     private Tramo hastaLaEsquina(Tramo tramo, double avance) {
         Ruta ruta = tramo.ruta();
         int esquina = Math.min(ruta.tramo(avance + ALCANZA_A_DOBLAR) + 1, ruta.puntos().size() - 1);
-        Ruta corta = new Ruta(ruta.puntos().subList(0, esquina + 1));
+        Ruta corta = new Ruta(ruta.puntos().subList(0, esquina + 1), ruta.anchos().subList(0, esquina));
         return new Tramo(tramo.inicio(), tramo.inicio() + duracion(corta), corta, corta.fin(), tramo.paso(), tramo.orden(),
                 tramo.refugio());
     }
@@ -266,6 +266,6 @@ public final class Planificador {
         List<Punto> puntos = new ArrayList<>(comun.puntos());
         puntos.set(0, desde);
         puntos.set(puntos.size() - 1, hasta);
-        return new Ruta(puntos);
+        return new Ruta(puntos, comun.anchos());
     }
 }

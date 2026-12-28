@@ -72,11 +72,16 @@ public final class Plan {
         return (fase(hora) - tramo.inicio()) / ritmo * velocidad;
     }
 
-    /** Dónde le toca estar a esa hora, sin mirar el mundo. */
-    public Posicion posicion(long hora, double carril, Posicion salida) {
+    /**
+     * Dónde le toca estar a esa hora, sin mirar el mundo.
+     *
+     * @param lado qué tan a la orilla camina, de 0 a 1
+     */
+    public Posicion posicion(long hora, double lado, Posicion salida) {
         Tramo tramo = tramo(hora);
         if (!yaLlego(tramo, hora)) {
-            return tramo.ruta().en(avance(tramo, hora), carril, salida);
+            double avance = avance(tramo, hora);
+            return tramo.ruta().en(avance, tramo.ruta().carril(avance, lado), salida);
         }
         var destino = tramo.destino();
         float giro = Float.isNaN(destino.mira()) ? giroAlLlegar(tramo) : destino.mira();

@@ -26,6 +26,7 @@ public final class Puertas {
     static Ruta deFrente(Level nivel, Ruta ruta) {
         List<Punto> puntos = ruta.puntos();
         List<Punto> nuevos = new ArrayList<>();
+        List<Double> anchos = new ArrayList<>();
         for (int i = 0; i < puntos.size(); i++) {
             Punto punto = puntos.get(i);
             Direction.Axis eje = punto.estrecho() ? ejeDelPaso(nivel, punto) : null;
@@ -33,11 +34,17 @@ public final class Puertas {
                 ponerseDeFrente(punto, puntos.get(i - 1), eje, nuevos);
             }
             nuevos.add(punto);
+            while (anchos.size() < nuevos.size() - 1) {
+                anchos.add(ruta.anchos().get(i - 1));
+            }
             if (eje != null && i + 1 < puntos.size()) {
                 ponerseDeFrente(punto, puntos.get(i + 1), eje, nuevos);
+                while (anchos.size() < nuevos.size() - 1) {
+                    anchos.add(ruta.anchos().get(i));
+                }
             }
         }
-        return nuevos.size() == puntos.size() ? ruta : new Ruta(nuevos);
+        return nuevos.size() == puntos.size() ? ruta : new Ruta(nuevos, anchos);
     }
 
     private static void ponerseDeFrente(Punto puerta, Punto otro, Direction.Axis eje, List<Punto> nuevos) {

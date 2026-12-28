@@ -10,8 +10,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -107,18 +109,24 @@ public final class Sesion {
 
     /** Hace el cambio en esos archivos, si todos quedan bien escritos, y lo pone en uso. */
     private void cambiar(ServerPlayer jugador, List<String> archivos, Consumer<HojaDeCaminos> cambio) throws IOException {
+        cambiar(jugador, archivos, (archivo, hoja) -> cambio.accept(hoja));
+    }
+
+    /** Lo mismo, si lo que se escribe depende de en qué archivo. */
+    void cambiar(ServerPlayer jugador, List<String> archivos, BiConsumer<String, HojaDeCaminos> cambio) throws IOException {
         Map<String, String> antes = new HashMap<>();
         Map<String, String> nuevos = new HashMap<>();
         for (String archivo : archivos) {
             Path ruta = Archivador.carpeta().resolve(archivo);
             String texto = Files.exists(ruta) ? Files.readString(ruta) : null;
             HojaDeCaminos hoja = texto != null ? new HojaDeCaminos(texto) : HojaDeCaminos.nueva(mundo(jugador));
-            cambio.accept(hoja);
+            String antesDelCambio = hoja.texto();
+            cambio.accept(archivo, hoja);
             List<Problema> problemas = hoja.problemas(archivo);
             if (!problemas.isEmpty()) {
                 throw new IllegalStateException(problemas.getFirst().toString());
             }
-            if (!hoja.texto().equals(texto)) {
+            if (!hoja.texto().equals(antesDelCambio)) {
                 antes.put(archivo, texto);
                 nuevos.put(archivo, hoja.texto());
             }
@@ -148,8 +156,23 @@ public final class Sesion {
         escribir(anteriores.pop());
     }
 
+    /** Los dos últimos cambios se hicieron juntos: se deshacen juntos. */
+    void juntarCambios() {
+        Map<String, String> ultimo = anteriores.pop();
+        ultimo.forEach((archivo, texto) -> {
+            if (!anteriores.peek().containsKey(archivo)) {
+                anteriores.peek().put(archivo, texto);
+            }
+        });
+    }
+
+    /** Todos los de caminos/, y el de la sesión aunque todavía no exista. */
+    List<String> todosLosArchivos() {
+        return Stream.concat(datos().archivosDeCaminos().stream(), Stream.of(archivo())).distinct().toList();
+    }
+
     /** Los puntos nuevos van al archivo de la sesión, que debe ser de este mundo. */
-    private static void exigirMundo(HojaDeCaminos hoja, ServerPlayer jugador) {
+    static void exigirMundo(HojaDeCaminos hoja, ServerPlayer jugador) {
         if (!hoja.mundo().equals(mundo(jugador))) {
             throw new IllegalStateException("Ese archivo es del mundo «" + hoja.mundo() + "». Usa otro para este mundo");
         }
@@ -167,7 +190,7 @@ public final class Sesion {
         });
     }
 
-    private static void poner(HojaDeCaminos hoja, Trazo.Huella huella, ServerPlayer jugador) {
+    static void poner(HojaDeCaminos hoja, Trazo.Huella huella, ServerPlayer jugador) {
         hoja.ponerPunto(huella.punto(), huella.x(), huella.y(), huella.z());
         if (huella.puerta()) {
             hoja.ponerDato(huella.punto(), "estrecho", "sí");
@@ -198,14 +221,19 @@ public final class Sesion {
 
     public void borrar(ServerPlayer jugador, String cual) throws IOException {
         exigir(cual);
-        List<String> usuarios = datos().fichas().values().stream()
-                .filter(ficha -> ficha.todosLosPasos().anyMatch(paso -> paso.puntos().contains(cual)))
-                .map(Ficha::nombre).toList();
+        List<String> usuarios = quienUsa(cual);
         if (!usuarios.isEmpty()) {
             throw new IllegalStateException("«" + cual + "» está en la agenda de " + usuarios.getFirst()
                     + (usuarios.size() > 1 ? " y " + (usuarios.size() - 1) + " más" : "") + ". Cámbiales el lugar primero");
         }
         cambiar(jugador, datos().archivosDeCaminos(), hoja -> hoja.borrar(cual));
+    }
+
+    /** Quiénes tienen ese punto en su agenda. */
+    List<String> quienUsa(String cual) {
+        return datos().fichas().values().stream()
+                .filter(ficha -> ficha.todosLosPasos().anyMatch(paso -> paso.puntos().contains(cual)))
+                .map(Ficha::nombre).toList();
     }
 
     /** Une esos puntos en ese orden. */
@@ -214,7 +242,7 @@ public final class Sesion {
             throw new IllegalStateException("Escribe dos o más puntos separados por espacios");
         }
         puntos.forEach(this::exigir);
-        cambiar(jugador, List.of(archivo()), hoja -> hoja.unir(puntos));
+        cambiar(jugador, List.of(archivo()), hoja -> hoja.unir(puntos, 0));
     }
 
     /** Entre cuáles de esos puntos, unidos en ese orden, no se puede ir y volver caminando. */
@@ -244,7 +272,7 @@ public final class Sesion {
 
     // ---- Grabar caminando ----
 
-    /** Desde aquí, todo lo que camine el jugador queda grabado. */
+    /** Desde aquí, todo lo que camine el jugador queda grabado. Sin nombre, el mod pone uno. */
     public void grabar(ServerPlayer jugador, String inicio) {
         Trazo nuevo = new Trazo();
         nuevo.pisar(extremo(jugador, inicio));
@@ -254,7 +282,11 @@ public final class Sesion {
 
     /** El principio o el final de lo que se graba: un punto que ya existía o uno nuevo donde está el jugador. */
     private Trazo.Huella extremo(ServerPlayer jugador, String cual) {
-        Punto punto = caminos().punto(cual);
+        Punto punto = cual.isBlank() ? caminos().cercano(mundo(jugador), jugador.getX(), jugador.getY(), jugador.getZ(), 1.5)
+                : caminos().punto(cual);
+        if (punto == null && cual.isBlank()) {
+            return aqui(jugador, null);
+        }
         if (punto == null) {
             if (!NOMBRE.matcher(cual).matches()) {
                 throw new IllegalStateException("El nombre de un punto solo puede llevar letras, números y _");
@@ -296,36 +328,14 @@ public final class Sesion {
         }
     }
 
-    /** Guarda lo caminado como unos cuantos puntos unidos. Devuelve sus nombres. */
-    public List<String> terminar(ServerPlayer jugador, String hasta) throws IOException {
+    /** Guarda lo caminado como una calle con su ancho, o como otro carril si ya había una ahí. */
+    public Grabacion.Resultado terminar(ServerPlayer jugador, String hasta) throws IOException {
         if (trazo == null) {
             throw new IllegalStateException("No estás grabando. Empieza con /rebalia camino grabar <nombre>");
         }
         trazo.pisar(extremo(jugador, hasta));
-        List<Trazo.Huella> esquinas = trazo.esquinas((a, b) ->
-                Terreno.seCamina(jugador.level(), a.x(), a.y(), a.z(), b.x(), b.y(), b.z()));
-        if (esquinas.size() < 2) {
-            throw new IllegalStateException("Camina hasta otro lugar antes de terminar");
-        }
-        String base = esquinas.getFirst().punto() + "_" + hasta + "_";
-        List<String> nombres = new ArrayList<>();
-        cambiar(jugador, List.of(archivo()), hoja -> {
-            exigirMundo(hoja, jugador);
-            int numero = 1;
-            for (Trazo.Huella esquina : esquinas) {
-                String suyo = esquina.punto();
-                while (suyo == null) {
-                    String libre = base + numero++;
-                    suyo = hoja.tiene(libre) || caminos().punto(libre) != null ? null : libre;
-                }
-                if (caminos().punto(suyo) == null) {
-                    poner(hoja, new Trazo.Huella(suyo, esquina.x(), esquina.y(), esquina.z(), esquina.puerta()), jugador);
-                }
-                nombres.add(suyo);
-            }
-            hoja.unir(nombres);
-        });
+        var resultado = new Grabacion(this, jugador).guardar(trazo);
         trazo = null;
-        return nombres;
+        return resultado;
     }
 }

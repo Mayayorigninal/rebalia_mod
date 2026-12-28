@@ -29,7 +29,7 @@ class TrazoTest {
         trazo.pisar(punto("casa", 0, 0));
         caminar(0, 0, 30, 0);
         trazo.pisar(punto("plaza", 30, 0));
-        assertEquals(List.of(punto("casa", 0, 0), punto("plaza", 30, 0)), trazo.esquinas((a, b) -> true));
+        assertEquals(List.of(punto("casa", 0, 0), punto("plaza", 30, 0)), Trazo.esquinas(trazo.huellas(), (a, b) -> true));
     }
 
     @Test
@@ -38,7 +38,7 @@ class TrazoTest {
         caminar(0, 0, 20, 0);
         caminar(20, 0, 20, 20);
         trazo.pisar(punto("plaza", 20, 20));
-        List<Huella> esquinas = trazo.esquinas((a, b) -> true);
+        List<Huella> esquinas = Trazo.esquinas(trazo.huellas(), (a, b) -> true);
         assertEquals(3, esquinas.size());
         assertEquals(20, esquinas.get(1).x(), 0.5);
         assertEquals(0, esquinas.get(1).z(), 0.5);
@@ -54,7 +54,7 @@ class TrazoTest {
         trazo.pisar(punto("cruce", 20, 0));
         caminar(20, 0, 30, 0);
         trazo.pisar(punto("plaza", 30, 0));
-        List<Huella> esquinas = trazo.esquinas((a, b) -> true);
+        List<Huella> esquinas = Trazo.esquinas(trazo.huellas(), (a, b) -> true);
         assertEquals(4, esquinas.size());
         assertEquals(true, esquinas.get(1).puerta());
         assertEquals("cruce", esquinas.get(2).punto());
@@ -66,7 +66,7 @@ class TrazoTest {
         caminar(0, 0, 10, 0);
         trazo.pisar(punto("plaza", 10, 0));
         // Un poste a la mitad: ningún tramo puede pasar de x < 4.9 a x > 5.1 de una vez.
-        List<Huella> esquinas = trazo.esquinas((a, b) -> a.x() > 4.4 || b.x() < 5.6);
+        List<Huella> esquinas = Trazo.esquinas(trazo.huellas(), (a, b) -> a.x() > 4.4 || b.x() < 5.6);
         assertEquals("casa", esquinas.getFirst().punto());
         assertEquals("plaza", esquinas.getLast().punto());
         for (int i = 1; i < esquinas.size(); i++) {

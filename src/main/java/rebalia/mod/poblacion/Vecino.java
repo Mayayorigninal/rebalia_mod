@@ -28,7 +28,8 @@ public final class Vecino {
     private final Posicion calculada = new Posicion();
     private Ficha ficha;
     private ResourceKey<Level> mundo;
-    private double carril;
+    /** Qué tan a la orilla camina, de 0 a 1. */
+    private double lado;
     private Plan plan;
     private NpcEntity cuerpo;
     private Nivel nivel = Nivel.LEJOS;
@@ -52,7 +53,7 @@ public final class Vecino {
         plan = null;
         mundo = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(nueva.mundo()));
         // Todos van por su derecha, unos más pegados al centro que otros. Así dos que se cruzan no chocan.
-        carril = 0.2 + Semilla.azar(nueva.id(), 5).nextDouble() * 0.35;
+        lado = Semilla.azar(nueva.id(), 5).nextDouble();
     }
 
     public Ficha ficha() {
@@ -67,8 +68,8 @@ public final class Vecino {
         return mundo;
     }
 
-    public double carril() {
-        return carril;
+    public double lado() {
+        return lado;
     }
 
     /** Siempre el mismo para el mismo id, así otros mods lo reconocen cuando vuelve a aparecer. */
@@ -98,7 +99,7 @@ public final class Vecino {
 
     /** Dónde le toca estar según su agenda, aunque no tenga cuerpo. */
     public Posicion dondeLeToca(long hora, double ritmo) {
-        return plan(hora, ritmo).posicion(hora, carril, calculada);
+        return plan(hora, ritmo).posicion(hora, lado, calculada);
     }
 
     public NpcEntity cuerpo() {

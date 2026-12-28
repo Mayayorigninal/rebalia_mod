@@ -15,11 +15,12 @@ final class Dibujo {
     private static final int REVISAR_CADA = 40;
     private static final double SE_VE = 20;
     private static final DustParticleOptions LIBRE = color(0.2f, 1, 0.3f, 0.9f);
+    private static final DustParticleOptions ORILLA = color(1, 1, 1, 0.7f);
     private static final DustParticleOptions ESTORBADO = color(1, 0.15f, 0.1f, 1.2f);
     private static final DustParticleOptions PUNTO = color(1, 0.8f, 0.1f, 1.6f);
     private static final DustParticleOptions GRABADO = color(0.3f, 0.8f, 1, 0.9f);
 
-    private record Linea(Punto a, Punto b, boolean libre) {
+    private record Linea(Punto a, Punto b, boolean libre, double ancho) {
     }
 
     private final Sesion sesion;
@@ -47,7 +48,11 @@ final class Dibujo {
             return;
         }
         for (Linea linea : lineas) {
-            linea(jugador, linea.a, linea.b, linea.libre ? LIBRE : ESTORBADO);
+            linea(jugador, linea.a, linea.b, 0, linea.libre ? LIBRE : ESTORBADO);
+            if (linea.ancho > 0) {
+                linea(jugador, linea.a, linea.b, linea.ancho / 2, ORILLA);
+                linea(jugador, linea.a, linea.b, -linea.ancho / 2, ORILLA);
+            }
         }
         for (Punto punto : sesion.datos().caminos().puntos()) {
             if (seVe(jugador, punto)) {
@@ -71,7 +76,8 @@ final class Dibujo {
         lineas.clear();
         for (Punto[] tramo : sesion.datos().caminos().tramos()) {
             if (seVe(jugador, tramo[0]) || seVe(jugador, tramo[1])) {
-                lineas.add(new Linea(tramo[0], tramo[1], Sesion.seCamina(jugador, tramo[0], tramo[1])));
+                lineas.add(new Linea(tramo[0], tramo[1], Sesion.seCamina(jugador, tramo[0], tramo[1]),
+                        sesion.datos().caminos().ancho(tramo[0].nombre(), tramo[1].nombre())));
             }
         }
     }
@@ -81,12 +87,16 @@ final class Dibujo {
                 && jugador.distanceToSqr(punto.x(), punto.y(), punto.z()) < SE_VE * SE_VE;
     }
 
-    private static void linea(ServerPlayer jugador, Punto a, Punto b, DustParticleOptions color) {
+    /** @param aLaDerecha cuántos bloques corrida, para pintar las orillas */
+    private static void linea(ServerPlayer jugador, Punto a, Punto b, double aLaDerecha, DustParticleOptions color) {
+        double largo = Math.max(1e-6, Math.hypot(b.x() - a.x(), b.z() - a.z()));
+        double x = -(b.z() - a.z()) / largo * aLaDerecha;
+        double z = (b.x() - a.x()) / largo * aLaDerecha;
         int pasos = Math.max(1, (int) (a.distancia(b) * 1.5));
         for (int i = 1; i < pasos; i++) {
             double parte = (double) i / pasos;
-            particula(jugador, color, a.x() + (b.x() - a.x()) * parte, a.y() + (b.y() - a.y()) * parte + 0.2,
-                    a.z() + (b.z() - a.z()) * parte);
+            particula(jugador, color, a.x() + (b.x() - a.x()) * parte + x, a.y() + (b.y() - a.y()) * parte + 0.2,
+                    a.z() + (b.z() - a.z()) * parte + z);
         }
     }
 

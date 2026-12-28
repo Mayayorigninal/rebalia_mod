@@ -18,7 +18,7 @@ final class Trazo {
             return punto != null || puerta;
         }
 
-        private double distancia(double otraX, double otraY, double otraZ) {
+        double distancia(double otraX, double otraY, double otraZ) {
             double dx = x - otraX;
             double dy = y - otraY;
             double dz = z - otraZ;
@@ -47,12 +47,12 @@ final class Trazo {
      *
      * @param seCamina si se puede ir derecho entre dos lugares
      */
-    List<Huella> esquinas(BiPredicate<Huella, Huella> seCamina) {
+    static List<Huella> esquinas(List<Huella> huellas, BiPredicate<Huella, Huella> seCamina) {
         List<Huella> esquinas = new ArrayList<>(huellas.subList(0, Math.min(1, huellas.size())));
         int desde = 0;
         for (int i = 1; i < huellas.size(); i++) {
             if (huellas.get(i).fija() || i == huellas.size() - 1) {
-                simplificar(desde, i, seCamina, esquinas);
+                simplificar(huellas, desde, i, seCamina, esquinas);
                 esquinas.add(huellas.get(i));
                 desde = i;
             }
@@ -61,7 +61,8 @@ final class Trazo {
     }
 
     /** Si se puede ir derecho y casi por donde se caminó, basta la recta. Si no, se parte en el lugar más apartado. */
-    private void simplificar(int desde, int hasta, BiPredicate<Huella, Huella> seCamina, List<Huella> esquinas) {
+    private static void simplificar(List<Huella> huellas, int desde, int hasta, BiPredicate<Huella, Huella> seCamina,
+                                    List<Huella> esquinas) {
         if (hasta - desde < 2) {
             return;
         }
@@ -77,9 +78,9 @@ final class Trazo {
             }
         }
         if (mayor > TOLERANCIA || !seCamina.test(a, b)) {
-            simplificar(desde, lejano, seCamina, esquinas);
+            simplificar(huellas, desde, lejano, seCamina, esquinas);
             esquinas.add(huellas.get(lejano));
-            simplificar(lejano, hasta, seCamina, esquinas);
+            simplificar(huellas, lejano, hasta, seCamina, esquinas);
         }
     }
 

@@ -286,7 +286,9 @@ public final class Caminante {
         puntos.set(0, esquina);
         puntos.set(puntos.size() - 1, tramo.destino());
         puntos.addFirst(new Punto("", npc.getX(), npc.getY(), npc.getZ()));
-        seguir(new Ruta(puntos));
+        List<Double> anchos = new ArrayList<>(resto.anchos());
+        anchos.addFirst(0.0);
+        seguir(new Ruta(puntos, anchos));
     }
 
     private void seguir(Ruta nueva) {

@@ -35,7 +35,7 @@ public final class Terreno {
      * La altura del suelo en esa columna, la primera que se encuentra bajando desde «desde» hasta «hasta».
      * Devuelve NaN si no hay suelo entre las dos alturas.
      */
-    static double suelo(Level nivel, double x, double z, double desde, double hasta) {
+    public static double suelo(Level nivel, double x, double z, double desde, double hasta) {
         BlockPos.MutableBlockPos lugar = new BlockPos.MutableBlockPos();
         int bloqueX = Mth.floor(x);
         int bloqueZ = Mth.floor(z);
@@ -60,7 +60,7 @@ public final class Terreno {
     }
 
     /** Si una persona pasa por ahí, aunque sea de lado y pisando la orilla de una losa. */
-    static boolean cabe(Level nivel, double x, double y, double z) {
+    public static boolean cabe(Level nivel, double x, double y, double z) {
         return cabe(nivel, x, y, z, false);
     }
 

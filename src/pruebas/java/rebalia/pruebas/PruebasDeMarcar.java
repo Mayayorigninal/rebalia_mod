@@ -63,6 +63,42 @@ public final class PruebasDeMarcar {
         });
     }
 
+    /** Una pasada por la orilla basta para medir la calle, otra pasada no hace otra, y los vecinos la usan toda. */
+    @GameTest(template = PATIO, batch = "ancho", timeoutTicks = 2500)
+    public static void unaCalleAnchaEsUnaSola(GameTestHelper prueba) {
+        var escenario = new Escenario(prueba, "6:58");
+        for (int x = 2; x <= 22; x++) {
+            for (int z = 12; z <= 18; z++) {
+                escenario.poner(x, -1, z, Blocks.COBBLESTONE.defaultBlockState());
+            }
+        }
+        JugadorFalso jugador = escenario.jugador(5, 12.6);
+        escenario.comando(jugador, "rebalia camino editar patio");
+        escenario.comando(jugador, "rebalia camino grabar");
+        int ida = andar(escenario, jugador, new double[][] {{5, 12.6}, {20, 12.6}});
+        prueba.runAfterDelay(ida + 2, () -> {
+            escenario.comando(jugador, "rebalia camino terminar");
+            prueba.assertTrue(jugador.dijeron("7 bloques de ancho"), "Respondió: " + jugador.mensajes);
+            jugador.llevar(escenario.en(20, 17.5).x, escenario.en(20, 17.5).y, escenario.en(20, 17.5).z);
+            escenario.comando(jugador, "rebalia camino grabar");
+            int vuelta = andar(escenario, jugador, new double[][] {{20, 17.5}, {5, 17.5}});
+            prueba.runAfterDelay(vuelta + 2, () -> {
+                escenario.comando(jugador, "rebalia camino terminar");
+                prueba.assertTrue(jugador.dijeron("otro carril"), "Respondió: " + jugador.mensajes);
+                var caminos = escenario.poblacion().datos().caminos();
+                prueba.assertTrue(caminos.tramos().size() == caminos.puntos().size() - 1 && caminos.puntos().size() == 2,
+                        "Quedaron " + caminos.tramos().size() + " tramos: " + caminos.puntos());
+                prueba.assertTrue(caminos.tramos().stream().allMatch(tramo -> caminos.ancho(tramo[0].nombre(), tramo[1].nombre()) == 7),
+                        "Ya no mide 7: " + caminos.puntos() + caminos.tramos().stream()
+                                .map(tramo -> caminos.ancho(tramo[0].nombre(), tramo[1].nombre())).toList());
+                for (var punto : caminos.puntos()) {
+                    prueba.assertTrue(Math.abs(punto.z() - escenario.en(0, 15.5).z) < 0.6, punto.nombre() + " no está al centro");
+                }
+                prueba.succeed();
+            });
+        });
+    }
+
     /** Si algo estorba lo dice, esté a medio camino o encima de un punto, y en los dos sentidos. */
     @GameTest(template = PATIO, batch = "avisar", timeoutTicks = 100)
     public static void avisaSiAlgoEstorba(GameTestHelper prueba) {

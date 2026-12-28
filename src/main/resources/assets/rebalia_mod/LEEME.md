@@ -66,7 +66,12 @@ Es más fácil dentro del juego:
 3. Camina hasta el otro lugar, pasando por las puertas, y escribe `/rebalia camino terminar plaza`.
 4. `/rebalia camino listo` cuando acabes.
 
-Mientras editas ves los caminos: verde si se puede ir y volver, rojo si algo estorba o un escalón pasa de un bloque, amarillo en cada punto. También hay `punto`, `mirar`, `unir`, `borrar` y `deshacer`.
+Mientras editas ves los caminos: verde si se puede ir y volver, rojo si algo estorba o un escalón pasa de un bloque, amarillo en cada punto. Las líneas blancas son las orillas de la calle. También hay `punto`, `mirar`, `unir`, `borrar` y `deshacer`.
+
+- **Calles anchas:** basta caminarlas una vez, aunque sea por una orilla. El mod busca hasta dónde sigue el mismo suelo a los dos lados, anota el ancho y lleva el camino al centro. Los vecinos se reparten por toda la calle.
+- **Carriles:** si la calle tiene suelos distintos, camínala otra vez por el otro carril. No hace otra calle: ensancha la que ya estaba.
+- **Cruces:** una calle nueva se une sola con las que cruza y con la calle en la que empieza o termina.
+- `grabar` y `terminar` también sirven sin nombre. Escribe uno solo cuando el lugar te importe, como la puerta de una casa: esos puntos no se mueven.
 
 Así queda el archivo:
 
@@ -88,6 +93,7 @@ caminos:
 - `mira`: hacia dónde voltea quien llega, en grados. 0 es sur, 90 oeste, 180 norte y 270 este.
 - `estrecho`: es una puerta o un pasillo, y se cruza por el centro.
 - `techo`: ahí no llueve. Se anota solo al marcar el lugar. Si después construyes o quitas un techo, `/rebalia camino techos` revisa los que tengas cerca, del archivo que estás editando.
+- `ancho`: cuánto mide la calle, de orilla a orilla: `- {por: [plaza, muelle], ancho: 5}`. Sin él, todos van cerca del centro.
 - `se_llama`: cómo lo dice la gente. Con él, bajo el nombre de quien va para allá se lee «rumbo al muelle».
 
 Los NPCs abren y cierran puertas de madera y rejas. No usan escaleras de mano.

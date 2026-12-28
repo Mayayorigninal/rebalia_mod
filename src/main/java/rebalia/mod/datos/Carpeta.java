@@ -223,9 +223,9 @@ public final class Carpeta {
                 }
             });
         }
-        List<List<String>> calles = new ArrayList<>();
+        List<Calle> calles = new ArrayList<>();
         for (Archivos.Mapa mapa : mapas) {
-            for (Archivos.Calle calle : mapa.calles()) {
+            for (Calle calle : mapa.calles()) {
                 String falta = calle.puntos().stream().filter(p -> !puntos.containsKey(p)).findFirst().orElse(null);
                 if (falta != null) {
                     problemas.add(new Problema(mapa.archivo(), calle.linea(),
@@ -233,7 +233,7 @@ public final class Carpeta {
                 } else if (calle.puntos().stream().map(p -> puntos.get(p).mundo()).distinct().count() > 1) {
                     problemas.add(new Problema(mapa.archivo(), calle.linea(), "un camino no puede unir dos mundos"));
                 } else {
-                    calles.add(calle.puntos());
+                    calles.add(calle);
                 }
             }
         }

@@ -88,9 +88,82 @@ public final class HojaDeCaminos {
         }
     }
 
-    /** Agrega un camino que pasa por esos puntos. */
-    public void unir(List<String> puntos) {
-        agregar("caminos", "- [" + String.join(", ", puntos) + "]");
+    /**
+     * Agrega un camino que pasa por esos puntos.
+     *
+     * @param ancho cuánto mide de orilla a orilla, o 0 si no se sabe
+     */
+    public void unir(List<String> puntos, double ancho) {
+        agregar("caminos", "- " + camino(puntos, ancho));
+    }
+
+    private static String camino(List<String> puntos, double ancho) {
+        String lista = "[" + String.join(", ", puntos) + "]";
+        return ancho == 0 ? lista : "{por: " + lista + ", ancho: " + numero(ancho) + "}";
+    }
+
+    /**
+     * Lo que iba derecho de un punto a otro ahora pasa por esos, con ese ancho.
+     * No hace nada si en este archivo no están unidos.
+     *
+     * @param nuevos con los dos extremos
+     * @param ancho  NaN para dejar el que tenía
+     */
+    public void cambiarTramo(List<String> nuevos, double ancho) {
+        String desde = nuevos.getFirst();
+        String hasta = nuevos.getLast();
+        for (Node camino = tramoEntre(desde, hasta, nuevos, ancho); camino != null; camino = tramoEntre(desde, hasta, nuevos, ancho)) {
+            exigirEnUnaLinea(camino, "ese camino");
+            List<String> nombres = nombres(camino);
+            double antes = ancho(camino);
+            List<List<String>> partes = new ArrayList<>();
+            int corte = 0;
+            for (int i = 1; i < nombres.size(); i++) {
+                boolean igual = nombres.get(i - 1).equals(desde) && nombres.get(i).equals(hasta);
+                if (igual || nombres.get(i - 1).equals(hasta) && nombres.get(i).equals(desde)) {
+                    partes.add(nombres.subList(corte, i));
+                    partes.add(igual ? nuevos : nuevos.reversed());
+                    corte = i;
+                }
+            }
+            partes.add(nombres.subList(corte, nombres.size()));
+            cambiarPorVarios(camino, partes, antes, Double.isNaN(ancho) ? antes : ancho);
+        }
+    }
+
+    /** Las partes van una y una: lo que se queda como estaba y lo que cambia. Si miden lo mismo, siguen juntas. */
+    private void cambiarPorVarios(Node camino, List<List<String>> partes, double antes, double ahora) {
+        List<String> escritos = new ArrayList<>();
+        if (antes == ahora) {
+            List<String> junto = new ArrayList<>();
+            partes.forEach(parte -> junto.addAll(junto.isEmpty() ? parte : parte.subList(1, parte.size())));
+            escritos.add(camino(junto, ahora));
+        } else {
+            for (int i = 0; i < partes.size(); i++) {
+                if (partes.get(i).size() > 1) {
+                    escritos.add(camino(partes.get(i), i % 2 == 0 ? antes : ahora));
+                }
+            }
+        }
+        // El margen del guion, para que los demás queden alineados con él.
+        String linea = lineas().get(camino.getStartMark().orElseThrow().getLine());
+        String margen = linea.substring(0, linea.length() - linea.stripLeading().length());
+        cambiar(camino, String.join("\n" + margen + "- ", escritos));
+    }
+
+    /** El primer camino en el que esos dos van seguidos y que todavía no es como se pide. */
+    private Node tramoEntre(String desde, String hasta, List<String> nuevos, double ancho) {
+        for (Node camino : caminos()) {
+            List<String> nombres = nombres(camino);
+            for (int i = 1; i < nombres.size(); i++) {
+                boolean seguidos = nombres.get(i - 1).equals(desde) && nombres.get(i).equals(hasta)
+                        || nombres.get(i - 1).equals(hasta) && nombres.get(i).equals(desde);
+                if (seguidos && (nuevos.size() > 2 || !Double.isNaN(ancho) && ancho(camino) != ancho)) {
+                    return camino;
+                }
+            }
+        }
+        return null;
     }
 
     /** Quita un punto. Los caminos que pasaban por él siguen de largo hasta el siguiente. */
@@ -104,7 +177,7 @@ public final class HojaDeCaminos {
                 }
             }
             if (quedan.size() > 1) {
-                cambiar(camino, "[" + String.join(", ", quedan) + "]");
+                cambiar(camino, camino(quedan, ancho(camino)));
             } else {
                 quitarLineas(camino.getStartMark().orElseThrow().getLine(), camino.getEndMark().orElseThrow().getLine());
             }
@@ -120,18 +193,20 @@ public final class HojaDeCaminos {
     }
 
     private Node caminoCon(String punto) {
-        if (seccion("caminos") instanceof SequenceNode lista) {
-            for (Node camino : lista.getValue()) {
-                if (nombres(camino).contains(punto)) {
-                    return camino;
-                }
-            }
-        }
-        return null;
+        return caminos().stream().filter(camino -> nombres(camino).contains(punto)).findFirst().orElse(null);
+    }
+
+    private List<Node> caminos() {
+        return seccion("caminos") instanceof SequenceNode lista ? lista.getValue() : List.of();
+    }
+
+    private static double ancho(Node camino) {
+        String escrito = texto(valor(camino, "ancho"));
+        return escrito.isBlank() ? 0 : Double.parseDouble(escrito);
     }
 
     private static List<String> nombres(Node camino) {
-        return camino instanceof SequenceNode lista ? lista.getValue().stream().map(HojaDeCaminos::texto).toList() : List.of();
+        return (camino instanceof MappingNode ? valor(camino, "por") : camino) instanceof SequenceNode lista ? lista.getValue().stream().map(HojaDeCaminos::texto).toList() : List.of();
     }
 
     // ---- Dónde está cada cosa dentro del texto ----

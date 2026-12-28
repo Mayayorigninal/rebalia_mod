@@ -19,9 +19,6 @@ final class Archivos {
     record PuntoLeido(Punto punto, int linea) {
     }
 
-    record Calle(List<String> puntos, int linea) {
-    }
-
     /** Lo que dice un archivo de npcs/, antes de buscar sus lugares y su agenda. */
     record Npc(String archivo, String id, Nodo raiz) {
     }
@@ -51,10 +48,9 @@ final class Archivos {
         Nodo caminos = campos.nodo("caminos");
         if (caminos != null && caminos.esLista()) {
             for (Nodo calle : caminos.lista()) {
-                if (calle.esLista() && calle.lista().size() > 1 && calle.lista().stream().allMatch(Nodo::esTexto)) {
-                    calles.add(new Calle(calle.lista().stream().map(n -> n.texto().strip()).toList(), calle.linea()));
-                } else {
-                    campos.error(calle.linea(), "un camino es una lista de dos o más puntos, como «- [plaza, esquina]»");
+                Calle leida = calle(archivo, calle, problemas);
+                if (leida != null) {
+                    calles.add(leida);
                 }
             }
         } else if (caminos != null) {
@@ -62,6 +58,24 @@ final class Archivos {
         }
         campos.cerrar();
         return new Mapa(archivo, puntos, calles);
+    }
+
+    /** Un camino es «[plaza, esquina]», o «{por: [plaza, esquina], ancho: 5}» si se sabe cuánto mide. */
+    private static Calle calle(String archivo, Nodo nodo, Consumer<Problema> problemas) {
+        Nodo por = nodo;
+        double ancho = 0;
+        if (nodo.esMapa()) {
+            Campos campos = new Campos(archivo, nodo, problemas);
+            por = campos.nodo("por");
+            ancho = campos.numero("ancho", 0, 0, Calle.ANCHO_MAXIMO);
+            campos.cerrar();
+        }
+        if (por == null || !por.esLista() || por.lista().size() < 2 || !por.lista().stream().allMatch(Nodo::esTexto)) {
+            problemas.accept(new Problema(archivo, nodo.linea(), "un camino es una lista de dos o más puntos, como "
+                    + "«- [plaza, esquina]», o «- {por: [plaza, esquina], ancho: 5}»"));
+            return null;
+        }
+        return new Calle(por.lista().stream().map(punto -> punto.texto().strip()).toList(), ancho, nodo.linea());
     }
 
     private static Punto punto(String archivo, String mundo, String nombre, Nodo nodo, Consumer<Problema> problemas) {
