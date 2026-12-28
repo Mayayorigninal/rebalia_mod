@@ -24,6 +24,7 @@ import rebalia.mod.RebaliaMod;
 import rebalia.mod.Registros;
 import rebalia.mod.charla.Red;
 import rebalia.mod.charla.RedDeCartas;
+import rebalia.mod.charla.RedDeFrases;
 import rebalia.mod.cliente.editor.Mostrador;
 import rebalia.mod.cliente.mercado.VentanaDeCajero;
 import rebalia.mod.cliente.mercado.VentanaDeTienda;
@@ -61,6 +62,8 @@ public final class ClienteRebalia {
         Red.alMostrar = VentanaDeDialogo::mostrar;
         RedDeCartas.alMostrar = VentanaDeCartas::mostrar;
         Red.alTerminar = VentanaDeDialogo::terminar;
+        RedDeFrases.alPoderCorregir = VentanaDeDialogo::recibirCorregibles;
+        RedDeFrases.alCorregir = VentanaDeFrases::alCorregir;
         Red.alDecir = Globos::decir;
         Red.alQuerer = Corazon::llegar;
         RedDelEditor.alLlegar = Mostrador::recibir;

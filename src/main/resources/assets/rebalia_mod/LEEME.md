@@ -34,7 +34,7 @@ Puedes hacer subcarpetas, por ejemplo `npcs/puerto/`. Para verlo funcionando, en
 
 ### Corregir una frase que no te gusta
 
-Escribe `/rebalia frase` después de oírla. Salen las últimas que leíste, las de tus charlas y las de los globos, y con un clic puedes:
+Mientras hablas con un NPC, si puedes editar verás un lápiz pequeño en la esquina superior derecha del cuadro de diálogo para corregir esa frase al momento. También puedes ver las últimas 20 que oíste (incluyendo globos) desde el botón **Últimas frases** en `/rebalia editar`, o escribiendo `/rebalia frase` en el chat. En cualquiera de los dos puedes:
 
 - **Corregir**: pone la frase en el chat para que la cambies y presiones Enter. Lo que va entre llaves, como `{jugador}`, lo llena el juego: puedes moverlo o quitarlo, pero no poner uno que la frase no tenía, salvo `{jugador}` y `{npc}`.
 - **No me gusta**: la marca para rehacerla después. Mientras, solo la dicen si no les queda otra que venga igual de bien al caso.

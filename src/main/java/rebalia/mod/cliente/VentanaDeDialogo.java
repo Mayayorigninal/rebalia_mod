@@ -9,7 +9,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
+import rebalia.mod.charla.Oidas;
 import rebalia.mod.charla.Red;
+import rebalia.mod.charla.RedDeFrases;
 import rebalia.mod.cliente.piezas.Marco;
 import rebalia.mod.cliente.piezas.Retratos;
 
@@ -25,11 +27,13 @@ final class VentanaDeDialogo extends Screen {
     private static final int ALTO_DEL_RENGLON = 10;
 
     /** Lo que cabe de una frase. Una muy larga ocupa varias. */
-    private record Pagina(Red.Hablante hablante, List<FormattedCharSequence> renglones, int letras) {
+    private record Pagina(int frase, Red.Hablante hablante, List<FormattedCharSequence> renglones, int letras) {
     }
 
     private Red.Mostrar mensaje;
     private final List<Pagina> paginas = new ArrayList<>();
+    private final List<RedDeFrases.Trozo> corregibles = new ArrayList<>();
+    private final BotonDeLapiz lapiz = new BotonDeLapiz();
     private final Retratos retratos = new Retratos();
     private final List<BotonDeOpcion> botones = new ArrayList<>();
     private final MenuDeAcciones menu = new MenuDeAcciones(this::contestar);
@@ -61,6 +65,47 @@ final class VentanaDeDialogo extends Screen {
     static void terminar() {
         if (Minecraft.getInstance().screen instanceof VentanaDeDialogo) {
             Minecraft.getInstance().setScreen(null);
+        } else if (Minecraft.getInstance().screen instanceof VentanaDeFrases frases) {
+            frases.seCerroLaCharla();
+        }
+    }
+
+    static void recibirCorregibles(RedDeFrases.Corregibles llegada) {
+        if (llegada.turno() == Oidas.AL_AIRE) {
+            VentanaDeFrases.abrirRecientes(llegada.trozos());
+            return;
+        }
+        VentanaDeDialogo ventana = null;
+        if (Minecraft.getInstance().screen instanceof VentanaDeDialogo abierta) {
+            ventana = abierta;
+        } else if (Minecraft.getInstance().screen instanceof VentanaDeFrases frases) {
+            ventana = frases.dialogoDeOrigen();
+        }
+        if (ventana != null && ventana.mensaje.turno() == llegada.turno()) {
+            ventana.corregibles.clear();
+            ventana.corregibles.addAll(llegada.trozos());
+        }
+    }
+
+    void actualizarFrase(int turno, int indice, Component nueva) {
+        if (mensaje.turno() != turno || indice < 0 || indice >= mensaje.frases().size()) {
+            return;
+        }
+        List<Red.Frase> frases = new ArrayList<>(mensaje.frases());
+        frases.set(indice, new Red.Frase(frases.get(indice).hablante(), nueva));
+        mensaje = new Red.Mostrar(mensaje.turno(), mensaje.hablantes(), List.copyOf(frases), mensaje.opciones(), mensaje.acciones());
+        letras = Double.MAX_VALUE;
+        if (font != null) {
+            paginar();
+        }
+    }
+
+    void actualizarTrozo(RedDeFrases.Trozo nuevo) {
+        for (int i = 0; i < corregibles.size(); i++) {
+            if (corregibles.get(i).numero() == nuevo.numero()) {
+                corregibles.set(i, nuevo);
+                return;
+            }
         }
     }
 
@@ -74,6 +119,7 @@ final class VentanaDeDialogo extends Screen {
             return;
         }
         mensaje = nuevo;
+        corregibles.clear();
         menu.actualizar(mensaje.acciones());
         pagina = 0;
         letras = 0;
@@ -95,12 +141,13 @@ final class VentanaDeDialogo extends Screen {
 
     private void paginar() {
         paginas.clear();
-        for (Red.Frase frase : mensaje.frases()) {
+        for (int indice = 0; indice < mensaje.frases().size(); indice++) {
+            Red.Frase frase = mensaje.frases().get(indice);
             Red.Hablante hablante = mensaje.hablantes().get(frase.hablante());
             List<FormattedCharSequence> todos = font.split(frase.texto(), ancho - inicioDelTexto(hablante) - MARGEN);
             for (int i = 0; i < todos.size(); i += RENGLONES) {
                 List<FormattedCharSequence> suyos = todos.subList(i, Math.min(i + RENGLONES, todos.size()));
-                paginas.add(new Pagina(hablante, suyos, suyos.stream().mapToInt(VentanaDeDialogo::contar).sum()));
+                paginas.add(new Pagina(indice, hablante, suyos, suyos.stream().mapToInt(VentanaDeDialogo::contar).sum()));
             }
         }
         pagina = Math.clamp(pagina, 0, paginas.size() - 1);
@@ -250,6 +297,10 @@ final class VentanaDeDialogo extends Screen {
 
     @Override
     public boolean mouseClicked(double x, double y, int boton) {
+        if (boton == GLFW.GLFW_MOUSE_BUTTON_LEFT && lapiz.mouseClicked(x, y,
+                () -> minecraft.setScreen(VentanaDeFrases.deDialogo(this, mensaje.turno(), trozosDeEstaPagina())))) {
+            return true;
+        }
         if (boton == GLFW.GLFW_MOUSE_BUTTON_LEFT && menu.mouseClicked(x, y)) {
             colocarOpciones();
             return true;
@@ -264,6 +315,14 @@ final class VentanaDeDialogo extends Screen {
         return false;
     }
 
+    private List<RedDeFrases.Trozo> trozosDeEstaPagina() {
+        if (corregibles.isEmpty() || paginas.isEmpty()) {
+            return List.of();
+        }
+        int indice = paginas.get(pagina).frase();
+        return corregibles.stream().filter(uno -> uno.frase() == indice).toList();
+    }
+
     @Override
     public boolean isPauseScreen() {
         return false;
@@ -275,6 +334,8 @@ final class VentanaDeDialogo extends Screen {
     public void render(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {
         super.render(dibujo, ratonX, ratonY, parcial);
         menu.dibujar(dibujo, font, ratonX, ratonY);
+        lapiz.colocar(!trozosDeEstaPagina().isEmpty(), izquierda + ancho - BotonDeLapiz.LADO - 5, arriba + 5);
+        lapiz.dibujar(dibujo, font, ratonX, ratonY);
     }
 
     @Override

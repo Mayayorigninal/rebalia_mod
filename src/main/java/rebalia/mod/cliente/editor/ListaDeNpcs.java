@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import rebalia.mod.apariencia.Prenda;
+import rebalia.mod.cliente.VentanaDeFrases;
 import rebalia.mod.cliente.piezas.Boton;
 import rebalia.mod.cliente.piezas.Campo;
 import rebalia.mod.cliente.piezas.Estilo;
@@ -128,6 +129,9 @@ final class ListaDeNpcs extends PantallaDelEditor {
         var cerrar = Boton.justo("Cerrar", this::onClose);
         cerrar.setPosition(izquierda + ancho - cerrar.getWidth(), height - PIE + 3);
         addRenderableWidget(cerrar);
+        var ultimas = Boton.justo("Últimas frases", () -> VentanaDeFrases.pedirUltimas(this)).color(Estilo.TENUE);
+        ultimas.setPosition(cerrar.getX() - ultimas.getWidth() - Estilo.ESPACIO, height - PIE + 3);
+        addRenderableWidget(ultimas);
         buscar(buscado);
     }
 
@@ -243,7 +247,7 @@ final class ListaDeNpcs extends PantallaDelEditor {
     public void render(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {
         super.render(dibujo, ratonX, ratonY, parcial);
         dibujo.drawString(font, title, izquierda, 4, Estilo.DORADO, false);
-        dibujo.drawString(font, Estilo.recortar(font, noticia().isEmpty() ? renglones.size() + " de esta lista" : noticia(), ancho - 60),
+        dibujo.drawString(font, Estilo.recortar(font, noticia().isEmpty() ? renglones.size() + " de esta lista" : noticia(), ancho - 160),
                 izquierda, height - PIE + 7, noticia().isEmpty() ? Estilo.APAGADO : colorDeLaNoticia(), false);
         int senalado = en(ratonX, ratonY);
         dibujo.enableScissor(izquierda, ARRIBA, izquierda + ancho, ARRIBA + altoDeLaLista());
