@@ -30,7 +30,6 @@ final class PanelDeVecino {
     private RedDeVecinos.DeQuien vecino;
     private final List<Etiqueta> etiquetas = new ArrayList<>();
     private final List<Simbolo> simbolos = new ArrayList<>();
-    private int anchoMaximo;
 
     void actualizar(RedDeVecinos.DeQuien nuevo) {
         vecino = nuevo;
@@ -40,16 +39,15 @@ final class PanelDeVecino {
         return vecino;
     }
 
-    void colocar(Font font, boolean aLaDerecha, int anchoPantalla) {
+    /** @param hasta dónde empiezan las respuestas: si los símbolos no caben arriba de ellas, van junto al nombre */
+    void colocar(Font font, boolean aLaDerecha, int anchoPantalla, int hasta) {
         etiquetas.clear();
         simbolos.clear();
         if (vecino == null) {
-            anchoMaximo = 0;
             return;
         }
         int topeAncho = Math.clamp(anchoPantalla / 3, 110, 156);
         int y = 6;
-        int maxUsado = 0;
 
         String nombre = vecino.nombre();
         if (!nombre.isEmpty()) {
@@ -57,7 +55,6 @@ final class PanelDeVecino {
             int x = aLaDerecha ? anchoPantalla - w - 6 : 6;
             etiquetas.add(new Etiqueta(null, nombre, x, y, w, true));
             y += ALTO_ETIQUETA + 2;
-            maxUsado = Math.max(maxUsado, w);
         }
 
         List<RedDeVecinos.Dato> ocultos = new ArrayList<>();
@@ -67,7 +64,6 @@ final class PanelDeVecino {
                 int x = aLaDerecha ? anchoPantalla - w - 6 : 6;
                 etiquetas.add(new Etiqueta(dato, dato.texto(), x, y, w, false));
                 y += ALTO_ETIQUETA + 2;
-                maxUsado = Math.max(maxUsado, w);
             } else {
                 ocultos.add(dato);
             }
@@ -75,24 +71,21 @@ final class PanelDeVecino {
 
         if (!ocultos.isEmpty()) {
             y += 3;
-            int porFila = Math.max(3, Math.min(ocultos.size(), topeAncho / (SIMBOLO + ESPACIO_SIMBOLO)));
+            boolean juntoAlNombre = y + SIMBOLO > hasta && !etiquetas.isEmpty();
+            int alLado = juntoAlNombre ? etiquetas.getFirst().ancho + 4 : 0;
+            y = juntoAlNombre ? 6 : y;
+            int porFila = juntoAlNombre ? ocultos.size() : Math.max(3, Math.min(ocultos.size(), topeAncho / (SIMBOLO + ESPACIO_SIMBOLO)));
             for (int i = 0; i < ocultos.size(); i++) {
                 int col = i % porFila;
                 int fila = i / porFila;
                 int enEstaFila = Math.min(porFila, ocultos.size() - fila * porFila);
                 int anchoFila = enEstaFila * SIMBOLO + (enEstaFila - 1) * ESPACIO_SIMBOLO;
-                int inicioX = aLaDerecha ? anchoPantalla - anchoFila - 6 : 6;
+                int inicioX = aLaDerecha ? anchoPantalla - anchoFila - 6 - alLado : 6 + alLado;
                 int sx = inicioX + col * (SIMBOLO + ESPACIO_SIMBOLO);
                 int sy = y + fila * (SIMBOLO + ESPACIO_SIMBOLO);
                 simbolos.add(new Simbolo(ocultos.get(i), sx, sy));
-                maxUsado = Math.max(maxUsado, anchoFila);
             }
         }
-        anchoMaximo = maxUsado + 12;
-    }
-
-    int anchoOcupado() {
-        return vecino == null ? 0 : anchoMaximo;
     }
 
     void dibujar(GuiGraphics dibujo, Font font, int ratonX, int ratonY) {
@@ -200,6 +193,11 @@ final class PanelDeVecino {
 
     private static void dibujarIcono(GuiGraphics dibujo, String icono, int x, int y, int color) {
         String[] pixeles = patronDe(icono);
+        dibujo.drawManaged(() -> rellenar(dibujo, pixeles, x, y, color));
+    }
+
+    /** Conviene llamarlo dentro de {@code drawManaged}: cada cuadrito suelto es un envío a la tarjeta de video. */
+    static void rellenar(GuiGraphics dibujo, String[] pixeles, int x, int y, int color) {
         for (int py = 0; py < pixeles.length; py++) {
             String row = pixeles[py];
             for (int desde = row.indexOf('X'); desde >= 0; ) {

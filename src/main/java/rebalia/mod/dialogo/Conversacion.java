@@ -92,12 +92,11 @@ public final class Conversacion {
             }
         }
         List<Dicho> dichos = new ArrayList<>();
-        for (Dialogo.Linea linea : parte.lineas()) {
-            if (linea.si().seCumple(contexto)) {
-                List<Trozo> frase = frase(linea);
-                if (!frase.isEmpty()) {
-                    dichos.add(Dicho.de(linea.quien(), linea.como() == null ? null : Textos.llenar(linea.como(), contexto), frase));
-                }
+        // Se escogen todas antes de decir la primera: al contar el último chisme, «nada nuevo» también se cumpliría.
+        for (Dialogo.Linea linea : parte.lineas().stream().filter(una -> una.si().seCumple(contexto)).toList()) {
+            List<Trozo> frase = frase(linea);
+            if (!frase.isEmpty()) {
+                dichos.add(Dicho.de(linea.quien(), linea.como() == null ? null : Textos.llenar(linea.como(), contexto), frase));
             }
         }
         if (dichos.isEmpty()) {

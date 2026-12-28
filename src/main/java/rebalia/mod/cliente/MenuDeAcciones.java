@@ -62,16 +62,14 @@ final class MenuDeAcciones {
         return visible && !acciones.isEmpty();
     }
 
-    int anchoOcupado() {
-        return visible() ? panelAncho + 8 : 0;
-    }
-
-    void colocar(boolean mostrar, boolean aLaDerecha, int anchoPantalla, int arribaDialogo) {
-        visible = mostrar && !acciones.isEmpty();
+    void colocar(Font font, boolean aLaDerecha, int anchoPantalla, int arribaDialogo) {
+        visible = !acciones.isEmpty();
         if (!visible) {
             return;
         }
-        panelAncho = Math.clamp(anchoPantalla / 4, 102, 134);
+        // Que se lean completas, sin pasar de un tercio de la pantalla.
+        int hacenFalta = acciones.stream().mapToInt(una -> font.width(una.nombre())).max().orElse(0) + ICONO + 14 + MARGEN * 2;
+        panelAncho = Math.clamp(hacenFalta, 102, Math.max(102, anchoPantalla / 3));
         panelX = aLaDerecha ? anchoPantalla - panelAncho - 4 : 4;
         panelY = 6;
         int maxAlto = Math.max(44, arribaDialogo - 10);
@@ -166,28 +164,31 @@ final class MenuDeAcciones {
         Red.Accion bajoRaton = accionEn(ratonX, ratonY);
 
         dibujo.enableScissor(innerX, innerY, innerX + innerW, innerY + innerH);
-        for (Fila fila : filas) {
-            int fy = innerY + fila.y - desplazo;
-            if (fy + fila.alto < innerY || fy > innerY + innerH) {
-                continue;
+        List<Fila> seVen = filas.stream().filter(una -> innerY + una.y - desplazo + una.alto >= innerY && una.y - desplazo <= innerH).toList();
+        // Primero los marcos, luego los dibujos y al final los textos: así son pocos envíos a la tarjeta de video.
+        for (Fila fila : seVen) {
+            if (!fila.cabecera) {
+                (estaBloqueada(fila) ? BLOQUEADA : fila.accion == bajoRaton ? ELEGIDA : NORMAL).dibujar(dibujo, innerX, innerY + fila.y - desplazo, innerW, ALTO_FILA);
             }
-            if (fila.cabecera) {
-                int color = COLORES_GRUPO[fila.grupo];
-                String titulo = NOMBRES_GRUPO[fila.grupo];
-                dibujo.drawString(font, titulo, innerX + 2, fy + 1, color, false);
-                dibujo.fill(innerX + font.width(titulo) + 4, fy + 5, innerX + innerW - 1, fy + 6, (color & 0x00ffffff) | 0x55_000000);
-                continue;
-            }
-            Red.Accion accion = fila.accion;
-            boolean bloqueada = accion.motivo().isPresent();
-            boolean hover = !bloqueada && accion == bajoRaton;
-            (bloqueada ? BLOQUEADA : hover ? ELEGIDA : NORMAL).dibujar(dibujo, innerX, fy, innerW, ALTO_FILA);
-            int colorIcono = bloqueada ? COLOR_BLOQUEADA : COLORES_GRUPO[fila.grupo];
-            dibujarIcono(dibujo, accion.id(), fila.grupo, innerX + 3, fy + (ALTO_FILA - ICONO) / 2, colorIcono);
-            int maxTexto = innerW - ICONO - 10;
-            dibujo.drawString(font, Estilo.recortar(font, accion.nombre().getString(), maxTexto), innerX + ICONO + 6,
-                    fy + (ALTO_FILA - 8) / 2, bloqueada ? COLOR_BLOQUEADA : hover ? 0xff_ffffff : Estilo.TEXTO, false);
         }
+        dibujo.drawManaged(() -> seVen.forEach(fila -> {
+            int fy = innerY + fila.y - desplazo;
+            int color = COLORES_GRUPO[fila.grupo];
+            if (fila.cabecera) {
+                dibujo.fill(innerX + font.width(NOMBRES_GRUPO[fila.grupo]) + 4, fy + 5, innerX + innerW - 1, fy + 6, (color & 0x00ffffff) | 0x55_000000);
+            } else {
+                dibujarIcono(dibujo, fila.accion.id(), fila.grupo, innerX + 3, fy + (ALTO_FILA - ICONO) / 2, estaBloqueada(fila) ? COLOR_BLOQUEADA : color);
+            }
+        }));
+        dibujo.drawManaged(() -> seVen.forEach(fila -> {
+            int fy = innerY + fila.y - desplazo;
+            if (fila.cabecera) {
+                dibujo.drawString(font, NOMBRES_GRUPO[fila.grupo], innerX + 2, fy + 1, COLORES_GRUPO[fila.grupo], false);
+            } else {
+                dibujo.drawString(font, Estilo.recortar(font, fila.accion.nombre().getString(), innerW - ICONO - 10), innerX + ICONO + 6, fy + (ALTO_FILA - 8) / 2,
+                        estaBloqueada(fila) ? COLOR_BLOQUEADA : fila.accion == bajoRaton ? 0xff_ffffff : Estilo.TEXTO, false);
+            }
+        }));
         dibujo.disableScissor();
 
         int maxD = maxDesplazo();
@@ -205,22 +206,16 @@ final class MenuDeAcciones {
         }
     }
 
+    private static boolean estaBloqueada(Fila fila) {
+        return fila.accion.motivo().isPresent();
+    }
+
     private static void dibujarIcono(GuiGraphics dibujo, String id, int grupo, int x, int y, int color) {
         String[] pixeles = patronPorId(id);
         if (pixeles == null) {
             pixeles = patronPorGrupo(grupo);
         }
-        for (int py = 0; py < pixeles.length; py++) {
-            String row = pixeles[py];
-            for (int desde = row.indexOf('X'); desde >= 0; ) {
-                int hasta = desde;
-                while (hasta < row.length() && row.charAt(hasta) == 'X') {
-                    hasta++;
-                }
-                dibujo.fill(x + desde, y + py, x + hasta, y + py + 1, color);
-                desde = row.indexOf('X', hasta);
-            }
-        }
+        PanelDeVecino.rellenar(dibujo, pixeles, x, y, color);
     }
 
     private static String[] patronPorId(String id) {

@@ -193,9 +193,8 @@ final class VentanaDeDialogo extends Screen {
 
     private void colocarLaterales() {
         boolean intercambiar = AjustesDelCliente.INTERCAMBIAR_LADOS.get();
-        boolean accionesListas = !soloSigue() && !esperando;
-        menu.colocar(accionesListas, intercambiar, width, arriba);
-        panelVecino.colocar(font, !intercambiar, width);
+        menu.colocar(font, intercambiar, width, arriba);
+        panelVecino.colocar(font, !intercambiar, width, arriba - 2 - altoDeLasOpciones());
     }
 
     private int altoDeLasOpciones() {

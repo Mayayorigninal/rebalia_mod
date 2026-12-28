@@ -110,6 +110,17 @@ class LoQueSeVeTest {
         assertEquals(Parte.Clase.DICHO, Correcciones.NINGUNA.trozo(Origen.de("x.yml"), "Hola, {jugador}.", ana).clase());
     }
 
+    /** Contaba el último chisme y enseguida decía que no había nada nuevo. */
+    @Test
+    void siCuentaUnChismeNoDiceQueNoHayNadaNuevo() {
+        pueblo.paso("golpe", "bruno", "marta", List.of("lucio"));
+        ana.interior = new Interior(pueblo, pueblo.de("lucio"), ANA);
+        ana.nuevaCharla();
+        var dichos = new Conversacion(Reglas.delMod().dialogo(), ana).irA("que_se_cuenta").dichos();
+        assertEquals(1, dichos.size(), dichos.toString());
+        assertEquals(Parte.Clase.RUMOR, dichos.getFirst().partes().getFirst().clase());
+    }
+
     @Test
     void loQuePasoSeCuentaComoFue() {
         assertEquals("Le pegaste a Marta", pueblo.loQueHizo("golpe", "marta"));
