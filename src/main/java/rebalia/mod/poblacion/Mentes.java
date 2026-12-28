@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -92,8 +93,11 @@ public final class Mentes extends SavedData {
         sobran.forEach(pueblo::retirar);
         List<Ficha> suyas = datos.fichas().values().stream().filter(ficha -> ficha.alma().tipo().tieneMente()).toList();
         suyas.stream().filter(ficha -> pueblo.de(ficha.id()) == null).forEach(this::llega);
+        // Quien no diga su edad y sea hijo de alguien se toma por niño, aunque solo lo diga el archivo de su padre o de su madre.
+        Set<String> conPadres = datos.fichas().values().stream().flatMap(una -> una.alma().lazos().entrySet().stream())
+                .filter(par -> par.getValue().es() == Parentesco.HIJOS).map(Map.Entry::getKey).collect(Collectors.toSet());
         for (Ficha ficha : suyas) {
-            pueblo.alDia(ficha.id(), quien(ficha), ficha.alma(), cuidaElOrden(ficha), esAdulto(ficha), ficha.vida().mortal());
+            pueblo.alDia(ficha.id(), quien(ficha), ficha.alma(), cuidaElOrden(ficha), esAdulto(ficha) && (ficha.alma().edad() >= Edades.ADULTO || !conPadres.contains(ficha.id())), ficha.vida().mortal());
             pueblo.falta(pueblo.personaDe(ficha.id()), difuntos.tiene(ficha.id()));
         }
         pueblo.pertenecer(suyas.stream().collect(Collectors.toMap(Ficha::id, Ficha::alma)));
@@ -111,6 +115,11 @@ public final class Mentes extends SavedData {
         pueblo.llega(ficha.id(), quien.nombre(), quien.mujer(),
                 Caracter.nuevo(Semilla.azar(persona, 61), ficha.alma().caracter(), ficha.alma().valores(),
                         pueblo.costumbres().valores().keySet(), List.of()), Map.of());
+    }
+
+    /** Lo que uno siente por el otro. Los dos tienen mente. */
+    public Interior interior(Vecino uno, Vecino otro) {
+        return new Interior(pueblo, de(uno), pueblo.personaDe(otro.ficha().id()));
     }
 
     /** A quien su archivo no le diga la edad se le ve en la estatura, en el título y en su familia. */

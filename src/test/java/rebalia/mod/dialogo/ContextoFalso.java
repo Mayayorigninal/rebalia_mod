@@ -25,7 +25,7 @@ final class ContextoFalso implements Contexto {
     int nivel;
     int azar;
     Interior interior;
-    private Hablando hablando;
+    Hablando hablando;
     int mirones;
     long monedas;
     long porPagarle = Long.MAX_VALUE;

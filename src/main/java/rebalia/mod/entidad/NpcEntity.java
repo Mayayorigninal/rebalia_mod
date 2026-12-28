@@ -30,8 +30,6 @@ import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Faena;
 import rebalia.mod.datos.Vida;
-import rebalia.mod.editor.Editores;
-import rebalia.mod.editor.Mesa;
 import rebalia.mod.poblacion.Vecino;
 
 /**
@@ -44,13 +42,11 @@ import rebalia.mod.poblacion.Vecino;
 public final class NpcEntity extends PathfinderMob {
     private static final EntityDataAccessor<Apariencia> APARIENCIA =
             SynchedEntityData.defineId(NpcEntity.class, Registros.APARIENCIA.get());
-    private static final EntityDataAccessor<Byte> ACTIVIDAD =
-            SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.BYTE);
-
+    private static final EntityDataAccessor<Byte> ACTIVIDAD = SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> FAENA = SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> ANIMO = SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<String> QUE_HACE =
-            SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Byte> SEMBLANTE = SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<String> QUE_HACE = SynchedEntityData.defineId(NpcEntity.class, EntityDataSerializers.STRING);
 
     /** Van en el mismo número que la actividad, para mandar un solo aviso. */
     private static final int SENTADO = 0x40;
@@ -124,6 +120,7 @@ public final class NpcEntity extends PathfinderMob {
         datos.define(FAENA, (byte) 0);
         datos.define(QUE_HACE, "");
         datos.define(ANIMO, (byte) 0);
+        datos.define(SEMBLANTE, (byte) 0);
     }
 
     @Override
@@ -173,6 +170,15 @@ public final class NpcEntity extends PathfinderMob {
 
     void ponerAnimo(Animo animo) {
         entityData.set(ANIMO, (byte) animo.ordinal());
+    }
+
+    /** La emoción que se le nota. */
+    public Semblante semblante() {
+        return Semblante.conNumero(entityData.get(SEMBLANTE));
+    }
+
+    public void ponerSemblante(Semblante cual) {
+        entityData.set(SEMBLANTE, (byte) cual.ordinal());
     }
 
     /** Si un jugador habla con él. */
@@ -327,11 +333,7 @@ public final class NpcEntity extends PathfinderMob {
     public InteractionResult interactAt(Player jugador, Vec3 lugar, InteractionHand mano) {
         // El clic se atiende aquí y no llega a lo que Minecraft hace con un animal: una etiqueta no lo renombra.
         if (mano == InteractionHand.MAIN_HAND && vecino != null && jugador instanceof ServerPlayer quien) {
-            if (quien.isShiftKeyDown() && Editores.puede(quien)) {
-                Mesa.abrir(quien, vecino.poblacion().datos().archivoDelNpc(vecino.ficha().id()));
-            } else {
-                RebaliaMod.charlas().tocar(quien, vecino);
-            }
+            RebaliaMod.charlas().tocar(quien, vecino);
         }
         return InteractionResult.CONSUME;
     }

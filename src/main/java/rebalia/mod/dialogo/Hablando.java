@@ -33,6 +33,8 @@ public final class Hablando {
     private final Interior interior;
     private final Piezas piezas;
     private final Contexto contexto;
+    /** Lo que ya se sabe de esta plática y no hay que averiguar, como el chisme que se cuentan dos vecinos. */
+    private final Map<String, String> sabido;
     private final Asunto asunto;
     private final Conclusion conclusion;
     private final long haceCuanto;
@@ -43,6 +45,11 @@ public final class Hablando {
     private String fin;
 
     public Hablando(Interior interior, Piezas piezas, Contexto contexto) {
+        this(interior, piezas, contexto, Map.of());
+    }
+
+    public Hablando(Interior interior, Piezas piezas, Contexto contexto, Map<String, String> sabido) {
+        this.sabido = sabido;
         this.interior = interior;
         this.piezas = piezas;
         this.contexto = contexto;
@@ -69,6 +76,9 @@ public final class Hablando {
 
     /** Lo que vale ese campo de {@link rebalia.mod.dialogo.condiciones.DeLaPlatica}, o null si no viene al caso. */
     String campo(String cual) {
+        if (sabido.containsKey(cual)) {
+            return sabido.get(cual);
+        }
         var suya = interior.mente();
         return switch (cual) {
             case "trato" -> interior.trato().nombre();
@@ -159,6 +169,9 @@ public final class Hablando {
 
     /** Con qué se llena ese hueco, o null si no hay con qué. */
     String hueco(String cual) {
+        if (sabido.containsKey(cual)) {
+            return sabido.get(cual);
+        }
         return switch (cual) {
             case "victima" -> asunto == null ? null : asunto.victima();
             case "cuento" -> asunto == null ? null : asunto.cuento();
@@ -182,6 +195,10 @@ public final class Hablando {
 
     private boolean esMujer() {
         return interior.pueblo().quien(interior.mente().persona()).mujer();
+    }
+
+    public String decir(List<String> momentos) {
+        return decir(momentos, List.of());
     }
 
     /**

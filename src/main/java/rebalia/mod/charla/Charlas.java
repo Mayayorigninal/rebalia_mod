@@ -11,6 +11,8 @@ import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.dialogo.Conversacion;
 import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.editor.Editores;
+import rebalia.mod.editor.Mesa;
 import rebalia.mod.entidad.Animo;
 import rebalia.mod.poblacion.Vecino;
 
@@ -18,8 +20,12 @@ import rebalia.mod.poblacion.Vecino;
 public final class Charlas {
     private final Map<UUID, Charla> abiertas = new HashMap<>();
 
-    /** El jugador hizo clic en ese NPC. */
+    /** El jugador hizo clic en ese NPC. Agachado y con permiso, abre el editor. */
     public void tocar(ServerPlayer jugador, Vecino vecino) {
+        if (jugador.isShiftKeyDown() && Editores.puede(jugador)) {
+            Mesa.abrir(jugador, vecino.poblacion().datos().archivoDelNpc(vecino.ficha().id()));
+            return;
+        }
         if (jugador.isSpectator() || vecino.ficha().dialogo() == null && vecino.ficha().tienda() == null) {
             return;
         }

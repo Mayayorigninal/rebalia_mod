@@ -2,7 +2,10 @@ package rebalia.mod.mente;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import rebalia.mod.datos.Semilla;
 
 /** Cómo se llevan los vecinos cuando se ven: con quién platican, si congenian y cómo termina. */
@@ -57,7 +60,7 @@ final class Platicas {
         }
         if (pueblo.azar.nextDouble() < pleito) {
             pelearse(a, b);
-            return new Resultado.Platica(Resultado.PLEITO, null);
+            return new Resultado.Platica(Resultado.PLEITO);
         }
         Resultado como = Resultado.NORMAL;
         if (pueblo.azar.nextDouble() < 0.05 * a.caracter.fuerza(Rasgo.BONDAD) * (1 + afin)) {
@@ -74,8 +77,26 @@ final class Platicas {
         if (contada != null) {
             b.satisfacer(Necesidad.NOVEDAD, calendario);
         }
-        return contada == null ? new Resultado.Platica(como, null)
-                : new Resultado.Platica(Resultado.CHISME, new Interior(pueblo, a, b.persona).decir(contada));
+        return contada == null ? new Resultado.Platica(como) : chisme(a, b, contada);
+    }
+
+    private Resultado.Platica chisme(Mente cuenta, Mente oye, Version una) {
+        Interior suyo = new Interior(pueblo, cuenta, oye.persona);
+        String chisme = suyo.decir(una);
+        String victima = pueblo.sucesos.get(una.suceso()).victima();
+        if (cuenta.persona.equals(victima)) {
+            // Lo suyo no lo cuenta como «dicen que».
+            return new Resultado.Platica(Resultado.CHISME, chisme, Map.of(), Map.of());
+        }
+        Map<String, String> sabe = new HashMap<>(Map.of("chisme", chisme, "via", una.via().name().toLowerCase(Locale.ROOT)));
+        if (victima != null && !oye.persona.equals(victima)) {
+            sabe.put("victima", suyo.nombrar(victima));
+        }
+        Version creyo = oye.versiones.get(una.suceso());
+        Map<String, String> toma = new HashMap<>(Map.of("cree", creyo != null && creyo.laCree() ? "sí" : "no"));
+        oye.vivencias.stream().filter(vivencia -> vivencia.suceso() == una.suceso()).findFirst()
+                .ifPresent(vivencia -> toma.put("emo", vivencia.emocion().nombre()));
+        return new Resultado.Platica(Resultado.CHISME, chisme, sabe, toma);
     }
 
     void pelearse(Mente a, Mente b) {

@@ -277,7 +277,7 @@ public final class Comunidad {
     /** Dos de aquí se hablan. Casi siempre se caen un poco mejor; a veces terminan en pleito. */
     public Resultado.Platica platicar(String una, String otra) {
         return esta(una) && esta(otra) && !una.equals(otra) ? platicas.platicar(mentes.get(una), mentes.get(otra))
-                : new Resultado.Platica(Resultado.NORMAL, null);
+                : Resultado.Platica.cualquiera();
     }
 
     // ---- Cada día ----

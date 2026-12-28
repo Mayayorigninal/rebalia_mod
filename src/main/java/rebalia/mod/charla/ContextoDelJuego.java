@@ -2,6 +2,7 @@ package rebalia.mod.charla;
 
 import com.mojang.logging.LogUtils;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -41,10 +42,11 @@ import rebalia.mod.poblacion.Vecino;
 public final class ContextoDelJuego implements Contexto {
     private static final Logger REGISTRO = LogUtils.getLogger();
 
-    private final ServerPlayer jugador;
-    /** El id del NPC, o "" si no hay ninguno. */
     /** A cuántos bloques todavía se nota que alguien está mirando. */
     private static final double LEJOS_PARA_MIRAR = 8;
+
+    private final ServerPlayer jugador;
+    /** El id del NPC, o "" si no hay ninguno. */
     private final String npc;
     /** Null si ya no existe, que solo pasa con quien mandó una carta. */
     private final Vecino vecino;
@@ -52,12 +54,21 @@ public final class ContextoDelJuego implements Contexto {
     private final String origen;
     private String porAbrir;
     private Hablando hablando;
+    /** Con qué otro vecino habla, si no es con el jugador. */
+    private Interior conVecino;
 
     public ContextoDelJuego(ServerPlayer jugador, Vecino vecino) {
         this.jugador = jugador;
         this.npc = vecino.ficha().id();
         this.vecino = vecino;
         this.origen = "diálogo " + (vecino.ficha().dialogo() == null ? "" : vecino.ficha().dialogo().id());
+    }
+
+    /** Para lo que le dice a otro vecino frente a ese jugador. */
+    ContextoDelJuego(ServerPlayer jugador, Vecino vecino, Vecino otro, Map<String, String> sabido) {
+        this(jugador, vecino);
+        conVecino = vecino.poblacion().mentes().interior(vecino, otro);
+        hablando = new Hablando(conVecino, datos().reglas().piezas(), this, sabido);
     }
 
     /** Para lo que pasa lejos del NPC, como leer su carta. */
@@ -110,7 +121,7 @@ public final class ContextoDelJuego implements Contexto {
 
     @Override
     public Interior interior() {
-        return vecino == null ? null : vecino.poblacion().mentes().interior(vecino, jugador);
+        return conVecino != null ? conVecino : vecino == null ? null : vecino.poblacion().mentes().interior(vecino, jugador);
     }
 
     @Override

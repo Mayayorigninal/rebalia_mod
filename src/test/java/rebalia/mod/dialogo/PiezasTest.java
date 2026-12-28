@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -103,6 +104,30 @@ class PiezasTest {
         }
         assertEquals(Trato.CONOCIDO, ana.interior.trato());
         assertEquals(14, dichas.size());
+    }
+
+    /** El chisme que se cuentan dos vecinos sale entero, y quien lo oye contesta según si lo creyó. */
+    @Test
+    void dosVecinosSeCuentanUnChisme() {
+        int salieron = 0;
+        for (int vez = 0; vez < 200 && salieron < 5; vez++) {
+            pueblo.paso("golpe", ANA, "marta", List.of("lucio"));
+            var platica = pueblo.platicar("lucio", "rosa");
+            if (platica.cuenta().isEmpty()) {
+                continue;
+            }
+            salieron++;
+            assertEquals("Marta", platica.cuenta().get("victima"));
+            for (boolean cuenta : new boolean[] {true, false}) {
+                ana.interior = new Interior(pueblo, pueblo.de(cuenta ? "lucio" : "rosa"), cuenta ? "rosa" : "lucio");
+                ana.hablando = new Hablando(ana.interior, Reglas.delMod().piezas(), ana, cuenta ? platica.cuenta() : platica.oye());
+                String dice = ana.hablando.decir(cuenta ? List.of("v_abre", "v_cuenta", "v_cierra") : List.of("v_oye"));
+                assertFalse(dice == null || dice.contains("{") || dice.contains("……"), dice);
+                assertTrue(!cuenta || dice.toLowerCase(Locale.ROOT).contains(platica.chisme().toLowerCase(Locale.ROOT)), dice + " / " + platica.chisme());
+                System.out.println((cuenta ? "  — " : "    — ") + dice);
+            }
+        }
+        assertTrue(salieron > 1, "salieron " + salieron);
     }
 
     /** Reclama una sola vez, lo dice de verdad, y según lo que le contesten cambia lo que siente. */

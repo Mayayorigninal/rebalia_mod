@@ -27,6 +27,7 @@ import rebalia.mod.dialogo.Suceso;
 import rebalia.mod.dialogo.Textos;
 import rebalia.mod.entidad.Animo;
 import rebalia.mod.entidad.NpcEntity;
+import rebalia.mod.mente.Resultado;
 import rebalia.mod.poblacion.Consumo;
 import rebalia.mod.poblacion.Poblacion;
 import rebalia.mod.poblacion.Vecino;
@@ -220,7 +221,7 @@ public final class Ambiente {
         estado.vuelveAHablar = ahora + pausa() / 2 + azar.nextInt(pausa());
         var contexto = new ContextoDelJuego(jugador, vecino);
         // Con alguien a un lado, lo natural es hablarle.
-        if (platicar(vecino, estado, contexto)) {
+        if (platicar(vecino, estado, jugador, contexto)) {
             return;
         }
         var frase = Dichas.elegir(juntar(vecino, Repertorio::frases), contexto, esNueva(estado));
@@ -229,7 +230,7 @@ public final class Ambiente {
         }
     }
 
-    private boolean platicar(Vecino vecino, Estado estado, Contexto contexto) {
+    private boolean platicar(Vecino vecino, Estado estado, ServerPlayer jugador, Contexto contexto) {
         var suyas = juntar(vecino, Repertorio::charlas);
         if (suyas.isEmpty() && !vecino.ficha().alma().tipo().tieneMente() || vecino.cuerpo().caminante().vaCaminando()) {
             return false;
@@ -240,6 +241,22 @@ public final class Ambiente {
                 continue;
             }
             var resultado = poblacion.sentidos().platicaron(vecino, otro);
+            // Entre un padre y su hijo da igual quién se acercó primero.
+            Vecino mayor = vecino;
+            List<String> suya = List.of();
+            if (resultado.como() == Resultado.CHISME && azar.nextInt(3) > 0) {
+                suya = Decires.chisme(jugador, vecino, otro, resultado);
+            } else if (resultado.como() == Resultado.NORMAL && azar.nextInt(4) > 0) {
+                suya = Decires.conSuHijo(jugador, vecino, otro);
+                if (suya.isEmpty()) {
+                    suya = Decires.conSuHijo(jugador, otro, vecino);
+                    mayor = suya.isEmpty() ? vecino : otro;
+                }
+            }
+            if (!suya.isEmpty()) {
+                empezar(mayor, mayor == vecino ? otro : vecino, new Repertorio.Platica(Condicion.SIEMPRE, List.of(), suya), contexto);
+                return true;
+            }
             var lineas = poblacion.datos().reglas().frases().platicas().get(resultado.como());
             if (lineas != null && !lineas.isEmpty()) {
                 List<String> una = lineas.get(azar.nextInt(lineas.size()));

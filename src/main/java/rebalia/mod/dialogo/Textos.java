@@ -35,8 +35,8 @@ public final class Textos {
     /** Si hay con qué llenar todos sus huecos. */
     static boolean sePuedeLlenar(String texto, Contexto contexto) {
         return texto.indexOf('{') < 0 || HUECO.matcher(texto).results().map(uno -> uno.group(1)).allMatch(cual ->
-                Hablando.HUECOS.contains(cual) ? contexto.hablando() != null && contexto.hablando().hueco(cual) != null
-                        : !Interior.HUECOS.contains(cual) || contexto.interior() != null && contexto.interior().puedeContar(cual));
+                contexto.hablando() != null && contexto.hablando().hueco(cual) != null || !Hablando.HUECOS.contains(cual)
+                        && (!Interior.HUECOS.contains(cual) || contexto.interior() != null && contexto.interior().puedeContar(cual)));
     }
 
     /** Para lo que se lee: {npc} es su nombre. */
@@ -96,7 +96,10 @@ public final class Textos {
 
     /** Lo que no tiene que contar se calla. */
     private static String deLaMente(String hueco, Contexto contexto, boolean alPrincipio) {
-        String cuenta = contexto.interior() == null ? null : Hablando.HUECOS.contains(hueco) ? contexto.hablando().hueco(hueco) : contexto.interior().contar(hueco);
+        String cuenta = contexto.hablando() == null ? null : contexto.hablando().hueco(hueco);
+        if (cuenta == null && contexto.interior() != null && !Hablando.HUECOS.contains(hueco)) {
+            cuenta = contexto.interior().contar(hueco);
+        }
         return cuenta == null || cuenta.isEmpty() ? "…" : alPrincipio ? conMayuscula(cuenta) : cuenta;
     }
 

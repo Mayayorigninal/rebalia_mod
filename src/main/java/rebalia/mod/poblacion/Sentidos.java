@@ -15,6 +15,7 @@ import rebalia.mod.Ajustes;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Posicion;
 import rebalia.mod.entidad.NpcEntity;
+import rebalia.mod.entidad.Semblante;
 import rebalia.mod.mente.Calendario;
 import rebalia.mod.mente.Cambio;
 import rebalia.mod.mente.Comunidad;
@@ -32,6 +33,8 @@ public final class Sentidos {
     private static final double JUNTOS = 5;
     /** Desde dónde se nota lo que le pasa a otro. */
     private static final double SE_VE = 16;
+    /** Ticks entre una mirada y otra a cómo se siente cada quien. */
+    private static final int CADA_ROSTRO = 20;
 
     private record Lugar(String persona, String mundo, double x, double y, double z, String punto) {
     }
@@ -42,6 +45,7 @@ public final class Sentidos {
     /** Quienes ya platicaron de verdad en esta hora, frente a un jugador. */
     private final Set<String> yaPlaticaron = new HashSet<>();
     private long antes = -1;
+    private int ticks;
 
     Sentidos(Poblacion poblacion, Mentes mentes) {
         this.poblacion = poblacion;
@@ -67,7 +71,18 @@ public final class Sentidos {
         if (pasaron > 0 && !jugadores.isEmpty() && !pueblo().mentes().isEmpty()) {
             vivir(pasaron, jugadores.stream().map(uno -> Personas.jugador(uno.getUUID())).toList());
         }
+        if (++ticks % CADA_ROSTRO == 0) {
+            poblacion.vecinos().forEach(this::rostro);
+        }
         poblacion.consumo().sumar(Consumo.Parte.MENTE, System.nanoTime() - inicio);
+    }
+
+    /** La computadora de cada jugador solo sabe la emoción, no por qué. */
+    private void rostro(Vecino vecino) {
+        Mente suya = vecino.cuerpo() == null ? null : mentes.de(vecino);
+        if (suya != null) {
+            vecino.cuerpo().ponerSemblante(Semblante.de(suya, pueblo().calendario()));
+        }
     }
 
     private void vivir(long pasaron, List<String> jugadores) {
@@ -160,7 +175,7 @@ public final class Sentidos {
         String a = pueblo().personaDe(uno.ficha().id());
         String b = pueblo().personaDe(otro.ficha().id());
         if (mentes.de(uno) == null || mentes.de(otro) == null) {
-            return new Resultado.Platica(Resultado.NORMAL, null);
+            return Resultado.Platica.cualquiera();
         }
         yaPlaticaron.add(a);
         yaPlaticaron.add(b);
