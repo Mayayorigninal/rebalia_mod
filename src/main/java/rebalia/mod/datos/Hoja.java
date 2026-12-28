@@ -33,7 +33,7 @@ import org.snakeyaml.engine.v2.serializer.Serializer;
  */
 public final class Hoja {
     /** En qué orden van los campos de un NPC, para que un archivo hecho con el editor se lea como los escritos a mano. */
-    private static final List<String> ORDEN = List.of("id", "nombre", "titulo", "tipo", "caracter", "le_importa", "lazos", "platicar", "agenda", "lugares", "mano", "faena", "velocidad", "tienda",
+    private static final List<String> ORDEN = List.of("id", "nombre", "titulo", "tipo", "caracter", "valores", "fe", "devocion", "lazos", "platicar", "agenda", "lugares", "mano", "faena", "velocidad", "tienda",
             "mortal", "al_morir", "vida", "combate", "apariencia", "repertorio", "saludos", "frases", "charlas", "sustos", "mostrar",
             "entrada", "dialogo", "arma", "escudo", "armadura", "ataca", "si", "cuida", "cerrada", "tope", "vende", "compra", "de", "asunto",
             "texto", "hacer");

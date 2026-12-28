@@ -13,6 +13,8 @@ import rebalia.mod.apariencia.Prenda;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.Injerto;
 import rebalia.mod.dialogo.Repertorio;
+import rebalia.mod.mente.Fe;
+import rebalia.mod.mente.LectorDeCaracter;
 import rebalia.mod.dinero.LectorDeTienda;
 import rebalia.mod.dinero.Tienda;
 
@@ -88,9 +90,22 @@ final class Resolvedor {
             aviso(campos.linea("dialogo"), "no existe el diálogo «" + leida.dialogo() + "»"
                     + Parecidos.pista(leida.dialogo(), dialogos.keySet()) + ". Mientras tanto no contestará");
         }
+        revisarAlma();
         return new Ficha(npc.id(), leida.nombre(), leida.titulo(), mundos.iterator().next(), leida.velocidad(),
                 leida.mano(), leida.apariencia(), jornada, otras, conLaMente(dialogo), queDice(), tienda(),
                 leida.vida(), leida.combate(), leida.alma());
+    }
+
+    /** Que lo que le importa y en lo que cree estén escritos en mente/. */
+    private void revisarAlma() {
+        var costumbres = reglas.costumbres();
+        leida.alma().valores().keySet().stream().filter(uno -> !costumbres.valores().containsKey(uno)).forEach(uno ->
+                aviso(campos.linea("valores"), LectorDeCaracter.revisar(uno, costumbres.valores().keySet())));
+        String fe = leida.alma().fe();
+        if (fe != null && !fe.equals(Fe.NINGUNA) && !costumbres.fes().containsKey(fe)) {
+            aviso(campos.linea("fe"), "no existe la fe «" + fe + "»" + Parecidos.pista(fe, costumbres.fes().keySet())
+                    + ". Se escriben en mente/fes.yml; «ninguna» es que no cree en nada");
+        }
     }
 
     /** Quien tiene mente contesta aunque nadie le haya escrito un diálogo, y a quien ya tiene uno se le puede preguntar cómo está. */

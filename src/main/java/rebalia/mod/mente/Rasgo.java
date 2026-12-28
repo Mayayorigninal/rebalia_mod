@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/** Lo que distingue el carácter de alguien. Cada uno va de 0 a 100, y 50 es lo normal. */
+/** Lo que distingue el carácter de alguien. Cada uno va de 0 a 100, y 50 es lo normal. El orden no debe cambiar: se guarda. */
 public enum Rasgo {
     SOCIABLE("le encanta platicar", "es de pocas palabras"),
     GENIO("tiene mal genio", "tiene mucha paciencia"),
@@ -13,7 +13,8 @@ public enum Rasgo {
     BONDAD("tiene buen corazón", "solo piensa en lo suyo"),
     ORGULLO("tiene mucho orgullo", "no presume de nada"),
     CODICIA("le gusta mucho el dinero", "no le interesa el dinero"),
-    TEMPLE("aguanta lo que sea", "todo le afecta");
+    TEMPLE("aguanta lo que sea", "todo le afecta"),
+    HONRADEZ("nunca miente", "le echa de más a lo que cuenta");
 
     /** De aquí para arriba se le nota, y de aquí para abajo también. */
     static final int ALTO = 70;

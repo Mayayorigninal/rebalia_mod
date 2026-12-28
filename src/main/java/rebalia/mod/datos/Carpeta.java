@@ -116,6 +116,7 @@ public final class Carpeta {
         }
 
         Reglas reglas = Reglas.delMod().con(leerTodos(Reglas.CARPETA, (archivo, nodo) -> Reglas.leer(archivo, nodo, problemas::add)));
+        reglas.costumbres().faltantes().forEach(falta -> problemas.add(new Problema(Reglas.CARPETA, 0, falta, false)));
 
         List<Archivos.Npc> npcs = leerTodos("npcs", this::npc);
         Map<String, Ficha> fichas = new TreeMap<>();

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import rebalia.mod.datos.Campos;
 import rebalia.mod.datos.Parecidos;
 
@@ -27,7 +26,6 @@ public final class LectorDeHechos {
 
     private static Hecho uno(String id, Campos campos) {
         double fuerza = campos.numero("fuerza", 30, 0, 100);
-        double testigos = campos.numero("testigos", 0, 0, 1);
         List<Hecho.Causa> causas = new ArrayList<>();
         Campos emociones = campos.dentro("emociones");
         if (emociones == null) {
@@ -49,31 +47,43 @@ public final class LectorDeHechos {
             }
         }
         double aprecio = campos.numero("aprecio", 0, -100, 100);
+        double dano = campos.numero("dano", 0, -1, 1);
+        boolean violento = campos.siNo("violento", false);
         double dura = campos.numero("dura", 6, 0.1, 1000);
         double seCuenta = campos.numero("se_cuenta", 0, 0, 1);
-        boolean segunCarino = campos.siNo("segun_carino", false);
-        Set<Importa> toca = LectorDeCaracter.importa(campos, "toca");
+        boolean imborrable = campos.siNo("imborrable", false);
+        Map<String, Double> valores = LectorDeCaracter.numeros(campos, "valores", 1);
         boolean cansa = campos.siNo("cansa", false);
         double perdona = campos.numero("perdona", 0, 0, 1);
         Hecho.Relato relato = relato(id, campos, seCuenta > 0);
         campos.cerrar();
-        return new Hecho(id, fuerza, testigos, List.copyOf(causas), aprecio, dura, seCuenta, segunCarino, toca, cansa, perdona, relato);
+        return new Hecho(id, fuerza, List.copyOf(causas), aprecio, dano, valores, violento, dura, seCuenta, imborrable, cansa, perdona, relato);
     }
 
     private static Hecho.Relato relato(String id, Campos campos, boolean seCuenta) {
         Campos suyo = campos.dentro("cuenta_como");
         if (suyo == null) {
             campos.error(campos.linea(), "a «" + id + "» le falta «cuenta_como», las palabras con que se cuenta");
-            return new Hecho.Relato("", "", "", "");
+            return new Hecho.Relato("", "", List.of(""), List.of(""));
         }
         String deOtro = suyo.textoObligatorio("de_otro");
-        String chisme = suyo.texto("chisme", null);
+        List<String> chisme = grados(suyo, "chisme", null);
         if (seCuenta && chisme == null) {
             suyo.error(suyo.linea(), "«" + id + "» se cuenta, y le falta «chisme», cómo lo dice quien no lo vivió");
         }
-        var relato = new Hecho.Relato(suyo.texto("a_ti", deOtro), deOtro, suyo.texto("lo_que_hiciste", chisme == null ? deOtro : chisme),
-                chisme == null ? deOtro : chisme);
+        List<String> siFalta = chisme == null ? List.of(deOtro) : chisme;
+        var relato = new Hecho.Relato(suyo.texto("a_ti", deOtro), deOtro, grados(suyo, "lo_que_hiciste", siFalta), siFalta);
         suyo.cerrar();
         return relato;
+    }
+
+    /** Una sola manera de decirlo, o cuatro, de menos a más exagerada. */
+    private static List<String> grados(Campos campos, String campo, List<String> siFalta) {
+        List<String> suyos = campos.textos(campo);
+        if (suyos.size() > 1 && suyos.size() != Version.MAS_EXAGERADO + 1) {
+            campos.error(campos.linea(campo), "«" + campo + "» es una frase, o cuatro de menos a más exagerada; la segunda es como fue");
+            return siFalta;
+        }
+        return suyos.isEmpty() ? siFalta : List.copyOf(suyos);
     }
 }

@@ -7,7 +7,6 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
 
@@ -20,19 +19,33 @@ public final class Mente {
     private static final int CABEN = 24;
     /** Con menos que esto ya no se siente, y ya no se recuerda. */
     static final double SE_SIENTE = 12;
-    private static final double SE_OLVIDA = 6;
-    /** Días en que lo mismo cuenta como otra vez. */
-    private static final double OTRA_VEZ = 3;
+    static final double SE_OLVIDA = 6;
+    /** Lo que sabe de lo que pasó en el pueblo, además de lo que recordará toda la vida. */
+    private static final int SABE = 24;
+    private static final int PARA_SIEMPRE = 8;
     public static final double CRISIS = 700;
-    private static final double ESTRES_MAXIMO = 1000;
+    static final double ESTRES_MAXIMO = 1000;
 
     final String persona;
+    /** Como nació, que es lo que se guarda. */
+    Caracter propio;
+    /** Con lo que le suman su familia y su fe. */
     Caracter caracter;
+    /** La persona que da nombre a su familia: es la misma para todos los de ella. */
+    String familia;
+    /** En qué cree, o null. */
+    Fe fe;
+    Fe.Devocion devocion = Fe.Devocion.NORMAL;
+    /** Si cuida el orden, como un guardia. */
+    boolean autoridad;
     final List<Vivencia> vivencias = new ArrayList<>();
     final Map<String, Lazo> lazos = new TreeMap<>();
     final EnumMap<Necesidad, Long> satisfecha = new EnumMap<>(Necesidad.class);
-    /** Las noticias que conoce y quién se las contó, o "" si lo vio. */
-    final Map<Integer, String> noticias = new TreeMap<>();
+    /** Lo que cree de cada suceso, por su número. */
+    final Map<Integer, Version> versiones = new TreeMap<>();
+    /** Qué idea se ha hecho de cada quien, de -100 a 100. Solo la mueve lo importante. */
+    final Map<String, Double> ideas = new TreeMap<>();
+    final Map<String, Conclusion> conclusiones = new TreeMap<>();
     /** Lo que ya le contó a cada jugador, como «12@uuid». */
     final Set<String> contadas = new HashSet<>();
     final List<Cambio> cambios = new ArrayList<>();
@@ -44,6 +57,8 @@ public final class Mente {
 
     public Mente(String persona, Caracter caracter) {
         this.persona = persona;
+        this.familia = persona;
+        this.propio = caracter;
         this.caracter = caracter;
     }
 
@@ -63,6 +78,32 @@ public final class Mente {
         return Collections.unmodifiableMap(lazos);
     }
 
+    public Map<Integer, Version> versiones() {
+        return Collections.unmodifiableMap(versiones);
+    }
+
+    public Map<String, Conclusion> conclusiones() {
+        return Collections.unmodifiableMap(conclusiones);
+    }
+
+    /** Qué idea tiene de alguien, de -100 a 100. */
+    public double idea(String otra) {
+        return ideas.getOrDefault(otra, 0.0);
+    }
+
+    /** En qué cree, o null. */
+    public Fe fe() {
+        return fe;
+    }
+
+    public Fe.Devocion devocion() {
+        return devocion;
+    }
+
+    public boolean esAutoridad() {
+        return autoridad;
+    }
+
     public List<Cambio> cambios() {
         return Collections.unmodifiableList(cambios);
     }
@@ -79,78 +120,29 @@ public final class Mente {
         return enCrisis;
     }
 
+    /** Cuánto quiere a alguien, de -100 a 100. */
     public double aprecio(String otra, Calendario calendario) {
         Lazo lazo = lazos.get(otra);
-        return lazo == null ? 0 : lazo.aprecio(calendario.de(otra));
+        return lazo == null ? 0 : lazo.carino(calendario.de(otra));
     }
 
-    // ---- Sentir ----
+    private static final Lazo EXTRANOS = Lazo.nuevo(0, null, 0);
 
-    /**
-     * Le pasa algo, lo ve o se lo cuentan.
-     *
-     * @param factor cuánto de su fuerza le llega
-     * @return lo que quedó en su memoria, o null si ni lo notó
-     */
-    Vivencia sentir(Hecho hecho, String quien, String victima, Vivencia.Via via, double factor, Calendario calendario, Random azar) {
-        Hecho.Causa causa = null;
-        double mayor = 0;
-        for (Hecho.Causa una : hecho.emociones()) {
-            double cuanto = una.en(caracter) * (0.85 + azar.nextDouble() * 0.3);
-            if (cuanto > mayor) {
-                mayor = cuanto;
-                causa = una;
-            }
-        }
-        double fuerza = hecho.fuerza() * factor * Math.max(0.4, Math.min(1.8, mayor))
-                * (hecho.toca().stream().anyMatch(caracter::leImporta) ? 1.3 : 1);
-        long ahora = calendario.de(quien);
-        Vivencia antes = null;
-        for (Vivencia una : vivencias) {
-            if (una.esLoMismo(hecho.id(), quien, via) && ahora - una.cuando() < OTRA_VEZ * Calendario.DIA) {
-                antes = una;
-            }
-        }
-        if (antes != null && hecho.cansa()) {
-            fuerza /= 1 + antes.veces();
-        }
-        if (quien != null && !quien.equals(persona) && hecho.aprecio() != 0) {
-            querer(quien, hecho.aprecio() * factor * deSuModo(hecho.aprecio()) / (antes != null && hecho.cansa() ? 1 + antes.veces() : 1), calendario);
-        }
-        if (hecho.perdona() > 0 && quien != null) {
-            vivencias.replaceAll(una -> quien.equals(una.quien()) && !una.emocion().esBuena() ? una.perdonada(1 - hecho.perdona()) : una);
-        }
-        if (causa == null || fuerza < SE_OLVIDA) {
-            return null;
-        }
-        Vivencia nueva;
-        if (antes == null) {
-            nueva = new Vivencia(hecho.id(), quien, victima, via, causa.emocion(), Math.min(100, fuerza), ahora, 1);
-        } else {
-            double queda = intensidad(antes, ahora);
-            nueva = antes.otraVez(Math.min(100, hecho.cansa() ? Math.max(queda, fuerza) : queda * 0.5 + fuerza), causa.emocion(), ahora);
-            vivencias.remove(antes);
-        }
-        vivencias.add(nueva);
-        if (causa.emocion().esBuena()) {
-            estres = Math.max(0, estres - fuerza * 0.6);
-        } else {
-            estres = Math.min(ESTRES_MAXIMO, estres + fuerza * (2 - caracter.de(Rasgo.TEMPLE) * 0.012));
-            malDia |= fuerza >= SE_SIENTE;
-        }
-        return nueva;
+    /** Todo lo que siente por alguien en este momento. */
+    public Lazo lazo(String otra, Calendario calendario) {
+        Lazo lazo = lazos.get(otra);
+        return lazo == null ? EXTRANOS : lazo.ahora(calendario.de(otra));
     }
 
-    /** Quien es bueno perdona más, y quien es orgulloso menos. */
-    private double deSuModo(double aprecio) {
-        return aprecio > 0 ? 0.6 + caracter.fuerza(Rasgo.BONDAD) * 0.4
-                : 0.5 + caracter.fuerza(Rasgo.ORGULLO) * 0.4 + (2 - caracter.fuerza(Rasgo.BONDAD)) * 0.1;
+    public boolean esFamilia(String otra) {
+        Lazo lazo = otra == null ? null : lazos.get(otra);
+        return lazo != null && lazo.esFamilia();
     }
 
     /** Cambia lo que siente por alguien. */
-    void querer(String otra, double cuanto, Calendario calendario) {
+    void mover(String otra, Lazo.Cambia cuanto, Calendario calendario) {
         long ahora = calendario.de(otra);
-        lazos.put(otra, lazos.getOrDefault(otra, new Lazo(0, 0, null, ahora)).mover(cuanto, ahora));
+        lazos.put(otra, lazos.getOrDefault(otra, Lazo.nuevo(0, null, ahora)).mover(cuanto, ahora));
     }
 
     void satisfacer(Necesidad cual, Calendario calendario) {
@@ -165,7 +157,7 @@ public final class Mente {
 
     // ---- Lo que siente ahora ----
 
-    private static double intensidad(Vivencia una, long ahora) {
+    static double intensidad(Vivencia una, long ahora) {
         return una.fuerza() * Math.pow(0.5, (double) (ahora - una.cuando()) / Calendario.DIA / una.emocion().dias());
     }
 
@@ -205,6 +197,29 @@ public final class Mente {
         vivencias.removeIf(una -> recuerda(una, hechos, calendario) < SE_OLVIDA);
         while (vivencias.size() > CABEN) {
             vivencias.remove(vivencias.stream().min(Comparator.comparingDouble(una -> recuerda(una, hechos, calendario))).orElseThrow());
+        }
+    }
+
+    /** Lo mismo con lo que sabe. Lo que marca una vida no se borra, pero tampoco cabe sin fin. */
+    void ordenarVersiones(Map<Integer, Suceso> sucesos, Map<String, Hecho> hechos, long ahora) {
+        record Peso(int numero, double cuanto, boolean siempre) {
+        }
+        List<Peso> pesos = new ArrayList<>();
+        for (Version una : versiones.values()) {
+            Suceso suceso = sucesos.get(una.suceso());
+            Hecho hecho = suceso == null ? null : hechos.get(suceso.acto());
+            double cuanto = hecho == null ? 0 : hecho.fuerza() * una.peso() * Math.pow(0.5, (double) (ahora - una.cuando()) / Calendario.DIA / hecho.dura());
+            pesos.add(new Peso(una.suceso(), cuanto, hecho != null && hecho.imborrable() && una.laCree()));
+        }
+        pesos.sort(Comparator.comparingDouble(Peso::cuanto).reversed());
+        int siempre = 0;
+        int normales = 0;
+        for (Peso uno : pesos) {
+            if (uno.siempre && siempre < PARA_SIEMPRE) {
+                siempre++;
+            } else if (uno.cuanto < SE_OLVIDA || ++normales > SABE) {
+                versiones.remove(uno.numero);
+            }
         }
     }
 }

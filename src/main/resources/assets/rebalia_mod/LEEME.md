@@ -477,17 +477,20 @@ Cada NPC tiene su carácter, siente lo que le pasa, lo recuerda, hace amigos y r
 ```yml
 tipo: aldeano
 caracter: {genio: alto, sociable: 30}
-le_importa: [familia, trabajo]
+valores: {familia: alto, paz: bajo}
 lazos:
   marta: {es: hermana, aprecio: 70}
   bruno: {aprecio: -30}
 platicar: sí
 ```
 
-- `caracter`: de 0 a 100, o `bajo`, `normal` o `alto`. Los rasgos son `sociable`, `genio`, `nervios`, `valor`, `bondad`, `orgullo`, `codicia` y `temple`, que es cuánto aguanta. Lo que no digas sale al azar.
-- `le_importa`: `familia`, `amistad`, `trabajo`, `dinero`, `naturaleza`, `orden`, `fe` u `honor`. Lo que toca eso lo siente más.
+- `caracter`: de 0 a 100, o `bajo`, `normal` o `alto`. Los rasgos son `sociable`, `genio`, `nervios`, `valor`, `bondad`, `orgullo`, `codicia`, `honradez` y `temple`, que es cuánto aguanta. Lo que no digas sale al azar.
+- `valores`: lo que le importa, con la misma escala. Con más de 50 lo aprueba, y con menos le parece mal. Son `familia`, `amistad`, `trabajo`, `dinero`, `naturaleza`, `ley`, `justicia`, `paz`, `fe`, `tradicion`, `verdad`, `lealtad`, `alegria` y `honor`. Puedes agregar otros en `mente/valores.yml`.
+- `fe`: en qué cree, o `ninguna`. Si no la dices, le toca una con toda su familia: en un pueblo chico, la misma que a los demás. `devocion` dice qué tanto: `mucha`, `normal` o `poca`. Las fes se escriben en `mente/fes.yml`.
 - `lazos`: a quién quiere, de -100 a 100, y qué es suyo. Solo cuenta la primera vez; después manda lo que pase entre ellos. Basta escribirlo en uno de los dos.
 - `platicar: no`: quita la opción «¿Cómo estás?», que se agrega sola a los diálogos de quien tiene mente.
+
+**Por dentro**, cada quien siente cuatro cosas distintas por cada persona: cariño, confianza, respeto y miedo. Puede quererte y no creerte nada. También tiene su propia versión de lo que pasa: quien lo vio lo sabe, y a quien se lo contaron le puede llegar exagerado, con otro culpable, o no creerlo. Un chisme nunca basta para una multa ni para que un guardia ataque.
 
 **Lo que ve un jugador** es un corazón junto al nombre, que se llena si lo quieren y se rompe si le guardan rencor, y una flecha cuando sube o baja. Nadie ve un número. Quien está muy ofendido, o en plena crisis, puede no querer atenderlo ni venderle; se le pasa con el tiempo, con una disculpa o con un regalo. Para decir algo propio en ese caso, escribe una parte llamada `ofendido` en su diálogo.
 
@@ -501,12 +504,15 @@ Lo que puede pasarle a alguien, qué siente, cuánto le dura y qué tanto se cue
 feria:
   fuerza: 30
   emociones: {alegria: {sube_con: sociable}}
+  valores: {alegria: 1, tradicion: 0.5}
   dura: 10
   se_cuenta: 0.3
   cuenta_como:
     de_otro: "la feria estuvo muy buena"
     chisme: "dicen que la feria estuvo muy buena"
 ```
+
+`emociones` es lo que siente quien lo vive. Lo que sienten los demás sale de `dano` (de 1, lo peor para quien le pasó, a -1, un gran bien), de `valores` y de cuánto lo quieren. `chisme` puede ser una frase o cuatro, de menos a más exagerada.
 
 `mente/dialogo.yml` y `mente/frases.yml` reemplazan lo que contestan a «¿Cómo estás?» y lo que dicen solos según lo que sienten. Los originales, con cada campo explicado, están en el `.jar`, en `assets/rebalia_mod/mente/`.
 

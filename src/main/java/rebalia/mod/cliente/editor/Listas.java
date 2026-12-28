@@ -50,6 +50,11 @@ final class Listas {
                 uno.usos() == 1 ? "lo usa 1 NPC" : "lo usan " + uno.usos() + " NPCs")).toList();
     }
 
+    /** Los que tienen un nombre para leerse, como los valores y las fes. */
+    static List<Escoger.Opcion> conNombre(List<Indice.Suelto> cuales) {
+        return cuales.stream().map(uno -> new Escoger.Opcion(uno.id(), uno.id(), uno.apodos().getFirst())).toList();
+    }
+
     static List<Escoger.Opcion> con(List<Escoger.Opcion> primeras, List<Escoger.Opcion> despues) {
         return Stream.concat(primeras.stream(), despues.stream()).toList();
     }

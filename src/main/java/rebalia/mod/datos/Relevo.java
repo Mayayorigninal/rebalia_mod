@@ -26,7 +26,9 @@ public final class Relevo {
         hoja.escribir(Gente.alguien(mujer, azar, nombres::contains), "nombre");
         // Llega otra persona, con su propio modo de ser y sin conocer a nadie.
         hoja.quitar("caracter");
-        hoja.quitar("le_importa");
+        hoja.quitar("valores");
+        hoja.quitar("fe");
+        hoja.quitar("devocion");
         hoja.quitar("lazos");
         Plantilla.vestir(hoja, quien.apariencia(), mujer, Plantilla.Ropa.DEL_OFICIO);
         // Lo que no está escrito sale del id, que es el mismo. Con otra semilla sale otra cara, y se deja escrita.

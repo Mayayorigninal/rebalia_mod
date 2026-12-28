@@ -1,43 +1,49 @@
 # Lo que puede pasarle a un vecino y qué siente cuando le pasa. Cada nombre es un suceso.
 # Para cambiar uno, cópialo a config/rebalia_mod/mente/sucesos/ en un archivo tuyo: el tuyo manda.
 #
-# fuerza        de 0 a 100, para quien le pasa
-# testigos      cuánto de eso siente quien lo ve, de 0 a 1
-# emociones     las que puede causar; gana una según el carácter (sube_con y baja_con)
+# fuerza        qué tan grave o importante es, de 0 a 100
+# emociones     las que puede causarle a quien le pasó; pesa más la que va con su carácter (sube_con y baja_con)
 # aprecio       cuánto cambia lo que siente por quien lo hizo, de -100 a 100
+# dano          qué tan malo es para quien le pasó: 1 es lo peor y -1 un gran bien. De aquí sale lo que sienten los demás,
+#               según cuánto lo quieren
+# valores       lo que toca, de -1 a 1: con «paz: -1» lo reprueba quien valora la paz. Los nombres están en valores.yml
+# violento      si da miedo verlo
 # dura          días del juego en que el recuerdo baja a la mitad
 # se_cuenta     qué tanto se cuenta de boca en boca, de 0 a 1
-# segun_carino  si duele según cuánto se quiere a quien le pasó
-# toca          a quién le importa más: familia, amistad, trabajo, dinero, naturaleza, orden, fe, honor
+# imborrable    si se recuerda toda la vida
 # cansa         si repetirlo emociona menos cada vez
 # perdona       qué parte se borra de lo malo que recordaba de quien lo hizo, de 0 a 1
-# cuenta_como   cómo se dice, siempre después de «porque»
+# cuenta_como   cómo se dice, siempre después de «porque». «chisme» y «lo_que_hiciste» pueden ser cuatro frases, de menos a
+#               más exagerada: la segunda es como fue
 
 # ---- Con los jugadores ----
 
 golpe:
   fuerza: 50
-  testigos: 0.5
   emociones:
     enojo: {sube_con: genio}
     miedo: {sube_con: nervios, baja_con: valor}
   aprecio: -18
-  toca: [honor]
+  dano: 0.6
+  valores: {paz: -1, ley: -0.7}
+  violento: sí
   dura: 8
   se_cuenta: 0.6
   cuenta_como:
     a_ti: "me pegaste"
     de_otro: "{quien} me pegó"
-    lo_que_hiciste: "le pegaste a {victima}"
-    chisme: "{quien} le pegó a {victima}"
+    lo_que_hiciste: ["le diste un empujón a {victima}", "le pegaste a {victima}", "le diste una golpiza a {victima}", "casi matas a {victima}"]
+    chisme: ["{quien} le dio un empujón a {victima}", "{quien} le pegó a {victima}", "{quien} le dio una golpiza a {victima}", "{quien} casi mata a {victima}"]
 
 amenaza:
   fuerza: 35
-  testigos: 0.4
   emociones:
     miedo: {sube_con: nervios, baja_con: valor}
     enojo: {sube_con: genio}
   aprecio: -9
+  dano: 0.35
+  valores: {paz: -0.7, honor: -0.4}
+  violento: sí
   dura: 5
   se_cuenta: 0.4
   cuenta_como:
@@ -53,6 +59,8 @@ regalo:
     alegria: {sube_con: codicia}
   aprecio: 9
   cansa: sí
+  dano: -0.4
+  valores: {amistad: 0.5}
   dura: 8
   se_cuenta: 0.2
   cuenta_como:
@@ -67,6 +75,7 @@ regalo_cualquiera:
     alivio: {sube_con: bondad}
   aprecio: 1.5
   cansa: sí
+  dano: -0.1
   dura: 3
   cuenta_como:
     a_ti: "me diste una cosa cualquiera"
@@ -78,6 +87,8 @@ platica:
     alegria: {sube_con: sociable}
   aprecio: 2.5
   cansa: sí
+  dano: -0.1
+  valores: {amistad: 0.3}
   dura: 3
   cuenta_como:
     a_ti: "platicamos un rato"
@@ -90,6 +101,8 @@ disculpa:
   aprecio: 7
   perdona: 0.5
   cansa: sí
+  dano: -0.2
+  valores: {paz: 0.4, honor: 0.4}
   dura: 6
   cuenta_como:
     a_ti: "me pediste perdón"
@@ -97,18 +110,36 @@ disculpa:
 
 defendido:
   fuerza: 60
-  testigos: 0.3
   emociones:
     gratitud: {}
     alivio: {sube_con: nervios}
   aprecio: 22
+  dano: -1
+  valores: {lealtad: 0.8, justicia: 0.6, familia: 0.4}
+  imborrable: sí
   dura: 20
   se_cuenta: 0.7
   cuenta_como:
     a_ti: "me defendiste cuando más lo necesitaba"
     de_otro: "{quien} me defendió"
-    lo_que_hiciste: "defendiste a {victima}"
-    chisme: "{quien} defendió a {victima}"
+    lo_que_hiciste: ["ayudaste a {victima} con un monstruo", "defendiste a {victima}", "salvaste a {victima} de tres monstruos", "salvaste a {victima} de una horda"]
+    chisme: ["{quien} ayudó a {victima} con un monstruo", "{quien} defendió a {victima}", "{quien} salvó a {victima} de tres monstruos", "{quien} salvó a {victima} de una horda"]
+
+robo:
+  fuerza: 45
+  emociones:
+    enojo: {sube_con: genio}
+    tristeza: {}
+  aprecio: -16
+  dano: 0.5
+  valores: {ley: -1, justicia: -0.7, trabajo: -0.7}
+  dura: 10
+  se_cuenta: 0.6
+  cuenta_como:
+    a_ti: "me robaste"
+    de_otro: "{quien} me robó"
+    lo_que_hiciste: ["le quitaste una cosa a {victima}", "le robaste a {victima}", "le vaciaste un cofre a {victima}", "dejaste sin nada a {victima}"]
+    chisme: ["{quien} le quitó una cosa a {victima}", "{quien} le robó a {victima}", "{quien} le vació un cofre a {victima}", "{quien} dejó sin nada a {victima}"]
 
 abandonado:
   fuerza: 35
@@ -116,6 +147,8 @@ abandonado:
     tristeza: {}
     enojo: {sube_con: orgullo}
   aprecio: -10
+  dano: 0.4
+  valores: {lealtad: -1, amistad: -0.4}
   dura: 8
   se_cuenta: 0.25
   cuenta_como:
@@ -132,13 +165,15 @@ pleito:
     enojo: {sube_con: genio}
     tristeza: {baja_con: genio}
   aprecio: -15
+  dano: 0.3
+  valores: {paz: -0.5}
   dura: 6
   se_cuenta: 0.35
   cuenta_como:
     a_ti: "discutimos"
     de_otro: "discutí con {quien}"
-    lo_que_hiciste: "discutiste con {victima}"
-    chisme: "{quien} y {victima} se pelearon"
+    lo_que_hiciste: ["no te pusiste de acuerdo con {victima}", "discutiste con {victima}", "le gritaste de todo a {victima}", "casi llegas a los golpes con {victima}"]
+    chisme: ["{quien} y {victima} no se pusieron de acuerdo", "{quien} y {victima} se pelearon", "{quien} y {victima} se gritaron de todo", "{quien} y {victima} casi llegan a los golpes"]
 
 buen_rato:
   fuerza: 22
@@ -146,8 +181,9 @@ buen_rato:
     alegria: {sube_con: sociable}
   aprecio: 3
   cansa: sí
+  dano: -0.2
+  valores: {amistad: 0.6, alegria: 0.5}
   dura: 3
-  toca: [amistad]
   cuenta_como:
     a_ti: "pasamos un buen rato"
     de_otro: "pasé un buen rato con {quien}"
@@ -159,6 +195,8 @@ ayuda:
     alivio: {}
   aprecio: 8
   cansa: sí
+  dano: -0.5
+  valores: {amistad: 0.5, trabajo: 0.4}
   dura: 8
   se_cuenta: 0.15
   cuenta_como:
@@ -173,20 +211,22 @@ consuelo:
     alivio: {}
     gratitud: {sube_con: bondad}
   aprecio: 7
+  dano: -0.4
+  valores: {amistad: 0.7}
   dura: 8
-  toca: [amistad]
   cuenta_como:
     a_ti: "me escuchaste cuando estaba mal"
     de_otro: "{quien} me escuchó cuando estaba mal"
 
 grito:
   fuerza: 24
-  testigos: 0.3
   emociones:
     enojo: {sube_con: genio}
     miedo: {sube_con: nervios}
     tristeza: {}
   aprecio: -7
+  dano: 0.25
+  valores: {paz: -0.5}
   dura: 4
   se_cuenta: 0.3
   cuenta_como:
@@ -202,8 +242,9 @@ visita:
     gratitud: {}
   aprecio: 4
   cansa: sí
+  dano: -0.3
+  valores: {amistad: 0.6, familia: 0.6}
   dura: 4
-  toca: [amistad, familia]
   cuenta_como:
     a_ti: "me fuiste a ver"
     de_otro: "{quien} me fue a ver"
@@ -212,12 +253,12 @@ visita:
 
 muerte:
   fuerza: 90
-  testigos: 0.5
-  segun_carino: sí
   emociones:
     tristeza: {}
     miedo: {peso: 0.5, sube_con: nervios}
-  toca: [familia, amistad]
+  dano: 1
+  valores: {familia: -0.5}
+  imborrable: sí
   dura: 40
   se_cuenta: 0.9
   cuenta_como:
@@ -226,14 +267,15 @@ muerte:
 
 asesinato:
   fuerza: 95
-  testigos: 0.7
-  segun_carino: sí
   emociones:
     tristeza: {}
     enojo: {sube_con: genio}
     miedo: {peso: 0.8, sube_con: nervios, baja_con: valor}
   aprecio: -60
-  toca: [familia, amistad, orden]
+  dano: 1
+  valores: {paz: -1, ley: -1, justicia: -1}
+  violento: sí
+  imborrable: sí
   dura: 60
   se_cuenta: 1
   cuenta_como:
@@ -244,19 +286,19 @@ asesinato:
 
 ataque_de_monstruo:
   fuerza: 45
-  testigos: 0.4
   emociones:
     miedo: {sube_con: nervios, baja_con: valor}
     enojo: {peso: 0.6, sube_con: valor}
+  dano: 0.6
+  violento: sí
   dura: 6
   se_cuenta: 0.4
   cuenta_como:
     de_otro: "me atacó un monstruo"
-    chisme: "a {victima} lo atacó un monstruo"
+    chisme: ["{victima} vio un monstruo de cerca", "un monstruo atacó a {victima}", "tres monstruos atacaron a {victima}", "{victima} se salvó de milagro de una horda"]
 
 susto:
   fuerza: 26
-  testigos: 1
   cansa: sí
   emociones:
     miedo: {sube_con: nervios, baja_con: valor}
@@ -269,7 +311,8 @@ miedo_vencido:
   emociones:
     alegria: {sube_con: valor}
     alivio: {}
-  toca: [honor]
+  dano: -0.3
+  valores: {honor: 0.7}
   dura: 15
   cuenta_como:
     de_otro: "le hice frente a un peligro"
@@ -307,8 +350,8 @@ dia_tranquilo:
   cansa: sí
   emociones:
     alivio: {}
+  valores: {naturaleza: 0.7}
   dura: 2
-  toca: [naturaleza]
   cuenta_como:
     de_otro: "por fin tuve un rato para mí"
 
@@ -317,8 +360,8 @@ rezo:
   cansa: sí
   emociones:
     alivio: {}
+  valores: {fe: 1}
   dura: 3
-  toca: [fe]
   cuenta_como:
     de_otro: "fui a rezar y me hizo bien"
 

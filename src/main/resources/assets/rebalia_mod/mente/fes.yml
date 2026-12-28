@@ -1,0 +1,16 @@
+# En qué se puede creer. La que diga «principal: sí» es la del pueblo: en uno chico la comparten todos, y en uno de 50 personas,
+# casi todos. A quien no se le escriba «fe» le toca una, igual que al resto de su familia.
+#
+# nombre   con artículo, como se dice en una frase
+# valores  cuánto le suma o le quita, de -50 a 50, a lo que le importa a quien cree mucho; al que cree poco, casi nada
+# rasgos   lo mismo con su carácter
+#
+# Para cambiarlas, copia este archivo a config/rebalia_mod/mente/fes.yml: el tuyo reemplaza a este entero.
+
+lampara:
+  nombre: "la Lámpara"
+  principal: sí
+  valores: {fe: 25, paz: 12, tradicion: 10}
+raices:
+  nombre: "las Raíces"
+  valores: {fe: 20, naturaleza: 20, dinero: -10}

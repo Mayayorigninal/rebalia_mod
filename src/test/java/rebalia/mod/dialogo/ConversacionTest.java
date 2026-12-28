@@ -91,11 +91,11 @@ class ConversacionTest {
 
     private Interior conMente(Map<Rasgo, Integer> caracter) {
         var pueblo = new Comunidad(new Calendario(), new Random(3));
-        pueblo.usar(Reglas.delMod().hechos());
+        pueblo.usar(Reglas.delMod().costumbres());
         pueblo.conocer(ANA, "Ana", true);
         for (String id : List.of("marta", "pedro")) {
             pueblo.llega(id, id.equals("marta") ? "Marta Olmo" : "Pedro Gil", id.equals("marta"),
-                    Caracter.nuevo(new Random(3), caracter, List.of(), List.of()), Map.of());
+                    Caracter.nuevo(new Random(3), caracter, Map.of(), Set.of(), List.of()), Map.of());
         }
         ana.interior = new Interior(pueblo, pueblo.de("marta"), ANA);
         return ana.interior;

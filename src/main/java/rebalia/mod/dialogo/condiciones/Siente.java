@@ -34,7 +34,7 @@ public record Siente(List<String> cuales) implements Condicion {
             return false;
         }
         var siente = interior.sentimiento();
-        return siente != null && (cuales.contains(ALGO) || cuales.contains(siente.emocion().nombre()))
+        return siente != null && (cuales.contains(ALGO) || cuales.stream().anyMatch(siente.emocion()::es))
                 || cuales.contains(CRISIS) && interior.mente().estaEnCrisis();
     }
 

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.stream.Collectors;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -14,6 +15,7 @@ import org.slf4j.Logger;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Datos;
+import rebalia.mod.datos.Faena;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Punto;
 import rebalia.mod.datos.Semilla;
@@ -73,7 +75,7 @@ public final class Mentes extends SavedData {
     /** Cambiaron los archivos. */
     void usar(Datos datos, Difuntos difuntos) {
         boolean esNuevo = pueblo.mentes().isEmpty();
-        pueblo.usar(datos.reglas().hechos());
+        pueblo.usar(datos.reglas().costumbres());
         List<String> sobran = new ArrayList<>();
         for (Mente una : pueblo.mentes()) {
             Ficha ficha = datos.fichas().get(Personas.id(una.persona()));
@@ -85,9 +87,10 @@ public final class Mentes extends SavedData {
         List<Ficha> suyas = datos.fichas().values().stream().filter(ficha -> ficha.alma().tipo().tieneMente()).toList();
         suyas.stream().filter(ficha -> pueblo.de(ficha.id()) == null).forEach(this::llega);
         for (Ficha ficha : suyas) {
-            pueblo.alDia(ficha.id(), quien(ficha), ficha.alma());
+            pueblo.alDia(ficha.id(), quien(ficha), ficha.alma(), cuidaElOrden(ficha));
             pueblo.falta(pueblo.personaDe(ficha.id()), difuntos.tiene(ficha.id()));
         }
+        pueblo.pertenecer(suyas.stream().collect(Collectors.toMap(Ficha::id, Ficha::alma)));
         if (esNuevo && suyas.size() > 1) {
             long antes = System.nanoTime();
             Pasado.vivir(pueblo, rutinas(suyas, datos), Pasado.DIAS);
@@ -100,7 +103,13 @@ public final class Mentes extends SavedData {
         String persona = pueblo.personaDe(ficha.id());
         Quien quien = quien(ficha);
         pueblo.llega(ficha.id(), quien.nombre(), quien.mujer(),
-                Caracter.nuevo(Semilla.azar(persona, 61), ficha.alma().caracter(), ficha.alma().importa(), List.of()), Map.of());
+                Caracter.nuevo(Semilla.azar(persona, 61), ficha.alma().caracter(), ficha.alma().valores(),
+                        pueblo.costumbres().valores().keySet(), List.of()), Map.of());
+    }
+
+    /** Los que trabajan vigilando. */
+    private static boolean cuidaElOrden(Ficha ficha) {
+        return ficha.pasos().stream().anyMatch(paso -> paso.faena() == Faena.VIGILAR);
     }
 
     private static Quien quien(Ficha ficha) {

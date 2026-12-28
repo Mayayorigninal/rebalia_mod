@@ -1,12 +1,10 @@
 package rebalia.mod.mente;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -15,7 +13,7 @@ import java.util.TreeMap;
  */
 public final class Archivo {
     /** Sube cuando cambie lo que se guarda, para saber cómo leer un mundo de antes. */
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
 
     private Archivo() {
     }
@@ -33,8 +31,8 @@ public final class Archivo {
         Map<String, Object> nombres = new HashMap<>();
         pueblo.nombres.forEach((persona, quien) -> nombres.put(persona, (quien.mujer() ? "f" : "m") + quien.nombre()));
         todo.put("nombres", nombres);
-        todo.put("noticias", pueblo.noticias.stream().map(una -> List.<Object>of(Integer.toString(una.numero()), una.hecho(),
-                vacio(una.quien()), vacio(una.victima()), Long.toString(una.cuando()))).toList());
+        todo.put("sucesos", pueblo.sucesos.values().stream().map(uno -> List.<Object>of(uno.acto(), vacio(uno.autor()), vacio(uno.victima()),
+                vacio(uno.beneficia()), vacio(uno.lugar()), uno.numero() + " " + uno.causadoPor() + " " + uno.cuando())).toList());
         Map<String, Object> mentes = new HashMap<>();
         pueblo.mentes.forEach((persona, una) -> mentes.put(persona, de(una)));
         todo.put("mentes", mentes);
@@ -43,22 +41,26 @@ public final class Archivo {
 
     private static Map<String, Object> de(Mente una) {
         Map<String, Object> todo = new HashMap<>();
-        todo.put("rasgos", texto(una.caracter.valores()));
-        todo.put("importa", texto(una.caracter.importa().stream().map(Enum::ordinal).toList()));
+        todo.put("rasgos", String.join(" ", una.propio.rasgos().stream().map(String::valueOf).toList()));
+        todo.put("valores", new HashMap<>(una.propio.valores()));
         todo.put("estres", una.estres);
         todo.put("crisis", una.enCrisis);
         Map<String, Object> satisfecha = new HashMap<>();
         una.satisfecha.forEach((cual, cuando) -> satisfecha.put(cual.nombre(), cuando));
         todo.put("satisfecha", satisfecha);
         Map<String, Object> lazos = new HashMap<>();
-        una.lazos.forEach((otra, lazo) -> lazos.put(otra, corto(lazo.aprecio()) + " " + lazo.trato() + " "
-                + (lazo.es() == null ? -1 : lazo.es().ordinal()) + " " + lazo.cuando()));
+        una.lazos.forEach((otra, lazo) -> lazos.put(otra, corto(lazo.carino()) + " " + corto(lazo.confianza()) + " " + corto(lazo.respeto())
+                + " " + corto(lazo.miedo()) + " " + corto(lazo.gusta()) + " " + lazo.trato() + " " + (lazo.es() == null ? -1 : lazo.es().ordinal()) + " " + lazo.cuando()));
         todo.put("lazos", lazos);
         todo.put("vivencias", una.vivencias.stream().map(cosa -> List.<Object>of(cosa.hecho(), vacio(cosa.quien()), vacio(cosa.victima()),
-                cosa.via().ordinal() + " " + cosa.emocion().ordinal() + " " + corto(cosa.fuerza()) + " " + cosa.cuando() + " " + cosa.veces())).toList());
-        Map<String, Object> noticias = new HashMap<>();
-        una.noticias.forEach((numero, deQuien) -> noticias.put(Integer.toString(numero), deQuien));
-        todo.put("noticias", noticias);
+                cosa.via().ordinal() + " " + cosa.emocion().ordinal() + " " + corto(cosa.fuerza()) + " " + cosa.cuando() + " " + cosa.veces()
+                        + " " + cosa.suceso() + " " + (cosa.segunda() == null ? -1 : cosa.segunda().ordinal()))).toList());
+        todo.put("versiones", una.versiones.values().stream().map(cosa -> List.<Object>of(vacio(cosa.culpa()), vacio(cosa.de()),
+                cosa.suceso() + " " + cosa.grado() + " " + cosa.via().ordinal() + " " + corto(cosa.seguro()) + " " + cosa.saltos() + " " + cosa.cuando())).toList());
+        todo.put("ideas", new HashMap<>(una.ideas));
+        Map<String, Object> conclusiones = new HashMap<>();
+        una.conclusiones.forEach((otra, cual) -> conclusiones.put(otra, cual.clase().ordinal() + (cual.dicha() ? " 1" : " 0")));
+        todo.put("conclusiones", conclusiones);
         todo.put("contadas", List.copyOf(una.contadas));
         return todo;
     }
@@ -69,10 +71,6 @@ public final class Archivo {
 
     private static String corto(double numero) {
         return Double.toString(Math.round(numero * 100) / 100.0);
-    }
-
-    private static String texto(List<Integer> numeros) {
-        return String.join(" ", numeros.stream().map(String::valueOf).toList());
     }
 
     // ---- Leer ----
@@ -87,19 +85,23 @@ public final class Archivo {
         mapa(todo, "relevos").forEach((id, cual) -> pueblo.relevos.put(id, ((Number) cual).intValue()));
         mapa(todo, "nombres").forEach((persona, quien) ->
                 pueblo.nombres.put(persona, new Quien(quien.toString().substring(1), quien.toString().charAt(0) == 'f')));
-        for (Object una : lista(todo, "noticias")) {
-            List<?> partes = (List<?>) una;
-            pueblo.noticias.add(new Noticia(Integer.parseInt(partes.get(0).toString()), partes.get(1).toString(), nulo(partes.get(2)),
-                    nulo(partes.get(3)), Long.parseLong(partes.get(4).toString())));
+        for (Object uno : lista(todo, "sucesos")) {
+            List<?> partes = (List<?>) uno;
+            String[] numeros = partes.get(5).toString().split(" ");
+            int numero = Integer.parseInt(numeros[0]);
+            pueblo.sucesos.put(numero, new Suceso(numero, partes.get(0).toString(), nulo(partes.get(1)), nulo(partes.get(2)), nulo(partes.get(3)),
+                    Integer.parseInt(numeros[1]), nulo(partes.get(4)), Long.parseLong(numeros[2])));
         }
-        mapa(todo, "mentes").forEach((persona, una) -> pueblo.mentes.put(persona, mente(persona, comoMapa(una))));
+        boolean deAntes = numero(todo, "version") < VERSION;
+        mapa(todo, "mentes").forEach((persona, una) -> pueblo.mentes.put(persona, mente(persona, comoMapa(una), deAntes)));
         return pueblo;
     }
 
-    private static Mente mente(String persona, Map<String, ?> todo) {
-        Set<Importa> importa = EnumSet.noneOf(Importa.class);
-        numeros(todo, "importa").forEach(cual -> importa.add(Importa.values()[cual]));
-        Mente una = new Mente(persona, Caracter.de(numeros(todo, "rasgos"), importa));
+    /** @param deAntes si es de cuando solo había aprecio y cada noticia era igual para todos */
+    private static Mente mente(String persona, Map<String, ?> todo, boolean deAntes) {
+        Map<String, Integer> valores = new HashMap<>();
+        mapa(todo, "valores").forEach((cual, cuanto) -> valores.put(cual, ((Number) cuanto).intValue()));
+        Mente una = new Mente(persona, Caracter.de(numeros(todo, "rasgos"), valores));
         una.estres = numero(todo, "estres");
         una.enCrisis = (int) numero(todo, "crisis");
         Map<String, ?> satisfecha = mapa(todo, "satisfecha");
@@ -110,19 +112,36 @@ public final class Archivo {
         }
         mapa(todo, "lazos").forEach((otra, lazo) -> {
             String[] partes = lazo.toString().split(" ");
-            int es = Integer.parseInt(partes[2]);
-            una.lazos.put(otra, new Lazo(Double.parseDouble(partes[0]), Integer.parseInt(partes[1]), es < 0 ? null : Parentesco.values()[es],
-                    Long.parseLong(partes[3])));
+            int trato = deAntes ? 1 : 5;
+            int es = Integer.parseInt(partes[trato + 1]);
+            Parentesco suyo = es < 0 ? null : Parentesco.values()[es];
+            long cuando = Long.parseLong(partes[trato + 2]);
+            una.lazos.put(otra, deAntes ? Lazo.nuevo(Double.parseDouble(partes[0]), suyo, cuando) : new Lazo(Double.parseDouble(partes[0]),
+                    Double.parseDouble(partes[1]), Double.parseDouble(partes[2]), Double.parseDouble(partes[3]), Double.parseDouble(partes[4]),
+                    Integer.parseInt(partes[trato]), suyo, cuando));
         });
         for (Object cosa : lista(todo, "vivencias")) {
             List<?> partes = (List<?>) cosa;
             String[] numeros = partes.get(3).toString().split(" ");
-            una.vivencias.add(new Vivencia(partes.get(0).toString(), nulo(partes.get(1)), nulo(partes.get(2)),
+            int segunda = deAntes ? -1 : Integer.parseInt(numeros[6]);
+            una.vivencias.add(new Vivencia(partes.get(0).toString(), deAntes ? 0 : Integer.parseInt(numeros[5]), nulo(partes.get(1)), nulo(partes.get(2)),
                     Vivencia.Via.values()[Integer.parseInt(numeros[0])], Emocion.values()[Integer.parseInt(numeros[1])],
+                    segunda < 0 ? null : Emocion.values()[segunda],
                     Double.parseDouble(numeros[2]), Long.parseLong(numeros[3]), Integer.parseInt(numeros[4])));
         }
-        mapa(todo, "noticias").forEach((numero, deQuien) -> una.noticias.put(Integer.parseInt(numero), deQuien.toString()));
-        lista(todo, "contadas").forEach(cual -> una.contadas.add(cual.toString()));
+        for (Object cosa : lista(todo, "versiones")) {
+            List<?> partes = (List<?>) cosa;
+            String[] numeros = partes.get(2).toString().split(" ");
+            int suceso = Integer.parseInt(numeros[0]);
+            una.versiones.put(suceso, new Version(suceso, nulo(partes.get(0)), Integer.parseInt(numeros[1]), Vivencia.Via.values()[Integer.parseInt(numeros[2])],
+                    nulo(partes.get(1)), Double.parseDouble(numeros[3]), Integer.parseInt(numeros[4]), Long.parseLong(numeros[5])));
+        }
+        mapa(todo, "ideas").forEach((otra, cuanto) -> una.ideas.put(otra, ((Number) cuanto).doubleValue()));
+        mapa(todo, "conclusiones").forEach((otra, cual) -> una.conclusiones.put(otra,
+                new Conclusion(Conclusion.Clase.values()[cual.toString().charAt(0) - '0'], cual.toString().endsWith("1"))));
+        if (!deAntes) {
+            lista(todo, "contadas").forEach(cual -> una.contadas.add(cual.toString()));
+        }
         return una;
     }
 

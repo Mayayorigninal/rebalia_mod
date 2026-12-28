@@ -1,0 +1,18 @@
+# Lo que a alguien le puede importar, y cómo se dice: «para mí lo más importante es su familia».
+# Cada NPC tiene un número de 0 a 100 en cada uno; 50 es que le da igual, y menos de 50, que le parece mal.
+# Para agregar otros, escríbelos en config/rebalia_mod/mente/valores.yml y nómbralos en tus sucesos.
+
+familia: "su familia"
+amistad: "sus amistades"
+trabajo: "su trabajo"
+dinero: "el dinero"
+naturaleza: "la naturaleza"
+ley: "que haya orden"
+justicia: "que cada quien reciba lo suyo"
+paz: "vivir en paz"
+fe: "su fe"
+tradicion: "las costumbres de siempre"
+verdad: "que le digan la verdad"
+lealtad: "no fallarle a su gente"
+alegria: "pasarla bien"
+honor: "su palabra"

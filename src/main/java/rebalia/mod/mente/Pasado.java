@@ -30,10 +30,12 @@ public final class Pasado {
             una.enCrisis = 0;
             una.malDia = false;
             una.vivencias.clear();
-            una.noticias.clear();
+            una.versiones.clear();
+            una.ideas.clear();
+            una.conclusiones.clear();
             una.contadas.clear();
         }
-        pueblo.noticias.clear();
+        pueblo.sucesos.clear();
     }
 
     /** Un día cualquiera: en casa, en el trabajo, comiendo y paseando. */

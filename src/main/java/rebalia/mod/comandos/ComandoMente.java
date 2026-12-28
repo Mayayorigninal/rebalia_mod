@@ -58,7 +58,7 @@ final class ComandoMente {
         Interior interior = new Interior(pueblo, suya, quien.getPlayer() == null ? "@" : "@" + quien.getPlayer().getUUID());
         Comandos.decir(quien, Component.literal(vecino.ficha().nombre() + " " + suya.caracter().descripcion()).withStyle(ChatFormatting.GOLD));
         renglon(quien, "Carácter", Arrays.stream(Rasgo.values()).map(uno -> uno.nombre() + " " + suya.caracter().de(uno)).collect(Collectors.joining(", ")));
-        renglon(quien, "Le importa", suya.caracter().loQueLeImporta());
+        renglon(quien, "Le importa", interior.leImporta() + "; cree en " + (suya.fe() == null ? "nada" : suya.fe().nombre() + " (" + suya.devocion().nombre() + ")"));
         var siente = interior.sentimiento();
         renglon(quien, "Siente", siente == null ? "nada en especial" : siente.emocion().palabra() + " " + (int) suya.intensidad(siente, calendario)
                 + ", porque " + interior.porque(siente));

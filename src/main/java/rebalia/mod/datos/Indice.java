@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Prenda;
@@ -14,15 +16,20 @@ import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.Menciones;
 import rebalia.mod.dialogo.Repertorio;
 import rebalia.mod.dinero.Tienda;
+import rebalia.mod.mente.Fe;
 
 /**
  * Qué hay en la carpeta del servidor, para que el editor lo ofrezca en sus listas.
  *
+ * @param valores     lo que a alguien le puede importar; su apodo es cómo se dice
+ * @param fes         en qué se puede creer, igual
  * @param apariencias las guardadas, como si fueran personas: solo les falta el título
  */
 public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dias, List<Suelto> dialogos, List<Suelto> repertorios,
-                     List<Suelto> tiendas, List<Suelto> cartas, List<Punto> puntos, List<Prenda> prendas, List<Persona> apariencias) {
-    public static final Indice VACIO = new Indice(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+                     List<Suelto> tiendas, List<Suelto> cartas, List<Suelto> valores, List<Suelto> fes,
+                     List<Punto> puntos, List<Prenda> prendas, List<Persona> apariencias) {
+    public static final Indice VACIO = new Indice(List.of(), List.of(), List.of(),
+            List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
     /** @param apariencia null si su archivo está mal escrito y por eso no aparece en el mundo */
     public record Persona(String id, String archivo, String nombre, String titulo, Apariencia apariencia) {
@@ -69,8 +76,14 @@ public record Indice(List<Persona> npcs, List<Suelto> agendas, List<Suelto> dias
                 datos.tiendas().values().stream().map((Tienda una) ->
                         new Suelto(una.id(), una.archivo(), usos(leidos, "tienda", una.id()), List.of())).toList(),
                 datos.cartas().values().stream().map(una -> new Suelto(una.id(), una.archivo(), quienesLaMandan(datos, una.id()), List.of())).toList(),
+                sueltos(datos.reglas().costumbres().valores()),
+                sueltos(datos.reglas().costumbres().fes().values().stream().collect(Collectors.toMap(Fe::id, Fe::nombre))),
                 datos.caminos().puntos(), List.copyOf(datos.prendas().todas().values()),
                 datos.apariencias().values().stream().map(una -> new Persona(una.id(), una.archivo(), una.nombre(), "", una.apariencia())).toList());
+    }
+
+    private static List<Suelto> sueltos(Map<String, String> nombres) {
+        return new TreeMap<>(nombres).entrySet().stream().map(par -> new Suelto(par.getKey(), "", 0, List.of(par.getValue()))).toList();
     }
 
     private static Stream<Agenda.Entrada> horas(Agenda.OtroDia otro, Datos datos) {

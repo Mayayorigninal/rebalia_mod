@@ -56,8 +56,8 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
 
     /** Si alguien le contó o vio que quien le habla hizo eso. */
     public boolean sabe(String hecho) {
-        return pueblo.noticias.stream().anyMatch(una -> una.hecho().equals(hecho) && oyente.equals(una.quien())
-                && mente.noticias.containsKey(una.numero())) || vivio(hecho, true);
+        return mente.versiones().values().stream().anyMatch(una -> una.laCree() && oyente.equals(una.culpa())
+                && pueblo.sucesos.get(una.suceso()).acto().equals(hecho)) || vivio(hecho, true);
     }
 
     public boolean puedeContar(String tema) {
@@ -68,7 +68,7 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
     public boolean estaOfendido() {
         double aprecio = mente.aprecio(oyente, calendario());
         return aprecio <= OFENDIDO || aprecio < 0 && mente.vivencias().stream().anyMatch(una -> oyente.equals(una.quien())
-                && una.emocion() == Emocion.ENOJO && una.via() == Vivencia.Via.VIVIDO && mente.intensidad(una, calendario()) >= MUY_ENOJADO);
+                && una.emocion().es("enojo") && una.via() == Vivencia.Via.VIVIDO && mente.intensidad(una, calendario()) >= MUY_ENOJADO);
     }
 
     /** Quien le habla le hizo eso. */
@@ -85,7 +85,7 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
             case "emocion" -> sentimiento() == null ? "calma" : sentimiento().emocion().palabra();
             case "animo" -> animo();
             case "caracter" -> mente.caracter().descripcion();
-            case "le_importa" -> mente.caracter().loQueLeImporta();
+            case "le_importa" -> leImporta();
             case "causa" -> porque(sentimiento());
             case "chisme" -> chisme();
             case "amigo" -> alguien(true);
@@ -105,6 +105,12 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
             yaLoConto();
         }
         return cuenta;
+    }
+
+    /** Lo que más valora, para contarlo. */
+    public String leImporta() {
+        return mente.caracter().loMasImportante().stream().map(cual -> pueblo.costumbres().valores().getOrDefault(cual, cual))
+                .reduce((a, b) -> a + " y " + b).orElse("nada en especial");
     }
 
     private String animo() {
@@ -130,19 +136,22 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
     }
 
     private String chisme() {
-        Noticia una = pueblo.paraContar(mente, oyente);
+        Version una = pueblo.chismes().paraContar(mente, oyente);
         return una == null ? null : decir(una);
     }
 
-    String decir(Noticia una) {
-        return llenar(mente.persona().equals(una.victima()) ? pueblo.hechos().get(una.hecho()).relato().deOtro()
-                : pueblo.hechos().get(una.hecho()).relato().chisme(), una.quien(), una.victima());
+    /** Como lo cuenta esta persona: con quien ella cree que fue, y tan exagerado como lo oyó. */
+    String decir(Version una) {
+        Suceso suceso = pueblo.sucesos.get(una.suceso());
+        Hecho.Relato relato = pueblo.hechos().get(suceso.acto()).relato();
+        return llenar(mente.persona().equals(suceso.victima()) ? relato.deOtro() : Hecho.Relato.en(relato.chisme(), una.grado()), una.culpa(),
+                suceso.victima());
     }
 
     private void yaLoConto() {
-        Noticia una = pueblo.paraContar(mente, oyente);
+        Version una = pueblo.chismes().paraContar(mente, oyente);
         if (una != null) {
-            pueblo.contada(mente, una, oyente);
+            pueblo.chismes().contada(mente, una, oyente);
         }
     }
 
@@ -154,8 +163,13 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
         }
         boolean fueEl = oyente.equals(una.quien());
         Hecho.Relato relato = hecho.relato();
-        String texto = una.victima() == null ? fueEl ? relato.aTi() : relato.deOtro() : fueEl ? relato.loQueHiciste() : relato.chisme();
+        String texto = una.victima() == null ? fueEl ? relato.aTi() : relato.deOtro() : Hecho.Relato.en(fueEl ? relato.loQueHiciste() : relato.chisme(), grado(una));
         return llenar(texto, una.quien(), una.victima());
+    }
+
+    private int grado(Vivencia una) {
+        Version suya = mente.versiones().get(una.suceso());
+        return suya == null ? 1 : suya.grado();
     }
 
     private String llenar(String texto, String quien, String victima) {

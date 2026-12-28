@@ -4,7 +4,7 @@ import java.util.List;
 import rebalia.mod.cliente.piezas.Boton;
 import rebalia.mod.cliente.piezas.Campo;
 import rebalia.mod.cliente.piezas.Estilo;
-import rebalia.mod.mente.Importa;
+import rebalia.mod.mente.Fe;
 import rebalia.mod.mente.Parentesco;
 import rebalia.mod.mente.Rasgo;
 import rebalia.mod.mente.Tipo;
@@ -12,7 +12,7 @@ import rebalia.mod.mente.Tipo;
 /** Qué tanta mente tiene, cómo es, qué valora y a quién quiere desde antes. */
 final class Personalidad extends Pestana {
     private static final String CARACTER = "caracter";
-    private static final String IMPORTA = "le_importa";
+    private static final String VALORES = "valores";
     private static final String LAZOS = "lazos";
 
     Personalidad(Editor editor) {
@@ -42,32 +42,34 @@ final class Personalidad extends Pestana {
         panel.titulo("Carácter");
         panel.nota("De 0 a 100. Lo que no digas sale al azar, siempre igual para este NPC.");
         for (Rasgo rasgo : Rasgo.values()) {
-            rasgo(panel, rasgo);
+            cuanto(panel, CARACTER, rasgo.nombre());
         }
-        panel.titulo("Lo que más le importa");
-        List<String> valora = hoja().textos(IMPORTA);
-        for (int i = 0; i < valora.size(); i++) {
-            Object[] ruta = hoja().nodo(IMPORTA).esLista() ? new Object[] {IMPORTA, i} : new Object[] {IMPORTA};
-            panel.agregar(new Letrero(valora.get(i), 0, Estilo.TEXTO), Boton.justo("×", () -> cambiar(hoja -> hoja.quitar(ruta))));
-        }
-        panel.agregar(Selector.de("Qué le importa", "", "＋ Agregar", () -> Listas.simples(Importa.nombres()), false, elegido -> cambiar(hoja -> {
-            if (!valora.contains(elegido)) {
-                hoja.agregar(elegido, IMPORTA);
-            }
-        })));
+        panel.titulo("Lo que le importa");
+        panel.nota("Igual: 50 es que le da lo mismo, y menos, que le parece mal.");
+        var escritos = hoja().nodo(VALORES);
+        List<String> suyos = escritos != null && escritos.esMapa() ? List.copyOf(escritos.mapa().keySet()) : List.of();
+        suyos.forEach(valor -> cuanto(panel, VALORES, valor));
+        panel.agregar(Selector.de("Qué le importa", "", "＋ Agregar", () -> Listas.conNombre(Mostrador.indice().valores().stream()
+                .filter(uno -> !suyos.contains(uno.id())).toList()), false, elegido -> cambiar(hoja -> hoja.poner("80", VALORES, elegido))));
+        panel.titulo("En qué cree");
+        panel.campo("Fe", Selector.de("En qué cree", hoja().texto("fe"), "La que le toque", () -> Listas.con(
+                List.of(new Escoger.Opcion("", "La que le toque", "casi siempre, la del pueblo"), new Escoger.Opcion(Fe.NINGUNA, "Ninguna", "")),
+                Listas.conNombre(Mostrador.indice().fes())), false, elegido -> poner(elegido, "fe")));
+        panel.campo("Qué tanto", Selector.entre("Qué tanto cree", hoja().texto("devocion"), Listas.con(
+                List.of(new Escoger.Opcion("", "Al azar", "")), Listas.simples(Fe.Devocion.nombres())), elegido -> poner(elegido, "devocion")));
         lazos(panel);
     }
 
-    private void rasgo(Panel panel, Rasgo rasgo) {
-        String escrito = hoja().texto(CARACTER, rasgo.nombre());
+    private void cuanto(Panel panel, String donde, String cual) {
+        String escrito = hoja().texto(donde, cual);
         double valor = switch (escrito) {
             case "bajo" -> 20;
             case "alto" -> 80;
             default -> escrito.matches("\\d{1,3}") ? Double.parseDouble(escrito) : 50;
         };
-        panel.campo(rasgo.nombre(), new Deslizador(valor, 0, 100, 5, nuevo -> escribir(Integer.toString((int) nuevo), CARACTER, rasgo.nombre())),
+        panel.campo(cual, new Deslizador(valor, 0, 100, 5, nuevo -> escribir(Integer.toString((int) nuevo), donde, cual)),
                 new Letrero(escrito.isEmpty() ? "al azar" : "", 44, Estilo.TENUE),
-                Boton.justo("×", () -> cambiar(hoja -> hoja.quitar(CARACTER, rasgo.nombre()))).ayuda("Al azar").activo(!escrito.isEmpty()));
+                Boton.justo("×", () -> cambiar(hoja -> hoja.quitar(donde, cual))).ayuda("Al azar").activo(!escrito.isEmpty()));
     }
 
     private void lazos(Panel panel) {
