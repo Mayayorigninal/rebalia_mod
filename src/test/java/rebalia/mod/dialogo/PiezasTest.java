@@ -50,7 +50,7 @@ class PiezasTest {
             almas.put(id, alma(id, id.equals("pedro") ? "edad: 9" : ""));
             pueblo.llega(id, id, true, Caracter.nuevo(new Random(id.hashCode()), Map.of(), Map.of(), Set.of(), List.of()), Map.of());
         }
-        almas.forEach((id, alma) -> pueblo.alDia(id, new Quien(Character.toUpperCase(id.charAt(0)) + id.substring(1), id.endsWith("a")), alma, false, !id.equals("pedro")));
+        almas.forEach((id, alma) -> pueblo.alDia(id, new Quien(Character.toUpperCase(id.charAt(0)) + id.substring(1), id.endsWith("a")), alma, false, !id.equals("pedro"), false));
         pueblo.pertenecer(almas);
         con("marta");
     }

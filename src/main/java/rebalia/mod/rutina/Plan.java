@@ -1,8 +1,10 @@
 package rebalia.mod.rutina;
 
+import java.util.List;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Hora;
 import rebalia.mod.datos.Posicion;
+import rebalia.mod.mente.Cambio;
 
 /**
  * El día completo de un NPC, calculado de una vez. Con la hora basta para saber dónde está:
@@ -16,6 +18,7 @@ public final class Plan {
     private final Tramo[] tramos;
     private final Ficha.Jornada jornada;
     private final boolean lluvia;
+    private final List<Cambio> cambios;
 
     /**
      * @param comienzo  hora del día en la que empieza el plan
@@ -24,8 +27,11 @@ public final class Plan {
      * @param velocidad bloques por tick del servidor
      * @param jornada   la parte de su agenda que toca ese día
      * @param lluvia    si lo que falta del día está pensado para no mojarse
+     * @param cambios   lo que decidió hacer por su cuenta
      */
-    Plan(int comienzo, long ciclo, double ritmo, double velocidad, Tramo[] tramos, Ficha.Jornada jornada, boolean lluvia) {
+    Plan(int comienzo, long ciclo, double ritmo, double velocidad, Tramo[] tramos, Ficha.Jornada jornada, boolean lluvia,
+         List<Cambio> cambios) {
+        this.cambios = cambios;
         this.comienzo = comienzo;
         this.ciclo = ciclo;
         this.ritmo = ritmo;
@@ -99,6 +105,11 @@ public final class Plan {
 
     public boolean lluvia() {
         return lluvia;
+    }
+
+    /** La misma lista con que se hizo, para saber si ya es otra. */
+    public List<Cambio> cambios() {
+        return cambios;
     }
 
     public Tramo[] tramos() {

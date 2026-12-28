@@ -56,8 +56,7 @@ final class Platicas {
             }
         }
         if (pueblo.azar.nextDouble() < pleito) {
-            pueblo.paso("pleito", a.persona, b.persona, List.of());
-            tambienLoSiente(a, b);
+            pelearse(a, b);
             return new Resultado.Platica(Resultado.PLEITO, null);
         }
         Resultado como = Resultado.NORMAL;
@@ -72,8 +71,16 @@ final class Platicas {
         como = consolar(a, b) ? Resultado.CONSUELO : como;
         pueblo.chismes().contar(b, a);
         Version contada = pueblo.chismes().contar(a, b);
+        if (contada != null) {
+            b.satisfacer(Necesidad.NOVEDAD, calendario);
+        }
         return contada == null ? new Resultado.Platica(como, null)
                 : new Resultado.Platica(Resultado.CHISME, new Interior(pueblo, a, b.persona).decir(contada));
+    }
+
+    void pelearse(Mente a, Mente b) {
+        pueblo.paso("pleito", a.persona, b.persona, List.of());
+        tambienLoSiente(a, b);
     }
 
     /** En un pleito los dos salen molestos, pero es uno solo y se cuenta una vez. */

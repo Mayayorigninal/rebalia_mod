@@ -266,7 +266,33 @@ visita:
     a_ti: "me fuiste a ver"
     de_otro: "{quien} me fue a ver"
 
+amorio:
+  fuerza: 26
+  emociones:
+    alegria: {baja_con: nervios}
+    verguenza: {sube_con: nervios}
+  aprecio: 2
+  dano: 0
+  valores: {tradicion: -0.3}
+  dura: 12
+  se_cuenta: 0.45
+  cuenta_como:
+    a_ti: "me gustas"
+    de_otro: "me gusta {quien}"
+    lo_que_hiciste: ["te ves mucho con {victima}", "hay algo entre {victima} y tú", "andas con {victima}", "te vas a escapar con {victima}"]
+    chisme: ["{quien} y {victima} se ven mucho", "hay algo entre {quien} y {victima}", "{quien} anda con {victima}", "{quien} y {victima} se van a escapar"]
+
 # ---- Lo que pasa solo ----
+
+separacion:
+  fuerza: 70
+  emociones:
+    tristeza: {sube_con: nervios}
+    enojo: {sube_con: genio}
+  dano: 0.7
+  dura: 25
+  cuenta_como:
+    de_otro: "se acabó lo que tenía en mi casa"
 
 muerte:
   fuerza: 90

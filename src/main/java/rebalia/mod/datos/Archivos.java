@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
+import rebalia.mod.mente.Necesidad;
 
 /** Interpreta cada tipo de archivo por separado, sin mirar los demás. */
 final class Archivos {
@@ -90,6 +91,13 @@ final class Archivos {
         boolean estrecho = campos.siNo("estrecho", false);
         boolean techo = campos.siNo("techo", false);
         String seLlama = campos.texto("se_llama", null);
+        List<String> sirvePara = campos.textos("sirve_para");
+        for (String una : sirvePara) {
+            if (!Necesidad.nombres().contains(una)) {
+                campos.error(campos.linea("sirve_para"), "«sirve_para» no puede ser «" + una + "»" + Parecidos.pista(una, Necesidad.nombres())
+                        + ". Puede ser: " + String.join(", ", Necesidad.nombres()));
+            }
+        }
         campos.cerrar();
         if (en == null) {
             if (nodo.esMapa() && !campos.tiene("en")) {
@@ -97,6 +105,6 @@ final class Archivos {
             }
             return null;
         }
-        return new Punto(nombre, mundo, en[0], en[1], en[2], mira, radio, estrecho, techo, seLlama);
+        return new Punto(nombre, mundo, en[0], en[1], en[2], mira, radio, estrecho, techo, seLlama, List.copyOf(sirvePara));
     }
 }

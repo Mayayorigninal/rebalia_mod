@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.TreeMap;
+import rebalia.mod.datos.Actividad;
 
 /**
  * Pasa una comunidad a mapas, listas, textos y números, para guardarla con el mundo, y de regreso. Los nombres son cortos
@@ -68,6 +69,17 @@ public final class Archivo {
         Map<String, Object> conclusiones = new HashMap<>();
         una.conclusiones.forEach((otra, cual) -> conclusiones.put(otra, cual.clase().ordinal() + (cual.dicha() ? " 1" : " 0")));
         todo.put("conclusiones", conclusiones);
+        Map<String, Object> avisos = new HashMap<>();
+        una.avisos.forEach((cual, ya) -> avisos.put(cual, ya ? 1 : 0));
+        todo.put("avisos", avisos);
+        todo.put("separados", List.copyOf(una.separados));
+        todo.put("sin_confiar", una.sinConfiar);
+        todo.put("cambios", una.cambios.stream().map(uno -> List.<Object>of(uno.punto(), uno.motivo(), vacio(uno.con()), uno.desde() + " " + uno.hasta()
+                + " " + uno.actividad().ordinal() + " " + uno.que().ordinal() + (uno.urgente() ? " 1" : " 0"))).toList());
+        todo.put("atendido", una.atendido);
+        if (una.meta != null) {
+            todo.put("meta", List.of(una.meta.que().ordinal() + " " + una.meta.intentos() + " " + una.meta.vence(), una.meta.con()));
+        }
         todo.put("contadas", List.copyOf(una.contadas));
         return todo;
     }
@@ -154,6 +166,22 @@ public final class Archivo {
         mapa(todo, "ideas").forEach((otra, cuanto) -> una.ideas.put(otra, ((Number) cuanto).doubleValue()));
         mapa(todo, "conclusiones").forEach((otra, cual) -> una.conclusiones.put(otra,
                 new Conclusion(Conclusion.Clase.values()[cual.toString().charAt(0) - '0'], cual.toString().endsWith("1"))));
+        mapa(todo, "avisos").forEach((cual, dicho) -> una.avisos.put(cual, ((Number) dicho).intValue() != 0));
+        lista(todo, "separados").forEach(otra -> una.separados.add(otra.toString()));
+        una.sinConfiar = (int) numero(todo, "sin_confiar");
+        una.atendido = (long) numero(todo, "atendido");
+        for (Object cosa : lista(todo, "cambios")) {
+            List<?> partes = (List<?>) cosa;
+            String[] numeros = partes.get(3).toString().split(" ");
+            una.cambios.add(new Cambio(Long.parseLong(numeros[0]), Long.parseLong(numeros[1]), partes.get(0).toString(),
+                    Actividad.conNumero(Integer.parseInt(numeros[2])), partes.get(1).toString(), nulo(partes.get(2)), numeros[4].equals("1"),
+                    Proposito.values()[Integer.parseInt(numeros[3])]));
+        }
+        List<?> meta = lista(todo, "meta");
+        if (!meta.isEmpty()) {
+            String[] numeros = meta.get(0).toString().split(" ");
+            una.meta = new Meta(Proposito.values()[Integer.parseInt(numeros[0])], meta.get(1).toString(), Integer.parseInt(numeros[1]), Long.parseLong(numeros[2]));
+        }
         if (!deAntes) {
             lista(todo, "contadas").forEach(cual -> una.contadas.add(cual.toString()));
         }

@@ -10,7 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 import java.util.stream.LongStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -22,6 +24,8 @@ import rebalia.mod.datos.Dia;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Hora;
 import rebalia.mod.datos.Posicion;
+import rebalia.mod.mente.Cambio;
+import rebalia.mod.mente.Proposito;
 
 /** Los días especiales y la lluvia cambian el plan, pero nadie da saltos por eso. */
 class DiasYLluviaTest {
@@ -94,7 +98,7 @@ class DiasYLluviaTest {
     }
 
     private Plan plan(String quien, long hora, boolean lluvia, Plan anterior) {
-        return Planificador.planear(datos.fichas().get(quien), datos, hora, 1, lluvia, anterior);
+        return Planificador.planear(datos.fichas().get(quien), datos, hora, 1, lluvia, anterior == null ? List.of() : anterior.cambios(), anterior);
     }
 
     private static long a(int dia, String hora) {
@@ -239,5 +243,68 @@ class DiasYLluviaTest {
         assertTrue(textos.contains("Herrera, rumbo al muelle"), textos.toString());
         assertTrue(textos.contains("Herrera, rumbo a la plaza"), textos.toString());
         assertTrue(textos.contains("Herrera, va a dormir"), textos.toString());
+    }
+
+    private static Cambio cambio(long desde, long hasta, String punto, boolean urgente) {
+        return new Cambio(desde, hasta, punto, Actividad.ESPERAR, "visitando a Beto", "beto", urgente, Proposito.VISITA);
+    }
+
+    private Plan con(String quien, long hora, List<Cambio> cambios, boolean lluvia, Plan anterior) {
+        return Planificador.planear(datos.fichas().get(quien), datos, hora, 1, lluvia, cambios, anterior);
+    }
+
+    @Test
+    void loQueDecideHacerCabeEnSuDiaYLuegoRetomaLoSuyo() {
+        var visita = List.of(cambio(a(8, "15:00"), a(8, "16:30"), "taberna", false));
+        Plan plan = con("guardia", a(8, "14:30"), visita, false, plan("guardia", a(8, "14:30"), false, null));
+        assertEquals("taberna", plan.tramo(a(8, "16:15")).destino().nombre());
+        assertEquals("visitando a Beto", plan.tramo(a(8, "16:15")).paso().haciendo());
+        assertEquals(Actividad.PASEAR, plan.tramo(a(8, "18:00")).actividad());
+        // Se para junto a quien va a ver, no encima.
+        var donde = plan.tramo(a(8, "16:15")).destino();
+        assertEquals(1.4, donde.distancia(datos.caminos().punto("taberna")), 0.01);
+        // Por gusto nadie deja el trabajo; si no puede más, sí. Dormir, nunca.
+        for (boolean urgente : new boolean[] {false, true}) {
+            var enElTrabajo = List.of(cambio(a(8, "10:00"), a(8, "11:30"), "casa", urgente));
+            assertEquals(urgente ? "casa" : "taller", con("ana", a(8, "9:00"), enElTrabajo, false, null).tramo(a(8, "11:00")).destino().nombre());
+        }
+        var deNoche = List.of(cambio(a(8, "23:00"), a(9, "1:00"), "plaza", true));
+        assertEquals("casa", con("ana", a(8, "9:00"), deNoche, false, null).tramo(a(8, "23:59")).destino().nombre());
+    }
+
+    /** Cuarenta días decidiendo cosas a cualquier hora, con lluvia y sin ella: todos van caminando a todo. */
+    @Test
+    void porMasQueDecidaNadieDaUnSalto() {
+        String[] puntos = {"casa", "taller", "plaza", "muelle", "taberna"};
+        int fueron = 0;
+        for (Ficha ficha : datos.fichas().values()) {
+            var azar = new Random(5);
+            List<Cambio> cambios = List.of();
+            boolean lluvia = false;
+            Plan plan = plan(ficha.id(), 0, false, null);
+            Posicion antes = plan.posicion(0, CARRIL, new Posicion());
+            Posicion ahora = new Posicion();
+            for (long hora = 1; hora < 40L * Hora.DIA; hora++) {
+                long esta = hora;
+                boolean otra = false;
+                if (hora % 1000 == 0 && azar.nextInt(4) == 0 && cambios.stream().allMatch(uno -> uno.hasta() <= esta)) {
+                    long desde = hora + 150 + azar.nextInt(500);
+                    cambios = Stream.concat(cambios.stream().filter(uno -> uno.hasta() >= esta - Hora.DIA),
+                            Stream.of(cambio(desde, desde + 1500 + azar.nextInt(1500), puntos[azar.nextInt(puntos.length)], azar.nextBoolean()))).toList();
+                    otra = true;
+                } else if (hora % 1700 == 0) {
+                    lluvia = azar.nextInt(4) == 0;
+                    otra = true;
+                }
+                if (otra || !plan.sirve(hora, 1)) {
+                    plan = con(ficha.id(), hora, cambios, lluvia, plan.sirve(hora, 1) ? plan : null);
+                }
+                plan.posicion(hora, CARRIL, ahora);
+                comprobarPaso(ficha, antes, ahora, hora);
+                antes.poner(ahora.x, ahora.y, ahora.z, ahora.giro);
+                fueron += "visitando a Beto".equals(plan.tramo(hora).paso().haciendo()) ? 1 : 0;
+            }
+        }
+        assertTrue(fueron > 100_000, "Casi nadie fue: " + fueron);
     }
 }

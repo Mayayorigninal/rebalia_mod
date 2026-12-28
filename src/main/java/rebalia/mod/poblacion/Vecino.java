@@ -1,6 +1,7 @@
 package rebalia.mod.poblacion;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -16,6 +17,7 @@ import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Posicion;
 import rebalia.mod.datos.Semilla;
 import rebalia.mod.entidad.NpcEntity;
+import rebalia.mod.mente.Cambio;
 import rebalia.mod.rutina.Plan;
 import rebalia.mod.rutina.Planificador;
 
@@ -35,6 +37,7 @@ public final class Vecino {
     private Nivel nivel = Nivel.LEJOS;
     private long gasto;
     private boolean lluvia;
+    private List<Cambio> cambios = List.of();
     private ServerPlayer oyente;
     private int oyenteHasta;
     private Vec3 mira;
@@ -77,13 +80,18 @@ public final class Vecino {
         return UUID.nameUUIDFromBytes(("rebalia_mod:" + ficha.id()).getBytes(StandardCharsets.UTF_8));
     }
 
-    /** Su plan para ese momento. Se calcula una vez por día, y otra si empieza o deja de llover. */
+    /** Su plan para ese momento. Se calcula una vez por día, y otra si empieza o deja de llover o si decide hacer algo más. */
     public Plan plan(long hora, double ritmo) {
         boolean sirve = plan != null && plan.sirve(hora, ritmo);
-        if (!sirve || plan.lluvia() != lluvia) {
-            plan = Planificador.planear(ficha, poblacion.datos(), hora, ritmo, lluvia, sirve ? plan : null);
+        if (!sirve || plan.lluvia() != lluvia || plan.cambios() != cambios) {
+            plan = Planificador.planear(ficha, poblacion.datos(), hora, ritmo, lluvia, cambios, sirve ? plan : null);
         }
         return plan;
+    }
+
+    /** Lo que ha decidido hacer fuera de su agenda. */
+    void decidio(List<Cambio> suyos) {
+        cambios = List.copyOf(suyos);
     }
 
     /** Se entera de si llueve donde vive. */

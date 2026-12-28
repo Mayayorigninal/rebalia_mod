@@ -25,6 +25,7 @@ public final class Hablando {
     private static final double SE_NOTA = 15;
     private static final double CERCANIA = 25;
     private static final double ENEMISTAD = -50;
+    private static final String SALUDO = "apertura";
     private static final long HACE_UN_RATO = Calendario.DIA / 12;
     /** Cuánto pesa que una frase venga más al caso, contra la suerte. */
     private static final double POR_PUNTO = 0.5;
@@ -201,6 +202,12 @@ public final class Hablando {
                 partes.add(Textos.llenar(una.texto(), contexto));
                 anotar(momento, una);
             }
+        }
+        String aviso = momentos.contains(SALUDO) ? interior.porAvisar() : null;
+        Piezas.Opcion suya = aviso == null ? null : escoger(piezas.queVienenAlCaso(aviso, contexto, esMujer()));
+        if (suya != null) {
+            partes.add(Textos.llenar(suya.texto(), contexto));
+            interior.yaLeAviso(aviso);
         }
         return partes.isEmpty() ? null : String.join(" ", partes);
     }

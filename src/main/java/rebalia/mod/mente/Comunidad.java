@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
 
 /**
  * La gente de un pueblo: sus mentes y lo que de verdad ha pasado. Cómo platican está en {@link Platicas} y qué se cuentan, en
@@ -36,7 +37,11 @@ public final class Comunidad {
     private final Set<String> ausentes = new HashSet<>();
     private final Platicas platicas = new Platicas(this);
     private final Chismes chismes = new Chismes(this);
+    private final Voluntad voluntad = new Voluntad(this);
+    private final Amores amores = new Amores(this);
     private Costumbres costumbres = Costumbres.NINGUNA;
+    private Limites limites = Limites.NORMALES;
+    private Function<String, Collection<String>> mirones = quien -> List.of();
 
     public Comunidad(Calendario calendario, Random azar) {
         this.calendario = calendario;
@@ -45,6 +50,35 @@ public final class Comunidad {
 
     public void usar(Costumbres nuevas) {
         costumbres = nuevas;
+    }
+
+    public void limitar(Limites nuevos) {
+        limites = nuevos;
+    }
+
+    Limites limites() {
+        return limites;
+    }
+
+    /** @param cuales quiénes están viendo a alguien en este momento */
+    public void ver(Function<String, Collection<String>> cuales) {
+        mirones = cuales;
+    }
+
+    Collection<String> mirones(String persona) {
+        return mirones.apply(persona);
+    }
+
+    public Voluntad voluntad() {
+        return voluntad;
+    }
+
+    void pelearse(Mente una, Mente otra) {
+        platicas.pelearse(una, otra);
+    }
+
+    Amores amores() {
+        return amores;
     }
 
     public Costumbres costumbres() {
@@ -128,20 +162,21 @@ public final class Comunidad {
      * Lo que su archivo dice ahora: su nombre, cómo es y a quién quiere. Lo escrito manda; lo que ya vivió con otros no se
      * toca. Al terminar con todos hay que llamar a {@link #pertenecer}.
      */
-    public void alDia(String id, Quien quien, Alma alma, boolean autoridad, boolean adulto) {
+    public void alDia(String id, Quien quien, Alma alma, boolean autoridad, boolean adulto, boolean mortal) {
         Mente suya = de(id);
         nombres.put(suya.persona, quien);
         suya.propio = suya.propio.con(alma.caracter(), alma.valores());
         suya.autoridad = autoridad;
         suya.adulto = adulto;
+        suya.mortal = mortal;
         alma.lazos().forEach((otro, lazo) -> {
             String persona = personaDe(otro);
-            suya.lazos.merge(persona, Lazo.nuevo(lazo.carino(), lazo.es(), calendario.ahora()), (antes, escrito) -> antes.con(escrito.es()));
+            suya.lazos.merge(persona, Lazo.nuevo(lazo.carino(), lazo.es(), calendario.ahora()), (antes, escrito) -> suya.separados.contains(persona) ? antes : antes.con(escrito.es()));
             Mente otra = mentes.get(persona);
             if (otra != null) {
                 Parentesco es = lazo.es() == null ? null : lazo.es().inverso();
                 otra.lazos.merge(suya.persona, Lazo.nuevo(lazo.carino(), es, calendario.ahora()),
-                        (antes, nuevo) -> antes.esFamilia() || es == null ? antes : antes.con(es));
+                        (antes, nuevo) -> antes.esFamilia() || es == null || otra.separados.contains(suya.persona) ? antes : antes.con(es));
             }
         });
     }
@@ -221,6 +256,9 @@ public final class Comunidad {
         if (version.laCree()) {
             Sentir.de(this, quien, hecho, suceso, version);
             quien.ordenar(hechos(), calendario);
+            if (suceso.acto().equals(Amores.AMORIO)) {
+                amores.seEntera(quien, suceso, version);
+            }
         }
     }
 
@@ -244,8 +282,12 @@ public final class Comunidad {
 
     // ---- Cada día ----
 
-    /** Lo que pasa una vez por día del pueblo. */
-    public void amanece() {
+    /**
+     * Lo que pasa una vez por día del pueblo.
+     *
+     * @return quién murió de tristeza, o null, que es lo de casi siempre
+     */
+    public String amanece() {
         Set<Integer> quedan = new HashSet<>();
         for (Mente una : mentes.values()) {
             una.ordenarVersiones(sucesos, hechos(), calendario.ahora());
@@ -269,7 +311,25 @@ public final class Comunidad {
             }
             una.ordenar(hechos(), calendario);
         }
+        for (Mente una : mentes.values()) {
+            amores.amanece(una);
+        }
+        voluntad.amanece();
         olvidarNombres();
+        return muereDePena();
+    }
+
+    private String muereDePena() {
+        if (limites.pena() <= 0 || calendario.ahora() - ultimaPena < limites.entrePenas() * Calendario.DIA) {
+            return null;
+        }
+        for (Mente una : mentes.values()) {
+            if (una.mortal && una.adulto && !ausentes.contains(una.persona) && una.enCrisis >= limites.aguanta() && azar.nextDouble() < limites.pena()) {
+                ultimaPena = calendario.ahora();
+                return una.persona;
+            }
+        }
+        return null;
     }
 
     /** Nombres de quienes ya nadie recuerda. */

@@ -146,6 +146,10 @@ public final class Poblacion {
             }
         }
         mentes.usar(nuevos, difuntos);
+        for (Vecino vecino : vecinos.values()) {
+            var suya = mentes.de(vecino);
+            vecino.decidio(suya == null ? List.of() : suya.cambios());
+        }
     }
 
     public void tick() {

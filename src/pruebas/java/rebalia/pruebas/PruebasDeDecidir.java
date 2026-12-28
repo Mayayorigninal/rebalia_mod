@@ -8,8 +8,12 @@ import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import rebalia.mod.RebaliaMod;
+import rebalia.mod.datos.Actividad;
 import rebalia.mod.entidad.Animo;
+import rebalia.mod.mente.Cambio;
+import rebalia.mod.mente.Proposito;
 import rebalia.mod.mente.Reaccion;
+import rebalia.mod.poblacion.Poblacion;
 
 import static rebalia.pruebas.PruebasDeCombate.deNoche;
 import static rebalia.pruebas.PruebasDeCombate.soltar;
@@ -82,6 +86,26 @@ public final class PruebasDeDecidir {
             prueba.succeedWhen(() -> {
                 prueba.assertTrue(llego[0], "Marta no llegó a su casa: " + decidio(escenario, "marta"));
                 prueba.assertTrue(escenario.estaEn("marta", 8.5, 6.5) && escenario.cuerpo("marta").animo() == Animo.TRANQUILO, "No volvió");
+            });
+        });
+    }
+
+    @GameTest(template = PATIO, batch = "visita", timeoutTicks = 1200)
+    public static void vaAVerAAlguienYRegresa(GameTestHelper prueba) {
+        var escenario = deNoche(prueba);
+        vecino(escenario, "marta", "Marta", "uno", MENTE);
+        vecino(escenario, "bruno", "Bruno", "dos", MENTE);
+        escenario.cargar();
+        escenario.jugador(6.5, 2.5);
+        prueba.runAfterDelay(40, () -> {
+            var marta = escenario.cuerpo("marta");
+            long hora = Poblacion.hora(escenario.nivel);
+            RebaliaMod.poblacion().sentidos().mandar(marta.vecino(), new Cambio(hora + 20, hora + 400, "dos", Actividad.ESPERAR, "visitando a Bruno",
+                    "bruno", false, Proposito.VISITA));
+            prueba.runAfterDelay(300, () -> {
+                double lejos = marta.distanceTo(escenario.cuerpo("bruno"));
+                prueba.assertTrue(lejos > 1 && lejos < 2, "Está a " + lejos + " bloques de Bruno");
+                prueba.succeedWhen(() -> prueba.assertTrue(escenario.estaEn("marta", 8.5, 6.5), "No regresó"));
             });
         });
     }

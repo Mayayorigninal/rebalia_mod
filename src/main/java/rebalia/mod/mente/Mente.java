@@ -57,7 +57,23 @@ public final class Mente {
     final Set<String> contadas = new HashSet<>();
     /** Lo que le ha dicho a cada jugador. */
     final Map<String, LoDicho> dicho = new TreeMap<>();
+    /**
+     * Lo que le quiere decir a un jugador, como «celos@uuid», y si ya se lo dijo. Se guarda aunque ya esté dicho, para no
+     * repetirlo.
+     */
+    final Map<String, Boolean> avisos = new TreeMap<>();
+    /** De quién se separó, aunque su archivo diga que son pareja. */
+    final Set<String> separados = new HashSet<>();
+    /** Días seguidos sin confiar en su pareja. */
+    int sinConfiar;
+    /** Si puede morir. */
+    boolean mortal;
+    /** Lo que ha decidido hacer fuera de su agenda, en orden. Se guarda un día más, para que su plan no cambie hacia atrás. */
     final List<Cambio> cambios = new ArrayList<>();
+    /** Lo que se propuso, o null. */
+    Meta meta;
+    /** El «desde» del último cambio en que ya hizo lo que iba a hacer. */
+    long atendido;
     double estres;
     /** Días seguidos en crisis sin que nadie lo consuele. */
     int enCrisis;
@@ -138,6 +154,16 @@ public final class Mente {
 
     public List<Cambio> cambios() {
         return Collections.unmodifiableList(cambios);
+    }
+
+    /** Lo que se propuso hacer con alguien, o null. */
+    public Meta meta() {
+        return meta;
+    }
+
+    /** Lo que está haciendo por su cuenta a esa hora del mundo, o null. */
+    public Cambio enSuyo(long hora) {
+        return cambios.stream().filter(uno -> uno.desde() <= hora && hora < uno.hasta()).findFirst().orElse(null);
     }
 
     public double estres() {

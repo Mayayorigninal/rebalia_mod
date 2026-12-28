@@ -101,7 +101,25 @@ public record Interior(Comunidad pueblo, Mente mente, String oyente) {
         mente.mover(oyente, cuanto, calendario());
     }
 
+    /** Lo que decidió decirle por un amor, como «celos», o null. */
+    public String porAvisar() {
+        return mente.avisos.entrySet().stream().filter(par -> !par.getValue() && par.getKey().endsWith(oyente))
+                .map(par -> par.getKey().substring(0, par.getKey().length() - oyente.length())).findFirst().orElse(null);
+    }
+
+    public void yaLeAviso(String cual) {
+        mente.avisos.put(cual + oyente, true);
+    }
+
     void gusta(double cuanto) {
+        double antes = lazo().gusta();
+        cambiaGusta(cuanto > 0 && pueblo.amores().seOponen(mente, oyente) ? cuanto / 2 : cuanto);
+        if (antes < Amores.ENAMORA && lazo().gusta() >= Amores.ENAMORA) {
+            pueblo.amores().enamorarse(mente, oyente);
+        }
+    }
+
+    private void cambiaGusta(double cuanto) {
         mente.lazos.computeIfPresent(oyente, (quien, lazo) -> lazo.conGusta(lazo.ahora(calendario().de(oyente)).gusta() + cuanto));
     }
 

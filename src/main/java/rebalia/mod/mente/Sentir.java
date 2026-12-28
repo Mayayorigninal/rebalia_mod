@@ -73,6 +73,9 @@ final class Sentir {
     }
 
     private Vivencia vivir() {
+        if (leToco && hecho.id().equals("consuelo")) {
+            quien.enCrisis = 0;
+        }
         juzgar();
         if (leToco) {
             suyo();

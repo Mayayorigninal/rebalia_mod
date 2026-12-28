@@ -1,5 +1,7 @@
 package rebalia.mod.mente;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 /** Lo que alguien extraña si pasa días sin ello. Comer y dormir ya están en su agenda. El orden no debe cambiar: se guarda. */
@@ -31,6 +33,10 @@ public enum Necesidad {
             prisa *= caracter.valor(importa) >= Rasgo.ALTO ? 1.6 : this == FE ? 0.3 : 1;
         }
         return 100 * Math.pow(0.5, hace * prisa / dias);
+    }
+
+    public static List<String> nombres() {
+        return Arrays.stream(values()).map(Necesidad::nombre).toList();
     }
 
     public String nombre() {

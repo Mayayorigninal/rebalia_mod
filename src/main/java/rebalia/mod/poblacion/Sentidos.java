@@ -1,19 +1,25 @@
 package rebalia.mod.poblacion;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import rebalia.mod.Ajustes;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Posicion;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.mente.Calendario;
+import rebalia.mod.mente.Cambio;
 import rebalia.mod.mente.Comunidad;
+import rebalia.mod.mente.Mente;
+import rebalia.mod.mente.Necesidad;
 import rebalia.mod.mente.Personas;
 import rebalia.mod.mente.Resultado;
 
@@ -27,11 +33,12 @@ public final class Sentidos {
     /** Desde dónde se nota lo que le pasa a otro. */
     private static final double SE_VE = 16;
 
-    private record Lugar(String persona, String mundo, double x, double y, double z) {
+    private record Lugar(String persona, String mundo, double x, double y, double z, String punto) {
     }
 
     private final Poblacion poblacion;
     private final Mentes mentes;
+    private final Quehaceres quehaceres;
     /** Quienes ya platicaron de verdad en esta hora, frente a un jugador. */
     private final Set<String> yaPlaticaron = new HashSet<>();
     private long antes = -1;
@@ -39,6 +46,7 @@ public final class Sentidos {
     Sentidos(Poblacion poblacion, Mentes mentes) {
         this.poblacion = poblacion;
         this.mentes = mentes;
+        this.quehaceres = new Quehaceres(poblacion);
     }
 
     private Comunidad pueblo() {
@@ -47,6 +55,10 @@ public final class Sentidos {
 
     public void tick() {
         long inicio = System.nanoTime();
+        pueblo().ver(persona -> {
+            Vecino vecino = poblacion.vecino(Personas.id(persona));
+            return vecino == null ? List.of() : testigos(vecino);
+        });
         long ahora = Poblacion.hora(poblacion.servidor().overworld());
         // Al dormir pasan muchas horas de golpe, pero nunca más de un día. Hacia atrás no se vive nada.
         long pasaron = antes < 0 ? 0 : Math.max(0, Math.min(Calendario.DIA, ahora - antes));
@@ -65,10 +77,20 @@ public final class Sentidos {
         calendario.avanzar(pasaron, jugadores);
         if (calendario.ahora() / Calendario.HORA != hora) {
             encontrarse();
+            decidir();
             mentes.setDirty();
         }
         if (calendario.ahora() / Calendario.DIA != dia) {
-            pueblo().amanece();
+            morirDePena(pueblo().amanece());
+        }
+    }
+
+    private void morirDePena(String persona) {
+        Vecino vecino = persona == null ? null : poblacion.vecino(Personas.id(persona));
+        if (vecino != null && !vecino.falta()) {
+            poblacion.difuntos().anotar(vecino, Component.literal(vecino.ficha().nombre() + " murió de tristeza"));
+            murio(vecino, null);
+            poblacion.retirar(vecino);
         }
     }
 
@@ -87,7 +109,7 @@ public final class Sentidos {
             String persona = pueblo().personaDe(vecino.ficha().id());
             if (plan.yaLlego(tramo, hora) && tramo.actividad() != Actividad.DORMIR && !yaPlaticaron.contains(persona)) {
                 Posicion p = vecino.dondeLeToca(hora, Poblacion.ritmo(nivel));
-                libres.add(new Lugar(persona, vecino.ficha().mundo(), p.x, p.y, p.z));
+                libres.add(new Lugar(persona, vecino.ficha().mundo(), p.x, p.y, p.z, tramo.destino().nombre()));
             }
         }
         yaPlaticaron.clear();
@@ -95,7 +117,37 @@ public final class Sentidos {
             Lugar uno = libres.removeLast();
             List<String> juntos = new ArrayList<>(List.of(uno.persona));
             libres.removeIf(otro -> estanJuntos(uno, otro) && juntos.add(otro.persona));
+            pasaronLaHora(uno, juntos);
             pueblo().encuentro(juntos);
+        }
+    }
+
+    private void pasaronLaHora(Lugar lugar, List<String> juntos) {
+        long hora = Poblacion.hora(poblacion.servidor().overworld());
+        var punto = poblacion.datos().caminos().punto(lugar.punto);
+        List<Necesidad> sirve = punto == null ? List.of()
+                : Arrays.stream(Necesidad.values()).filter(una -> punto.sirvePara().contains(una.nombre())).toList();
+        juntos.forEach(una -> pueblo().voluntad().estuvo(una, sirve, juntos.size() == 1, hora));
+        pueblo().voluntad().seVieron(juntos, hora);
+    }
+
+    /** Le cambia un rato del día a alguien con mente. */
+    public void mandar(Vecino vecino, Cambio que) {
+        Mente suya = mentes.de(vecino);
+        pueblo().voluntad().mandar(suya, que);
+        vecino.decidio(suya.cambios());
+        mentes.setDirty();
+    }
+
+    private void decidir() {
+        if (!Ajustes.DECIDEN_SOLOS.get()) {
+            return;
+        }
+        for (Mente una : pueblo().voluntad().decidir(quehaceres, Poblacion.hora(poblacion.servidor().overworld()))) {
+            Vecino vecino = poblacion.vecino(Personas.id(una.persona()));
+            if (vecino != null) {
+                vecino.decidio(una.cambios());
+            }
         }
     }
 
@@ -113,6 +165,7 @@ public final class Sentidos {
         yaPlaticaron.add(a);
         yaPlaticaron.add(b);
         mentes.setDirty();
+        pueblo().voluntad().seVieron(List.of(a, b), Poblacion.hora(poblacion.servidor().overworld()));
         return pueblo().platicar(a, b);
     }
 

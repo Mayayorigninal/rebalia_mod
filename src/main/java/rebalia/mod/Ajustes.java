@@ -74,6 +74,18 @@ public final class Ajustes {
     public static final BooleanValue SE_NIEGAN = HOJA
             .comment("Si un NPC con mente puede negarse a atender a quien lo ofendió, aunque venda algo. Siempre acepta una disculpa.")
             .define("mente.se_niegan_a_atender", true);
+    public static final BooleanValue DECIDEN_SOLOS = HOJA
+            .comment("Si los aldeanos con mente dejan a veces su agenda para visitar a alguien, pedir perdón, reclamar o encerrarse. Nunca dejan de dormir.")
+            .define("mente.deciden_solos", true);
+    public static final BooleanValue CONSECUENCIAS_DEL_AMOR = HOJA
+            .comment("Si enamorar a alguien trae consecuencias: celos de su pareja, familias que se oponen, alguien que también le quería. Nunca cuestan dinero ni cárcel.")
+            .define("mente.consecuencias_del_amor", true);
+    public static final IntValue MUEREN_DE_TRISTEZA = entero("mente.mueren_de_tristeza", 5, 0, 100,
+            "De cada 100, qué tan probable es cada día que muera de tristeza quien lleva mucho en crisis sin consuelo. Solo si es «mortal». Con 0 nunca pasa.");
+    public static final IntValue DIAS_DE_TRISTEZA = entero("mente.dias_de_tristeza", 10, 1, 1000,
+            "Cuántos días del juego seguidos en crisis aguanta alguien antes de que eso pueda pasar. Que alguien lo consuele empieza la cuenta de nuevo.");
+    public static final IntValue DIAS_ENTRE_TRISTEZAS = entero("mente.dias_entre_tristezas", 30, 0, 10000,
+            "Cuántos días del juego pasan, como poco, entre una muerte de tristeza y la siguiente en todo el pueblo.");
     public static final BooleanValue CORAZONES = HOJA
             .comment("Si al apuntarle a un NPC con mente se ve un corazón que se llena con su aprecio.")
             .define("mente.mostrar_corazon", true);

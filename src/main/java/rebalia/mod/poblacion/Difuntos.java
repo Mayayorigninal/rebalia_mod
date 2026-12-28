@@ -18,6 +18,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import org.slf4j.Logger;
 import rebalia.mod.Ajustes;
 import rebalia.mod.RebaliaMod;
+import rebalia.mod.datos.Posicion;
 import rebalia.mod.datos.Vida;
 import rebalia.mod.editor.MesaDeRelevos;
 
@@ -82,8 +83,10 @@ public final class Difuntos extends SavedData {
         setDirty();
         REGISTRO.info("Murió {} ({}): {}", vecino.ficha().nombre(), vecino.ficha().id(), causa.getString());
         if (Ajustes.AVISAR_MUERTES.get()) {
-            var cuerpo = vecino.cuerpo();
-            ((ServerLevel) cuerpo.level()).getPlayers(jugador -> jugador.distanceToSqr(cuerpo) < SE_ENTERAN * SE_ENTERAN)
+            ServerLevel nivel = vecino.poblacion().nivel(vecino);
+            var donde = vecino.cuerpo() != null ? new Posicion().poner(vecino.cuerpo().getX(), vecino.cuerpo().getY(), vecino.cuerpo().getZ(), 0)
+                    : vecino.dondeLeToca(Poblacion.hora(nivel), Poblacion.ritmo(nivel));
+            nivel.getPlayers(jugador -> jugador.distanceToSqr(donde.x, donde.y, donde.z) < SE_ENTERAN * SE_ENTERAN)
                     .forEach(jugador -> jugador.sendSystemMessage(causa));
         }
     }

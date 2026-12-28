@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -68,6 +69,13 @@ final class ComandoMente {
                 + (suya.estaEnCrisis() ? ", en crisis hace " + suya.diasEnCrisis() + " días" : ""));
         renglon(quien, "Necesidades", Arrays.stream(Necesidad.values()).map(una -> una.nombre() + " " + (int) suya.nivel(una, calendario))
                 .collect(Collectors.joining(", ")));
+        if (suya.meta() != null) {
+            renglon(quien, "Se propuso", suya.meta().que().name().toLowerCase(Locale.ROOT) + " con " + pueblo.quien(suya.meta().con()).nombre()
+                    + ", intentos " + suya.meta().intentos());
+        }
+        if (!suya.cambios().isEmpty()) {
+            renglon(quien, "Decidió", suya.cambios().getLast().motivo() + ", en «" + suya.cambios().getLast().punto() + "»");
+        }
         var decidio = RebaliaMod.vigilancia().ultimaDecision(vecino);
         if (decidio != null) {
             renglon(quien, "Ante el peligro", decidio.ante().nombre().replace('_', ' ') + ": " + decidio.hace().frase());

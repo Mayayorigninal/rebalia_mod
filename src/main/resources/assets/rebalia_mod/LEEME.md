@@ -95,6 +95,7 @@ caminos:
 - `techo`: ahí no llueve. Se anota solo al marcar el lugar. Si después construyes o quitas un techo, `/rebalia camino techos` revisa los que tengas cerca, del archivo que estás editando.
 - `ancho`: cuánto mide la calle, de orilla a orilla: `- {por: [plaza, muelle], ancho: 5}`. Sin él, todos van cerca del centro.
 - `se_llama`: cómo lo dice la gente. Con él, bajo el nombre de quien va para allá se lee «rumbo al muelle».
+- `sirve_para`: qué necesidad se quita yendo ahí: `fe` en un templo, `tranquilidad` en un mirador, `novedad` en un mercado, `compania` en una taberna o `familia`. Quien tiene [mente](#mente) va por su cuenta cuando le hace falta. Por ejemplo, `sirve_para: [fe, tranquilidad]`.
 
 Los NPCs abren y cierran puertas de madera y rejas. No usan escaleras de mano.
 
@@ -508,6 +509,12 @@ platicar: sí
 **Lo que ve un jugador** es un corazón junto al nombre, que se llena si lo quieren y se rompe si le guardan rencor, y una flecha cuando sube o baja. Nadie ve un número. Quien está muy ofendido, o en plena crisis, puede no querer atenderlo ni venderle; se le pasa con el tiempo, con una disculpa o con un regalo. Para decir algo propio en ese caso, escribe una parte llamada `ofendido` en su diálogo.
 
 En los textos de quien tiene mente se puede usar `{emocion}`, `{causa}` («porque me pegaste»), `{chisme}`, `{amigo}`, `{rival}`, `{familiar}`, `{recuerdo}`, `{de_ti}`, `{animo}`, `{caracter}` y `{le_importa}`. Pide antes `{puede_contar: chisme}`, para que solo salga si hay uno.
+
+**Lo que deciden solos.** En sus ratos libres (cuando su agenda dice pasear, sentarse, comer o esperar) un `aldeano` puede ir a ver a alguien que quiere, a rezar o a buscar calma. Si le hizo daño a alguien, a veces se propone pedirle perdón; si alguien se lo hizo, reclamarle. Quien está en crisis deja hasta el trabajo para desahogarse con quien más confía o para encerrarse en su casa. Nadie deja de dormir por eso, después cada quien retoma su agenda y los `enfocado` nunca se mueven de lo suyo. Se apaga en `ajustes.toml` con `deciden_solos`.
+
+**Enamorarse tiene consecuencias**, para algunos: si ya tenía pareja y esa persona se entera, se pone celosa y hasta se pueden separar; si a su familia no le caes bien, le cuesta el doble quererte; y quizá alguien más ya le quería. Cada quien te lo dice una vez. Nunca cuesta dinero, cárcel ni golpes. Se apaga con `consecuencias_del_amor`.
+
+**Morir de tristeza** es raro: solo quien es `mortal: sí`, después de diez días en crisis sin que nadie lo consuele, y como mucho una vez al mes en todo el pueblo. Con `mueren_de_tristeza` en 0 nunca pasa.
 
 ### Cómo habla cada quien
 

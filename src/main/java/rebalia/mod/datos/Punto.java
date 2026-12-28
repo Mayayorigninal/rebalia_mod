@@ -1,5 +1,7 @@
 package rebalia.mod.datos;
 
+import java.util.List;
+
 /**
  * Un lugar con nombre del mapa.
  *
@@ -9,9 +11,14 @@ package rebalia.mod.datos;
  * @param estrecho si es una puerta o un pasillo: se cruza justo por el centro
  * @param techo    si ahí no llueve
  * @param seLlama  cómo le dice la gente, como «el muelle», o null
+ * @param sirvePara para qué necesidades sirve ir ahí, como «fe» o «tranquilidad»
  */
 public record Punto(String nombre, String mundo, double x, double y, double z,
-                    float mira, double radio, boolean estrecho, boolean techo, String seLlama) {
+                    float mira, double radio, boolean estrecho, boolean techo, String seLlama, List<String> sirvePara) {
+    public Punto(String nombre, String mundo, double x, double y, double z, float mira, double radio, boolean estrecho, boolean techo, String seLlama) {
+        this(nombre, mundo, x, y, z, mira, radio, estrecho, techo, seLlama, List.of());
+    }
+
     public Punto(String nombre, String mundo, double x, double y, double z, float mira, double radio, boolean estrecho) {
         this(nombre, mundo, x, y, z, mira, radio, estrecho, false, null);
     }

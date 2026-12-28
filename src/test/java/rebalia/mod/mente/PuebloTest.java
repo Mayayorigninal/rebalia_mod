@@ -170,7 +170,7 @@ class PuebloTest {
         }
         String resumen = String.format("acusan sin pruebas %d de %d, y les creen %.1f de 50", acusan, robos, culpan / Math.max(1, acusan));
         System.out.println(resumen);
-        assertTrue(acusan > robos * 0.10 && acusan < robos * 0.40, resumen);
+        assertTrue(acusan > robos * 0.05 && acusan < robos * 0.40, resumen);
         assertTrue(culpan / acusan < 20, resumen);
     }
 

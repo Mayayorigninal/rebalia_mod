@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.slf4j.Logger;
+import rebalia.mod.Ajustes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Datos;
@@ -25,6 +26,7 @@ import rebalia.mod.mente.Caracter;
 import rebalia.mod.mente.Comunidad;
 import rebalia.mod.mente.Edades;
 import rebalia.mod.mente.Interior;
+import rebalia.mod.mente.Limites;
 import rebalia.mod.mente.Mente;
 import rebalia.mod.mente.Parentesco;
 import rebalia.mod.mente.Pasado;
@@ -78,6 +80,8 @@ public final class Mentes extends SavedData {
     void usar(Datos datos, Difuntos difuntos) {
         boolean esNuevo = pueblo.mentes().isEmpty();
         pueblo.usar(datos.reglas().costumbres());
+        pueblo.limitar(new Limites(Ajustes.CONSECUENCIAS_DEL_AMOR.get(), Ajustes.MUEREN_DE_TRISTEZA.get() / 100.0, Ajustes.DIAS_DE_TRISTEZA.get(),
+                Ajustes.DIAS_ENTRE_TRISTEZAS.get()));
         List<String> sobran = new ArrayList<>();
         for (Mente una : pueblo.mentes()) {
             Ficha ficha = datos.fichas().get(Personas.id(una.persona()));
@@ -89,7 +93,7 @@ public final class Mentes extends SavedData {
         List<Ficha> suyas = datos.fichas().values().stream().filter(ficha -> ficha.alma().tipo().tieneMente()).toList();
         suyas.stream().filter(ficha -> pueblo.de(ficha.id()) == null).forEach(this::llega);
         for (Ficha ficha : suyas) {
-            pueblo.alDia(ficha.id(), quien(ficha), ficha.alma(), cuidaElOrden(ficha), esAdulto(ficha));
+            pueblo.alDia(ficha.id(), quien(ficha), ficha.alma(), cuidaElOrden(ficha), esAdulto(ficha), ficha.vida().mortal());
             pueblo.falta(pueblo.personaDe(ficha.id()), difuntos.tiene(ficha.id()));
         }
         pueblo.pertenecer(suyas.stream().collect(Collectors.toMap(Ficha::id, Ficha::alma)));

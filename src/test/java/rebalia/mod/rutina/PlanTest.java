@@ -74,7 +74,7 @@ class PlanTest {
     }
 
     private Plan plan(Ficha ficha, long hora, double ritmo) {
-        return Planificador.planear(ficha, datos, hora, ritmo, false, null);
+        return Planificador.planear(ficha, datos, hora, ritmo, false, List.of(), null);
     }
 
     @Test
