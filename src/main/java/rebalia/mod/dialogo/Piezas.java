@@ -8,8 +8,8 @@ import java.util.Map;
 
 /** Las piezas de un archivo, o de todos juntos, por momento. */
 public record Piezas(String id, String archivo, Map<String, List<Pieza>> porMomento, Menciones menciones) implements Escrito {
-    /** Una frase que viene al caso y cuántas cosas cumple. */
-    record Opcion(String texto, double puntos, boolean unica) {
+    /** Una frase que viene al caso, tal como está escrita, y cuántas cosas cumple. */
+    record Opcion(Origen origen, String texto, double puntos, boolean unica) {
     }
 
     public List<Pieza> de(String momento) {
@@ -31,7 +31,7 @@ public record Piezas(String id, String archivo, Map<String, List<Pieza>> porMome
             if (una.si().seCumple(contexto)) {
                 for (String texto : una.para(mujer)) {
                     if (Textos.sePuedeLlenar(texto, contexto)) {
-                        todas.add(new Opcion(texto, una.si().peso(), una.unica()));
+                        todas.add(new Opcion(una.origen(), texto, una.si().peso(), una.unica()));
                     }
                 }
             }

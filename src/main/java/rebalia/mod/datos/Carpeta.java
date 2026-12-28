@@ -23,7 +23,10 @@ import rebalia.mod.casas.Enlazador;
 import rebalia.mod.casas.LectorDeCasas;
 import rebalia.mod.casas.Reparto;
 import rebalia.mod.dialogo.Carta;
+import rebalia.mod.dialogo.Correccion;
+import rebalia.mod.dialogo.Correcciones;
 import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.LectorDeCorrecciones;
 import rebalia.mod.dialogo.LectorDeCarta;
 import rebalia.mod.dialogo.LectorDeDialogo;
 import rebalia.mod.dialogo.LectorDePiezas;
@@ -131,7 +134,9 @@ public final class Carpeta {
         }
 
         Reglas reglas = Reglas.delMod().con(leerTodos(Reglas.CARPETA, (archivo, nodo) -> Reglas.leer(archivo, nodo, problemas::add)),
-                leerTodos(LectorDePiezas.CARPETA, (archivo, nodo) -> Reglas.piezas(new Campos(archivo, nodo, problemas::add))));
+                leerTodos(LectorDePiezas.CARPETA, (archivo, nodo) -> Reglas.piezas(new Campos(archivo, nodo, problemas::add))))
+                .con(Correcciones.de(this.<List<Correccion>>leerTodos(LectorDeCorrecciones.CARPETA, (archivo, nodo) ->
+                        LectorDeCorrecciones.leer(new Campos(archivo, nodo, problemas::add))).stream().flatMap(List::stream).toList()));
         reglas.peligros().faltantes(reglas.costumbres().valores().keySet()).forEach(falta -> problemas.add(new Problema(Reglas.CARPETA, 0, falta, false)));
         reglas.costumbres().faltantes().forEach(falta -> problemas.add(new Problema(Reglas.CARPETA, 0, falta, false)));
 

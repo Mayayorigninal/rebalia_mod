@@ -32,6 +32,26 @@ Puedes hacer subcarpetas, por ejemplo `npcs/puerto/`. Para verlo funcionando, en
 - **Versiones** enseña cómo estaba antes de cada cambio, quién lo cambió y cuándo, para volver a eso. Se guardan 30 por archivo; el número está en `ajustes.toml`.
 - Si dos personas cambian el mismo archivo a la vez, la segunda recibe un aviso y elige con cuál quedarse.
 
+### Corregir una frase que no te gusta
+
+Escribe `/rebalia frase` después de oírla. Salen las últimas que leíste, las de tus charlas y las de los globos, y con un clic puedes:
+
+- **Corregir**: pone la frase en el chat para que la cambies y presiones Enter. Lo que va entre llaves, como `{jugador}`, lo llena el juego: puedes moverlo o quitarlo, pero no poner uno que la frase no tenía, salvo `{jugador}` y `{npc}`.
+- **No me gusta**: la marca para rehacerla después. Mientras, solo la dicen si no les queda otra que venga igual de bien al caso.
+- **Volver a la de antes**: quita la corrección y la marca.
+
+Si una respuesta se armó con varias frases, cada una sale en su propio renglón. El cambio se oye desde la próxima vez, sin recargar, y vale para todos los que dicen esa frase. Queda en `correcciones/frases.yml`, con su código, lo que decía y lo que dice; el archivo original no se toca:
+
+```
+correcciones:
+  - {c: T1, m: apertura, archivo: piezas/todos.yml, antes: "Hola. ¿Vienes de lejos?", ahora: "Hola. ¿Vienes de paso?", quien: Ana}
+  - {archivo: dialogos/panadera.yml, antes: "¿Qué se te ofrece?", no_me_gusta: sí, quien: Ana}
+```
+
+Si después cambias esa frase en su propio archivo, la corrección deja de aplicarse, porque ya no dice lo mismo.
+
+### Quién puede editar
+
 Puede editar quien administra el servidor y quien esté en la lista: `/rebalia editores agregar Ana`. Un mod de permisos también puede darlo con `rebalia_mod.editar`. Un diálogo puede dar objetos y ejecutar comandos, así que agrega solo a gente de confianza.
 
 ### Subir ropa, peinados y skins
@@ -562,6 +582,7 @@ piezas:
 - `m`: en qué momento va. Los más usados son `apertura`, `hecho`, `siento`, `pero`, `concluye`, `gancho`, `r` (contesta a lo que dijo el jugador, con `a`), `a` (contesta a una acción del menú, también con `a`), `cierre`, `como_estas`, `fe` y `hoy`, de donde sale `{hoy}`. Si escribes uno que no existe, el error te dice todos.
 - `si`: las mismas [condiciones](#condiciones). Aquí se pueden juntar varias en las mismas llaves. Gana la pieza que cumple más.
 - `voz`: solo la dice quien habla así. `unica: sí`: en todo el pueblo la dice una sola persona.
+- `c`: su código, para encontrarla al [corregirla desde el juego](#corregir-una-frase-que-no-te-gusta). En las tuyas puedes no ponerlo.
 - `t`: varias maneras de decirlo. `f`: las mismas para una mujer, si no basta con `{o}`.
 - Además de los huecos de arriba: `{victima}`, `{cuento}` («le pegaste a Pedro»), `{hoy}`, `{otro}`, `{su_fe}` y `{quiero}`. Una frase con un hueco que no se puede llenar no sale.
 
@@ -669,6 +690,7 @@ Todo esto se ajusta en la parte `combate` de `ajustes.toml`: cuántos golpes se 
 |---|---|
 | `/rebalia recargar` | Vuelve a leer esta carpeta |
 | `/rebalia editar` | Abre la ventana para crear y cambiar NPCs. Con un id, abre ese NPC |
+| `/rebalia frase` | Las últimas frases que oíste, para [corregirlas](#corregir-una-frase-que-no-te-gusta) o marcar que no te gustan |
 | `/rebalia editores` | Quién puede usarla sin administrar el servidor. `agregar Ana` y `quitar Ana` cambian la lista |
 | `/rebalia npc lista` | Quién es quién y qué hace ahora |
 | `/rebalia npc dia marta` | Su día de hoy, hora por hora |

@@ -25,8 +25,10 @@ import rebalia.mod.charla.Ambiente;
 import rebalia.mod.charla.Cartero;
 import rebalia.mod.charla.Charlas;
 import rebalia.mod.charla.Corazones;
+import rebalia.mod.charla.Oidas;
 import rebalia.mod.charla.Red;
 import rebalia.mod.charla.RedDeCartas;
+import rebalia.mod.charla.RedDeFrases;
 import rebalia.mod.comandos.Comandos;
 import rebalia.mod.combate.Oidos;
 import rebalia.mod.combate.Vigilancia;
@@ -49,11 +51,13 @@ public final class RebaliaMod {
     private static Mercado mercado;
     private static Vigilancia vigilancia;
     private static Corazones corazones;
+    private static Oidas oidas;
 
     public RebaliaMod(IEventBus busDelMod, ModContainer contenedor) {
         Registros.registrar(busDelMod);
         busDelMod.addListener(Red::registrar);
         busDelMod.addListener(RedDeCartas::registrar);
+        busDelMod.addListener(RedDeFrases::registrar);
         busDelMod.addListener(RedDelEditor::registrar);
         busDelMod.addListener(RedDePrendas::registrar);
         busDelMod.addListener(RedDelMercado::registrar);
@@ -74,7 +78,12 @@ public final class RebaliaMod {
         });
         Oidos.registrar(juego);
         juego.addListener(Acomodo::alTocarUnBloque);
-        juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> Sesion.cerrar((ServerPlayer) evento.getEntity()));
+        juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> {
+            Sesion.cerrar((ServerPlayer) evento.getEntity());
+            if (oidas != null) {
+                oidas.olvidar((ServerPlayer) evento.getEntity());
+            }
+        });
         juego.addListener((PlayerEvent.PlayerLoggedInEvent evento) -> enElMercado(evento, Mercado::alEntrar));
         juego.addListener((PlayerEvent.PlayerLoggedInEvent evento) -> Cartero.alEntrar((ServerPlayer) evento.getEntity()));
         juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> enElMercado(evento, Mercado::alSalir));
@@ -120,12 +129,18 @@ public final class RebaliaMod {
     }
 
     /** Quién pelea y quién huye en ese servidor, o null. */
+    /** Lo último que leyó quien puede corregir frases, o null. */
+    public static Oidas oidas() {
+        return oidas;
+    }
+
     public static Vigilancia vigilancia() {
         return vigilancia;
     }
 
     private static void alIniciar(ServerStartedEvent evento) {
         charlas = new Charlas();
+        oidas = new Oidas();
         poblacion = new Poblacion(evento.getServer());
         ambiente = new Ambiente(poblacion, charlas);
         vigilancia = new Vigilancia(poblacion);
@@ -142,6 +157,7 @@ public final class RebaliaMod {
             ambiente = null;
             vigilancia = null;
             corazones = null;
+            oidas = null;
         }
         if (mercado != null) {
             mercado.cerrarTodo();

@@ -17,6 +17,7 @@ import rebalia.mod.Ajustes;
 import rebalia.mod.datos.Datos;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Posicion;
+import rebalia.mod.dialogo.Correcciones;
 import rebalia.mod.entidad.NpcEntity;
 
 /**
@@ -67,6 +68,11 @@ public final class Poblacion {
     public static double ritmo(Level nivel) {
         float ritmo = nivel.getDayTimePerTick();
         return ritmo <= 0 ? 1 : ritmo;
+    }
+
+    /** Solo cambia lo que se dice, así que nadie tiene que volver a su lugar. */
+    public void corregir(Correcciones correcciones) {
+        datos = datos.con(correcciones);
     }
 
     public Datos datos() {

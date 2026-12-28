@@ -25,6 +25,7 @@ import rebalia.mod.datos.Faena;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Punto;
 import rebalia.mod.dialogo.Contexto;
+import rebalia.mod.dialogo.Correcciones;
 import rebalia.mod.dialogo.Hablando;
 import rebalia.mod.dialogo.Instante;
 import rebalia.mod.dialogo.Memoria;
@@ -152,6 +153,11 @@ public final class ContextoDelJuego implements Contexto {
         return jugador.level().getEntitiesOfClass(LivingEntity.class, vecino.cuerpo().getBoundingBox().inflate(LEJOS_PARA_MIRAR), una ->
                 una != jugador && una != vecino.cuerpo() && (una instanceof Player || una instanceof NpcEntity npc && npc.actividad() != Actividad.DORMIR)
                         && una.hasLineOfSight(vecino.cuerpo())).size();
+    }
+
+    @Override
+    public Correcciones correcciones() {
+        return datos().reglas().correcciones();
     }
 
     @Override

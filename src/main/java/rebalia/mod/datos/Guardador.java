@@ -23,7 +23,7 @@ import rebalia.mod.apariencia.Dibujo;
 public final class Guardador {
     /** Solo dentro de esas carpetas y sin puntos en el nombre, para que nadie escriba en otro lado del servidor. */
     private static final Pattern PERMITIDO =
-            Pattern.compile("(npcs|agendas|dias|dialogos|repertorios|tiendas|cartas|caminos|casas|prendas|apariencias)(/[\\p{L}\\d_-]+)+\\.ya?ml");
+            Pattern.compile("(npcs|agendas|dias|dialogos|repertorios|tiendas|cartas|caminos|casas|prendas|apariencias|correcciones)(/[\\p{L}\\d_-]+)+\\.ya?ml");
     public static final int LARGO_MAXIMO = 200_000;
 
     public enum Fin {
@@ -107,6 +107,11 @@ public final class Guardador {
             }
         }
         return resultado;
+    }
+
+    /** Escribe sin revisar la carpeta entera: es para lo que arma el juego y no cambia nada de los demás archivos. */
+    public void anotar(String archivo, String texto, String quien) throws IOException {
+        escribir(archivo, leer(archivo), texto, quien);
     }
 
     /** Lee la carpeta como si ya se hubiera guardado. Se rechaza si ese archivo quedaría mal o si descompondría otro. */

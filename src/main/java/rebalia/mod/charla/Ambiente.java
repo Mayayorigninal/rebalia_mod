@@ -19,12 +19,15 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import rebalia.mod.Ajustes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Actividad;
-import rebalia.mod.dialogo.Condicion;
 import rebalia.mod.dialogo.Contexto;
+import rebalia.mod.dialogo.Correcciones;
 import rebalia.mod.dialogo.Dichas;
+import rebalia.mod.dialogo.LoQueDicen;
+import rebalia.mod.dialogo.Origen;
 import rebalia.mod.dialogo.Repertorio;
 import rebalia.mod.dialogo.Suceso;
 import rebalia.mod.dialogo.Textos;
+import rebalia.mod.dialogo.Trozo;
 import rebalia.mod.entidad.Animo;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.mente.Resultado;
@@ -161,7 +164,8 @@ public final class Ambiente {
         }
         var contexto = new ContextoDelJuego(jugador, vecino);
         var frases = juntar(vecino, Repertorio::saludos);
-        var frase = Dichas.elegir(frases, contexto, una -> !estado.dichas.recuerda(una.clave(), ahora));
+        var frase = Dichas.elegir(frases, contexto, una -> !estado.dichas.recuerda(una.clave(), ahora)
+                && !noGusta(vecino, Repertorio::saludos, una, contexto));
         if (frase == null) {
             // Un saludo repetido es mejor que hacerse el que no vio.
             frase = Dichas.elegir(frases, contexto, una -> true);
@@ -170,7 +174,7 @@ public final class Ambiente {
             return false;
         }
         estado.saludados.put(jugador.getUUID(), ahora);
-        decir(vecino, jugador, Red.Decir.SALUDO, frase.clave(), Textos.llenar(frase.texto(), contexto));
+        decir(vecino, jugador, Red.Decir.SALUDO, frase.clave(), trozos(vecino, Repertorio::saludos, frase, frase.texto(), contexto));
         return true;
     }
 
@@ -193,7 +197,8 @@ public final class Ambiente {
         var contexto = new ContextoDelJuego(jugador, vecino);
         var sustos = juntar(vecino, Repertorio::sustos);
         var suyos = sustos.stream().filter(uno -> uno.por() == suceso).toList();
-        var susto = Dichas.elegir(suyos, contexto, una -> !dichasPorAlguien.recuerda(una.clave(), ahora));
+        var susto = Dichas.elegir(suyos, contexto, una -> !dichasPorAlguien.recuerda(una.clave(), ahora)
+                && !noGusta(vecino, Repertorio::sustos, una, contexto));
         if (susto == null) {
             susto = Dichas.elegir(sustos.stream().filter(uno -> uno.por() == null).toList(), contexto, una -> true);
         }
@@ -203,7 +208,7 @@ public final class Ambiente {
         if (susto != null) {
             estado.vuelveAGritar = ahora + ENTRE_SUSTOS;
             gritos.put(jugador.getUUID(), ahora + ENTRE_GRITOS);
-            decir(vecino, null, Red.Decir.FRASE, susto.clave(), Textos.llenar(susto.texto(), contexto));
+            decir(vecino, null, Red.Decir.FRASE, susto.clave(), trozos(vecino, Repertorio::sustos, susto, susto.texto(), contexto));
         }
     }
 
@@ -224,9 +229,11 @@ public final class Ambiente {
         if (platicar(vecino, estado, jugador, contexto)) {
             return;
         }
-        var frase = Dichas.elegir(juntar(vecino, Repertorio::frases), contexto, esNueva(estado));
+        Predicate<Repertorio.Frase> esNueva = esNueva(estado);
+        var frase = Dichas.elegir(juntar(vecino, Repertorio::frases), contexto,
+                una -> esNueva.test(una) && !noGusta(vecino, Repertorio::frases, una, contexto));
         if (frase != null) {
-            decir(vecino, null, Red.Decir.FRASE, frase.clave(), Textos.llenar(frase.texto(), contexto));
+            decir(vecino, null, Red.Decir.FRASE, frase.clave(), trozos(vecino, Repertorio::frases, frase, frase.texto(), contexto));
         }
     }
 
@@ -243,7 +250,7 @@ public final class Ambiente {
             var resultado = poblacion.sentidos().platicaron(vecino, otro);
             // Entre un padre y su hijo da igual quién se acercó primero.
             Vecino mayor = vecino;
-            List<String> suya = List.of();
+            List<List<Trozo>> suya = List.of();
             if (resultado.como() == Resultado.CHISME && azar.nextInt(3) > 0) {
                 suya = Decires.chisme(jugador, vecino, otro, resultado);
             } else if (resultado.como() == Resultado.NORMAL && azar.nextInt(4) > 0) {
@@ -254,30 +261,30 @@ public final class Ambiente {
                 }
             }
             if (!suya.isEmpty()) {
-                empezar(mayor, mayor == vecino ? otro : vecino, new Repertorio.Platica(Condicion.SIEMPRE, List.of(), suya), contexto);
+                empezar(mayor, mayor == vecino ? otro : vecino, Trozo.juntar(suya.getFirst()), suya.stream().<EntreVecinos.Linea>map(una -> (habla, escucha) -> una).toList());
                 return true;
             }
-            var lineas = poblacion.datos().reglas().frases().platicas().get(resultado.como());
+            LoQueDicen dicen = poblacion.datos().reglas().frases();
+            var lineas = dicen.platicas().get(resultado.como());
             if (lineas != null && !lineas.isEmpty()) {
                 List<String> una = lineas.get(azar.nextInt(lineas.size()));
                 String chisme = resultado.chisme() == null ? "" : resultado.chisme();
-                empezar(vecino, otro, new Repertorio.Platica(Condicion.SIEMPRE, List.of(),
-                        una.stream().map(linea -> Textos.poner(linea, "chisme", chisme)).toList()), contexto);
+                empezar(vecino, otro, una.getFirst(), EntreVecinos.escritas(dicen.repertorio().archivo(), una, chisme, contexto));
                 return true;
             }
             Predicate<Repertorio.Platica> esNueva = esNueva(estado);
             var platica = Dichas.elegir(suyas, contexto, una ->
                     (una.con().isEmpty() || una.con().contains(otro.ficha().id())) && esNueva.test(una));
             if (platica != null) {
-                empezar(vecino, otro, platica, contexto);
+                empezar(vecino, otro, platica.clave(), EntreVecinos.escritas(archivo(vecino, Repertorio::charlas, platica), platica.lineas(), "", contexto));
                 return true;
             }
         }
         return false;
     }
 
-    private void empezar(Vecino vecino, Vecino otro, Repertorio.Platica platica, Contexto contexto) {
-        platicas.add(new EntreVecinos(vecino, otro, platica, contexto));
+    private void empezar(Vecino vecino, Vecino otro, String clave, List<EntreVecinos.Linea> lineas) {
+        platicas.add(new EntreVecinos(vecino, otro, clave, lineas));
         estado(otro).vuelveAHablar = ahora + pausa() / 2 + azar.nextInt(pausa());
         platicas.getLast().sigue(this);
     }
@@ -299,6 +306,22 @@ public final class Ambiente {
         return suyos.size() == 1 ? cuales.apply(suyos.getFirst()) : suyos.stream().flatMap(uno -> cuales.apply(uno).stream()).toList();
     }
 
+    /** En qué archivo está escrita. */
+    private static <T extends Repertorio.Ocasion> String archivo(Vecino vecino, Function<Repertorio, List<T>> cuales, T una) {
+        return vecino.ficha().repertorios().stream().filter(uno -> cuales.apply(uno).contains(una)).findFirst().map(Repertorio::archivo).orElse("");
+    }
+
+    /** Si alguien la marcó para rehacerla. Mientras, es mejor decir otra o callarse. */
+    private static <T extends Repertorio.Ocasion> boolean noGusta(Vecino vecino, Function<Repertorio, List<T>> cuales, T una, Contexto contexto) {
+        Correcciones todas = contexto.correcciones();
+        return !todas.esVacia() && todas.noGusta(Origen.de(archivo(vecino, cuales, una)), una.clave());
+    }
+
+    private static <T extends Repertorio.Ocasion> List<Trozo> trozos(Vecino vecino, Function<Repertorio, List<T>> cuales, T una, String texto,
+                                                                    Contexto contexto) {
+        return List.of(contexto.correcciones().trozo(Origen.de(archivo(vecino, cuales, una)), texto, otro -> Textos.llenar(otro, contexto)));
+    }
+
     // ---- Decirlo ----
 
     /**
@@ -306,7 +329,8 @@ public final class Ambiente {
      * @param clave  con qué se recordará para no repetirlo, o null si no hace falta
      * @return cuántos ticks tarda en decirlo
      */
-    int decir(Vecino vecino, Entity aQuien, int como, String clave, String texto) {
+    int decir(Vecino vecino, Entity aQuien, int como, String clave, List<Trozo> trozos) {
+        String texto = Trozo.juntar(trozos);
         NpcEntity cuerpo = vecino.cuerpo();
         int ticks = Mth.clamp(35 + texto.length() * 3 / 2, 50, 150);
         if (clave != null) {
@@ -316,6 +340,11 @@ public final class Ambiente {
         estado(vecino).ocupadoHasta = ahora + ticks;
         PacketDistributor.sendToPlayersNear((ServerLevel) cuerpo.level(), null, cuerpo.getX(), cuerpo.getY(), cuerpo.getZ(), SE_LEE,
                 new Red.Decir(cuerpo.getId(), aQuien == null ? Red.Decir.NADIE : aQuien.getId(), como, ticks, Formato.leer(texto)));
+        for (ServerPlayer jugador : ((ServerLevel) cuerpo.level()).players()) {
+            if (jugador.distanceToSqr(cuerpo) <= SE_LEE * SE_LEE) {
+                RebaliaMod.oidas().oir(jugador, vecino.ficha().nombre(), Oidas.AL_AIRE, 0, trozos);
+            }
+        }
         callarAlrededor(cuerpo, ticks + Ajustes.SILENCIO.get() * 20);
         return ticks;
     }

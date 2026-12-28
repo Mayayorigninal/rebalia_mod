@@ -26,6 +26,7 @@ final class ContextoFalso implements Contexto {
     int azar;
     Interior interior;
     Hablando hablando;
+    Correcciones correcciones = Correcciones.NINGUNA;
     int mirones;
     long monedas;
     long porPagarle = Long.MAX_VALUE;
@@ -104,6 +105,11 @@ final class ContextoFalso implements Contexto {
     @Override
     public void regalar() {
         hechos.add("regalar " + mano);
+    }
+
+    @Override
+    public Correcciones correcciones() {
+        return correcciones;
     }
 
     @Override

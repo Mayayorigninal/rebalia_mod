@@ -369,9 +369,8 @@ class ConversacionTest {
                     texto: Fin
                 """);
         var turno = charla.empezar(false);
-        assertEquals(List.of(new Conversacion.Dicho(null, null, "¿Otra vez tarde?"),
-                new Conversacion.Dicho("tomas", null, "El horno no prendía."),
-                new Conversacion.Dicho(null, "Una voz", "¡Ana!")), turno.dichos());
+        assertEquals(List.of("null null ¿Otra vez tarde?", "tomas null El horno no prendía.", "null Una voz ¡Ana!"),
+                turno.dichos().stream().map(uno -> uno.quien() + " " + uno.como() + " " + uno.texto()).toList());
         assertEquals("", turno.respuestas().getFirst().texto());
         assertEquals("Fin", charla.elegir(turno.numero(), 0).dichos().getFirst().texto());
     }

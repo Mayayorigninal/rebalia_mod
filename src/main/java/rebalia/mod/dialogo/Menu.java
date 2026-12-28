@@ -37,7 +37,7 @@ public final class Menu {
     }
 
     /** @return lo que contesta, o null si no se puede hacer */
-    static String hacer(int numero, Contexto contexto) {
+    static Conversacion.Dicho hacer(int numero, Contexto contexto) {
         List<AccionDelMenu> todas = enOrden(contexto);
         if (contexto.hablando() == null || !contexto.platica() || numero - PRIMERA >= todas.size()) {
             return null;
@@ -49,7 +49,7 @@ public final class Menu {
         }
         Hablando hablando = contexto.hablando();
         hablando.contesta(cual.id(), sale.fin().nombre());
-        String dice = hablando.decir(List.of(LectorDePiezas.A_UNA_ACCION), List.of());
-        return dice == null ? "…" : dice;
+        List<Trozo> dice = hablando.trozos(List.of(LectorDePiezas.A_UNA_ACCION));
+        return dice.isEmpty() ? Conversacion.Dicho.NADA : Conversacion.Dicho.de(null, null, dice);
     }
 }

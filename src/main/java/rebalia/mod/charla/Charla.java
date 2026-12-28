@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import rebalia.mod.Ajustes;
+import net.neoforged.neoforge.network.PacketDistributor;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.dialogo.Conversacion;
 import rebalia.mod.dialogo.Dialogo;
@@ -44,6 +45,14 @@ public final class Charla {
             }
         }
         pantalla.mostrar(turno);
+        List<Oidas.Oida> oidas = new ArrayList<>();
+        for (int i = 0; i < turno.dichos().size(); i++) {
+            Conversacion.Dicho dicho = turno.dichos().get(i);
+            oidas.addAll(RebaliaMod.oidas().oir(jugador, nombre(dicho), turno.numero(), i, dicho.trozos()));
+        }
+        if (!oidas.isEmpty() && pantalla instanceof EnVentana) {
+            PacketDistributor.sendToPlayer(jugador, RedDeFrases.corregibles(turno.numero(), oidas));
+        }
     }
 
     /** Null si no lo dice un NPC, o si ese NPC no existe. */

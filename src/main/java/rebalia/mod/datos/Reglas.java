@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import rebalia.mod.dialogo.Correcciones;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.LectorDeDialogo;
 import rebalia.mod.dialogo.LectorDePiezas;
@@ -28,7 +29,7 @@ import rebalia.mod.mente.Peligros;
  * en mente/ de la carpeta del servidor las cambia: los sucesos y los valores, uno por uno; los demás archivos, enteros.
  */
 public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, Map<String, Piezas> archivosDePiezas, Piezas piezas,
-                     Peligros peligros) {
+                     Peligros peligros, Correcciones correcciones) {
     private static final List<String> PIEZAS = List.of("todos", "acciones", "formas_de_hablar", "relaciones", "fe", "entre_vecinos", "consecuencias", "casos", "dia");
     static final String CARPETA = "mente";
     static final String SUCESOS = "sucesos";
@@ -42,7 +43,12 @@ public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, 
     public static final List<String> ARCHIVOS = List.of(SUCESOS, VALORES, FES, ACCIONES, PELIGROS, DIALOGO, FRASES);
     /** De «archivosDePiezas» sale «piezas», que es lo que se usa al hablar. */
     private static Reglas nueva(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, Map<String, Piezas> piezas, Peligros peligros) {
-        return new Reglas(costumbres, dialogo, frases, piezas, Piezas.juntar(piezas.values()), peligros);
+        return new Reglas(costumbres, dialogo, frases, piezas, Piezas.juntar(piezas.values()), peligros, Correcciones.NINGUNA);
+    }
+
+    /** Las mismas, con esas frases corregidas y no otras. */
+    public Reglas con(Correcciones otras) {
+        return new Reglas(costumbres, dialogo, frases, archivosDePiezas, piezas, peligros, otras);
     }
 
     private static Reglas delMod;

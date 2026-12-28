@@ -2,134 +2,135 @@
 #
 # Cada renglón es una pieza: «m» es en qué momento de la plática va, «si» cuándo se puede decir y «t» varias maneras de decirla.
 # «f» son las mismas para una mujer, si «{o}» no basta. «unica: sí» la dice una sola persona en todo el pueblo.
+# «c» es su código, con el que se la busca al corregirla: no lo cambies ni lo repitas.
 # Gana la que cumple más cosas de su «si», y nadie repite una mientras le quede otra que venga al caso.
 # Para agregar las tuyas, haz un archivo en config/rebalia_mod/piezas/. Si se llama igual que este, lo reemplaza entero.
 
 piezas:
-  - {m: apertura, si: {trato: desconocido}, t: ["Buenas. No te conozco, ¿verdad?", "Hola. ¿Vienes de lejos?", "Buenas. ¿Se te ofrece algo?", "Hola. Tú no eres de aquí."]}
-  - {m: apertura, si: {trato: conocido}, t: ["Hola, {jugador}.", "Buenas, {jugador}. ¿Cómo va todo?", "¡Ah, hola! ¿Qué te trae por aquí?", "Qué tal, {jugador}.", "Mira quién anda por aquí.", "¿Qué hay, {jugador}?", "Pásale, pásale.", "Justo pensaba en que nadie viene.", "Buenas tardes, o lo que sea ya.", "¿Todo bien por tu lado?"]}
-  - {m: apertura, si: {trato: amigo}, t: ["¡{jugador}! Qué gusto verte.", "Mira quién vino. ¿Cómo has estado?", "¡Hola! Justo me estaba acordando de ti.", "Qué bueno que pasas, {jugador}."]}
-  - {m: apertura, si: {trato: ofendido}, t: ["Ah. Eres tú.", "¿Qué quieres?", "Contigo no tengo ganas de hablar.", "Dime rápido."]}
-  - {m: apertura, si: {trato: asustado}, t: ["Yo… ya me iba.", "No quiero problemas.", "Hola. No te acerques mucho, por favor."]}
-  - {m: apertura, si: {trato: agradecido}, t: ["¡{jugador}! A ti te quería ver.", "No se me olvida lo que hiciste. Pásale.", "Para ti siempre hay tiempo."]}
-  - {m: apertura, si: {trato: [conocido, amigo, agradecido], hora: 5:00-11:00}, t: ["Buenos días. ¿Dormiste?", "Qué temprano andas."]}
-  - {m: apertura, si: {trato: [conocido, amigo, agradecido], hora: 20:00-5:00}, t: ["¿A estas horas?", "Ya iba a cerrar. Dime."]}
-  - {m: apertura, si: {trato: [conocido, amigo, agradecido], otra_vez: sí}, t: ["¿Se te olvidó algo?", "Otra vez tú. Qué bueno.", "¿Ya me extrañabas?", "Dime, dime."]}
-  - {m: apertura, si: {trato: [conocido, amigo, agradecido], ayer: sí}, t: ["¿Cómo te fue con lo de ayer?", "Me quedé pensando en lo que dijiste."]}
+  - {m: apertura, c: T1, si: {trato: desconocido}, t: ["Buenas. No te conozco, ¿verdad?", "Hola. ¿Vienes de lejos?", "Buenas. ¿Se te ofrece algo?", "Hola. Tú no eres de aquí."]}
+  - {m: apertura, c: T2, si: {trato: conocido}, t: ["Hola, {jugador}.", "Buenas, {jugador}. ¿Cómo va todo?", "¡Ah, hola! ¿Qué te trae por aquí?", "Qué tal, {jugador}.", "Mira quién anda por aquí.", "¿Qué hay, {jugador}?", "Pásale, pásale.", "Justo pensaba en que nadie viene.", "Buenas tardes, o lo que sea ya.", "¿Todo bien por tu lado?"]}
+  - {m: apertura, c: T3, si: {trato: amigo}, t: ["¡{jugador}! Qué gusto verte.", "Mira quién vino. ¿Cómo has estado?", "¡Hola! Justo me estaba acordando de ti.", "Qué bueno que pasas, {jugador}."]}
+  - {m: apertura, c: T4, si: {trato: ofendido}, t: ["Ah. Eres tú.", "¿Qué quieres?", "Contigo no tengo ganas de hablar.", "Dime rápido."]}
+  - {m: apertura, c: T5, si: {trato: asustado}, t: ["Yo… ya me iba.", "No quiero problemas.", "Hola. No te acerques mucho, por favor."]}
+  - {m: apertura, c: T6, si: {trato: agradecido}, t: ["¡{jugador}! A ti te quería ver.", "No se me olvida lo que hiciste. Pásale.", "Para ti siempre hay tiempo."]}
+  - {m: apertura, c: T7, si: {trato: [conocido, amigo, agradecido], hora: 5:00-11:00}, t: ["Buenos días. ¿Dormiste?", "Qué temprano andas."]}
+  - {m: apertura, c: T8, si: {trato: [conocido, amigo, agradecido], hora: 20:00-5:00}, t: ["¿A estas horas?", "Ya iba a cerrar. Dime."]}
+  - {m: apertura, c: T9, si: {trato: [conocido, amigo, agradecido], otra_vez: sí}, t: ["¿Se te olvidó algo?", "Otra vez tú. Qué bueno.", "¿Ya me extrañabas?", "Dime, dime."]}
+  - {m: apertura, c: T10, si: {trato: [conocido, amigo, agradecido], ayer: sí}, t: ["¿Cómo te fue con lo de ayer?", "Me quedé pensando en lo que dijiste."]}
 
-  - {m: hecho, si: {fue: malo, rol: victima}, t: ["Todavía me duele lo que me hiciste."]}
-  - {m: hecho, si: {fue: malo, rol: familia}, t: ["Sé lo que le hiciste a {victima}. Es mi familia."]}
-  - {m: hecho, si: {via: [visto, oido], rol: beneficiado}, t: ["Supe lo que hiciste por mí."]}
-  - {m: hecho, si: {fue: malo, rol: autoridad}, t: ["Ya me avisaron lo de {victima}."]}
-  - {m: hecho, si: {fue: malo, rol: enemigo}, t: ["Supe lo de {victima}."]}
-  - {m: hecho, si: {fue: malo, rol: testigo}, t: ["Vi lo que pasó con {victima}.", "Yo estaba ahí cuando pasó lo de {victima}."]}
-  - {m: hecho, si: {rol: oidas}, t: ["Me contaron que {cuento}.", "Dicen por ahí que {cuento}. ¿Es cierto?"]}
-  - {m: hecho, si: {rol: victima, fue: malo}, t: ["No se me olvida que {cuento}.", "Me acuerdo muy bien: {cuento}."]}
-  - {m: hecho, si: {rol: familia, fue: malo}, t: ["Me contaron que {cuento}. Es mi familia.", "Con mi familia no te metas."]}
-  - {m: hecho, si: {rol: autoridad, fue: malo}, t: ["Sé que {cuento}. Cuidar de eso es mi trabajo."]}
-  - {m: hecho, si: {rol: enemigo, fue: malo}, t: ["Supe que {cuento}."]}
-  - {m: hecho, si: {rol: beneficiado, via: vivido}, t: ["No se me olvida que {cuento}.", "Me acuerdo bien: {cuento}."]}
-  - {m: hecho, si: {rol: victima, fue: bueno}, t: ["No se me olvida que {cuento}."]}
-  - {m: hecho, si: {rol: familia, fue: bueno}, t: ["Supe lo que hiciste por {victima}. Es mi familia.", "Me contaron que {cuento}."]}
-  - {m: hecho, si: {rol: autoridad, fue: bueno}, t: ["Me dijeron que {cuento}.", "Supe lo que hiciste por {victima}."]}
-  - {m: hecho, si: {rol: enemigo, fue: bueno}, t: ["Supe que {cuento}. Allá tú."]}
-  - {m: hecho, si: {rol: testigo, fue: malo}, t: ["Yo vi todo: {cuento}.", "No me lo contaron. Yo sé que {cuento}."]}
-  - {m: hecho, si: {rol: testigo, fue: bueno}, t: ["Vi lo que hiciste por {victima}.", "Yo estaba ahí. {cuento}."]}
+  - {m: hecho, c: T11, si: {fue: malo, rol: victima}, t: ["Todavía me duele lo que me hiciste."]}
+  - {m: hecho, c: T12, si: {fue: malo, rol: familia}, t: ["Sé lo que le hiciste a {victima}. Es mi familia."]}
+  - {m: hecho, c: T13, si: {via: [visto, oido], rol: beneficiado}, t: ["Supe lo que hiciste por mí."]}
+  - {m: hecho, c: T14, si: {fue: malo, rol: autoridad}, t: ["Ya me avisaron lo de {victima}."]}
+  - {m: hecho, c: T15, si: {fue: malo, rol: enemigo}, t: ["Supe lo de {victima}."]}
+  - {m: hecho, c: T16, si: {fue: malo, rol: testigo}, t: ["Vi lo que pasó con {victima}.", "Yo estaba ahí cuando pasó lo de {victima}."]}
+  - {m: hecho, c: G1, si: {rol: oidas}, t: ["Me contaron que {cuento}.", "Dicen por ahí que {cuento}. ¿Es cierto?"]}
+  - {m: hecho, c: G2, si: {rol: victima, fue: malo}, t: ["No se me olvida que {cuento}.", "Me acuerdo muy bien: {cuento}."]}
+  - {m: hecho, c: G3, si: {rol: familia, fue: malo}, t: ["Me contaron que {cuento}. Es mi familia.", "Con mi familia no te metas."]}
+  - {m: hecho, c: G4, si: {rol: autoridad, fue: malo}, t: ["Sé que {cuento}. Cuidar de eso es mi trabajo."]}
+  - {m: hecho, c: G5, si: {rol: enemigo, fue: malo}, t: ["Supe que {cuento}."]}
+  - {m: hecho, c: G6, si: {rol: beneficiado, via: vivido}, t: ["No se me olvida que {cuento}.", "Me acuerdo bien: {cuento}."]}
+  - {m: hecho, c: G7, si: {rol: victima, fue: bueno}, t: ["No se me olvida que {cuento}."]}
+  - {m: hecho, c: G8, si: {rol: familia, fue: bueno}, t: ["Supe lo que hiciste por {victima}. Es mi familia.", "Me contaron que {cuento}."]}
+  - {m: hecho, c: G9, si: {rol: autoridad, fue: bueno}, t: ["Me dijeron que {cuento}.", "Supe lo que hiciste por {victima}."]}
+  - {m: hecho, c: G10, si: {rol: enemigo, fue: bueno}, t: ["Supe que {cuento}. Allá tú."]}
+  - {m: hecho, c: G11, si: {rol: testigo, fue: malo}, t: ["Yo vi todo: {cuento}.", "No me lo contaron. Yo sé que {cuento}."]}
+  - {m: hecho, c: G12, si: {rol: testigo, fue: bueno}, t: ["Vi lo que hiciste por {victima}.", "Yo estaba ahí. {cuento}."]}
 
-  - {m: siento, si: {emo: enojo}, t: ["Me dio mucho coraje.", "Y no se me ha pasado el enojo."]}
-  - {m: siento, si: {emo: indignacion}, t: ["Eso estuvo mal.", "Así no se arreglan las cosas."]}
-  - {m: siento, si: {emo: miedo}, t: ["Me asusté mucho.", "La verdad, ahora me das miedo."]}
-  - {m: siento, si: {emo: pena}, t: ["Me dio mucha pena.", "Pobre {victima}."]}
-  - {m: siento, si: {emo: gratitud}, t: ["Gracias. De verdad.", "Eso no lo hace cualquiera."]}
-  - {m: siento, si: {emo: satisfaccion}, t: ["Ya le tocaba.", "No voy a llorar por eso."]}
-  - {m: siento, si: {emo: admiracion}, t: ["Hiciste bien.", "Me dio gusto saberlo."]}
-  - {m: siento, si: {emo: diversion}, t: ["Todos hablan de eso."]}
-  - {m: siento, si: {emo: verguenza}, t: ["Me da pena hasta contarlo."]}
-  - {m: siento, si: {emo: calma}, t: ["Yo ni me meto en eso.", "Cada quien sus cosas."]}
-  - {m: siento, si: {emo: sorpresa}, t: ["No me lo esperaba de ti."]}
-  - {m: siento, si: {suceso: golpe, emo: miedo, rol: victima}, t: ["No me vayas a pegar otra vez.", "Cuando oigo tus pasos se me olvida hasta el hambre."]}
-  - {m: siento, si: {emo: alegria}, t: ["Me puse muy content{o}.", "Me alegraste el día."]}
-  - {m: siento, si: {emo: alivio}, t: ["Respiré tranquil{o}.", "Se me quitó un peso de encima."]}
-  - {m: siento, si: {emo: tristeza}, t: ["Me puso muy triste.", "Todavía me pesa."]}
-  - {m: siento, si: {emo: culpa}, t: ["Siento que también fue culpa mía.", "Yo debí hacer algo."]}
-  - {m: siento, si: {emo: soledad}, t: ["Me sentí muy sol{o}."]}
-  - {m: siento, si: {emo: respeto}, t: ["Eso se respeta.", "No cualquiera se atreve."]}
-  - {m: siento, si: {emo: desconfianza}, t: ["Ya no sé si fiarme de ti.", "Desde entonces te miro dos veces."]}
-  - {m: siento, si: {emo: diversion}, t: ["Todavía me da risa."]}
-  - {m: siento, si: {emo: verguenza}, t: ["Pasé mucha vergüenza."]}
-  - {m: siento, si: {emo: sorpresa}, t: ["Me dejaste sin palabras."]}
+  - {m: siento, c: T18, si: {emo: enojo}, t: ["Me dio mucho coraje.", "Y no se me ha pasado el enojo."]}
+  - {m: siento, c: T19, si: {emo: indignacion}, t: ["Eso estuvo mal.", "Así no se arreglan las cosas."]}
+  - {m: siento, c: T20, si: {emo: miedo}, t: ["Me asusté mucho.", "La verdad, ahora me das miedo."]}
+  - {m: siento, c: T21, si: {emo: pena}, t: ["Me dio mucha pena.", "Pobre {victima}."]}
+  - {m: siento, c: T22, si: {emo: gratitud}, t: ["Gracias. De verdad.", "Eso no lo hace cualquiera."]}
+  - {m: siento, c: T23, si: {emo: satisfaccion}, t: ["Ya le tocaba.", "No voy a llorar por eso."]}
+  - {m: siento, c: T24, si: {emo: admiracion}, t: ["Hiciste bien.", "Me dio gusto saberlo."]}
+  - {m: siento, c: T25, si: {emo: diversion}, t: ["Todos hablan de eso."]}
+  - {m: siento, c: T26, si: {emo: verguenza}, t: ["Me da pena hasta contarlo."]}
+  - {m: siento, c: T27, si: {emo: calma}, t: ["Yo ni me meto en eso.", "Cada quien sus cosas."]}
+  - {m: siento, c: E89, si: {emo: sorpresa}, t: ["No me lo esperaba de ti."]}
+  - {m: siento, c: E35, si: {suceso: golpe, emo: miedo, rol: victima}, t: ["No me vayas a pegar otra vez.", "Cuando oigo tus pasos se me olvida hasta el hambre."]}
+  - {m: siento, c: G13, si: {emo: alegria}, t: ["Me puse muy content{o}.", "Me alegraste el día."]}
+  - {m: siento, c: G14, si: {emo: alivio}, t: ["Respiré tranquil{o}.", "Se me quitó un peso de encima."]}
+  - {m: siento, c: G15, si: {emo: tristeza}, t: ["Me puso muy triste.", "Todavía me pesa."]}
+  - {m: siento, c: G16, si: {emo: culpa}, t: ["Siento que también fue culpa mía.", "Yo debí hacer algo."]}
+  - {m: siento, c: G17, si: {emo: soledad}, t: ["Me sentí muy sol{o}."]}
+  - {m: siento, c: G18, si: {emo: respeto}, t: ["Eso se respeta.", "No cualquiera se atreve."]}
+  - {m: siento, c: G19, si: {emo: desconfianza}, t: ["Ya no sé si fiarme de ti.", "Desde entonces te miro dos veces."]}
+  - {m: siento, c: G20, si: {emo: diversion}, t: ["Todavía me da risa."]}
+  - {m: siento, c: G21, si: {emo: verguenza}, t: ["Pasé mucha vergüenza."]}
+  - {m: siento, c: G22, si: {emo: sorpresa}, t: ["Me dejaste sin palabras."]}
 
-  - {m: pero, si: {emo2: pena}, t: ["Aunque {victima} también da lástima."]}
-  - {m: pero, si: {emo2: verguenza}, t: ["Y me da vergüenza, no te creas que no."]}
-  - {m: pero, si: {emo2: respeto}, t: ["Aunque entiendo por qué lo hiciste."]}
-  - {m: pero, si: {emo2: miedo}, t: ["Y para qué te miento, también me dio miedo."]}
-  - {m: pero, si: {emo2: indignacion}, t: ["Aunque no estuvo bien hecho."]}
-  - {m: pero, si: {emo2: enojo}, t: ["Aunque también me dio coraje."]}
-  - {m: pero, si: {emo2: admiracion}, t: ["Aunque algo de razón tenías."]}
-  - {m: pero, si: {emo2: satisfaccion}, t: ["Aunque una parte de mí se alegró."]}
-  - {m: pero, si: {emo2: desconfianza}, t: ["Pero todavía no me fío.", "Y no me sale darte las gracias. Todavía no.", "Pero una cosa buena no borra la otra."]}
-  - {m: pero, si: {emo2: gratitud}, t: ["Pero gracias. Eso también.", "Y aun así, te lo agradezco."]}
-  - {m: pero, si: {emo2: diversion}, t: ["Aunque tuvo su gracia."]}
-  - {m: pero, si: {emo2: sorpresa}, t: ["Y no me lo esperaba de ti."]}
-  - {m: pero, si: {emo2: pena}, t: ["Y me dio lástima, la verdad."]}
-  - {m: pero, si: {emo2: alegria}, t: ["Aunque algo me alegró."]}
-  - {m: pero, si: {emo2: alivio}, t: ["Aunque también fue un alivio."]}
-  - {m: pero, si: {emo2: tristeza}, t: ["Y me puso triste, eso sí."]}
-  - {m: pero, si: {emo2: culpa}, t: ["Y algo de culpa tengo yo."]}
-  - {m: pero, si: {emo2: soledad}, t: ["Y me sentí muy sol{o}."]}
+  - {m: pero, c: T28, si: {emo2: pena}, t: ["Aunque {victima} también da lástima."]}
+  - {m: pero, c: T29, si: {emo2: verguenza}, t: ["Y me da vergüenza, no te creas que no."]}
+  - {m: pero, c: T30, si: {emo2: respeto}, t: ["Aunque entiendo por qué lo hiciste."]}
+  - {m: pero, c: T31, si: {emo2: miedo}, t: ["Y para qué te miento, también me dio miedo."]}
+  - {m: pero, c: T32, si: {emo2: indignacion}, t: ["Aunque no estuvo bien hecho."]}
+  - {m: pero, c: T33, si: {emo2: enojo}, t: ["Aunque también me dio coraje."]}
+  - {m: pero, c: T34, si: {emo2: admiracion}, t: ["Aunque algo de razón tenías."]}
+  - {m: pero, c: T35, si: {emo2: satisfaccion}, t: ["Aunque una parte de mí se alegró."]}
+  - {m: pero, c: G23, si: {emo2: desconfianza}, t: ["Pero todavía no me fío.", "Y no me sale darte las gracias. Todavía no.", "Pero una cosa buena no borra la otra."]}
+  - {m: pero, c: T37, si: {emo2: gratitud}, t: ["Pero gracias. Eso también.", "Y aun así, te lo agradezco."]}
+  - {m: pero, c: T38, si: {emo2: diversion}, t: ["Aunque tuvo su gracia."]}
+  - {m: pero, c: T39, si: {emo2: sorpresa}, t: ["Y no me lo esperaba de ti."]}
+  - {m: pero, c: G24, si: {emo2: pena}, t: ["Y me dio lástima, la verdad."]}
+  - {m: pero, c: G25, si: {emo2: alegria}, t: ["Aunque algo me alegró."]}
+  - {m: pero, c: G26, si: {emo2: alivio}, t: ["Aunque también fue un alivio."]}
+  - {m: pero, c: G27, si: {emo2: tristeza}, t: ["Y me puso triste, eso sí."]}
+  - {m: pero, c: G28, si: {emo2: culpa}, t: ["Y algo de culpa tengo yo."]}
+  - {m: pero, c: G29, si: {emo2: soledad}, t: ["Y me sentí muy sol{o}."]}
 
-  - {m: gancho, t: ["¿Tú qué dices?", "¿Por qué lo hiciste?", "¿Y ahora qué va a pasar?"]}
-  - {m: gancho, si: {trato: ofendido}, t: ["¿Qué tienes que decir?", "Habla, pues."]}
-  - {m: gancho, si: {trato: agradecido}, t: ["¿Necesitas algo?", "¿Cómo te lo pago?"]}
-  - {m: gancho, si: {fue: bueno}, t: ["¿Por qué lo hiciste?", "¿Y tú cómo estás?", "¿Quién te enseñó a ser así?"]}
+  - {m: gancho, c: T40, t: ["¿Tú qué dices?", "¿Por qué lo hiciste?", "¿Y ahora qué va a pasar?"]}
+  - {m: gancho, c: T41, si: {trato: ofendido}, t: ["¿Qué tienes que decir?", "Habla, pues."]}
+  - {m: gancho, c: T42, si: {trato: agradecido}, t: ["¿Necesitas algo?", "¿Cómo te lo pago?"]}
+  - {m: gancho, c: G30, si: {fue: bueno}, t: ["¿Por qué lo hiciste?", "¿Y tú cómo estás?", "¿Quién te enseñó a ser así?"]}
 
-  - {m: r, a: disculpa, si: {fin: acepta}, t: ["Está bien. Que no se repita.", "Bueno. Ya pasó.", "Te creo. Vamos a dejarlo así."]}
-  - {m: r, a: disculpa, si: {fin: duda}, t: ["Puede ser. Lo voy a pensar.", "Eso dices ahora.", "Ya veremos."]}
-  - {m: r, a: disculpa, si: {fin: rechaza}, t: ["No me alcanza con eso.", "Hoy no puedo perdonarte.", "Guárdate tus disculpas."]}
-  - {m: r, a: justifica, si: {fin: acepta}, t: ["Bueno, algo de razón tienes.", "Puede que sí."]}
-  - {m: r, a: justifica, si: {fin: rechaza}, t: ["Eso no es excusa.", "No, no se lo merecía nadie."]}
-  - {m: r, a: niega, si: {fin: cree}, t: ["Ah, ¿no? Entonces me contaron mal.", "Si tú lo dices, te creo."]}
-  - {m: r, a: niega, si: {fin: descubierto}, t: ["No me mientas."]}
-  - {m: r, a: niega, si: {via: visto, fin: descubierto}, t: ["Yo sé lo que vi."]}
-  - {m: r, a: pregunta_por, t: ["{victima} ahí va, poco a poco.", "Mejor que ayer."]}
-  - {m: r, a: por_mi, t: ["Al menos lo dices de frente.", "Por lo que sea, lo hiciste."]}
-  - {m: r, a: por_el, t: ["Ojalá hubiera más gente así.", "Con eso me basta."]}
-  - {m: r, a: gracias, t: ["Entonces quedamos en paz.", "Bueno. Aquí tienes tu casa."]}
-  - {m: r, a: pregunta_por, t: ["Se está recuperando. Yo le digo que preguntaste."]}
-  - {m: r, a: niega, si: {fin: descubierto}, t: ["No te creo nada."]}
-  - {m: r, a: justifica, si: {fin: rechaza}, t: ["¿Y quién eres tú para decidirlo?"]}
+  - {m: r, c: T43, a: disculpa, si: {fin: acepta}, t: ["Está bien. Que no se repita.", "Bueno. Ya pasó.", "Te creo. Vamos a dejarlo así."]}
+  - {m: r, c: T44, a: disculpa, si: {fin: duda}, t: ["Puede ser. Lo voy a pensar.", "Eso dices ahora.", "Ya veremos."]}
+  - {m: r, c: T45, a: disculpa, si: {fin: rechaza}, t: ["No me alcanza con eso.", "Hoy no puedo perdonarte.", "Guárdate tus disculpas."]}
+  - {m: r, c: T46, a: justifica, si: {fin: acepta}, t: ["Bueno, algo de razón tienes.", "Puede que sí."]}
+  - {m: r, c: T47, a: justifica, si: {fin: rechaza}, t: ["Eso no es excusa.", "No, no se lo merecía nadie."]}
+  - {m: r, c: T48, a: niega, si: {fin: cree}, t: ["Ah, ¿no? Entonces me contaron mal.", "Si tú lo dices, te creo."]}
+  - {m: r, c: T49, a: niega, si: {fin: descubierto}, t: ["No me mientas."]}
+  - {m: r, c: T49, a: niega, si: {via: visto, fin: descubierto}, t: ["Yo sé lo que vi."]}
+  - {m: r, c: T50, a: pregunta_por, t: ["{victima} ahí va, poco a poco.", "Mejor que ayer."]}
+  - {m: r, c: G31, a: por_mi, t: ["Al menos lo dices de frente.", "Por lo que sea, lo hiciste."]}
+  - {m: r, c: G32, a: por_el, t: ["Ojalá hubiera más gente así.", "Con eso me basta."]}
+  - {m: r, c: G33, a: gracias, t: ["Entonces quedamos en paz.", "Bueno. Aquí tienes tu casa."]}
+  - {m: r, c: G34, a: pregunta_por, t: ["Se está recuperando. Yo le digo que preguntaste."]}
+  - {m: r, c: G35, a: niega, si: {fin: descubierto}, t: ["No te creo nada."]}
+  - {m: r, c: G36, a: justifica, si: {fin: rechaza}, t: ["¿Y quién eres tú para decidirlo?"]}
 
-  - {m: cierre, t: ["Bueno, tengo cosas que hacer.", "Nos vemos, {jugador}.", "Ándale, con cuidado.", "Ya me voy, que se hace tarde."]}
-  - {m: cierre, si: {trato: ofendido}, t: ["Ya. Déjame en paz.", "No tengo más que decir."]}
-  - {m: cierre, si: {trato: amigo}, t: ["Vuelve pronto.", "Cuídate mucho."]}
+  - {m: cierre, c: T53, t: ["Bueno, tengo cosas que hacer.", "Nos vemos, {jugador}.", "Ándale, con cuidado.", "Ya me voy, que se hace tarde."]}
+  - {m: cierre, c: T54, si: {trato: ofendido}, t: ["Ya. Déjame en paz.", "No tengo más que decir."]}
+  - {m: cierre, c: T55, si: {trato: amigo}, t: ["Vuelve pronto.", "Cuídate mucho."]}
 
-  - {m: como_estas, si: {animo: bien}, t: ["Bien, no me quejo.", "Aquí, content{o}.", "Hoy amanecí de buenas.", "Muy bien. No lo digas muy fuerte.", "De maravilla: {hoy}.", "Mejor que ayer, y ayer no me quejé."]}
-  - {m: como_estas, si: {animo: normal}, t: ["Ahí vamos.", "Como siempre. Trabajando.", "Sin novedad.", "Igual que ayer, que no es poco.", "Aquí, dándole.", "Como ayer, y ayer no estuvo mal.", "Con sueño, pero en pie.", "Sin novedad, que ya es bastante.", "{hoy}. Fuera de eso, tranquilo todo."]}
-  - {m: como_estas, si: {animo: mal}, t: ["He tenido días mejores.", "Mal, para qué te digo que no.", "No muy bien, la verdad.", "Regular. {hoy}.", "Se me juntó todo.", "Ahí voy. Despacio, pero voy."]}
-  - {m: como_estas, si: {animo: [bien, normal]}, t: ["Bien. ¿Y tú, {jugador}?", "Aquí ando, que ya es algo.", "Entretenid{o}. Hoy {hoy}."]}
+  - {m: como_estas, c: T56, si: {animo: bien}, t: ["Bien, no me quejo.", "Aquí, content{o}.", "Hoy amanecí de buenas.", "Muy bien. No lo digas muy fuerte.", "De maravilla: {hoy}.", "Mejor que ayer, y ayer no me quejé."]}
+  - {m: como_estas, c: T57, si: {animo: normal}, t: ["Ahí vamos.", "Como siempre. Trabajando.", "Sin novedad.", "Igual que ayer, que no es poco.", "Aquí, dándole.", "Como ayer, y ayer no estuvo mal.", "Con sueño, pero en pie.", "Sin novedad, que ya es bastante.", "{hoy}. Fuera de eso, tranquilo todo."]}
+  - {m: como_estas, c: T58, si: {animo: mal}, t: ["He tenido días mejores.", "Mal, para qué te digo que no.", "No muy bien, la verdad.", "Regular. {hoy}.", "Se me juntó todo.", "Ahí voy. Despacio, pero voy."]}
+  - {m: como_estas, c: G37, si: {animo: [bien, normal]}, t: ["Bien. ¿Y tú, {jugador}?", "Aquí ando, que ya es algo.", "Entretenid{o}. Hoy {hoy}."]}
 
-  - {m: anhelo, t: ["¿Sabes qué me gustaría? {quiero}.", "Llevo tiempo pensando en una cosa: {quiero}.", "Algún día quiero {quiero}."]}
+  - {m: anhelo, c: T59, t: ["¿Sabes qué me gustaría? {quiero}.", "Llevo tiempo pensando en una cosa: {quiero}.", "Algún día quiero {quiero}."]}
 
-  - {m: opina, si: {le_cae: bien}, t: ["¿{otro}? De lo mejor que hay aquí.", "A {otro} le confío mi casa."]}
-  - {m: opina, si: {le_cae: igual}, t: ["¿{otro}? Bien. Cada quien en lo suyo.", "Con {otro} me llevo como con todos."]}
-  - {m: opina, si: {le_cae: mal}, t: ["De {otro} mejor no hablo.", "¿{otro}? No nos llevamos."]}
+  - {m: opina, c: T60, si: {le_cae: bien}, t: ["¿{otro}? De lo mejor que hay aquí.", "A {otro} le confío mi casa."]}
+  - {m: opina, c: T61, si: {le_cae: igual}, t: ["¿{otro}? Bien. Cada quien en lo suyo.", "Con {otro} me llevo como con todos."]}
+  - {m: opina, c: T62, si: {le_cae: mal}, t: ["De {otro} mejor no hablo.", "¿{otro}? No nos llevamos."]}
 
-  - {m: lluvia, t: ["Qué manera de llover.", "Métete, que te vas a enfermar.", "Esto no para hoy."]}
+  - {m: lluvia, c: T63, t: ["Qué manera de llover.", "Métete, que te vas a enfermar.", "Esto no para hoy."]}
 
-  - {m: concluye, si: {idea: me_equivoque}, t: ["Me equivoqué contigo."]}
-  - {m: concluye, si: {idea: se_puede_contar}, t: ["Contigo se puede contar."]}
-  - {m: concluye, si: {idea: me_equivoque}, t: ["Pensaba mal de ti. Ya no.", "Te juzgué antes de tiempo."]}
-  - {m: concluye, si: {idea: se_puede_contar}, t: ["Cuando haga falta, sé a quién buscar."]}
-  - {m: concluye, si: {idea: cuidado_con}, t: ["Contigo hay que andar con cuidado.", "Ya entendí cómo eres.", "De ti ya no espero nada bueno."]}
+  - {m: concluye, c: E99, si: {idea: me_equivoque}, t: ["Me equivoqué contigo."]}
+  - {m: concluye, c: E100, si: {idea: se_puede_contar}, t: ["Contigo se puede contar."]}
+  - {m: concluye, c: G38, si: {idea: me_equivoque}, t: ["Pensaba mal de ti. Ya no.", "Te juzgué antes de tiempo."]}
+  - {m: concluye, c: G39, si: {idea: se_puede_contar}, t: ["Cuando haga falta, sé a quién buscar."]}
+  - {m: concluye, c: G40, si: {idea: cuidado_con}, t: ["Contigo hay que andar con cuidado.", "Ya entendí cómo eres.", "De ti ya no espero nada bueno."]}
 
-  - {m: confia, t: ["Esto no se lo digo a cualquiera, pero {quiero}.", "Te lo cuento porque eres tú."]}
+  - {m: confia, c: G41, t: ["Esto no se lo digo a cualquiera, pero {quiero}.", "Te lo cuento porque eres tú."]}
 
-  - {m: fe, t: ["Creo en {su_fe}. Como casi todos aquí.", "En {su_fe}. Desde niñ{o}."]}
-  - {m: fe, si: {devocion: mucha}, t: ["En {su_fe}. Todo lo demás viene después.", "Sin {su_fe} no sabría levantarme en las mañanas."]}
-  - {m: fe, si: {devocion: poca}, t: ["En {su_fe}, dicen en mi casa. Yo no le doy tantas vueltas.", "Voy cuando van todos."]}
-  - {m: fe, si: {fe: ninguna}, t: ["En nada en especial. En levantarme temprano.", "En lo que veo, y a veces ni en eso."]}
+  - {m: fe, c: G42, t: ["Creo en {su_fe}. Como casi todos aquí.", "En {su_fe}. Desde niñ{o}."]}
+  - {m: fe, c: G43, si: {devocion: mucha}, t: ["En {su_fe}. Todo lo demás viene después.", "Sin {su_fe} no sabría levantarme en las mañanas."]}
+  - {m: fe, c: G44, si: {devocion: poca}, t: ["En {su_fe}, dicen en mi casa. Yo no le doy tantas vueltas.", "Voy cuando van todos."]}
+  - {m: fe, c: G45, si: {fe: ninguna}, t: ["En nada en especial. En levantarme temprano.", "En lo que veo, y a veces ni en eso."]}
 
-  - {m: a, a: casarse, si: {fin: bien}, t: ["Sí. Lo pensé mucho antes de que me lo preguntaras."]}
-  - {m: a, a: casarse, si: {fin: mal}, t: ["No. Perdóname, pero no."]}
+  - {m: a, c: G46, a: casarse, si: {fin: bien}, t: ["Sí. Lo pensé mucho antes de que me lo preguntaras."]}
+  - {m: a, c: G47, a: casarse, si: {fin: mal}, t: ["No. Perdóname, pero no."]}
 
-  - {m: orgullo, t: ["Le dije a todos que tú eres mi familia."]}
+  - {m: orgullo, c: G48, t: ["Le dije a todos que tú eres mi familia."]}

@@ -2,56 +2,57 @@
 #
 # Cada renglón es una pieza: «m» es en qué momento de la plática va, «si» cuándo se puede decir y «t» varias maneras de decirla.
 # «f» son las mismas para una mujer, si «{o}» no basta. «unica: sí» la dice una sola persona en todo el pueblo.
+# «c» es su código, con el que se la busca al corregirla: no lo cambies ni lo repitas.
 # Gana la que cumple más cosas de su «si», y nadie repite una mientras le quede otra que venga al caso.
 # Para agregar las tuyas, haz un archivo en config/rebalia_mod/piezas/. Si se llama igual que este, lo reemplaza entero.
 
 piezas:
-  - {m: apertura, si: {trato: [conocido, amigo, agradecido], rel: pareja}, t: ["Hola, mi vida.", "Ya llegaste. Te estaba esperando.", "¿Cómo te fue hoy, amor?", "Qué bueno que ya estás en casa."]}
-  - {m: apertura, si: {trato: [conocido, amigo, agradecido], rel: pareja}, voz: ironico, t: ["¿Y esa cara? La de hoy, digo. Con la de siempre ya me casé."]}
-  - {m: apertura, si: {trato: [conocido, amigo, agradecido], rel: pareja}, voz: seco, t: ["Dejé la luz prendida. Por si venías.", "Cenaste. Dime que cenaste."]}
-  - {m: apertura, si: {trato: [conocido, amigo, agradecido], rel: pareja}, voz: grunon, t: ["¡Las botas! …Ven acá, ya, dame un beso.", "Tu plato está tapado. No es romance, es que hay moscas."]}
-  - {m: apertura, si: {trato: [conocido, amigo, agradecido], rel: pareja}, voz: timido, t: ["Hola. Todavía me pongo así cuando entras. Ya se me quitará. Espero que no."]}
-  - {m: apertura, si: {rel: pareja, trato: ofendido}, t: ["Hoy duermes lejos.", "Tenemos que hablar."]}
-  - {m: apertura, si: {rel: hijo}, t: ["¡Llegaste!", "¡Te extrañé!", "¿Me trajiste algo?"]}
-  - {m: apertura, si: {rel: hijo}, voz: nino, t: ["¡Volviste! Conté hasta cien. Muchas veces.", "¡Mira, mira, mira! …Se me olvidó qué. ¡Pero mira!"]}
-  - {m: apertura, si: {rel: enemigo}, t: ["Tú. Aquí. Qué mala suerte.", "Pensé que habías entendido la última vez.", "Da un paso más y vemos."]}
-  - {m: apertura, si: {rel: enemigo}, voz: grunon, t: ["Mi abuelo decía que a los enemigos hay que tenerlos cerca. Mi abuelo murió apuñalado."]}
-  - {m: apertura, si: {rel: enemigo}, voz: ironico, t: ["Qué detalle, venir hasta aquí para que te odie en persona."]}
-  - {m: apertura, si: {rel: enemigo}, voz: solemne, t: ["Te perdoné ayer. Hoy me está costando."]}
-  - {m: apertura, si: {trato: [conocido, amigo, agradecido], rel: novios}, t: ["Pensé en ti hoy. Dos veces. Tres.", "¿Vienes a verme o vas de paso?", "Tardaste."]}
-  - {m: apertura, si: {rel: hijo, trato: [conocido, amigo, agradecido]}, t: ["¡Ya llegaste! ¿Te quedas?"]}
+  - {m: apertura, c: R8, si: {trato: [conocido, amigo, agradecido], rel: pareja}, t: ["Hola, mi vida.", "Ya llegaste. Te estaba esperando.", "¿Cómo te fue hoy, amor?", "Qué bueno que ya estás en casa."]}
+  - {m: apertura, c: R9, si: {trato: [conocido, amigo, agradecido], rel: pareja}, voz: ironico, t: ["¿Y esa cara? La de hoy, digo. Con la de siempre ya me casé."]}
+  - {m: apertura, c: R10, si: {trato: [conocido, amigo, agradecido], rel: pareja}, voz: seco, t: ["Dejé la luz prendida. Por si venías.", "Cenaste. Dime que cenaste."]}
+  - {m: apertura, c: R11, si: {trato: [conocido, amigo, agradecido], rel: pareja}, voz: grunon, t: ["¡Las botas! …Ven acá, ya, dame un beso.", "Tu plato está tapado. No es romance, es que hay moscas."]}
+  - {m: apertura, c: R12, si: {trato: [conocido, amigo, agradecido], rel: pareja}, voz: timido, t: ["Hola. Todavía me pongo así cuando entras. Ya se me quitará. Espero que no."]}
+  - {m: apertura, c: R13, si: {rel: pareja, trato: ofendido}, t: ["Hoy duermes lejos.", "Tenemos que hablar."]}
+  - {m: apertura, c: R16, si: {rel: hijo}, t: ["¡Llegaste!", "¡Te extrañé!", "¿Me trajiste algo?"]}
+  - {m: apertura, c: R17, si: {rel: hijo}, voz: nino, t: ["¡Volviste! Conté hasta cien. Muchas veces.", "¡Mira, mira, mira! …Se me olvidó qué. ¡Pero mira!"]}
+  - {m: apertura, c: R38, si: {rel: enemigo}, t: ["Tú. Aquí. Qué mala suerte.", "Pensé que habías entendido la última vez.", "Da un paso más y vemos."]}
+  - {m: apertura, c: R39, si: {rel: enemigo}, voz: grunon, t: ["Mi abuelo decía que a los enemigos hay que tenerlos cerca. Mi abuelo murió apuñalado."]}
+  - {m: apertura, c: R40, si: {rel: enemigo}, voz: ironico, t: ["Qué detalle, venir hasta aquí para que te odie en persona."]}
+  - {m: apertura, c: R41, si: {rel: enemigo}, voz: solemne, t: ["Te perdoné ayer. Hoy me está costando."]}
+  - {m: apertura, c: R2, si: {trato: [conocido, amigo, agradecido], rel: novios}, t: ["Pensé en ti hoy. Dos veces. Tres.", "¿Vienes a verme o vas de paso?", "Tardaste."]}
+  - {m: apertura, c: G49, si: {rel: hijo, trato: [conocido, amigo, agradecido]}, t: ["¡Ya llegaste! ¿Te quedas?"]}
 
-  - {m: a, a: abrazar, si: {rel: pareja, fin: muy_bien}, voz: ironico, t: ["*Se queda callada un buen rato.* No te acostumbres. …Bueno, acostúmbrate."]}
-  - {m: a, a: abrazar, si: {rel: hijo, fin: muy_bien}, voz: nino, t: ["*Se te cuelga del cuello y no se suelta.*", "Más fuerte. ¡Más! …Ya, ya, no respiro."]}
-  - {m: a, a: historia, si: {rel: hijo, fin: muy_bien}, voz: nino, t: ["¿Y tuviste miedo? …¿Un poquito? Yo también a veces. No le digas a nadie."]}
-  - {m: a, a: insultar, si: {rel: hijo}, t: ["*Baja la mirada y no contesta.*"]}
-  - {m: a, a: insultar, si: {rel: enemigo, fin: mal}, voz: ironico, t: ["¿Eso es todo? Dame papel, te escribo unos mejores."]}
-  - {m: a, a: halagar, si: {rel: enemigo}, t: ["¿Qué le pusiste? El veneno, digo. ¿Dónde está?"]}
-  - {m: a, a: abrazar, si: {rel: enemigo}, t: ["Si me tocas, te quedas sin mano."]}
-  - {m: a, a: casarse, si: {fin: muy_bien}, t: ["Sí. ¡Sí!", "Sí, claro que sí."]}
-  - {m: a, a: casarse, si: {fin: incomodo}, t: ["Es muy pronto. Pero no me lo dejes de preguntar."]}
-  - {m: a, a: casarse, si: {fin: incomodo}, voz: ironico, t: ["Primero cuéntame dónde duermes, qué debes y quién te lava. Luego hablamos."]}
-  - {m: a, a: consolar, si: {rel: hijo}, voz: nino, t: ["Soñé que te ibas y no me decías. ¿Me vas a decir?"]}
-  - {m: a, a: chiste, si: {rel: hijo}, voz: nino, t: ["No le entendí. ¡Pero cuéntamelo otra vez!"]}
-  - {m: a, a: paces, si: {fin: incomodo}, voz: grunon, t: ["Tregua. No es paz. Es que me canso."]}
-  - {m: a, a: paces, si: {fin: [muy_bien, bien]}, voz: grunon, t: ["Dame la mano. Rápido, antes de que lo piense."]}
-  - {m: a, a: paces, si: {fin: [muy_bien, bien]}, t: ["Está bien. Empecemos de nuevo."]}
-  - {m: a, a: paces, si: {fin: incomodo}, t: ["Por ahora, nada de pleitos. Lo demás ya veremos."]}
-  - {m: a, a: paces, si: {fin: mal}, t: ["No. Todavía no."]}
+  - {m: a, c: R15, a: abrazar, si: {rel: pareja, fin: muy_bien}, voz: ironico, t: ["*Se queda callada un buen rato.* No te acostumbres. …Bueno, acostúmbrate."]}
+  - {m: a, c: R18, a: abrazar, si: {rel: hijo, fin: muy_bien}, voz: nino, t: ["*Se te cuelga del cuello y no se suelta.*", "Más fuerte. ¡Más! …Ya, ya, no respiro."]}
+  - {m: a, c: R19, a: historia, si: {rel: hijo, fin: muy_bien}, voz: nino, t: ["¿Y tuviste miedo? …¿Un poquito? Yo también a veces. No le digas a nadie."]}
+  - {m: a, c: R20, a: insultar, si: {rel: hijo}, t: ["*Baja la mirada y no contesta.*"]}
+  - {m: a, c: R43, a: insultar, si: {rel: enemigo, fin: mal}, voz: ironico, t: ["¿Eso es todo? Dame papel, te escribo unos mejores."]}
+  - {m: a, c: R44, a: halagar, si: {rel: enemigo}, t: ["¿Qué le pusiste? El veneno, digo. ¿Dónde está?"]}
+  - {m: a, c: R45, a: abrazar, si: {rel: enemigo}, t: ["Si me tocas, te quedas sin mano."]}
+  - {m: a, c: R4, a: casarse, si: {fin: muy_bien}, t: ["Sí. ¡Sí!", "Sí, claro que sí."]}
+  - {m: a, c: R5, a: casarse, si: {fin: incomodo}, t: ["Es muy pronto. Pero no me lo dejes de preguntar."]}
+  - {m: a, c: R7, a: casarse, si: {fin: incomodo}, voz: ironico, t: ["Primero cuéntame dónde duermes, qué debes y quién te lava. Luego hablamos."]}
+  - {m: a, c: R21, a: consolar, si: {rel: hijo}, voz: nino, t: ["Soñé que te ibas y no me decías. ¿Me vas a decir?"]}
+  - {m: a, c: R22, a: chiste, si: {rel: hijo}, voz: nino, t: ["No le entendí. ¡Pero cuéntamelo otra vez!"]}
+  - {m: a, c: R47, a: paces, si: {fin: incomodo}, voz: grunon, t: ["Tregua. No es paz. Es que me canso."]}
+  - {m: a, c: R48, a: paces, si: {fin: [muy_bien, bien]}, voz: grunon, t: ["Dame la mano. Rápido, antes de que lo piense."]}
+  - {m: a, c: R49, a: paces, si: {fin: [muy_bien, bien]}, t: ["Está bien. Empecemos de nuevo."]}
+  - {m: a, c: R50, a: paces, si: {fin: incomodo}, t: ["Por ahora, nada de pleitos. Lo demás ya veremos."]}
+  - {m: a, c: R51, a: paces, si: {fin: mal}, t: ["No. Todavía no."]}
 
-  - {m: r, a: disculpa, si: {rel: enemigo, fin: duda}, voz: grunon, t: ["Las disculpas no pesan. Tráeme algo que pese."]}
+  - {m: r, c: R46, a: disculpa, si: {rel: enemigo, fin: duda}, voz: grunon, t: ["Las disculpas no pesan. Tráeme algo que pese."]}
 
-  - {m: p_abre, si: {soy: padre}, t: ["¿Ya hiciste lo que te encargué?", "Ven acá, siéntate conmigo.", "¿Qué aprendiste hoy?"]}
-  - {m: p_abre, si: {soy: madre}, t: ["¿Ya comiste?", "Ven, que traes la cara sucia.", "¿Por qué tan callad{o}?"]}
+  - {m: p_abre, c: R25, si: {soy: padre}, t: ["¿Ya hiciste lo que te encargué?", "Ven acá, siéntate conmigo.", "¿Qué aprendiste hoy?"]}
+  - {m: p_abre, c: R26, si: {soy: madre}, t: ["¿Ya comiste?", "Ven, que traes la cara sucia.", "¿Por qué tan callad{o}?"]}
 
-  - {m: p_hijo, t: ["Ya voy.", "Es que se me olvidó.", "¿Tengo que hacerlo hoy?"]}
+  - {m: p_hijo, c: R29, t: ["Ya voy.", "Es que se me olvidó.", "¿Tengo que hacerlo hoy?"]}
 
-  - {m: p_sigue, si: {soy: padre}, t: ["Poco a poco. Nadie nace sabiendo."]}
-  - {m: p_sigue, si: {soy: madre}, t: ["Ay, mi vida. Ven acá."]}
-  - {m: p_sigue, si: {soy: padre}, voz: grunon, t: ["Vas a tenerlos mejores. Los míos no saben hacer otra cosa."]}
-  - {m: p_sigue, si: {soy: madre}, voz: grunon, t: ["…Llévale dos. Y límpiate esa oreja."]}
+  - {m: p_sigue, c: R32, si: {soy: padre}, t: ["Poco a poco. Nadie nace sabiendo."]}
+  - {m: p_sigue, c: R33, si: {soy: madre}, t: ["Ay, mi vida. Ven acá."]}
+  - {m: p_sigue, c: R34, si: {soy: padre}, voz: grunon, t: ["Vas a tenerlos mejores. Los míos no saben hacer otra cosa."]}
+  - {m: p_sigue, c: R35, si: {soy: madre}, voz: grunon, t: ["…Llévale dos. Y límpiate esa oreja."]}
 
-  - {m: p_fin, t: ["Te quiero.", "Yo también."]}
-  - {m: p_fin, voz: nino, t: ["¿Hoy ya no estás de malas?", "¿Puedo decirle que fuiste tú?"]}
+  - {m: p_fin, c: R36, t: ["Te quiero.", "Yo también."]}
+  - {m: p_fin, c: R37, voz: nino, t: ["¿Hoy ya no estás de malas?", "¿Puedo decirle que fuiste tú?"]}
 
-  - {m: miedo_noche, si: {rel: hijo}, t: ["¿Puedes dejar la luz prendida?"]}
+  - {m: miedo_noche, c: R23, si: {rel: hijo}, t: ["¿Puedes dejar la luz prendida?"]}

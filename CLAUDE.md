@@ -13,7 +13,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 ## Cómo funciona
 
-1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `casas/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/`, `mente/`, `piezas/` y `npcs/`. Son la única fuente de verdad; de los NPCs solo se guarda en el mundo quién murió (`Difuntos`) y lo que sienten (`Mentes`). `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
+1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `casas/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/`, `mente/`, `piezas/`, `correcciones/` y `npcs/`. Son la única fuente de verdad; de los NPCs solo se guarda en el mundo quién murió (`Difuntos`) y lo que sienten (`Mentes`). `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo. Antes `Agenda` escoge las horas según los `Dia` que toquen. La lluvia es lo único que cambia un plan a medio día: se corta en la próxima esquina, para que nadie salte, y quien no le teme conserva sus tramos.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
 4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
@@ -48,6 +48,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
     - **Lo de pareja es solo entre adultos sin parentesco.** Lo deciden `Edades` y `Permiso`, se pregunta al armar el menú y al recibir la acción, y ningún archivo ni ajuste lo cambia. Todo lo nuevo de romance pasa por `Permiso.puedeHaberAmor`.
 26. Una calle sabe cuánto mide (`Calle.ancho`), y cada vecino tiene su `lado`, de 0 a 1: `Ruta.carril` lo vuelve bloques a la derecha del centro. Al grabar un camino, `Grabacion` pregunta primero a `Carril` si es otra pasada de una calle que ya estaba; si no, `Calzada` busca las orillas por el suelo pisado y corrige el centro, y `Enlaces` la une con las que cruza. Esas tres solo ven el mundo por `Suelo`, así que se prueban sin Minecraft (`CalzadaTest`).
 27. Una `Casa` (`casas/`) dice dónde se para la gente en su cama, su mesa y su puesto. `Enlazador` la vuelve puntos del mapa (`casa_3_cama_1`) y la une a la calle; esas calles agregadas no salen en `Caminos.tramos()`, que solo da las escritas, porque es lo que cambian la grabación y el editor. `Reparto` decide, antes de que `Resolvedor` arme las fichas, qué puntos son `cama`, `mesa` y `trabajo` para cada quien.
+28. Lo que se dice viaja como `Trozo`: la frase escrita, su `Origen` (archivo, momento y código `c`) y cómo se llena. `Correcciones` la cambia **al decirla** y no toca el archivo: así `LoDicho` y `unica` siguen contando la original. Toda frase nueva que diga un NPC pasa por `contexto.correcciones().trozo(…)`. `Oidas` recuerda las últimas que leyó quien puede editar, `MesaDeFrases` guarda en `correcciones/frases.yml` y la ventana habla por `RedDeFrases`; sin ventana está `/rebalia frase`. Los códigos de las piezas del mod no se cambian ni se repiten: `CorreccionesTest` lo revisa.
 
 ## Dónde está cada cosa
 
@@ -103,7 +104,7 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Cambiar lo que sienten**: el suceso, en `mente/sucesos.yml`; las reglas, en `Comunidad` y `Mente`. Después corre `PuebloTest`, que vive 60 días en 20 pueblos de 50: un cambio pequeño puede dejar a todos peleados o enterados de todo, y ahí se ve. Un suceso nuevo se cuenta con `poblacion.sentidos().paso("nombre", quien, vecino)`. Míralo con `herramientas/guiones/mente.txt`. Si cambia lo que se guarda, sube `Archivo.VERSION` y sigue leyendo lo de antes.
 
-**Agregar frases**: un renglón en `assets/rebalia_mod/piezas/`. Si algo lo diría cualquiera, va en `todos.yml` o `acciones.yml` y no lleva `voz`, `fe` ni huecos que a veces no se llenan. Corre `PiezasTest`.
+**Agregar frases**: un renglón en `assets/rebalia_mod/piezas/`, con un código `c` nuevo (los que no vienen del mapa de diálogos empiezan con G, K o D). Si algo lo diría cualquiera, va en `todos.yml` o `acciones.yml` y no lleva `voz`, `fe` ni huecos que a veces no se llenan. Corre `PiezasTest`.
 
 **Agregar una acción al menú**: un renglón en `mente/acciones.yml` y sus cuatro respuestas en `piezas/acciones.yml`. No lleva código, salvo que pida algo nuevo (`Pide` y `Permiso`).
 

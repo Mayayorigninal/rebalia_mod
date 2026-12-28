@@ -41,6 +41,8 @@ public final class Hablando {
     private boolean pendiente;
     private String otro;
     private String hoy;
+    /** De dónde salió «hoy», o null si le pasó de verdad. */
+    private Trozo trozoDeHoy;
     private String a;
     private String fin;
 
@@ -188,27 +190,38 @@ public final class Hablando {
         }
         if (hoy == null) {
             Piezas.Opcion una = escoger(piezas.queVienenAlCaso(LectorDePiezas.HOY, contexto, esMujer()));
-            hoy = una == null ? null : una.texto();
+            trozoDeHoy = una == null ? null : contexto.correcciones().trozo(una.origen(), una.texto(), this::conSuGenero, true);
+            hoy = una == null ? null : trozoDeHoy.dicho();
         }
-        return hoy == null ? null : hoy.replace("{o}", esMujer() ? "a" : "o");
+        return hoy == null ? null : conSuGenero(hoy);
+    }
+
+    private String conSuGenero(String texto) {
+        return texto.replace("{o}", esMujer() ? "a" : "o");
     }
 
     private boolean esMujer() {
         return interior.pueblo().quien(interior.mente().persona()).mujer();
     }
 
+    /** @return null si no tiene nada que decir */
     public String decir(List<String> momentos) {
-        return decir(momentos, List.of());
+        List<Trozo> trozos = trozos(momentos, List.of());
+        return trozos.isEmpty() ? null : Trozo.juntar(trozos);
+    }
+
+    public List<Trozo> trozos(List<String> momentos) {
+        return trozos(momentos, List.of());
     }
 
     /**
      * Arma lo que dice con una pieza de cada momento. Los que no vienen al caso se saltan.
      *
      * @param tambien otras frases que valen lo mismo que las piezas; su lugar en la lista no importa
-     * @return null si no tiene nada que decir
+     * @return vacía si no tiene nada que decir
      */
-    String decir(List<String> momentos, List<Piezas.Opcion> tambien) {
-        List<String> partes = new ArrayList<>();
+    List<Trozo> trozos(List<String> momentos, List<Piezas.Opcion> tambien) {
+        List<Trozo> partes = new ArrayList<>();
         for (String momento : momentos) {
             List<Piezas.Opcion> opciones = new ArrayList<>(piezas.queVienenAlCaso(momento, contexto, esMujer()));
             if (momento.equals(momentos.getFirst())) {
@@ -216,17 +229,25 @@ public final class Hablando {
             }
             Piezas.Opcion una = escoger(opciones);
             if (una != null) {
-                partes.add(Textos.llenar(una.texto(), contexto));
+                agregar(una, partes);
                 anotar(momento, una);
             }
         }
         String aviso = momentos.contains(SALUDO) ? interior.porAvisar() : null;
         Piezas.Opcion suya = aviso == null ? null : escoger(piezas.queVienenAlCaso(aviso, contexto, esMujer()));
         if (suya != null) {
-            partes.add(Textos.llenar(suya.texto(), contexto));
+            agregar(suya, partes);
             interior.yaLeAviso(aviso);
         }
-        return partes.isEmpty() ? null : String.join(" ", partes);
+        return partes;
+    }
+
+    private void agregar(Piezas.Opcion una, List<Trozo> partes) {
+        Trozo trozo = contexto.correcciones().trozo(una.origen(), una.texto(), texto -> Textos.llenar(texto, contexto));
+        partes.add(trozo);
+        if (trozoDeHoy != null && trozo.texto().contains("{hoy}")) {
+            partes.add(trozoDeHoy);
+        }
     }
 
     private void anotar(String momento, Piezas.Opcion una) {
@@ -242,9 +263,15 @@ public final class Hablando {
         }
     }
 
-    /** Entre las que no le ha dicho, una de las que más vienen al caso. Si ya le dijo todas, la que hace más tiempo. */
+    /**
+     * Entre las que no le ha dicho, una de las que más vienen al caso. Si ya le dijo todas, la que hace más tiempo. Las que
+     * alguien marcó con «no me gusta» solo se dicen si ninguna otra viene igual de bien al caso.
+     */
     private Piezas.Opcion escoger(List<Piezas.Opcion> opciones) {
-        List<Piezas.Opcion> puede = opciones.stream().filter(una -> !una.unica() || interior.pueblo().leToca(una.texto(), interior.mente().persona())).toList();
+        List<Piezas.Opcion> todas = opciones.stream().filter(una -> !una.unica() || interior.pueblo().leToca(una.texto(), interior.mente().persona())).toList();
+        double mejores = todas.stream().mapToDouble(Piezas.Opcion::puntos).max().orElse(0) - 1;
+        List<Piezas.Opcion> buenas = todas.stream().filter(una -> !contexto.correcciones().noGusta(una.origen(), una.texto())).toList();
+        List<Piezas.Opcion> puede = buenas.stream().anyMatch(una -> una.puntos() >= mejores) ? buenas : todas;
         LoDicho dicho = dicho();
         List<Piezas.Opcion> nuevas = puede.stream().filter(una -> dicho == null || dicho.hace(una.texto()) < 0).toList();
         if (nuevas.isEmpty()) {

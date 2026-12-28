@@ -33,6 +33,7 @@ import net.neoforged.neoforge.network.registration.ChannelAttributes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.charla.Red;
 import rebalia.mod.charla.RedDeCartas;
+import rebalia.mod.charla.RedDeFrases;
 import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.entidad.RedDePrendas;
@@ -197,6 +198,11 @@ final class JugadorFalso extends ServerPlayer {
         leerPaquetes();
     }
 
+    /** Lo que le mandaron sin que hiciera nada. */
+    void leer() {
+        leerPaquetes();
+    }
+
     private void leerPaquetes() {
         connection.getConnection().flushChannel();
         for (Object paquete = canal.readOutbound(); paquete != null; paquete = canal.readOutbound()) {
@@ -217,6 +223,7 @@ final class JugadorFalso extends ServerPlayer {
                 } else if (propio.payload() instanceof Red.Decir decir) {
                     oidos.add(decir);
                 } else if (propio.payload().getClass().getEnclosingClass() == RedDelEditor.class
+                        || propio.payload().getClass().getEnclosingClass() == RedDeFrases.class
                         || propio.payload() instanceof RedDePrendas.Llega) {
                     delEditor.add(propio.payload());
                 }

@@ -89,9 +89,10 @@ public final class LectorDePiezas {
         }
         List<String> femenino = textos(una, "f");
         boolean unica = una.siNo("unica", false);
+        String codigo = una.texto("c", "");
         una.cerrar();
         Condicion junta = todas.isEmpty() ? Condicion.SIEMPRE : todas.size() == 1 ? todas.getFirst() : new Todas(List.copyOf(todas));
-        return new Pieza(momento, junta, textos, femenino, unica, DeLaPlatica.esDeTodos(junta), una.linea());
+        return new Pieza(new Origen(una.archivo(), momento, codigo), momento, junta, textos, femenino, unica, DeLaPlatica.esDeTodos(junta), una.linea());
     }
 
     private List<String> textos(Campos una, String campo) {

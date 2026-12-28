@@ -46,6 +46,11 @@ public interface Contexto {
         return hablando() == null ? null : hablando().campo(campo);
     }
 
+    /** Las frases que alguien corrigió desde el juego. */
+    default Correcciones correcciones() {
+        return Correcciones.NINGUNA;
+    }
+
     /** Un número al azar desde 0 hasta uno menos que ese. */
     int azar(int cuantos);
 

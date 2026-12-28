@@ -14,8 +14,16 @@ public final class Conversacion {
 
     private static final String POR_HOY = "Hoy ya no te pueden pagar tanto. Vuelve mañana";
 
-    /** @param quien id del NPC que lo dice, o null si es el de siempre */
-    public record Dicho(String quien, String como, String texto) {
+    /**
+     * @param quien  id del NPC que lo dice, o null si es el de siempre
+     * @param trozos de qué está hecho, para poder corregirlo
+     */
+    public record Dicho(String quien, String como, String texto, List<Trozo> trozos) {
+        static final Dicho NADA = new Dicho(null, null, "…", List.of());
+
+        static Dicho de(String quien, String como, List<Trozo> trozos) {
+            return new Dicho(quien, como, Trozo.juntar(trozos), trozos);
+        }
     }
 
     /**
@@ -82,14 +90,14 @@ public final class Conversacion {
         List<Dicho> dichos = new ArrayList<>();
         for (Dialogo.Linea linea : parte.lineas()) {
             if (linea.si().seCumple(contexto)) {
-                String frase = frase(linea);
-                if (frase != null) {
-                    dichos.add(new Dicho(linea.quien(), linea.como() == null ? null : Textos.llenar(linea.como(), contexto), frase));
+                List<Trozo> frase = frase(linea);
+                if (!frase.isEmpty()) {
+                    dichos.add(Dicho.de(linea.quien(), linea.como() == null ? null : Textos.llenar(linea.como(), contexto), frase));
                 }
             }
         }
         if (dichos.isEmpty()) {
-            dichos.add(new Dicho(null, null, "…"));
+            dichos.add(Dicho.NADA);
         }
         if (contexto.hablando() != null) {
             contexto.hablando().hablaron();
@@ -103,16 +111,21 @@ public final class Conversacion {
         return new Turno(NUMEROS.incrementAndGet(), dichos, respuestas, respuestas.isEmpty() || dormido ? List.of() : Menu.de(contexto));
     }
 
-    /** Lo que dice esa línea, o null si no tiene nada que decir. */
-    private String frase(Dialogo.Linea linea) {
+    /** Lo que dice esa línea, o vacía si no tiene nada que decir. */
+    private List<Trozo> frase(Dialogo.Linea linea) {
+        Origen origen = Origen.de(dialogo.archivo());
         if (!linea.piezas().isEmpty() && contexto.hablando() != null) {
-            String armada = contexto.hablando().decir(linea.piezas(), linea.alternativas().stream()
-                    .map(una -> new Piezas.Opcion(una, linea.si().peso(), false)).toList());
-            if (armada != null) {
+            List<Trozo> armada = contexto.hablando().trozos(linea.piezas(), linea.alternativas().stream()
+                    .map(una -> new Piezas.Opcion(origen, una, linea.si().peso(), false)).toList());
+            if (!armada.isEmpty()) {
                 return armada;
             }
         }
-        return linea.alternativas().isEmpty() ? null : Textos.llenar(linea.alternativas().get(contexto.azar(linea.alternativas().size())), contexto);
+        if (linea.alternativas().isEmpty()) {
+            return List.of();
+        }
+        List<String> buenas = contexto.correcciones().sinLasQueNoGustan(linea.alternativas(), una -> contexto.correcciones().noGusta(origen, una));
+        return List.of(contexto.correcciones().trozo(origen, buenas.get(contexto.azar(buenas.size())), texto -> Textos.llenar(texto, contexto)));
     }
 
     /**
@@ -122,8 +135,8 @@ public final class Conversacion {
      */
     public Turno elegir(int numero, int opcion) {
         if (turno != null && turno.numero() == numero && turno.acciones().stream().anyMatch(una -> una.numero() == opcion)) {
-            String contesta = Menu.hacer(opcion, contexto);
-            turno = turno(contesta == null ? List.of() : List.of(new Dicho(null, null, contesta)), respuestas());
+            Dicho contesta = Menu.hacer(opcion, contexto);
+            turno = turno(contesta == null ? List.of() : List.of(contesta), respuestas());
             return turno;
         }
         if (turno == null || turno.numero() != numero || turno.respuestas().stream().noneMatch(r -> r.opcion() == opcion)) {

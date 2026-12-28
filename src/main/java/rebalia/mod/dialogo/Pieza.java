@@ -9,9 +9,10 @@ import java.util.List;
  * @param textos   varias maneras de decir lo mismo
  * @param femenino las mismas para una mujer, o vacía si no cambian
  * @param unica    si en cada pueblo solo la dice una persona
+ * @param origen   de dónde salió, para poder corregirla
  * @param deTodos  si la podría decir cualquiera, sin importar cómo habla ni en qué cree
  */
-public record Pieza(String momento, Condicion si, List<String> textos, List<String> femenino, boolean unica, boolean deTodos, int linea) {
+public record Pieza(Origen origen, String momento, Condicion si, List<String> textos, List<String> femenino, boolean unica, boolean deTodos, int linea) {
     List<String> para(boolean mujer) {
         return mujer && !femenino.isEmpty() ? femenino : textos;
     }
