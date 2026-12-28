@@ -83,17 +83,23 @@ final class Platicas {
     private Resultado.Platica chisme(Mente cuenta, Mente oye, Version una) {
         Interior suyo = new Interior(pueblo, cuenta, oye.persona);
         String chisme = suyo.decir(una);
-        String victima = pueblo.sucesos.get(una.suceso()).victima();
+        Suceso suceso = pueblo.sucesos.get(una.suceso());
+        String victima = suceso.victima();
         if (cuenta.persona.equals(victima)) {
             // Lo suyo no lo cuenta como «dicen que».
             return new Resultado.Platica(Resultado.CHISME, chisme, Map.of(), Map.of());
         }
-        Map<String, String> sabe = new HashMap<>(Map.of("chisme", chisme, "via", una.via().name().toLowerCase(Locale.ROOT)));
+        Map<String, String> sabe = new HashMap<>(Map.of("chisme", chisme, "via", una.via().name().toLowerCase(Locale.ROOT),
+                "suceso", suceso.acto(), "grado", Integer.toString(una.grado())));
         if (victima != null && !oye.persona.equals(victima)) {
             sabe.put("victima", suyo.nombrar(victima));
         }
         Version creyo = oye.versiones.get(una.suceso());
-        Map<String, String> toma = new HashMap<>(Map.of("cree", creyo != null && creyo.laCree() ? "sí" : "no"));
+        Map<String, String> toma = new HashMap<>(Map.of("cree", creyo != null && creyo.laCree() ? "sí" : "no", "suceso", suceso.acto(),
+                "grado", Integer.toString(creyo == null ? una.grado() : creyo.grado()), "rol", oye.esFamilia(victima) ? "familia" : "oidas"));
+        if (sabe.containsKey("victima")) {
+            toma.put("victima", new Interior(pueblo, oye, cuenta.persona).nombrar(victima));
+        }
         oye.vivencias.stream().filter(vivencia -> vivencia.suceso() == una.suceso()).findFirst()
                 .ifPresent(vivencia -> toma.put("emo", vivencia.emocion().nombre()));
         return new Resultado.Platica(Resultado.CHISME, chisme, sabe, toma);

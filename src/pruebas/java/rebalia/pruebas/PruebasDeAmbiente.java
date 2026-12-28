@@ -77,13 +77,15 @@ public final class PruebasDeAmbiente {
     /** Solo el archivo de Nora dice que son familia. Bruno no dice su edad, así que cuenta como niño. */
     @GameTest(template = PATIO, batch = "madre_e_hijo", timeoutTicks = 1000)
     public static void unaMadreLeHablaASuHijo(GameTestHelper prueba) {
-        var escenario = conVecinos(prueba, "12:00", "esperar", "charlas: []\nfrases: [Qué día.]\ntipo: aldeano\ngenero: mujer\nlazos: {bruno: {es: hijo}}\n");
-        escenario.escribirAlFinal("npcs/bruno.yml", "tipo: aldeano\n");
+        var escenario = conVecinos(prueba, "12:00", "esperar", "");
+        String comun = "tipo: aldeano\nagenda: [{hora: 6:00, hacer: esperar, en: %s}]\n";
+        escenario.escribir("npcs/nora.yml", "nombre: Nora\nfrases: [Qué día.]\napariencia: {genero: mujer}\nlazos: {bruno: {es: hijo}}\n" + comun.formatted("aqui"));
+        escenario.escribir("npcs/bruno.yml", "nombre: Bruno\n" + comun.formatted("junto"));
         escenario.cargar();
         var ana = escenario.jugador(12.5, 15.5);
         var piezas = RebaliaMod.poblacion().datos().reglas().piezas();
         prueba.succeedWhen(() -> {
-            prueba.assertFalse(RebaliaMod.poblacion().mentes().de(escenario.cuerpo("bruno").vecino()).esAdulto(), "Bruno debe contar como niño");
+            prueba.assertFalse(RebaliaMod.poblacion().mentes().de(RebaliaMod.poblacion().vecino("bruno")).esAdulto(), "Bruno debe contar como niño");
             var suyas = textos(ana, Red.Decir.CHARLA);
             prueba.assertTrue(piezas.de("p_abre").stream().anyMatch(una -> una.textos().stream().anyMatch(texto ->
                     suyas.contains(texto.replace("{o}", "a")) || suyas.contains(texto.replace("{o}", "o")))), "Dijeron " + suyas);

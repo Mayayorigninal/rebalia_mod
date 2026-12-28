@@ -510,6 +510,8 @@ platicar: sí
 
 En los textos de quien tiene mente se puede usar `{emocion}`, `{causa}` («porque me pegaste»), `{chisme}`, `{amigo}`, `{rival}`, `{familiar}`, `{recuerdo}`, `{de_ti}`, `{animo}`, `{caracter}` y `{le_importa}`. Pide antes `{puede_contar: chisme}`, para que solo salga si hay uno.
 
+**Si da misiones**, piensa que un `aldeano` puede negarse a atender, salir a ver a alguien o, si es mortal, morir. Para una misión que siempre debe estar disponible, usa un NPC de `proposito` o `enfocado`.
+
 **Lo que deciden solos.** En sus ratos libres (cuando su agenda dice pasear, sentarse, comer o esperar) un `aldeano` puede ir a ver a alguien que quiere, a rezar o a buscar calma. Si le hizo daño a alguien, a veces se propone pedirle perdón; si alguien se lo hizo, reclamarle. Quien está en crisis deja hasta el trabajo para desahogarse con quien más confía o para encerrarse en su casa. Nadie deja de dormir por eso, después cada quien retoma su agenda y los `enfocado` nunca se mueven de lo suyo. Se apaga en `ajustes.toml` con `deciden_solos`.
 
 **Enamorarse tiene consecuencias**, para algunos: si ya tenía pareja y esa persona se entera, se pone celosa y hasta se pueden separar; si a su familia no le caes bien, le cuesta el doble quererte; y quizá alguien más ya le quería. Cada quien te lo dice una vez. Nunca cuesta dinero, cárcel ni golpes. Se apaga con `consecuencias_del_amor`.
