@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -16,13 +17,18 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import rebalia.mod.RebaliaMod;
 import rebalia.mod.dialogo.Pedido;
+import rebalia.mod.mercado.Moneda;
 
 /**
  * Los objetos de los diálogos. Se escriben como en /give, con sus componentes entre corchetes si hace falta, y
  * también como «#etiqueta» cuando solo se preguntan o se quitan.
  */
 public final class Objetos {
+    /** Lo que un NPC agradece de verdad. Se cambia con un paquete de datos. */
+    static final TagKey<Item> BUEN_REGALO = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "buen_regalo"));
+
     private Objetos() {
     }
 
@@ -35,6 +41,12 @@ public final class Objetos {
         } catch (CommandSyntaxException error) {
             return null;
         }
+    }
+
+    /** Las monedas no se regalan, porque no quedarían en el registro, ni una caja con cosas adentro, que se perderían. */
+    static boolean seRegala(ItemStack objeto) {
+        return !objeto.isEmpty() && !(objeto.getItem() instanceof Moneda) && !objeto.has(DataComponents.CONTAINER)
+                && !objeto.has(DataComponents.BUNDLE_CONTENTS);
     }
 
     private static TagKey<Item> etiqueta(String texto) {

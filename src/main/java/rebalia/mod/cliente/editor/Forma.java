@@ -3,6 +3,11 @@ package rebalia.mod.cliente.editor;
 import java.util.Arrays;
 import java.util.List;
 import rebalia.mod.datos.Actividad;
+import rebalia.mod.datos.Reglas;
+import rebalia.mod.dialogo.condiciones.Siente;
+import rebalia.mod.mente.Aprecio;
+import rebalia.mod.mente.Interior;
+import rebalia.mod.mente.Rasgo;
 
 /**
  * Cómo se enseña una condición o una acción con campos en vez de texto. Si una nueva no se anota aquí, sale como se
@@ -38,6 +43,14 @@ record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
             de("clima", "El clima es", "{clima: lluvia}", entre("clima", "despejado", "lluvia", "tormenta")),
             de("zona", "Está cerca de", "{zona: plaza}", dato("zona", Tipo.PUNTO), texto("radio", "Bloques", "8")),
             de("haciendo", "El NPC está", "{haciendo: trabajar}", entre("haciendo", Actividad.nombres().toArray(String[]::new))),
+            de("siente", "El NPC siente", "{siente: algo}", entre("siente", Siente.valores())),
+            de("aprecio", "Le tiene", "{aprecio: amistad}", entre("aprecio", Aprecio.nombres()), new Dato("por", "A", Tipo.NPC, "", List.of())),
+            de("caracter", "Es de carácter", "{caracter: sociable}", entre("caracter", Rasgo.nombres()),
+                    new Dato("cuanto", "Cuánto", Tipo.ENTRE, "mucho", List.of("poco"))),
+            de("vivio", "Le pasó", "{vivio: regalo}", entre("vivio", sucesos()),
+                    new Dato("quien", "Por", Tipo.ENTRE, "cualquiera", List.of("jugador"))),
+            de("sabe", "Se enteró de", "{sabe: golpe}", entre("sabe", sucesos())),
+            de("puede_contar", "Puede contar", "{puede_contar: causa}", entre("puede_contar", Interior.TEMAS)),
             de("murio", "Murió", "{murio: nadie}", dato("murio", Tipo.NPC)),
             de("nivel", "Nivel mínimo", "{nivel: 10}", texto("nivel", "", "10")),
             de("logro", "Tiene el logro", "{logro: minecraft:story/mine_diamond}", texto("logro", "", "minecraft:story/mine_diamond")),
@@ -60,6 +73,8 @@ record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
                     texto("sumar", "Sumar", "1"), PARA),
             de("olvidar", "Olvidar", "{olvidar: clave}", texto("olvidar", "", "clave"), PARA),
             de("atacar", "Atacar al jugador", "{atacar: sí}", entre("atacar", "sí")),
+            de("sentir", "Que sienta", "{sentir: ayuda}", entre("sentir", sucesos())),
+            de("regalar", "Aceptar lo que trae en la mano", "{regalar: sí}", entre("regalar", List.of("sí"))),
             de("sonido", "Sonar", "{sonido: minecraft:block.bell.use}", dato("sonido", Tipo.SONIDO), texto("volumen", "Volumen", "1"),
                     texto("tono", "Tono", "1")),
             de("comando", "Comando", "{comando: \"effect give {jugador} minecraft:speed 30\"}",
@@ -75,6 +90,15 @@ record Forma(String clave, String nombre, String inicial, List<Dato> datos) {
 
     private static Dato dato(String clave, Tipo tipo) {
         return new Dato(clave, "", tipo, "", List.of());
+    }
+
+    /** Los que trae el mod. Uno propio del servidor se escribe en la pestaña del texto. */
+    private static List<String> sucesos() {
+        return Reglas.delMod().hechos().keySet().stream().sorted().toList();
+    }
+
+    private static Dato entre(String clave, List<String> valores) {
+        return new Dato(clave, "", Tipo.ENTRE, "", valores);
     }
 
     private static Dato entre(String clave, String... valores) {

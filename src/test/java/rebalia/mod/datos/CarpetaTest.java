@@ -293,10 +293,17 @@ class CarpetaTest {
         assertEquals(List.of(), RevisionDeTiendas.avisos(lectura.datos()));
         assertEquals(List.of(), RevisionDeDialogos.avisos(lectura.datos()));
         Files.delete(raiz.resolve("dialogos/amistad.yml"));
-        escribir("npcs/bruno.yml", otros.get(5).replace("agenda: guardia", "agenda: [{hora: 6:00, hacer: esperar, en: horno}]"));
+        escribir("npcs/bruno.yml", otros.get(7).replace("agenda: guardia", "agenda: [{hora: 6:00, hacer: esperar, en: horno}]"));
         lectura = leer();
         assertEquals(List.of(), lectura.problemas());
         assertEquals(4, lectura.datos().fichas().get("bruno").combate().armadura().size());
+        escribir("npcs/carla.yml", "nombre: Carla\nagenda: [{hora: 6:00, hacer: esperar, en: horno}]\n" + otros.get(5));
+        escribir("mente/sucesos/feria.yml", otros.get(6));
+        lectura = leer();
+        assertEquals(List.of(), lectura.problemas());
+        assertEquals(2, lectura.datos().fichas().get("carla").alma().lazos().size());
+        assertEquals(30, lectura.datos().reglas().hechos().get("feria").fuerza());
+        Files.delete(raiz.resolve("npcs/carla.yml"));
         Files.delete(raiz.resolve("npcs/bruno.yml"));
         for (String oficio : Catalogo.incluido().oficios()) {
             assertTrue(leeme.contains(oficio), "El LEEME no menciona la ropa de " + oficio);

@@ -20,7 +20,7 @@ import rebalia.mod.entidad.AparienciaEnRed;
 /** Lo que el servidor y la computadora del jugador se dicen cuando un NPC habla. */
 public final class Red {
     /** Si el mensaje cambia, este número también, para que un juego con otra versión del mod no entre a medias. */
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     /** En {@link Responder}: el jugador cerró la ventana. */
     public static final int CERRAR = -1;
 
@@ -106,10 +106,28 @@ public final class Red {
         }
     }
 
+    /**
+     * Del servidor a un jugador: cuánto lo quiere ese NPC.
+     *
+     * @param nivel  de -10 a 10
+     * @param flecha 1 si acaba de subir, -1 si bajó, 0 si nada
+     */
+    public record Corazon(int quien, int nivel, int flecha) implements CustomPacketPayload {
+        static final Type<Corazon> TIPO = tipo("corazon");
+        static final StreamCodec<RegistryFriendlyByteBuf, Corazon> CODEC = StreamCodec.composite(
+                ByteBufCodecs.INT, Corazon::quien, ByteBufCodecs.INT, Corazon::nivel, ByteBufCodecs.INT, Corazon::flecha, Corazon::new);
+
+        @Override
+        public Type<Corazon> type() {
+            return TIPO;
+        }
+    }
+
     /** Quién dibuja la ventana y los globos. En el servidor nadie; en el juego lo pone ClienteRebalia. */
     public static Consumer<Mostrar> alMostrar = mensaje -> { };
     public static Runnable alTerminar = () -> { };
     public static Consumer<Decir> alDecir = mensaje -> { };
+    public static Consumer<Corazon> alQuerer = mensaje -> { };
 
     private Red() {
     }
@@ -123,6 +141,7 @@ public final class Red {
                 .playToClient(Mostrar.TIPO, Mostrar.CODEC, (mensaje, contexto) -> alMostrar.accept(mensaje))
                 .playToClient(Terminar.TIPO, Terminar.CODEC, (mensaje, contexto) -> alTerminar.run())
                 .playToClient(Decir.TIPO, Decir.CODEC, (mensaje, contexto) -> alDecir.accept(mensaje))
+                .playToClient(Corazon.TIPO, Corazon.CODEC, (mensaje, contexto) -> alQuerer.accept(mensaje))
                 .playToServer(Responder.TIPO, Responder.CODEC, (mensaje, contexto) ->
                         contestar((ServerPlayer) contexto.player(), mensaje));
     }

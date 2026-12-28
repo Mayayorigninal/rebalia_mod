@@ -9,16 +9,26 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Campos;
 import rebalia.mod.datos.LectorYaml;
 import rebalia.mod.datos.Problema;
+import rebalia.mod.datos.Reglas;
+import rebalia.mod.mente.Calendario;
+import rebalia.mod.mente.Caracter;
+import rebalia.mod.mente.Comunidad;
+import rebalia.mod.mente.Interior;
+import rebalia.mod.mente.Rasgo;
 
 /** Charlas completas con un jugador de mentiras. */
 class ConversacionTest {
+    private static final String ANA = "@ana";
     private static final String PAN = "minecraft:bread";
     private final ContextoFalso ana = new ContextoFalso();
 
@@ -77,6 +87,85 @@ class ConversacionTest {
         assertEquals("Ya te di uno.", dice(charla));
         charla.empezar(false);
         assertEquals("Ya te di uno.", dice(charla));
+    }
+
+    private Interior conMente(Map<Rasgo, Integer> caracter) {
+        var pueblo = new Comunidad(new Calendario(), new Random(3));
+        pueblo.usar(Reglas.delMod().hechos());
+        pueblo.conocer(ANA, "Ana", true);
+        for (String id : List.of("marta", "pedro")) {
+            pueblo.llega(id, id.equals("marta") ? "Marta Olmo" : "Pedro Gil", id.equals("marta"),
+                    Caracter.nuevo(new Random(3), caracter, List.of(), List.of()), Map.of());
+        }
+        ana.interior = new Interior(pueblo, pueblo.de("marta"), ANA);
+        return ana.interior;
+    }
+
+    /** Lo que siente quien tiene mente cambia lo que dice, y quien no la tiene no siente nada. */
+    @Test
+    void lasCondicionesDeLaMente() {
+        assertFalse(seCumple("{siente: algo}") || seCumple("{aprecio: neutral}") || seCumple("{puede_contar: causa}"));
+        Interior marta = conMente(Map.of(Rasgo.GENIO, 90, Rasgo.NERVIOS, 10, Rasgo.VALOR, 90));
+        assertTrue(seCumple("{aprecio: neutral}") && seCumple("{caracter: genio}") && seCumple("{caracter: nervios, cuanto: poco}"));
+        assertFalse(seCumple("{siente: algo}") || seCumple("{vivio: golpe}") || seCumple("{sabe: golpe}"));
+        marta.sentir("golpe");
+        assertTrue(seCumple("{siente: enojo}") && seCumple("{siente: [tristeza, enojo]}") && seCumple("{vivio: golpe, quien: jugador}"));
+        assertTrue(seCumple("{sabe: golpe}") && seCumple("{puede_contar: [causa, de_ti]}") && !seCumple("{siente: crisis}"));
+        assertEquals("me pegaste", marta.cuenta("causa"));
+        marta.sentir("golpe");
+        marta.sentir("golpe");
+        assertTrue(seCumple("{aprecio: disgusto}") && marta.estaOfendido());
+        for (int i = 0; i < 6; i++) {
+            marta.sentir("disculpa");
+        }
+        assertFalse(marta.estaOfendido());
+        // Pedro oyó lo del golpe y se lo cuenta a otro jugador.
+        marta.pueblo().paso("golpe", ANA, "marta", List.of("pedro"));
+        var pedro = new Interior(marta.pueblo(), marta.pueblo().de("pedro"), "@otro");
+        assertEquals("Ana le pegó a Marta", pedro.contar("chisme"));
+        assertFalse("Ana le pegó a Marta".equals(pedro.contar("chisme")));
+    }
+
+    /** El diálogo que trae el mod nunca deja un hueco vacío, sienta lo que sienta. */
+    @Test
+    void elDialogoDeLaMente() {
+        Dialogo deTodos = Reglas.delMod().dialogo();
+        var azar = new Random(5);
+        List<String> hechos = List.copyOf(Reglas.delMod().hechos().keySet());
+        Set<String> vistas = new HashSet<>();
+        for (int vez = 0; vez < 3000; vez++) {
+            if (vez % 10 == 0) {
+                conMente(Map.of());
+            }
+            ana.interior.pueblo().paso(hechos.get(azar.nextInt(hechos.size())), azar.nextBoolean() ? ANA : "pedro", "marta", List.of());
+            ana.interior.pueblo().paso(hechos.get(azar.nextInt(hechos.size())), azar.nextBoolean() ? ANA : "marta", "pedro", List.of("marta"));
+            ana.azar = azar.nextInt(20);
+            ana.mano = azar.nextBoolean() ? Pedido.ALGO : "";
+            for (String parte : deTodos.partes().keySet()) {
+                vistas.add(parte);
+                var turno = new Conversacion(deTodos, ana).irA(parte);
+                for (var dicho : turno.dichos()) {
+                    assertFalse(dicho.texto().contains("{") || dicho.texto().contains("……") || dicho.texto().equals("…"),
+                            parte + ": " + dicho.texto());
+                }
+            }
+        }
+        assertTrue(vistas.contains(Dialogo.OFENDIDO));
+    }
+
+    @Test
+    void aUnDialogoPropioSeLePuedePreguntarComoEsta() {
+        List<Problema> problemas = new ArrayList<>();
+        var campos = new Campos("x.yml", LectorYaml.leer("x.yml", PANADERA, problemas::add), problemas::add);
+        Dialogo junto = Injerto.en(LectorDeDialogo.leer("x", campos), Reglas.delMod().dialogo());
+        conMente(Map.of());
+        var charla = new Conversacion(junto, ana);
+        var saludo = charla.empezar(false);
+        assertEquals(List.of("¿Me regalas uno?", "¿Cómo estás?", "Adiós."), saludo.respuestas().stream().map(Conversacion.Respuesta::texto).toList());
+        var estado = charla.elegir(saludo.numero(), 1);
+        int volver = estado.respuestas().stream().filter(una -> una.texto().startsWith("Volvamos")).findFirst().orElseThrow().opcion();
+        charla.elegir(estado.numero(), volver);
+        assertEquals("Hola, Ana. Soy Marta Olmo.", dice(charla));
     }
 
     @Test

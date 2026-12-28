@@ -265,6 +265,7 @@ public final class Vigilancia {
             culpar(jugador, false);
         }
         enPaz.remove(vecino);
+        poblacion.sentidos().paso(Enemigos.esPersona(quien) ? "golpe" : "ataque_de_monstruo", quien, vecino);
         if (sePerdona(quien)) {
             exclamar(vecino, Suceso.GOLPE);
             voltear(vecino, quien.position(), 40);
@@ -278,6 +279,7 @@ public final class Vigilancia {
     public void murio(Vecino vecino, DamageSource origen) {
         NpcEntity cuerpo = vecino.cuerpo();
         poblacion.difuntos().anotar(vecino, cuerpo.getCombatTracker().getDeathMessage());
+        poblacion.sentidos().murio(vecino, origen.getEntity());
         if (origen.getEntity() instanceof LivingEntity quien) {
             if (quien instanceof ServerPlayer jugador) {
                 culpar(jugador, true);
@@ -320,6 +322,9 @@ public final class Vigilancia {
         for (Vecino vecino : poblacion.vecinos()) {
             if (!estaAtento(vecino) || vecino.cuerpo().animo() == Animo.PELEA || !estaCerca(vecino, nivel, lugar, seOye)) {
                 continue;
+            }
+            if (estaCerca(vecino, nivel, lugar, asusta)) {
+                poblacion.sentidos().susto(vecino, lugar);
             }
             if (vecino.ficha().combate() == null && estaCerca(vecino, nivel, lugar, asusta)) {
                 huir(vecino, null, lugar, suceso);

@@ -21,6 +21,11 @@ final class Enemigos {
     private Enemigos() {
     }
 
+    /** Un jugador u otro vecino: de ellos se guarda rencor, de un zombi solo se guarda el susto. */
+    static boolean esPersona(LivingEntity quien) {
+        return quien instanceof ServerPlayer || quien instanceof NpcEntity;
+    }
+
     /** Un monstruo de los que atacan sin motivo, o cualquier criatura que ya persiga a un NPC. */
     static boolean esPeligro(Mob criatura) {
         if (criatura.getTarget() instanceof NpcEntity) {

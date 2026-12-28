@@ -9,10 +9,12 @@ import rebalia.mod.datos.Campos;
 import rebalia.mod.datos.Nodo;
 import rebalia.mod.datos.Parecidos;
 import rebalia.mod.dialogo.condiciones.Alguna;
+import rebalia.mod.dialogo.condiciones.Aprecia;
 import rebalia.mod.dialogo.condiciones.Clima;
 import rebalia.mod.dialogo.condiciones.EnLaMano;
 import rebalia.mod.dialogo.condiciones.EnMision;
 import rebalia.mod.dialogo.condiciones.Equipo;
+import rebalia.mod.dialogo.condiciones.EsDeCaracter;
 import rebalia.mod.dialogo.condiciones.EsDia;
 import rebalia.mod.dialogo.condiciones.Etiqueta;
 import rebalia.mod.dialogo.condiciones.Haciendo;
@@ -22,16 +24,22 @@ import rebalia.mod.dialogo.condiciones.Marcador;
 import rebalia.mod.dialogo.condiciones.Murio;
 import rebalia.mod.dialogo.condiciones.Nivel;
 import rebalia.mod.dialogo.condiciones.No;
+import rebalia.mod.dialogo.condiciones.PuedeContar;
 import rebalia.mod.dialogo.condiciones.Recuerda;
+import rebalia.mod.dialogo.condiciones.Sabe;
+import rebalia.mod.dialogo.condiciones.Siente;
 import rebalia.mod.dialogo.condiciones.Tiene;
 import rebalia.mod.dialogo.condiciones.TieneMonedas;
 import rebalia.mod.dialogo.condiciones.Todas;
+import rebalia.mod.dialogo.condiciones.Vivio;
 import rebalia.mod.dialogo.condiciones.Zona;
 
 /** Todas las condiciones que se pueden escribir en «si». Para agregar una, escribe su archivo y anótala aquí. */
 public final class Condiciones {
     private static final Map<String, Function<Lectura, Condicion>> TIPOS = new TreeMap<>(Map.ofEntries(
             Map.entry("alguna", Alguna::leer),
+            Map.entry("aprecio", Aprecia::leer),
+            Map.entry("caracter", EsDeCaracter::leer),
             Map.entry("clima", Clima::leer),
             Map.entry("dia", EsDia::leer),
             Map.entry("en_la_mano", EnLaMano::leer),
@@ -46,9 +54,13 @@ public final class Condiciones {
             Map.entry("murio", Murio::leer),
             Map.entry("nivel", Nivel::leer),
             Map.entry("no", No::leer),
+            Map.entry("puede_contar", PuedeContar::leer),
             Map.entry("recuerda", Recuerda::leer),
+            Map.entry("sabe", Sabe::leer),
+            Map.entry("siente", Siente::leer),
             Map.entry("tiene", Tiene::leer),
             Map.entry("todas", Todas::leer),
+            Map.entry("vivio", Vivio::leer),
             Map.entry("zona", Zona::leer)));
 
     private Condiciones() {

@@ -37,6 +37,8 @@ public final class Poblacion {
     private final ColaDeRutas rutas = new ColaDeRutas();
     private final Portero portero;
     private final Difuntos difuntos;
+    private final Mentes mentes;
+    private final Sentidos sentidos;
     private final Map<String, Vecino> vecinos = new TreeMap<>();
     private final Map<GlobalPos, Vecino> muebles = new HashMap<>();
     private final Map<ResourceKey<Level>, Long> horas = new HashMap<>();
@@ -52,6 +54,8 @@ public final class Poblacion {
         this.servidor = servidor;
         this.portero = new Portero(servidor);
         this.difuntos = Difuntos.de(servidor);
+        this.mentes = Mentes.de(servidor);
+        this.sentidos = new Sentidos(this, mentes);
     }
 
     /** La hora del mundo contada desde el primer día, que es lo que usan los planes. */
@@ -87,6 +91,14 @@ public final class Poblacion {
 
     public Difuntos difuntos() {
         return difuntos;
+    }
+
+    public Mentes mentes() {
+        return mentes;
+    }
+
+    public Sentidos sentidos() {
+        return sentidos;
     }
 
     public Collection<Vecino> vecinos() {
@@ -133,6 +145,7 @@ public final class Poblacion {
                 }
             }
         }
+        mentes.usar(nuevos, difuntos);
     }
 
     public void tick() {

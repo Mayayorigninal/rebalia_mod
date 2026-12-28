@@ -19,7 +19,8 @@ public final class Consumo {
         APARECER("Aparecer y desaparecer"),
         RUTAS("Rodear obstáculos"),
         HABLAR("Saludos, frases y charlas"),
-        PELEAR("Vigilar y pelear");
+        PELEAR("Vigilar y pelear"),
+        MENTE("Sentir, decidir y platicar");
 
         public final String nombre;
 

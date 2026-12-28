@@ -44,7 +44,7 @@ class LectorDeDialogoTest {
                   regalo: {texto: Toma}
                 """);
         unSolo(true, 4, "no conozco la condición «recuerdo»", opcion("si: {recuerdo: pan}"));
-        unSolo(true, 4, "no conozco la acción «regalar»", opcion("hacer: [{regalar: pan}]"));
+        unSolo(true, 4, "no conozco la acción «entregar»", opcion("hacer: [{entregar: pan}]"));
         unSolo(true, 4, "aquí hay dos cosas, «nivel» y «zona»", opcion("si: {nivel: 3, zona: plaza}"));
         unSolo(true, 4, "no conozco el campo «cantida». ¿Quisiste decir «cantidad»?",
                 opcion("hacer: [{dar: minecraft:bread, cantida: 3}]"));

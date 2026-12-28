@@ -19,6 +19,8 @@ import rebalia.mod.dialogo.acciones.EnviarCarta;
 import rebalia.mod.dialogo.acciones.Olvidar;
 import rebalia.mod.dialogo.acciones.Pagar;
 import rebalia.mod.dialogo.acciones.Quitar;
+import rebalia.mod.dialogo.acciones.Regalar;
+import rebalia.mod.dialogo.acciones.Sentir;
 import rebalia.mod.dialogo.acciones.Sonido;
 
 /** Todas las acciones que se pueden escribir en «hacer». Para agregar una, escribe su archivo y anótala aquí. */
@@ -36,7 +38,9 @@ public final class Acciones {
             Map.entry("olvidar", Olvidar::leer),
             Map.entry("pagar", Pagar::leer),
             Map.entry("quitar", Quitar::leer),
+            Map.entry("regalar", Regalar::leer),
             Map.entry("reiniciar_mision", CambiarMision::reiniciar),
+            Map.entry("sentir", Sentir::leer),
             Map.entry("sonido", Sonido::leer)));
 
     private Acciones() {

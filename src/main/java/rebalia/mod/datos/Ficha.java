@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.Repertorio;
+import rebalia.mod.mente.Alma;
 
 /**
  * Un NPC tal como lo describe su archivo, con los lugares de su agenda ya cambiados por puntos del mapa.
@@ -17,10 +18,11 @@ import rebalia.mod.dialogo.Repertorio;
  * @param repertorios lo que dice sin que le hablen: lo suyo, y lo que dicen todos
  * @param tienda     el nombre de la que atiende, «cajero», o null
  * @param combate    cómo pelea, o null si huye
+ * @param alma       qué tanta mente tiene y cómo es
  */
 public record Ficha(String id, String nombre, String titulo, String mundo, double velocidad, String mano,
                     Apariencia apariencia, Jornada jornada, List<Jornada> otras, Dialogo dialogo,
-                    List<Repertorio> repertorios, String tienda, Vida vida, Combate combate) {
+                    List<Repertorio> repertorios, String tienda, Vida vida, Combate combate, Alma alma) {
     /** En «mano», para que suelte lo que llevaba. */
     public static final String NADA = "nada";
 

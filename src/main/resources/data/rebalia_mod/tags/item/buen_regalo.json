@@ -1,0 +1,29 @@
+{
+  "values": [
+    "#minecraft:flowers",
+    "#c:gems",
+    "#c:ingots",
+    "minecraft:cake",
+    "minecraft:cookie",
+    "minecraft:pumpkin_pie",
+    "minecraft:honey_bottle",
+    "minecraft:golden_apple",
+    "minecraft:golden_carrot",
+    "minecraft:bread",
+    "minecraft:cooked_beef",
+    "minecraft:cooked_chicken",
+    "minecraft:cooked_salmon",
+    "minecraft:rabbit_stew",
+    "minecraft:book",
+    "minecraft:written_book",
+    "minecraft:painting",
+    "minecraft:clock",
+    "minecraft:compass",
+    "minecraft:spyglass",
+    "minecraft:lantern",
+    "minecraft:amethyst_shard",
+    "minecraft:goat_horn",
+    "#minecraft:music_discs",
+    "#minecraft:candles"
+  ]
+}

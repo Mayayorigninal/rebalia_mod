@@ -6,9 +6,11 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import rebalia.mod.Ajustes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.dialogo.Conversacion;
+import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.entidad.Animo;
 import rebalia.mod.poblacion.Vecino;
 
@@ -25,6 +27,14 @@ public final class Charlas {
             jugador.displayClientMessage(Component.literal(vecino.ficha().nombre() + " no puede atenderte ahora"), true);
             return;
         }
+        boolean dormido = vecino.cuerpo().actividad() == Actividad.DORMIR;
+        if (!dormido && seNiega(jugador, vecino)) {
+            Charla nueva = new Charla(jugador, vecino, vecino.poblacion().datos().reglas().dialogo(), false);
+            if (Charla.estanCerca(jugador, vecino)) {
+                empezar(nueva, nueva.conversacion.irA(Dialogo.OFENDIDO));
+            }
+            return;
+        }
         if (vecino.ficha().dialogo() == null) {
             comprar(jugador, vecino);
             return;
@@ -33,12 +43,17 @@ public final class Charlas {
         if (actual != null && actual.vecino == vecino && actual.pantalla.apurar()) {
             return;
         }
-        boolean dormido = vecino.cuerpo().actividad() == Actividad.DORMIR;
-        Charla nueva = new Charla(jugador, vecino, false);
+        Charla nueva = new Charla(jugador, vecino, vecino.ficha().dialogo(), false);
         if (!Charla.estanCerca(jugador, vecino) || !empezar(nueva, nueva.conversacion.empezar(dormido))) {
             jugador.displayClientMessage(Component.literal(vecino.ficha().nombre()
                     + (dormido ? " está durmiendo" : " no tiene nada que decir ahora")), true);
         }
+    }
+
+    /** Quien tiene mente y está muy ofendido no atiende, venda lo que venda. Siempre se le puede pedir perdón. */
+    private static boolean seNiega(ServerPlayer jugador, Vecino vecino) {
+        var interior = Ajustes.SE_NIEGAN.get() ? vecino.poblacion().mentes().interior(vecino, jugador) : null;
+        return interior != null && interior.estaOfendido() && vecino.poblacion().datos().reglas().dialogo().partes().containsKey(Dialogo.OFENDIDO);
     }
 
     /** Sin diálogo, va directo a su tienda. */
@@ -57,7 +72,7 @@ public final class Charlas {
      * @return false si no hay nada que decir
      */
     public boolean hablarDeLejos(ServerPlayer jugador, Vecino vecino, String parte) {
-        Charla nueva = new Charla(jugador, vecino, true);
+        Charla nueva = new Charla(jugador, vecino, vecino.ficha().dialogo(), true);
         return empezar(nueva, parte == null ? nueva.conversacion.empezar(false) : nueva.conversacion.irA(parte));
     }
 

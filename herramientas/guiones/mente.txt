@@ -1,0 +1,40 @@
+# El corazón junto al nombre, la flecha, un NPC ofendido y la pestaña de la mente.
+opcion distancia 4
+opcion fov 60
+opcion escala 2
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doDaylightCycle false
+comando time set 5000
+comando gamemode creative
+comando tp @s -1.0 -60 3.6 180 -3
+platica
+comando rebalia recargar
+esperar 60
+foto 01_antes
+comando rebalia mente sentir platica_0 regalo @s
+comando rebalia mente sentir platica_0 ayuda @s
+comando rebalia mente sentir platica_0 ayuda @s
+esperar 25
+foto 02_la_quieren
+comando rebalia mente sentir platica_0 golpe @s
+comando rebalia mente sentir platica_0 golpe @s
+comando rebalia mente sentir platica_0 golpe @s
+comando rebalia mente sentir platica_0 golpe @s
+comando rebalia mente sentir platica_0 golpe @s
+comando rebalia mente sentir platica_0 golpe @s
+esperar 25
+foto 03_ofendida
+comando tp @s 1.0 -60 6 200 -3
+esperar 4
+foto 03_sin_apuntar
+comando gamerule sendCommandFeedback true
+comando rebalia mente ver platica_0
+esperar 10
+foto 04_comando
+comando rebalia editar platica_0
+esperar 25
+clic Mente
+esperar 10
+foto 05_editor
+fin

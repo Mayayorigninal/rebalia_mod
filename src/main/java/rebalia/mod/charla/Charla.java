@@ -25,8 +25,7 @@ public final class Charla {
     private final List<Vecino> presentes = new ArrayList<>();
     private int sinContestar;
 
-    Charla(ServerPlayer jugador, Vecino vecino, boolean deLejos) {
-        Dialogo dialogo = vecino.ficha().dialogo();
+    Charla(ServerPlayer jugador, Vecino vecino, Dialogo dialogo, boolean deLejos) {
         this.jugador = jugador;
         this.vecino = vecino;
         this.deLejos = deLejos;

@@ -74,7 +74,13 @@ final class NpcRenderer extends LivingEntityRenderer<NpcEntity, ModeloNpc> {
         float brinco = apariencia.andar().brinco * Math.min(1, npc.walkAnimation.speed(parcial) * 2);
         pose.translate(0, brinco * Mth.abs(Mth.sin(npc.walkAnimation.position(parcial) * 0.6662f)), 0);
         super.render(npc, giro, parcial, pose, buffers, luz);
-        Globos.dibujar(npc, parcial, pose, buffers, entityRenderDispatcher.cameraOrientation(), luz, shouldShowName(npc));
+        boolean conNombre = shouldShowName(npc);
+        boolean cambio = npc.presencia().quedaDeFlecha() > 0;
+        if (cambio && !conNombre) {
+            // Lo que uno hizo se nota aunque no esté viendo su nombre.
+            Corazon.dibujar(npc, npc.getBbHeight() + 0.5, 0, parcial, pose, buffers, entityRenderDispatcher.cameraOrientation());
+        }
+        Globos.dibujar(npc, parcial, pose, buffers, entityRenderDispatcher.cameraOrientation(), luz, conNombre || cambio);
         pose.popPose();
     }
 
@@ -109,6 +115,9 @@ final class NpcRenderer extends LivingEntityRenderer<NpcEntity, ModeloNpc> {
     @Override
     protected void renderNameTag(NpcEntity npc, Component nombre, PoseStack pose, MultiBufferSource buffers, int luz, float parcial) {
         String hace = npc.queHace();
+        double altura = npc.getAttachments().get(EntityAttachment.NAME_TAG, 0, npc.getViewYRot(parcial)).y + 0.5;
+        Corazon.dibujar(npc, altura + (hace.isEmpty() ? 0 : RENGLON), getFont().width(nombre), parcial, pose, buffers,
+                entityRenderDispatcher.cameraOrientation());
         if (hace.isEmpty()) {
             super.renderNameTag(npc, nombre, pose, buffers, luz, parcial);
             return;
@@ -118,7 +127,6 @@ final class NpcRenderer extends LivingEntityRenderer<NpcEntity, ModeloNpc> {
         super.renderNameTag(npc, nombre, pose, buffers, luz, parcial);
         pose.popPose();
         // Se encoge alrededor de donde va escrito, que Minecraft pone medio bloque sobre la cabeza.
-        double altura = npc.getAttachments().get(EntityAttachment.NAME_TAG, 0, npc.getViewYRot(parcial)).y + 0.5;
         pose.pushPose();
         pose.translate(0, altura, 0);
         pose.scale(LETRA_CHICA, LETRA_CHICA, LETRA_CHICA);

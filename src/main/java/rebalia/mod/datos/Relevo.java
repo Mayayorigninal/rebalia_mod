@@ -24,6 +24,10 @@ public final class Relevo {
         boolean mujer = quien.apariencia().mujer();
         var hoja = new Hoja(texto);
         hoja.escribir(Gente.alguien(mujer, azar, nombres::contains), "nombre");
+        // Llega otra persona, con su propio modo de ser y sin conocer a nadie.
+        hoja.quitar("caracter");
+        hoja.quitar("le_importa");
+        hoja.quitar("lazos");
         Plantilla.vestir(hoja, quien.apariencia(), mujer, Plantilla.Ropa.DEL_OFICIO);
         // Lo que no está escrito sale del id, que es el mismo. Con otra semilla sale otra cara, y se deja escrita.
         Nodo suya = hoja.nodo("apariencia");

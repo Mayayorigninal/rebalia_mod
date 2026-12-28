@@ -62,6 +62,7 @@ public final class ClienteRebalia {
         RedDeCartas.alMostrar = VentanaDeCartas::mostrar;
         Red.alTerminar = VentanaDeDialogo::terminar;
         Red.alDecir = Globos::decir;
+        Red.alQuerer = Corazon::llegar;
         RedDelEditor.alLlegar = Mostrador::recibir;
         RedDePrendas.alLlegar = Partes::recibir;
         RedDelMercado.alVerTienda = VentanaDeTienda::mostrar;

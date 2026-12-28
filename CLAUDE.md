@@ -13,7 +13,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 ## Cómo funciona
 
-1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/` y `npcs/`. Son la única fuente de verdad; de los NPCs solo se guarda en el mundo quién murió (`Difuntos`). `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
+1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/`, `mente/` y `npcs/`. Son la única fuente de verdad; de los NPCs solo se guarda en el mundo quién murió (`Difuntos`) y lo que sienten (`Mentes`). `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo. Antes `Agenda` escoge las horas según los `Dia` que toquen. La lluvia es lo único que cambia un plan a medio día: se corta en la próxima esquina, para que nadie salte, y quien no le teme conserva sus tramos.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
 4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
@@ -34,6 +34,9 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 19. Una `Carta` es un archivo de `cartas/`. `enviar_carta` guarda un `Sobre` (cuál, de quién y qué día llega) en el archivo del jugador (`CartasGuardadas`); el texto se lee al abrirla. `Cartero` avisa cuando llega y hace sus acciones la primera vez que se abre, una sola vez.
 20. Quien pelea, huye o regresa se baja de los rieles: `Caminante.apartar` le da un `Suelto` (`Pelea`, `Huida`, `Regreso`), que usa la física y el buscador de rutas de Minecraft, y al terminar vuelve a su rutina. `Vigilancia` busca peligros una vez por segundo con una sola lista para todos, y decide quién pelea y quién corre; los sustos de fuera (golpes, explosiones, disparos) le llegan por `Oidos` y por `NpcEntity.hurt`. Lo que puede perder alguien está en `Vida` y lo que usa, en `Combate`. `Animo` es lo que el cliente ve.
 21. Al morir, `Difuntos` anota quién y cuándo. Según `al_morir`, a los días que diga `Ajustes` vuelve la misma persona, llega otra o nadie. `Relevo` escribe a esa otra **en el mismo archivo**: conserva id, rutina y oficio, y cambia nombre y cara; `MesaDeRelevos` lo guarda con copia, como el editor.
+22. Quien tiene mente (`Alma.tipo`: `aldeano` o `enfocado`; los de `proposito` no) guarda en `Mente` su `Caracter`, sus `Vivencia`, sus `Lazo` y su estrés. `Comunidad` es el pueblo entero y donde están las reglas; no usa Minecraft. Vive en el mundo y no en el cuerpo: la clave es la persona y su relevo (`panadera~1`), así que quien llega a reemplazar a otro empieza de cero y los demás siguen recordando al de antes. Los jugadores son `@uuid`.
+23. **La mente no trabaja cada tick.** El `Calendario` avanza solo con alguien conectado y cada jugador lleva su propio reloj; lo que se desvanece se calcula al leerlo. `Sentidos` junta una vez por hora del juego a quienes coinciden según su plan, aunque nadie los vea, y le cuenta a la comunidad lo que pasa: `paso(suceso, quién, víctima)`. Qué se siente con cada suceso está en `assets/rebalia_mod/mente/sucesos.yml`.
+24. `Interior` es lo único que ven los diálogos: lo que alguien siente por quien le habla. `Injerto` agrega «¿Cómo estás?» a los diálogos propios. `Corazones` manda a cada jugador un nivel de -10 a 10 y una flecha; el número exacto solo sale en `/rebalia mente ver`.
 
 ## Dónde está cada cosa
 
@@ -43,6 +46,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 | `rutina` | El plan del día | No |
 | `apariencia` | Catálogo de partes, dibujos de fuera, formas de caminar y mezcla de texturas | No |
 | `dialogo` | Diálogos y repertorios: lectura, condiciones, acciones, memoria y el paso de una parte a otra | No |
+| `mente` | Carácter, emociones, recuerdos, amistades, chismes y el pasado de un pueblo | No |
 | `dinero` | Las reglas del dinero: valores, cobrar con cambio, cuentas, envíos, topes, existencias y lectura de `tiendas/` | No |
 | `mercado` | Las monedas y el cajero como objetos, `Caja`, comprar y vender, ventanas abiertas, red (`RedDelMercado`) y registro | Sí |
 | `editor` | Lo que el servidor hace con el editor: permiso, red (`RedDelEditor`), guardar (`Mesa`), subir ropa (`MesaDePrendas`) y sacar varios (`MesaDePlantillas`) | Sí |
@@ -85,6 +89,8 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Cambiar cuánto pagan nuestras monedas en Selling Bin**: `src/main/resources/paquetes/selling_bin`. Es un paquete de datos que viene apagado, porque lo que paga no pasa por `Caja`.
 
+**Cambiar lo que sienten**: el suceso, en `mente/sucesos.yml`; las reglas, en `Comunidad` y `Mente`. Después corre `PuebloTest`, que vive 60 días en 20 pueblos de 50: un cambio pequeño puede dejar a todos peleados o enterados de todo, y ahí se ve. Un suceso nuevo se cuenta con `poblacion.sentidos().paso("nombre", quien, vecino)`. Míralo con `herramientas/guiones/mente.txt`. Si cambia lo que se guarda, sube `Archivo.VERSION` y sigue leyendo lo de antes.
+
 **Agregar un campo a las tiendas**: léelo en `LectorDeTienda`, súmalo a `Tienda` o a `Renglon`, úsalo en `Tratos`, ponlo en `cliente/editor/Tiendas` y en la tabla de «Tiendas» del `LEEME.md` de recursos. Si el jugador debe verlo, va también en `RedDelMercado.Oferta`.
 
 **Cobrar o pagar desde código nuevo** (una misión, una multa): `Caja.cobrar(jugador, cantidad, con, detalle)` y `Caja.pagar(…, tope)`. Devuelven null si se hizo. Si además se entrega o se quita algo, usa `Caja.hacer` con todos los pasos juntos. Si es un premio nuevo, el dueño del servidor lo aprueba antes. Después de tocar algo de `dinero` o `Caja`, prueba caídas de verdad: `/banco jugadores 6`, `/banco dinero`, `kill -9` al servidor, ábrelo otra vez, `/banco jugadores 6` y `/banco dinero contar`, que debe dar lo mismo. Necesita una tienda `banco` que venda y compre pan a 3 con `tope: 0`, y `tope_total = 0`.
@@ -119,9 +125,9 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Cambiar algo del pueblo de prueba**: edificios en `muestra/Pueblo` y `Edificios`, gente en `Habitantes`, diálogos y tiendas en `assets/rebalia_mod/muestra`.
 
-**Probar algo dentro del juego**: una `@GameTest` en `src/pruebas`, con su propio `batch`. `Escenario` escribe los archivos y `JugadorFalso` camina, hace clic (`hablarCon`), contesta (`elegir`) y guarda lo que le dicen. Para ver un caso a mano: `./gradlew runServer`, y por consola `/banco jugadores 1`, `/banco hablar id_del_npc`, `/banco cajero x y z` y `/execute as Falso0 run …`.
+**Probar algo dentro del juego**: una `@GameTest` en `src/pruebas`, con su propio `batch`. `Escenario` escribe los archivos (quien no diga su `tipo` queda sin mente, para que no estorbe) y `JugadorFalso` camina, hace clic (`hablarCon`), contesta (`elegir`) y guarda lo que le dicen. Para ver un caso a mano: `./gradlew runServer`, y por consola `/banco jugadores 1`, `/banco hablar id_del_npc`, `/banco cajero x y z` y `/execute as Falso0 run …`.
 
-**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo, el séptimo como el de las misiones y el octavo como repertorio. Los `yml` son, en orden, el de `prendas/`, el de `dias/`, su agenda, el de `cartas/` y el de `tiendas/`. Si cambias el ejemplo, debe seguir funcionando.
+**Archivos que rompen `CarpetaTest`**: los tres primeros bloques `yaml` del `LEEME.md` se cargan tal cual, el cuarto como diálogo, el séptimo como el de las misiones y el octavo como repertorio. Los `yml` son, en orden, el de `prendas/`, el de `dias/`, su agenda, el de `cartas/`, el de `tiendas/`, el de la mente de un NPC, el de `mente/sucesos/` y el del guardia. Si cambias el ejemplo, debe seguir funcionando.
 
 ## Rendimiento
 

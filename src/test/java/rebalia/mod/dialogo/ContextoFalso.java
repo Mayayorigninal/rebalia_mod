@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import rebalia.mod.datos.Actividad;
+import rebalia.mod.mente.Interior;
 
 /** Un jugador, un NPC y un mundo de mentiras: lo que se ponga en sus campos es lo que hay. */
 final class ContextoFalso implements Contexto {
@@ -21,6 +22,7 @@ final class ContextoFalso implements Contexto {
     String dia = "";
     int nivel;
     int azar;
+    Interior interior;
     long monedas;
     long porPagarle = Long.MAX_VALUE;
 
@@ -57,6 +59,16 @@ final class ContextoFalso implements Contexto {
     @Override
     public Instante ahora() {
         return ahora;
+    }
+
+    @Override
+    public Interior interior() {
+        return interior;
+    }
+
+    @Override
+    public void regalar() {
+        hechos.add("regalar " + mano);
     }
 
     @Override

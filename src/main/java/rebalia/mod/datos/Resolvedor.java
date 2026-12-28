@@ -11,6 +11,7 @@ import rebalia.mod.apariencia.Apariencia;
 import rebalia.mod.apariencia.Catalogo;
 import rebalia.mod.apariencia.Prenda;
 import rebalia.mod.dialogo.Dialogo;
+import rebalia.mod.dialogo.Injerto;
 import rebalia.mod.dialogo.Repertorio;
 import rebalia.mod.dinero.LectorDeTienda;
 import rebalia.mod.dinero.Tienda;
@@ -25,6 +26,7 @@ final class Resolvedor {
     private final Map<String, Dialogo> dialogos;
     private final Map<String, Repertorio> repertorios;
     private final Map<String, Tienda> tiendas;
+    private final Reglas reglas;
     private final List<Problema> problemas;
     private final Campos campos;
     private final LectorDeFicha.Leida leida;
@@ -34,7 +36,7 @@ final class Resolvedor {
     private boolean sirve = true;
 
     Resolvedor(Archivos.Npc npc, Catalogo catalogo, Caminos caminos, Map<String, Agenda> agendas, Map<String, Dia> dias,
-               Map<String, Dialogo> dialogos, Map<String, Repertorio> repertorios, Map<String, Tienda> tiendas,
+               Map<String, Dialogo> dialogos, Map<String, Repertorio> repertorios, Map<String, Tienda> tiendas, Reglas reglas,
                List<Problema> problemas) {
         this.npc = npc;
         this.catalogo = catalogo;
@@ -44,6 +46,7 @@ final class Resolvedor {
         this.dialogos = dialogos;
         this.repertorios = repertorios;
         this.tiendas = tiendas;
+        this.reglas = reglas;
         this.problemas = problemas;
         // Sus errores propios ya se anotaron al leer el archivo.
         this.campos = new Campos(npc.archivo(), npc.raiz(), problema -> { });
@@ -86,8 +89,16 @@ final class Resolvedor {
                     + Parecidos.pista(leida.dialogo(), dialogos.keySet()) + ". Mientras tanto no contestará");
         }
         return new Ficha(npc.id(), leida.nombre(), leida.titulo(), mundos.iterator().next(), leida.velocidad(),
-                leida.mano(), leida.apariencia(), jornada, otras, dialogo, queDice(), tienda(),
-                leida.vida(), leida.combate());
+                leida.mano(), leida.apariencia(), jornada, otras, conLaMente(dialogo), queDice(), tienda(),
+                leida.vida(), leida.combate(), leida.alma());
+    }
+
+    /** Quien tiene mente contesta aunque nadie le haya escrito un diálogo, y a quien ya tiene uno se le puede preguntar cómo está. */
+    private Dialogo conLaMente(Dialogo suyo) {
+        if (!leida.alma().tipo().tieneMente() || !leida.alma().platicar() || suyo == null && leida.dialogo() != null) {
+            return suyo;
+        }
+        return suyo != null ? Injerto.en(suyo, reglas.dialogo()) : leida.tienda() == null ? reglas.dialogo() : null;
     }
 
     private String tienda() {
@@ -177,7 +188,7 @@ final class Resolvedor {
         }
     }
 
-    /** Lo suyo, lo de los repertorios que nombra y lo que dicen todos. */
+    /** Lo suyo, lo de los repertorios que nombra, lo que dicen todos y lo que dice quien siente algo. */
     private List<Repertorio> queDice() {
         if (leida.repertorios().contains(Repertorio.NADA)) {
             return List.of();
@@ -196,6 +207,9 @@ final class Resolvedor {
         }
         if (repertorios.containsKey(Repertorio.TODOS)) {
             suyos.add(repertorios.get(Repertorio.TODOS));
+        }
+        if (leida.alma().tipo().tieneMente()) {
+            suyos.add(reglas.frases().repertorio());
         }
         return List.copyOf(suyos);
     }

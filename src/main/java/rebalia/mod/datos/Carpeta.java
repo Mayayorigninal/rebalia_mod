@@ -26,9 +26,8 @@ import rebalia.mod.dinero.LectorDeTienda;
 import rebalia.mod.dinero.Tienda;
 
 /**
- * Lee la carpeta del servidor: caminos/, agendas/, dias/, dialogos/, repertorios/, tiendas/, cartas/, prendas/, apariencias/
- * y npcs/. No usa
- * nada de Minecraft, así que también funciona desde la terminal (ver {@link Validador}).
+ * Lee la carpeta del servidor: caminos/, agendas/, dias/, dialogos/, repertorios/, tiendas/, cartas/, prendas/, apariencias/,
+ * mente/ y npcs/. No usa nada de Minecraft, así que también funciona desde la terminal (ver {@link Validador}).
  */
 public final class Carpeta {
     private final Path raiz;
@@ -116,6 +115,8 @@ public final class Carpeta {
             }
         }
 
+        Reglas reglas = Reglas.delMod().con(leerTodos(Reglas.CARPETA, (archivo, nodo) -> Reglas.leer(archivo, nodo, problemas::add)));
+
         List<Archivos.Npc> npcs = leerTodos("npcs", this::npc);
         Map<String, Ficha> fichas = new TreeMap<>();
         Map<String, String> dueno = new HashMap<>();
@@ -125,13 +126,13 @@ public final class Carpeta {
                 problemas.add(new Problema(npc.archivo(), 0, "el id «" + npc.id() + "» ya lo usa " + otro));
                 continue;
             }
-            Ficha ficha = new Resolvedor(npc, catalogo, caminos, agendas, dias, dialogos, repertorios, tiendas, problemas).ficha();
+            Ficha ficha = new Resolvedor(npc, catalogo, caminos, agendas, dias, dialogos, repertorios, tiendas, reglas, problemas).ficha();
             if (ficha != null) {
                 fichas.put(ficha.id(), ficha);
             }
         }
         var datos = new Datos(caminos, agendas, dias, dialogos, repertorios, tiendas, cartas, fichas,
-                Puestos.repartir(caminos, fichas.values()), prendas, apariencias, archivos);
+                Puestos.repartir(caminos, fichas.values()), reglas, prendas, apariencias, archivos);
         return new Datos.Lectura(datos, List.copyOf(problemas));
     }
 

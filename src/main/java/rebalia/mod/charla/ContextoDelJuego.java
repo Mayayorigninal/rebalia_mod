@@ -8,6 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import rebalia.mod.Ajustes;
@@ -25,6 +27,7 @@ import rebalia.mod.dialogo.Pedido;
 import rebalia.mod.dinero.LectorDeTienda;
 import rebalia.mod.mercado.Caja;
 import rebalia.mod.mercado.Tratos;
+import rebalia.mod.mente.Interior;
 import rebalia.mod.poblacion.Poblacion;
 import rebalia.mod.poblacion.Vecino;
 
@@ -97,6 +100,11 @@ public final class ContextoDelJuego implements Contexto {
     }
 
     @Override
+    public Interior interior() {
+        return vecino == null ? null : vecino.poblacion().mentes().interior(vecino, jugador);
+    }
+
+    @Override
     public int azar(int cuantos) {
         return jugador.getRandom().nextInt(cuantos);
     }
@@ -108,8 +116,25 @@ public final class ContextoDelJuego implements Contexto {
 
     @Override
     public boolean llevaEnLaMano(String objeto) {
+        if (objeto.equals(Pedido.ALGO)) {
+            return Objetos.seRegala(jugador.getMainHandItem());
+        }
         return Objetos.es(jugador.getMainHandItem(), objeto, jugador.registryAccess())
                 || Objetos.es(jugador.getOffhandItem(), objeto, jugador.registryAccess());
+    }
+
+    @Override
+    public void regalar() {
+        ItemStack mano = jugador.getMainHandItem();
+        if (!Objetos.seRegala(mano)) {
+            return;
+        }
+        REGISTRO.info("{} recibió un regalo de {}: {}", npc(), jugador(), mano.getItemHolder().getRegisteredName());
+        String hecho = mano.is(Objetos.BUEN_REGALO) || mano.getRarity() != Rarity.COMMON ? "regalo" : "regalo_cualquiera";
+        mano.shrink(1);
+        if (interior() != null) {
+            interior().sentir(hecho);
+        }
     }
 
     @Override

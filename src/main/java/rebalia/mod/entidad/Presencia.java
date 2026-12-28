@@ -37,6 +37,10 @@ public final class Presencia {
     private float giro;
     private boolean bajoLaLluvia;
 
+    private Integer aprecio;
+    private int flecha;
+    private int hastaCuandoLaFlecha;
+
     /** Si se dibuja con codos y rodillas. Lo decide quien lo dibuja, según la distancia. */
     public boolean conCodos;
     /** Si se dibuja su globo. */
@@ -59,6 +63,30 @@ public final class Presencia {
     public void atender(int aQuien, int ticks) {
         conQuien = aQuien;
         hastaCuando = npc.tickCount + ticks;
+    }
+
+    /** Llegó cuánto quiere a quien juega aquí. */
+    public void querer(int nivel, int haciaDonde, int ticks) {
+        aprecio = nivel;
+        if (haciaDonde != 0) {
+            flecha = haciaDonde;
+            hastaCuandoLaFlecha = npc.tickCount + ticks;
+        }
+    }
+
+    /** De -10 a 10, o null si no tiene mente. */
+    public Integer aprecio() {
+        return aprecio;
+    }
+
+    /** 1 si subió, -1 si bajó. */
+    public int flecha() {
+        return flecha;
+    }
+
+    /** Ticks que le faltan a la flecha para irse. */
+    public int quedaDeFlecha() {
+        return hastaCuandoLaFlecha - npc.tickCount;
     }
 
     /** Lo que está diciendo, o null. */

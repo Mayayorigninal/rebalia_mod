@@ -12,6 +12,7 @@ Todo lo que hacen los NPCs está en esta carpeta, en archivos de texto. Se puede
 | `tiendas/` | Lo que alguien vende y compra, y a qué precio |
 | `cartas/` | Cartas que un NPC puede mandarle a un jugador |
 | `npcs/` | Una persona por archivo: su nombre, su agenda, sus lugares, su diálogo, su repertorio, su tienda y cómo se ve |
+| `mente/` | Cómo sienten y hablan los que tienen [mente](#mente). Vacía, usan lo que trae el mod |
 | `prendas/` | Ropa, peinados y skins que suben ustedes |
 | `apariencias/` | Apariencias guardadas, para volver a usarlas en otro NPC |
 | `copias/` | Cómo estaba cada archivo antes de cada cambio hecho dentro del juego |
@@ -263,6 +264,12 @@ Van en `si`. Una opción que no la cumple no se ve; si tiene `motivo`, se ve blo
 | `{clima: lluvia}` | `despejado`, `lluvia` o `tormenta` |
 | `{zona: plaza, radio: 8}` | El jugador está cerca de ese punto del mapa |
 | `{haciendo: trabajar}` | El NPC hace eso. De camino cuenta como `pasear` |
+| `{siente: enojo}` | Es lo que más siente ahora el NPC: `alegria`, `gratitud`, `alivio`, `tristeza`, `miedo`, `enojo`, `culpa` o `soledad`. También `algo`, si siente lo que sea, y `crisis`. Todas las que siguen son para quien tiene [mente](#mente) |
+| `{aprecio: amistad}` | Qué tanto quiere al jugador: `odio`, `rencor`, `disgusto`, `neutral`, `simpatia`, `amistad` o `carino`. Con `amistad` también sirve el cariño. Con `por: marta`, qué tanto quiere a Marta |
+| `{caracter: genio}` | Se le nota ese rasgo. Con `cuanto: poco`, si se le nota lo contrario |
+| `{vivio: regalo}` | Recuerda que le pasó ese [suceso](#sucesos). Con `quien: jugador`, si se lo hizo este jugador |
+| `{sabe: golpe}` | Se enteró de que este jugador hizo eso, porque lo vio o se lo contaron |
+| `{puede_contar: chisme}` | Tiene con qué llenar ese hueco: `causa`, `chisme`, `amigo`, `rival`, `familiar`, `recuerdo` o `de_ti` |
 | `{murio: marta}` | Ese NPC [murió](#combate) y todavía nadie ocupa su lugar |
 | `{nivel: 10}` | El jugador tiene al menos ese nivel de experiencia |
 | `{logro: minecraft:story/mine_diamond}` | Ya lo consiguió |
@@ -289,6 +296,8 @@ Van en `hacer`, en una lista. Si algo de la lista no se puede quitar, la opción
 | `{anotar: clave}` | Lo recuerda. Con `valor: 5` guarda ese número y con `sumar: 1` lo aumenta. Con `para: todos`, es igual para todos los jugadores |
 | `{olvidar: clave}` | Lo borra |
 | `{atacar: sí}` | El NPC se lanza contra el jugador durante un minuto, y la charla se corta. Si no sabe [pelear](#combate), huye |
+| `{sentir: ayuda}` | Le pasa ese [suceso](#sucesos), y se lo hizo el jugador. Así una misión bien hecha le da gusto, o un insulto le duele |
+| `{regalar: sí}` | Toma uno de lo que trae en la mano y le da gusto, más si es de la etiqueta `rebalia_mod:buen_regalo`. No da nada a cambio |
 | `{sonido: minecraft:block.bell.use}` | Suena en el NPC. También `volumen` y `tono` |
 | `{comando: "effect give {jugador} minecraft:speed 30"}` | Lo ejecuta el servidor. No puede usar los que piden ser operador, como `/op`, ni los de `comandos_bloqueados` en `ajustes.toml` |
 
@@ -449,6 +458,52 @@ Se pueden juntar varios, como `repertorio: [pueblo, panadero]`, y escribir `salu
 
 La distancia, las pausas y cada cuánto saludan están en la parte `frases` de `ajustes.toml`. Cada jugador puede cambiar o quitar los globos, y bajar el volumen de los que trabajan, en `config/rebalia_mod/dibujo.toml`, dentro de su juego.
 
+## Mente
+
+Cada NPC tiene su carácter, siente lo que le pasa, lo recuerda, hace amigos y rivales, y lo platica. Sucede aunque nadie lo vea, mientras haya alguien conectado. No hay que escribir nada: todo sale solo, distinto para cada quien.
+
+| `tipo` | Cómo es |
+|---|---|
+| `aldeano` | Mente completa. Si no se dice, es este |
+| `enfocado` | También siente y recuerda, pero no deja lo que hace: un guardia, un tendero |
+| `proposito` | Sin mente. Siempre atiende y siempre reacciona igual. Para quien da misiones o no debe faltar nunca |
+
+```yml
+tipo: aldeano
+caracter: {genio: alto, sociable: 30}
+le_importa: [familia, trabajo]
+lazos:
+  marta: {es: hermana, aprecio: 70}
+  bruno: {aprecio: -30}
+platicar: sí
+```
+
+- `caracter`: de 0 a 100, o `bajo`, `normal` o `alto`. Los rasgos son `sociable`, `genio`, `nervios`, `valor`, `bondad`, `orgullo`, `codicia` y `temple`, que es cuánto aguanta. Lo que no digas sale al azar.
+- `le_importa`: `familia`, `amistad`, `trabajo`, `dinero`, `naturaleza`, `orden`, `fe` u `honor`. Lo que toca eso lo siente más.
+- `lazos`: a quién quiere, de -100 a 100, y qué es suyo. Solo cuenta la primera vez; después manda lo que pase entre ellos. Basta escribirlo en uno de los dos.
+- `platicar: no`: quita la opción «¿Cómo estás?», que se agrega sola a los diálogos de quien tiene mente.
+
+**Lo que ve un jugador** es un corazón junto al nombre, que se llena si lo quieren y se rompe si le guardan rencor, y una flecha cuando sube o baja. Nadie ve un número. Quien está muy ofendido, o en plena crisis, puede no querer atenderlo ni venderle; se le pasa con el tiempo, con una disculpa o con un regalo. Para decir algo propio en ese caso, escribe una parte llamada `ofendido` en su diálogo.
+
+En los textos de quien tiene mente se puede usar `{emocion}`, `{causa}` («porque me pegaste»), `{chisme}`, `{amigo}`, `{rival}`, `{familiar}`, `{recuerdo}`, `{de_ti}`, `{animo}`, `{caracter}` y `{le_importa}`. Pide antes `{puede_contar: chisme}`, para que solo salga si hay uno.
+
+### Sucesos
+
+Lo que puede pasarle a alguien, qué siente, cuánto le dura y qué tanto se cuenta. El mod trae los suyos: `golpe`, `amenaza`, `regalo`, `ayuda`, `disculpa`, `pleito`, `muerte`, `asesinato` y otros. Para cambiar uno o hacer otro, escribe un archivo en `mente/sucesos/`:
+
+```yml
+feria:
+  fuerza: 30
+  emociones: {alegria: {sube_con: sociable}}
+  dura: 10
+  se_cuenta: 0.3
+  cuenta_como:
+    de_otro: "la feria estuvo muy buena"
+    chisme: "dicen que la feria estuvo muy buena"
+```
+
+`mente/dialogo.yml` y `mente/frases.yml` reemplazan lo que contestan a «¿Cómo estás?» y lo que dicen solos según lo que sienten. Los originales, con cada campo explicado, están en el `.jar`, en `assets/rebalia_mod/mente/`.
+
 ## Combate
 
 A un NPC nada lo lastima, salvo que en su archivo diga `mortal: sí`. Y no pelea, salvo que lleve `combate`. Son dos cosas aparte: puede haber un guardia que nunca muere y una panadera que sí.
@@ -507,6 +562,10 @@ Todo esto se ajusta en la parte `combate` de `ajustes.toml`: cuántos golpes se 
 | `/rebalia npc ir marta` | Te lleva con ella |
 | `/rebalia npc hablar marta` | Empieza su diálogo desde donde estés. Con el nombre de una parte, empieza ahí |
 | `/rebalia npc difuntos` | Quién murió y de qué. `revivir marta` lo trae de vuelta y `reemplazar marta` hace que llegue otra persona sin esperar |
+| `/rebalia mente ver marta` | Cómo es, qué siente y por qué, a quién quiere y qué recuerda. Es el único lugar con números |
+| `/rebalia mente pueblo` | Cuántos amigos y rivales tiene la gente, y si alguien está en crisis |
+| `/rebalia mente sentir marta regalo Ana` | Le pasa ese suceso, por esa jugadora |
+| `/rebalia mente olvidar_todo confirmar` | Todos olvidan todo y se vuelven a conocer |
 | `/rebalia dia` | Qué día es hoy y cuándo tocan los especiales. `anunciar fiesta 3` lo pone dentro de tres días y `cancelar fiesta 3` lo quita |
 | `/rebalia memoria Ana lista` | Qué recuerdan los NPCs de esa jugadora. Con `todos` en vez de su nombre, lo que es igual para todos |
 | `/rebalia memoria Ana anotar clave 3` | Anota algo a mano. También sirve como recompensa de otro mod, por ejemplo de FTB Quests |

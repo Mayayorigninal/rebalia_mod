@@ -1,0 +1,100 @@
+# Lo que dicen sin que les hablen todos los que tienen mente, según lo que sienten. Se suma a su repertorio.
+# Se escribe como un archivo de repertorios/, con los mismos huecos que mente/dialogo.yml.
+# «platicas» es lo que se dicen dos vecinos según cómo salió su plática de verdad: si se pelearon, si uno le contó un chisme
+# al otro, si lo consoló o si pasaron un buen rato.
+# Para cambiarlo, copia este archivo a config/rebalia_mod/mente/frases.yml.
+
+saludos:
+  - {si: {aprecio: simpatia}, texto: ["¡{jugador}! Qué gusto.", "Hola, {jugador}. ¿Todo bien?", "Mira nada más quién viene."]}
+  - {si: [{aprecio: amistad}, {no: {siente: [tristeza, miedo]}}], texto: ["¡{jugador}! ¡Ven, ven!", "¡Mi buen {jugador}!", "¡Qué alegría verte, {jugador}!", "Te estaba esperando, {jugador}."]}
+  - {si: [{aprecio: carino}, {no: {siente: enojo}}], texto: ["¡{jugador}! Ya se me hacía raro no verte.", "Contigo cerca me siento tranquil{o}.", "¡Mi persona favorita!"]}
+  - {si: [{aprecio: disgusto}, {no: {siente: miedo}}], texto: ["Mmh.", "Ah. Tú.", "*Mira hacia otro lado.*", "No tengo tiempo para ti."]}
+  - {si: [{aprecio: rencor}, {no: {siente: miedo}}], texto: ["Ni te me acerques.", "Sigue tu camino, {jugador}.", "*Escupe al suelo.*", "Contigo no quiero nada."]}
+  - {si: [{aprecio: disgusto}, {siente: miedo}], texto: ["¡N-no me hagas nada!", "Por favor, vete…", "*Da un paso atrás.*"]}
+  - {si: [{vivio: defendido, quien: jugador}, {aprecio: simpatia}], texto: ["¡Ahí va quien me salvó!", "Nunca voy a olvidar lo que hiciste, {jugador}."]}
+  - {si: [{vivio: regalo, quien: jugador}, {aprecio: simpatia}], texto: ["¡Todavía tengo lo que me diste!", "Gracias otra vez por el regalo, {jugador}."]}
+  - {si: [{sabe: asesinato}, {no: {vivio: asesinato}}], texto: ["Sé lo que hiciste.", "*Se aparta al verte pasar.*", "Asesino…"]}
+  - {si: [{sabe: golpe}, {no: {aprecio: simpatia}}, {no: {vivio: golpe, quien: jugador}}], texto: ["Ya me contaron de ti.", "Más te vale no buscar pleito aquí."]}
+  - {si: [{sabe: defendido}, {aprecio: simpatia}, {no: {vivio: defendido, quien: jugador}}], texto: ["Me contaron lo valiente que fuiste, {jugador}.", "¡La gente habla bien de ti!"]}
+  - {si: {siente: crisis}, texto: ["…", "Ahora no, por favor.", "*Ni siquiera levanta la vista.*"]}
+
+frases:
+  # Contentos
+  - {si: {siente: alegria}, texto: ["*Silba una canción.*", "Qué bonito día.", "Hoy todo me sale bien.", "*Sonríe para sí.*", "¡Ja! Qué buen rato.", "Hoy hasta el pan sabe mejor.", "Me dan ganas de bailar.", "*Tararea muy content{o}.*"]}
+  - {si: [{siente: alegria}, {puede_contar: causa}], texto: ["No se me quita la sonrisa. {causa}.", "¡Qué bien! {causa}."]}
+  - {si: [{siente: alegria}, {caracter: sociable}], texto: ["¡Hoy invito yo! Bueno, mañana.", "¡Que alguien ponga música!", "Hay que juntarnos más seguido."]}
+  - {si: [{siente: alegria}, {caracter: sociable, cuanto: poco}], texto: ["Qué paz. Así deberían ser todos los días.", "*Disfruta el silencio.*"]}
+  # Agradecidos
+  - {si: {siente: gratitud}, texto: ["Todavía queda gente buena.", "Eso no lo olvido.", "Un día se lo voy a devolver.", "Qué suerte tener a quien tengo."]}
+  - {si: [{siente: gratitud}, {puede_contar: causa}], texto: ["{causa}. No tenía por qué.", "No me lo esperaba: {causa}."]}
+  # Aliviados
+  - {si: {siente: alivio}, texto: ["Uf. Ya pasó.", "*Suelta un suspiro largo.*", "Por fin algo de calma.", "Ya puedo respirar.", "Me hacía falta un rato así."]}
+  # Tristes
+  - {si: {siente: tristeza}, texto: ["*Suspira.*", "Hay días que pesan más.", "*Se queda viendo al suelo.*", "No tengo ganas de nada.", "Ya se me pasará. Dicen.", "¿Para qué salí de la cama?", "*Se limpia los ojos.*", "Todo se ve más gris hoy."]}
+  - {si: [{siente: tristeza}, {puede_contar: causa}], texto: ["Sigo pensando en eso: {causa}.", "{causa}… qué cosas."]}
+  - {si: [{siente: tristeza}, {vivio: muerte}], texto: ["La casa está muy callada.", "Todavía espero verle doblar la esquina.", "Debí decirle más cosas.", "Le voy a llevar flores."]}
+  - {si: [{siente: tristeza}, {caracter: temple}], texto: ["Hay que seguir.", "Mañana será otro día."]}
+  # Con miedo
+  - {si: {siente: miedo}, texto: ["¿Oíste eso?", "*Mira por encima del hombro.*", "No me gusta nada esto.", "Hoy cierro bien la puerta.", "¿Quién anda ahí?", "*Le tiemblan las manos.*", "Que no vuelva a pasar, por favor."]}
+  - {si: [{siente: miedo}, {vivio: ataque_de_monstruo}], texto: ["Todavía le veo los ojos a esa cosa.", "Deberíamos poner más antorchas.", "¿Dónde estaban los guardias?"]}
+  - {si: [{siente: miedo}, {caracter: valor}], texto: ["No es miedo. Es precaución.", "Que venga. Estoy list{o}. Creo."]}
+  - {si: [{siente: miedo}, {caracter: nervios}], texto: ["¡Lo sabía! ¡Sabía que iba a pasar algo!", "¿Y si vuelve? ¿Y si son más?", "No voy a pegar el ojo."]}
+  # Enojados
+  - {si: {siente: enojo}, texto: ["*Refunfuña.*", "Es que no se puede creer.", "Que nadie me hable.", "¡Ya estuvo bueno!", "Uno es buen{o} hasta que se cansa.", "*Aprieta los dientes.*", "Lo que hay que aguantar…"]}
+  - {si: [{siente: enojo}, {puede_contar: causa}], texto: ["{causa}. ¡Habrase visto!", "¿Te parece bien? {causa}."]}
+  - {si: [{siente: enojo}, {caracter: genio}], texto: ["¡Que se me quiten de enfrente!", "¡Alguien me la va a pagar!", "*Patea una piedra.*", "¡Y todavía me piden calma!"]}
+  - {si: [{siente: enojo}, {caracter: genio, cuanto: poco}], texto: ["Cuento hasta diez. Uno… dos…", "No vale la pena enojarse. No vale la pena.", "*Respira hondo.*"]}
+  - {si: [{siente: enojo}, {vivio: pleito}], texto: ["Y encima quiere tener la razón.", "Que venga a pedir perdón, si quiere.", "La próxima no me quedo callad{o}."]}
+  # Con culpa
+  - {si: {siente: culpa}, texto: ["No debí decir eso.", "Ojalá pudiera regresar el tiempo.", "*Se muerde el labio.*", "Tengo que pedir perdón.", "¿Cómo lo miro ahora a la cara?"]}
+  # Solos
+  - {si: {siente: soledad}, texto: ["Qué callado está todo.", "Hace días que no platico con nadie.", "*Mira pasar a la gente.*", "Si alguien preguntara, diría que estoy bien.", "Extraño tener con quien reírme."]}
+  - {si: [{siente: soledad}, {puede_contar: amigo}], texto: ["¿Qué será de {amigo}? Hace mucho que no nos vemos.", "Debería ir a ver a {amigo}."]}
+  # Que ya no pueden más
+  - {si: {siente: crisis}, texto: ["¡Ya no puedo más!", "¿Por qué todo me pasa a mí?", "*Se cubre la cara con las manos.*", "Déjenme. Déjenme todos.", "No sé cuánto más voy a aguantar.", "Que se acabe este día, por favor."]}
+  # Según cómo son
+  - {si: {caracter: sociable}, texto: ["¿Y si organizamos una cena?", "¡Qué bueno ver gente en la calle!", "Yo platico hasta con las gallinas."]}
+  - {si: {caracter: sociable, cuanto: poco}, texto: ["Demasiada gente hoy.", "*Busca un lugar más tranquilo.*", "Con el silencio me llevo bien."]}
+  - {si: {caracter: genio}, texto: ["¿Y ese qué mira?", "En este pueblo nadie sabe hacer las cosas.", "Paciencia, dicen. ¡Paciencia!"]}
+  - {si: {caracter: nervios}, texto: ["¿Cerré la puerta? Sí la cerré. ¿La cerré?", "Algo se me olvida. Seguro algo se me olvida.", "Mejor regreso antes de que oscurezca."]}
+  - {si: {caracter: nervios, cuanto: poco}, texto: ["Todo a su tiempo.", "¿Prisa? ¿Para qué?"]}
+  - {si: {caracter: valor}, texto: ["Un día voy a cruzar esas montañas.", "A mí no me asusta cualquiera.", "Si vuelve un monstruo, que me busque a mí."]}
+  - {si: {caracter: valor, cuanto: poco}, texto: ["De noche no salgo ni aunque me paguen.", "Las aventuras, en los libros."]}
+  - {si: {caracter: bondad}, texto: ["¿Alguien necesita una mano?", "Voy a llevarle algo de comer al vecino.", "Hay que cuidarnos entre todos."]}
+  - {si: {caracter: bondad, cuanto: poco}, texto: ["Cada quien con lo suyo.", "Yo no le pedí nada a nadie."]}
+  - {si: {caracter: orgullo}, texto: ["Modestia aparte, nadie lo hace como yo.", "Algún día hablarán de mí en este pueblo.", "Me merezco más que esto."]}
+  - {si: {caracter: codicia}, texto: ["Si ahorro un poco más… un poco más…", "Eso vale más de lo que piden.", "El que guarda, siempre tiene."]}
+  - {si: {caracter: codicia, cuanto: poco}, texto: ["El dinero va y viene.", "Con techo y pan, ¿qué más quiero?"]}
+  - {si: {caracter: temple}, texto: ["Peores cosas hemos pasado.", "Poco a poco se llega."]}
+  # Sobre los demás
+  - {si: [{puede_contar: rival}, {caracter: genio}], texto: ["Ni me hablen de {rival}.", "Si veo a {rival}, me cruzo de calle."]}
+  - {si: {puede_contar: amigo}, texto: ["A ver si hoy me encuentro a {amigo}.", "Tengo que contarle esto a {amigo}."]}
+  - {si: {puede_contar: familiar}, texto: ["¿Ya habrá comido {familiar}?", "Le prometí a {familiar} que hoy llegaba temprano."]}
+
+platicas:
+  pleito:
+    - ["¡Te dije que no era así!", "¡Y yo te digo que sí!", "¡Contigo no se puede hablar!"]
+    - ["¿Y lo que me debes, {vecino}?", "¡Yo no te debo nada!", "¡Eso dices siempre!"]
+    - ["Todo el mundo sabe que fue culpa tuya.", "¿Mía? ¡Repítelo!", "¡Tuya, {vecino}!"]
+    - ["Siempre haces lo mismo.", "¿Lo mismo que tú?", "¡Ya estuvo, no quiero verte!"]
+    - ["¿Me estás diciendo que miento?", "Si te queda el saco…", "¡Vete a tu casa, {vecino}!"]
+    - ["Eso que hiciste estuvo muy mal.", "¿Y quién te pidió opinión?", "¡Nadie! ¡Por eso te la doy!"]
+  chisme:
+    - ["¿Supiste, {vecino}? {chisme}.", "¡No me digas!", "Así como lo oyes."]
+    - ["Yo no te dije nada, pero {chisme}.", "¿De veras?", "Que quede entre nosotros."]
+    - ["Oye, {vecino}… {chisme}.", "Ya decía yo que algo pasaba."]
+    - ["¿Ya te contaron? {chisme}.", "No puede ser.", "Pues fue."]
+    - ["Me lo contaron hoy: {chisme}.", "En este pueblo no hay secretos, {vecino}."]
+    - ["No vas a creerlo. {chisme}.", "¿Quién te lo dijo?", "Todos lo saben ya."]
+  consuelo:
+    - ["Te veo mal, {vecino}. ¿Quieres hablar?", "Es que no ha sido fácil…", "Aquí estoy. Para eso somos amigos.", "Gracias, {vecino}."]
+    - ["Ven, siéntate conmigo un rato.", "No quiero dar lata.", "No das lata, {vecino}."]
+    - ["Aquí me tienes, ¿eh?", "Me hacía falta oír eso.", "Para lo que necesites."]
+    - ["¿Dormiste algo?", "Poco.", "Hoy cenas en mi casa. No acepto un no."]
+  buen_rato:
+    - ["¿Te acuerdas de aquella vez del puente?", "¡Ja, ja! ¡Cómo olvidarlo!", "¡Llegaste escurriendo!"]
+    - ["Contigo siempre me río, {vecino}.", "¡Es que contigo todo da risa!"]
+    - ["¿Sabes qué le dijo la gallina al herrero?", "No. ¿Qué?", "Ya se me olvidó.", "¡Ja, ja, ja!"]
+    - ["Deberíamos hacer esto más seguido.", "Mañana, a la misma hora.", "Trato hecho, {vecino}."]
+    - ["Qué bien se está aquí.", "Y con buena compañía, mejor."]
+    - ["Te quedó muy bien el trabajo, {vecino}.", "¿Tú crees? ¡Gracias!", "De lo mejor que he visto."]

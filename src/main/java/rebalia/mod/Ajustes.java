@@ -71,6 +71,13 @@ public final class Ajustes {
     public static final IntValue MINUTOS_ENTRE_SALUDOS = entero("frases.saludar_cada", 10, 0, 1440,
             "Minutos que un NPC tarda en volver a saludar al mismo jugador. Con 0 no saludan.");
 
+    public static final BooleanValue SE_NIEGAN = HOJA
+            .comment("Si un NPC con mente puede negarse a atender a quien lo ofendió, aunque venda algo. Siempre acepta una disculpa.")
+            .define("mente.se_niegan_a_atender", true);
+    public static final BooleanValue CORAZONES = HOJA
+            .comment("Si al apuntarle a un NPC con mente se ve un corazón que se llena con su aprecio.")
+            .define("mente.mostrar_corazon", true);
+
     public static final BooleanValue MONSTRUOS_ATACAN = HOJA
             .comment("Si los monstruos atacan a los NPCs que pelean y a los que pueden morir.")
             .define("combate.monstruos_atacan_npcs", true);

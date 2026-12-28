@@ -14,6 +14,7 @@ public final class LectorDeRepertorio {
     public static final String VECINO = "{vecino}";
     /** Caben en un globo sobre la cabeza sin tapar la vista. */
     private static final int LARGO_MAXIMO = 90;
+    private static final Set<String> HUECOS = Textos.conLosDeLaMente("jugador", "npc");
 
     private final Campos campos;
     private final Menciones menciones = new Menciones();
@@ -116,7 +117,7 @@ public final class LectorDeRepertorio {
             campos.aviso(linea, "esta frase tiene " + limpio.length() + " letras y no se alcanza a leer al pasar. Con "
                     + LARGO_MAXIMO + " o menos se ve mejor");
         }
-        Textos.revisar(limpio, linea, campos, menciones, enCharla ? Set.of("jugador", "npc", "vecino") : Set.of("jugador", "npc"));
+        Textos.revisar(limpio, linea, campos, menciones, enCharla ? Set.of("jugador", "npc", "vecino") : HUECOS);
         return limpio;
     }
 }

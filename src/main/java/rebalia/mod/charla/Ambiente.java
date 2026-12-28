@@ -19,6 +19,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import rebalia.mod.Ajustes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.datos.Actividad;
+import rebalia.mod.dialogo.Condicion;
 import rebalia.mod.dialogo.Contexto;
 import rebalia.mod.dialogo.Dichas;
 import rebalia.mod.dialogo.Repertorio;
@@ -230,7 +231,7 @@ public final class Ambiente {
 
     private boolean platicar(Vecino vecino, Estado estado, Contexto contexto) {
         var suyas = juntar(vecino, Repertorio::charlas);
-        if (suyas.isEmpty() || vecino.cuerpo().caminante().vaCaminando()) {
+        if (suyas.isEmpty() && !vecino.ficha().alma().tipo().tieneMente() || vecino.cuerpo().caminante().vaCaminando()) {
             return false;
         }
         for (Vecino otro : poblacion.vecinos()) {
@@ -238,17 +239,30 @@ public final class Ambiente {
                     || !vecino.cuerpo().hasLineOfSight(otro.cuerpo())) {
                 continue;
             }
+            var resultado = poblacion.sentidos().platicaron(vecino, otro);
+            var lineas = poblacion.datos().reglas().frases().platicas().get(resultado.como());
+            if (lineas != null && !lineas.isEmpty()) {
+                List<String> una = lineas.get(azar.nextInt(lineas.size()));
+                String chisme = resultado.chisme() == null ? "" : resultado.chisme();
+                empezar(vecino, otro, new Repertorio.Platica(Condicion.SIEMPRE, List.of(),
+                        una.stream().map(linea -> Textos.poner(linea, "chisme", chisme)).toList()), contexto);
+                return true;
+            }
             Predicate<Repertorio.Platica> esNueva = esNueva(estado);
             var platica = Dichas.elegir(suyas, contexto, una ->
                     (una.con().isEmpty() || una.con().contains(otro.ficha().id())) && esNueva.test(una));
             if (platica != null) {
-                platicas.add(new EntreVecinos(vecino, otro, platica, contexto));
-                estado(otro).vuelveAHablar = ahora + pausa() / 2 + azar.nextInt(pausa());
-                platicas.getLast().sigue(this);
+                empezar(vecino, otro, platica, contexto);
                 return true;
             }
         }
         return false;
+    }
+
+    private void empezar(Vecino vecino, Vecino otro, Repertorio.Platica platica, Contexto contexto) {
+        platicas.add(new EntreVecinos(vecino, otro, platica, contexto));
+        estado(otro).vuelveAHablar = ahora + pausa() / 2 + azar.nextInt(pausa());
+        platicas.getLast().sigue(this);
     }
 
     /** Los dos en su lugar, uno junto al otro y a la misma altura. */

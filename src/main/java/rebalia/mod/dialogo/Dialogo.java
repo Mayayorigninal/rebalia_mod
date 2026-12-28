@@ -17,6 +17,9 @@ public record Dialogo(String id, String archivo, boolean enChat, List<Regla> ent
     /** En «ir_a»: vuelve a elegir por dónde empezar. */
     public static final String INICIO = "inicio";
 
+    /** En el diálogo de quienes tienen mente: lo que dicen cuando no quieren hablar con alguien. */
+    public static final String OFENDIDO = "ofendido";
+
     public record Regla(Condicion si, String irA) {
     }
 

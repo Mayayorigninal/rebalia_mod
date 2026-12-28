@@ -94,6 +94,9 @@ public final class Difuntos extends SavedData {
             return false;
         }
         setDirty();
+        Mentes mentes = vecino.poblacion().mentes();
+        mentes.releva(vecino);
+        mentes.pueblo().falta(mentes.pueblo().personaDe(vecino.ficha().id()), false);
         vecino.ponerVida(Float.MAX_VALUE);
         return true;
     }

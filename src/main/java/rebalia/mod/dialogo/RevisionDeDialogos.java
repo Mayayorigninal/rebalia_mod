@@ -22,6 +22,7 @@ public final class RevisionDeDialogos {
     public static Collection<Dialogo> todos(Datos datos) {
         Map<String, Dialogo> todos = new TreeMap<>();
         datos.dialogos().values().forEach(dialogo -> todos.put(dialogo.archivo(), dialogo));
+        todos.put(datos.reglas().dialogo().archivo(), datos.reglas().dialogo());
         datos.fichas().values().stream().filter(ficha -> ficha.dialogo() != null)
                 .forEach(ficha -> todos.put(ficha.dialogo().archivo(), ficha.dialogo()));
         return todos.values();
@@ -53,6 +54,7 @@ public final class RevisionDeDialogos {
             faltan(avisos, dialogo, Menciones.Tipo.TIENDA, tiendas, "no existe la tienda «%s»%s. Se escriben en tiendas/");
             faltan(avisos, dialogo, Menciones.Tipo.CARTA, datos.cartas().keySet(), "no existe la carta «%s»%s. Se escriben en cartas/");
             faltan(avisos, dialogo, Menciones.Tipo.NPC, datos.fichas().keySet(), "no existe el NPC «%s»%s");
+            faltan(avisos, dialogo, Menciones.Tipo.HECHO, datos.reglas().hechos().keySet(), "no existe el suceso «%s»%s. Se escriben en mente/sucesos/");
             faltan(avisos, dialogo, Menciones.Tipo.PUNTO, datos.caminos().nombres(), "no existe el punto «%s»%s");
             faltan(avisos, dialogo, Menciones.Tipo.DIA, datos.dias().keySet(), "no existe el día «%s»%s. Se escriben en dias/");
             faltan(avisos, dialogo, Menciones.Tipo.LEE, anotadas,

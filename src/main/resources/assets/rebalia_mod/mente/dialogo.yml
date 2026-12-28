@@ -1,0 +1,141 @@
+# Lo que contesta quien tiene mente y no tiene un diálogo propio. A quien sí tiene uno se le agrega «¿Cómo estás?», que lleva
+# a la parte «como_estas». Quien está muy ofendido contesta con la parte «ofendido», tenga el diálogo que tenga.
+# Para cambiarlo, copia este archivo a config/rebalia_mod/mente/dialogo.yml.
+#
+# Huecos: {causa} por qué siente lo que siente, {emocion}, {animo}, {chisme}, {amigo}, {rival}, {familiar}, {recuerdo},
+# {de_ti} lo que más recuerda del jugador, {caracter}, {le_importa} y {o}, que es «a» si es mujer: «cansad{o}».
+
+entrada:
+  - {si: {siente: crisis}, ir_a: crisis}
+  - {si: {aprecio: disgusto}, ir_a: saludo_frio}
+  - {si: {aprecio: amistad}, ir_a: saludo_de_amigo}
+  - {ir_a: saludo}
+
+dialogo:
+  saludo:
+    lineas:
+      - {si: {siente: enojo}, texto: ["Ahora no estoy de buenas. ¿Qué quieres?", "Mmh. Dime rápido."]}
+      - {si: {siente: miedo}, texto: ["¡Ay! Me asustaste.", "¿Quién…? Ah, eres tú."]}
+      - {si: {siente: [tristeza, soledad]}, texto: ["Hola… perdona, no estoy muy animad{o}.", "Ah, hola. No te vi llegar."]}
+      - si: {no: {siente: [enojo, miedo, tristeza, soledad]}}
+        texto: ["Hola, {jugador}.", "Buenas. ¿Qué te trae por aquí?", "¡Ah, hola! ¿Qué tal?", "Dime, {jugador}."]
+    opciones: &opciones
+      - {texto: "¿Cómo estás?", ir_a: como_estas}
+      - {texto: "¿Qué se cuenta?", ir_a: que_se_cuenta}
+      - {texto: "Cuéntame de ti.", ir_a: sobre_ti}
+      - {texto: "Perdóname por lo de antes.", si: [{siente: [enojo, tristeza, miedo]}, {puede_contar: de_ti}], una_vez: "disculpa_{npc}", cada: 1 dia, hacer: {sentir: disculpa}, ir_a: disculpa}
+      - {texto: "Toma, te regalo lo que traigo en la mano.", si: {en_la_mano: algo}, hacer: {regalar: sí}, ir_a: regalo}
+      - {texto: "Adiós.", cerrar: sí}
+
+  saludo_de_amigo:
+    lineas:
+      - {si: {siente: [tristeza, soledad]}, texto: ["{jugador}… qué bueno que eres tú.", "Me alegra verte, {jugador}. Hoy lo necesitaba."]}
+      - si: {no: {siente: [tristeza, soledad]}}
+        texto: ["¡{jugador}! ¡Qué gusto verte!", "¡Mira quién llegó! Pasa, pasa.", "Justo estaba pensando en ti, {jugador}.", "¡Hola! ¿Ya comiste?"]
+    opciones: *opciones
+
+  saludo_frio:
+    texto: ["Ah. Eres tú.", "¿Y ahora qué quieres?", "Que sea rápido.", "No tengo mucho que decirte."]
+    opciones: *opciones
+
+  como_estas:
+    al_entrar: {una_vez: "platica_{npc}", cada: 4 horas, hacer: {sentir: platica}}
+    lineas:
+      - si: [{siente: alegria}, {puede_contar: causa}]
+        texto: ["¡{animo}! Es que {causa}.", "Content{o}, la verdad. {causa}, y me puso de buenas.", "¡Hoy es un gran día! {causa}."]
+      - si: [{siente: gratitud}, {puede_contar: causa}]
+        texto: ["Agradecid{o}. {causa}, y eso no se olvida.", "Bien. {causa}. Todavía queda gente buena."]
+      - si: [{siente: alivio}, {puede_contar: causa}]
+        texto: ["Más tranquil{o}. {causa}.", "Ya respiro mejor. {causa}."]
+      - si: [{siente: tristeza}, {puede_contar: causa}]
+        texto: ["No muy bien… {causa}.", "Triste. {causa}, y no me lo saco de la cabeza.", "Pues… {causa}. Ya se me pasará."]
+      - si: [{siente: miedo}, {puede_contar: causa}]
+        texto: ["Con los nervios de punta. {causa}.", "Asustad{o}, si te soy sincero. {causa}."]
+      - si: [{siente: enojo}, {puede_contar: causa}]
+        texto: ["¡Furios{o}! {causa}.", "De malas. {causa}, ¿tú crees?", "Mejor ni preguntes. {causa}."]
+      - si: [{siente: culpa}, {puede_contar: causa}]
+        texto: ["Me pesa algo. {causa}.", "No duermo bien. {causa}."]
+      - si: [{siente: soledad}, {puede_contar: causa}]
+        texto: ["Un poco sol{o}. {causa}.", "Echando de menos a la gente. {causa}."]
+      - si: {no: [{siente: algo}, {puede_contar: causa}]}
+        texto: ["Como siempre, y eso ya es algo.", "Bien, gracias por preguntar.", "Ahí vamos, {jugador}. ¿Y tú?", "No me quejo."]
+      - si: [{puede_contar: recuerdo}, {no: {siente: algo}}]
+        texto: ["Aunque todavía me acuerdo de cuando {recuerdo}.", "Eso sí, no se me olvida que {recuerdo}."]
+      - si: [{aprecio: carino}, {puede_contar: de_ti}]
+        texto: "Contigo siempre estoy bien. No olvido que {de_ti}."
+    opciones:
+      - {texto: "Ánimo. Aquí estoy si me necesitas.", si: {siente: [tristeza, miedo, soledad, culpa]}, una_vez: "consuelo_{npc}", cada: 1 dia, hacer: {sentir: consuelo}, ir_a: consuelo}
+      - {texto: "¿Qué se cuenta?", ir_a: que_se_cuenta}
+      - {texto: "Cuéntame de ti.", ir_a: sobre_ti}
+      - {texto: "Volvamos a lo de antes.", ir_a: inicio}
+      - {texto: "Cuídate.", cerrar: sí}
+
+  consuelo:
+    texto: ["Gracias, {jugador}. De verdad.", "Me hacía falta que alguien me lo dijera.", "Eres buena persona. Gracias por escucharme."]
+    opciones:
+      - {texto: "¿Qué se cuenta?", ir_a: que_se_cuenta}
+      - {texto: "Volvamos a lo de antes.", ir_a: inicio}
+      - {texto: "Para eso estamos.", cerrar: sí}
+
+  que_se_cuenta:
+    lineas:
+      - si: {puede_contar: chisme}
+        texto: ["Yo no te dije nada, pero {chisme}.", "¿No supiste? {chisme}.", "Dicen por ahí que {chisme}.", "Acércate… {chisme}. Que quede entre nosotros."]
+      - si: {no: {puede_contar: chisme}}
+        texto: ["Nada nuevo. Todo tranquilo por aquí.", "Hoy nadie tiene nada interesante que contar.", "Si me entero de algo, te aviso."]
+    opciones:
+      - {texto: "¿Y qué más?", ir_a: que_se_cuenta, si: {puede_contar: chisme}}
+      - {texto: "¿Cómo estás tú?", ir_a: como_estas}
+      - {texto: "Volvamos a lo de antes.", ir_a: inicio}
+      - {texto: "Gracias por contarme.", cerrar: sí}
+
+  sobre_ti:
+    lineas:
+      - texto: ["¿De mí? La gente dice que {caracter}.", "Bueno… me dicen que {caracter}. No sé si es cierto.", "Mira, para mí lo más importante es {le_importa}."]
+      - {si: {puede_contar: familiar}, texto: ["Aquí vive {familiar}.", "Por suerte tengo cerca a {familiar}."]}
+      - {si: {puede_contar: amigo}, texto: ["Con quien mejor me llevo es con {amigo}.", "{amigo} y yo nos entendemos muy bien."]}
+      - {si: [{puede_contar: rival}, {no: {aprecio: disgusto}}], texto: ["Eso sí, a {rival} no lo paso.", "Y prefiero no cruzarme con {rival}."]}
+      - {si: [{puede_contar: de_ti}, {aprecio: simpatia}], texto: "Y de ti me acuerdo de que {de_ti}."}
+      - {si: [{puede_contar: de_ti}, {aprecio: disgusto}], texto: "Y no se me olvida que {de_ti}."}
+    opciones:
+      - {texto: "¿Cómo estás hoy?", ir_a: como_estas}
+      - {texto: "Volvamos a lo de antes.", ir_a: inicio}
+      - {texto: "Me dio gusto platicar.", cerrar: sí}
+
+  regalo:
+    lineas:
+      - {si: {siente: gratitud}, texto: ["¿Para mí? ¡Muchas gracias, {jugador}!", "No tenías por qué. ¡Gracias!", "Qué detalle. Lo voy a cuidar."]}
+      - {si: {siente: alegria}, texto: ["¡Me encanta!", "¡Qué sorpresa! Gracias."]}
+      - {si: {no: {siente: [gratitud, alegria]}}, texto: ["Ah… gracias, supongo.", "Mmh. Se agradece el gesto."]}
+    opciones:
+      - {texto: "¿Cómo estás?", ir_a: como_estas}
+      - {texto: "De nada.", cerrar: sí}
+
+  disculpa:
+    lineas:
+      - {si: {caracter: orgullo}, texto: ["Lo voy a pensar.", "Palabras. Ya veremos."]}
+      - {si: {no: {caracter: orgullo}}, texto: ["Está bien. Gracias por decirlo.", "Todos nos equivocamos, {jugador}.", "Bueno… ya pasó."]}
+    opciones:
+      - {texto: "¿Seguimos?", ir_a: inicio}
+      - {texto: "Gracias.", cerrar: sí}
+
+  ofendido:
+    lineas:
+      - {si: {puede_contar: de_ti}, texto: ["Contigo no quiero hablar. No se me olvida que {de_ti}.", "¿Todavía te atreves? Sé muy bien que {de_ti}.", "Vete. {de_ti}, y no te lo perdono."]}
+      - {si: {no: {puede_contar: de_ti}}, texto: ["No tengo nada que decirte.", "Vete, por favor.", "Contigo no."]}
+    opciones:
+      - {texto: "Lo siento mucho. Perdóname.", una_vez: "disculpa_{npc}", cada: 1 dia, motivo: "Ya te disculpaste hoy. Dale tiempo", hacer: {sentir: disculpa}, ir_a: lo_piensa}
+      - {texto: "Acepta lo que traigo en la mano.", si: {en_la_mano: algo}, hacer: {regalar: sí}, ir_a: lo_piensa}
+      - {texto: "Como quieras.", cerrar: sí}
+
+  lo_piensa:
+    texto: ["No sé si me baste con eso. Déjame en paz un rato.", "Mmh. Al menos lo reconoces.", "Va a hacer falta más que eso… pero gracias."]
+
+  crisis:
+    lineas:
+      - {si: {puede_contar: causa}, texto: ["No puedo más, {jugador}. {causa}, y ya no sé qué hacer.", "Déjame… es que {causa}. Todo está mal."]}
+      - {si: {no: {puede_contar: causa}}, texto: ["Ahora no puedo. De verdad que no puedo.", "Todo me sale mal. Todo."]}
+    opciones:
+      - {texto: "Siéntate conmigo un rato. Te escucho.", una_vez: "consuelo_{npc}", cada: 1 dia, motivo: "Ya hablaron hoy. Vuelve mañana", hacer: {sentir: consuelo}, ir_a: consuelo}
+      - {texto: "Toma lo que traigo en la mano. Te hará bien.", si: {en_la_mano: algo}, hacer: {regalar: sí}, ir_a: regalo}
+      - {texto: "Te dejo descansar.", cerrar: sí}

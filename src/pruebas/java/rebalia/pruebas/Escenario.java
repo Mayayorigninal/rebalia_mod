@@ -105,8 +105,14 @@ final class Escenario {
         return RebaliaMod.poblacion();
     }
 
-    /** Escribe un archivo. Cada «@x,z» del texto se cambia por ese lugar del patio en el mundo. */
+    /**
+     * Escribe un archivo. Cada «@x,z» del texto se cambia por ese lugar del patio en el mundo. Un NPC que no diga su «tipo»
+     * no tiene mente, para que lo que siente no se mezcle con lo que se prueba.
+     */
     void escribir(String archivo, String texto) {
+        if (archivo.startsWith("npcs/") && !texto.contains("tipo: ")) {
+            texto += (texto.endsWith("\n") ? "" : "\n") + "tipo: proposito\n";
+        }
         String listo = LUGAR.matcher(texto).replaceAll(cual -> {
             Vec3 lugar = en(Double.parseDouble(cual.group(1)), Double.parseDouble(cual.group(2)));
             return String.format(Locale.ROOT, "[%s, %s, %s]", lugar.x, lugar.y, lugar.z);

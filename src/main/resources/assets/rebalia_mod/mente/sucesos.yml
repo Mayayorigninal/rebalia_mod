@@ -1,0 +1,331 @@
+# Lo que puede pasarle a un vecino y qué siente cuando le pasa. Cada nombre es un suceso.
+# Para cambiar uno, cópialo a config/rebalia_mod/mente/sucesos/ en un archivo tuyo: el tuyo manda.
+#
+# fuerza        de 0 a 100, para quien le pasa
+# testigos      cuánto de eso siente quien lo ve, de 0 a 1
+# emociones     las que puede causar; gana una según el carácter (sube_con y baja_con)
+# aprecio       cuánto cambia lo que siente por quien lo hizo, de -100 a 100
+# dura          días del juego en que el recuerdo baja a la mitad
+# se_cuenta     qué tanto se cuenta de boca en boca, de 0 a 1
+# segun_carino  si duele según cuánto se quiere a quien le pasó
+# toca          a quién le importa más: familia, amistad, trabajo, dinero, naturaleza, orden, fe, honor
+# cansa         si repetirlo emociona menos cada vez
+# perdona       qué parte se borra de lo malo que recordaba de quien lo hizo, de 0 a 1
+# cuenta_como   cómo se dice, siempre después de «porque»
+
+# ---- Con los jugadores ----
+
+golpe:
+  fuerza: 50
+  testigos: 0.5
+  emociones:
+    enojo: {sube_con: genio}
+    miedo: {sube_con: nervios, baja_con: valor}
+  aprecio: -18
+  toca: [honor]
+  dura: 8
+  se_cuenta: 0.6
+  cuenta_como:
+    a_ti: "me pegaste"
+    de_otro: "{quien} me pegó"
+    lo_que_hiciste: "le pegaste a {victima}"
+    chisme: "{quien} le pegó a {victima}"
+
+amenaza:
+  fuerza: 35
+  testigos: 0.4
+  emociones:
+    miedo: {sube_con: nervios, baja_con: valor}
+    enojo: {sube_con: genio}
+  aprecio: -9
+  dura: 5
+  se_cuenta: 0.4
+  cuenta_como:
+    a_ti: "me amenazaste"
+    de_otro: "{quien} me amenazó"
+    lo_que_hiciste: "amenazaste a {victima}"
+    chisme: "{quien} amenazó a {victima}"
+
+regalo:
+  fuerza: 34
+  emociones:
+    gratitud: {sube_con: bondad}
+    alegria: {sube_con: codicia}
+  aprecio: 9
+  cansa: sí
+  dura: 8
+  se_cuenta: 0.2
+  cuenta_como:
+    a_ti: "me hiciste un regalo"
+    de_otro: "{quien} me hizo un regalo"
+    lo_que_hiciste: "le regalaste algo a {victima}"
+    chisme: "{quien} le hizo un regalo a {victima}"
+
+regalo_cualquiera:
+  fuerza: 12
+  emociones:
+    alivio: {sube_con: bondad}
+  aprecio: 1.5
+  cansa: sí
+  dura: 3
+  cuenta_como:
+    a_ti: "me diste una cosa cualquiera"
+    de_otro: "{quien} me dio una cosa cualquiera"
+
+platica:
+  fuerza: 16
+  emociones:
+    alegria: {sube_con: sociable}
+  aprecio: 2.5
+  cansa: sí
+  dura: 3
+  cuenta_como:
+    a_ti: "platicamos un rato"
+    de_otro: "platiqué con {quien}"
+
+disculpa:
+  fuerza: 25
+  emociones:
+    alivio: {baja_con: orgullo}
+  aprecio: 7
+  perdona: 0.5
+  cansa: sí
+  dura: 6
+  cuenta_como:
+    a_ti: "me pediste perdón"
+    de_otro: "{quien} me pidió perdón"
+
+defendido:
+  fuerza: 60
+  testigos: 0.3
+  emociones:
+    gratitud: {}
+    alivio: {sube_con: nervios}
+  aprecio: 22
+  dura: 20
+  se_cuenta: 0.7
+  cuenta_como:
+    a_ti: "me defendiste cuando más lo necesitaba"
+    de_otro: "{quien} me defendió"
+    lo_que_hiciste: "defendiste a {victima}"
+    chisme: "{quien} defendió a {victima}"
+
+abandonado:
+  fuerza: 35
+  emociones:
+    tristeza: {}
+    enojo: {sube_con: orgullo}
+  aprecio: -10
+  dura: 8
+  se_cuenta: 0.25
+  cuenta_como:
+    a_ti: "me dejaste a mi suerte"
+    de_otro: "{quien} me dejó a mi suerte"
+    lo_que_hiciste: "dejaste sin ayuda a {victima}"
+    chisme: "{quien} dejó sin ayuda a {victima}"
+
+# ---- Entre vecinos ----
+
+pleito:
+  fuerza: 34
+  emociones:
+    enojo: {sube_con: genio}
+    tristeza: {baja_con: genio}
+  aprecio: -15
+  dura: 6
+  se_cuenta: 0.35
+  cuenta_como:
+    a_ti: "discutimos"
+    de_otro: "discutí con {quien}"
+    lo_que_hiciste: "discutiste con {victima}"
+    chisme: "{quien} y {victima} se pelearon"
+
+buen_rato:
+  fuerza: 22
+  emociones:
+    alegria: {sube_con: sociable}
+  aprecio: 3
+  cansa: sí
+  dura: 3
+  toca: [amistad]
+  cuenta_como:
+    a_ti: "pasamos un buen rato"
+    de_otro: "pasé un buen rato con {quien}"
+
+ayuda:
+  fuerza: 28
+  emociones:
+    gratitud: {sube_con: bondad}
+    alivio: {}
+  aprecio: 8
+  cansa: sí
+  dura: 8
+  se_cuenta: 0.15
+  cuenta_como:
+    a_ti: "me ayudaste"
+    de_otro: "{quien} me echó una mano"
+    lo_que_hiciste: "le echaste una mano a {victima}"
+    chisme: "{quien} le echó una mano a {victima}"
+
+consuelo:
+  fuerza: 34
+  emociones:
+    alivio: {}
+    gratitud: {sube_con: bondad}
+  aprecio: 7
+  dura: 8
+  toca: [amistad]
+  cuenta_como:
+    a_ti: "me escuchaste cuando estaba mal"
+    de_otro: "{quien} me escuchó cuando estaba mal"
+
+grito:
+  fuerza: 24
+  testigos: 0.3
+  emociones:
+    enojo: {sube_con: genio}
+    miedo: {sube_con: nervios}
+    tristeza: {}
+  aprecio: -7
+  dura: 4
+  se_cuenta: 0.3
+  cuenta_como:
+    a_ti: "me gritaste"
+    de_otro: "{quien} me gritó sin razón"
+    lo_que_hiciste: "le gritaste a {victima}"
+    chisme: "{quien} le gritó a {victima} sin razón"
+
+visita:
+  fuerza: 24
+  emociones:
+    alegria: {sube_con: sociable}
+    gratitud: {}
+  aprecio: 4
+  cansa: sí
+  dura: 4
+  toca: [amistad, familia]
+  cuenta_como:
+    a_ti: "me fuiste a ver"
+    de_otro: "{quien} me fue a ver"
+
+# ---- Lo que pasa solo ----
+
+muerte:
+  fuerza: 90
+  testigos: 0.5
+  segun_carino: sí
+  emociones:
+    tristeza: {}
+    miedo: {peso: 0.5, sube_con: nervios}
+  toca: [familia, amistad]
+  dura: 40
+  se_cuenta: 0.9
+  cuenta_como:
+    de_otro: "casi me muero"
+    chisme: "murió {victima}"
+
+asesinato:
+  fuerza: 95
+  testigos: 0.7
+  segun_carino: sí
+  emociones:
+    tristeza: {}
+    enojo: {sube_con: genio}
+    miedo: {peso: 0.8, sube_con: nervios, baja_con: valor}
+  aprecio: -60
+  toca: [familia, amistad, orden]
+  dura: 60
+  se_cuenta: 1
+  cuenta_como:
+    a_ti: "quisiste matarme"
+    de_otro: "{quien} quiso matarme"
+    lo_que_hiciste: "mataste a {victima}"
+    chisme: "{quien} mató a {victima}"
+
+ataque_de_monstruo:
+  fuerza: 45
+  testigos: 0.4
+  emociones:
+    miedo: {sube_con: nervios, baja_con: valor}
+    enojo: {peso: 0.6, sube_con: valor}
+  dura: 6
+  se_cuenta: 0.4
+  cuenta_como:
+    de_otro: "me atacó un monstruo"
+    chisme: "a {victima} lo atacó un monstruo"
+
+susto:
+  fuerza: 26
+  testigos: 1
+  cansa: sí
+  emociones:
+    miedo: {sube_con: nervios, baja_con: valor}
+  dura: 3
+  cuenta_como:
+    de_otro: "hubo un ruido espantoso"
+
+miedo_vencido:
+  fuerza: 35
+  emociones:
+    alegria: {sube_con: valor}
+    alivio: {}
+  toca: [honor]
+  dura: 15
+  cuenta_como:
+    de_otro: "le hice frente a un peligro"
+
+soledad:
+  fuerza: 22
+  cansa: sí
+  emociones:
+    soledad: {sube_con: sociable}
+  dura: 4
+  cuenta_como:
+    de_otro: "llevo días sin hablar con nadie"
+
+buen_dia:
+  fuerza: 20
+  cansa: sí
+  emociones:
+    alegria: {}
+  dura: 2
+  cuenta_como:
+    de_otro: "hoy todo salió bien"
+
+mal_dia:
+  fuerza: 20
+  cansa: sí
+  emociones:
+    enojo: {sube_con: genio}
+    tristeza: {}
+  dura: 2
+  cuenta_como:
+    de_otro: "hoy nada salió bien"
+
+dia_tranquilo:
+  fuerza: 20
+  cansa: sí
+  emociones:
+    alivio: {}
+  dura: 2
+  toca: [naturaleza]
+  cuenta_como:
+    de_otro: "por fin tuve un rato para mí"
+
+rezo:
+  fuerza: 22
+  cansa: sí
+  emociones:
+    alivio: {}
+  dura: 3
+  toca: [fe]
+  cuenta_como:
+    de_otro: "fui a rezar y me hizo bien"
+
+culpa:
+  fuerza: 30
+  emociones:
+    culpa: {sube_con: bondad, baja_con: genio}
+  dura: 6
+  cuenta_como:
+    de_otro: "traté mal a alguien y no se lo merecía"

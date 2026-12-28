@@ -2,6 +2,7 @@ package rebalia.mod.dialogo;
 
 import java.util.List;
 import rebalia.mod.datos.Actividad;
+import rebalia.mod.mente.Interior;
 
 /** Lo que las condiciones y las acciones pueden ver y hacer. En las pruebas es uno de mentiras. */
 public interface Contexto {
@@ -24,6 +25,9 @@ public interface Contexto {
 
     Instante ahora();
 
+    /** Lo que el NPC siente y piensa del jugador, o null si no tiene mente. */
+    Interior interior();
+
     /** Un número al azar desde 0 hasta uno menos que ese. */
     int azar(int cuantos);
 
@@ -32,7 +36,7 @@ public interface Contexto {
     /** Cuántos lleva de ese objeto o de esa «#etiqueta». */
     int cuantos(String objeto);
 
-    /** Si trae en la mano ese objeto o uno de esa «#etiqueta». */
+    /** Si trae en la mano ese objeto, uno de esa «#etiqueta» o «algo», lo que sea. */
     boolean llevaEnLaMano(String objeto);
 
     /** El primer pedido que no puede entregar, contando que los anteriores ya los entregó. Null si le alcanza. */
@@ -74,6 +78,9 @@ public interface Contexto {
     void dar(String objeto, int cantidad);
 
     void quitar(String objeto, int cantidad);
+
+    /** Le da al NPC uno de lo que trae en la mano. */
+    void regalar();
 
     /** Ya se comprobó que le alcanza. */
     void cobrar(long cantidad);

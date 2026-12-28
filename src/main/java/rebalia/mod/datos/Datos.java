@@ -14,10 +14,10 @@ import rebalia.mod.dinero.Tienda;
  */
 public record Datos(Caminos caminos, Map<String, Agenda> agendas, Map<String, Dia> dias, Map<String, Dialogo> dialogos,
                     Map<String, Repertorio> repertorios, Map<String, Tienda> tiendas, Map<String, Carta> cartas,
-                    Map<String, Ficha> fichas, Puestos puestos,
+                    Map<String, Ficha> fichas, Puestos puestos, Reglas reglas,
                     Ropero.Prendas prendas, Map<String, Guardada> apariencias, Map<String, Object> archivos) {
     public static final Datos VACIOS = new Datos(Caminos.VACIOS, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
-            new Puestos(Map.of()), Ropero.Prendas.NINGUNA, Map.of(), Map.of());
+            new Puestos(Map.of()), Reglas.delMod(), Ropero.Prendas.NINGUNA, Map.of(), Map.of());
 
     /** En qué archivo de caminos/ está escrito ese punto, o null si no existe. */
     public String archivoDelPunto(String nombre) {

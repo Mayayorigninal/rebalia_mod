@@ -1,12 +1,15 @@
 package rebalia.mod.dialogo;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import rebalia.mod.datos.Campos;
+import rebalia.mod.mente.Interior;
 
-/** Los huecos que se llenan al hablar: {jugador}, {npc}, {monedas} y {cuenta:clave}. */
+/** Los huecos que se llenan al hablar: {jugador}, {npc}, {monedas}, {cuenta:clave} y lo que cuenta quien tiene mente, como {causa}. */
 public final class Textos {
     /** No confunde las llaves de un comando, como {"text":"hola"}, con un hueco. */
     static final Pattern HUECO = Pattern.compile("\\{(\\p{L}(?:[^{}\"]|\\{npc})*)}");
@@ -15,9 +18,27 @@ public final class Textos {
     private Textos() {
     }
 
+    /** Esos huecos y los que llena la mente. */
+    static Set<String> conLosDeLaMente(String... otros) {
+        Set<String> todos = new HashSet<>(Interior.HUECOS);
+        todos.addAll(Arrays.asList(otros));
+        return todos;
+    }
+
     /** Para lo que se lee: {npc} es su nombre. */
     public static String llenar(String texto, Contexto contexto) {
         return llenar(texto, contexto, contexto.jugador(), contexto.nombreDelNpc());
+    }
+
+    /** Llena solo ese hueco, con mayúscula si empieza la frase. */
+    public static String poner(String texto, String hueco, String valor) {
+        int donde = texto.indexOf("{" + hueco + "}");
+        return donde < 0 || valor.isEmpty() ? texto : texto.substring(0, donde) + (empiezaFrase(texto, donde) ? conMayuscula(valor) : valor)
+                + texto.substring(donde + hueco.length() + 2);
+    }
+
+    private static String conMayuscula(String valor) {
+        return Character.toUpperCase(valor.charAt(0)) + valor.substring(1);
     }
 
     /** Para claves y comandos: {npc} es su id. */
@@ -53,9 +74,21 @@ public final class Textos {
                 case "monedas" -> Long.toString(contexto.monedas());
                 default -> nombre.startsWith(CUENTA)
                         ? Long.toString(contexto.memoria().valor(nombre.substring(CUENTA.length()).replace("{npc}", contexto.npc())))
-                        : hueco.group();
+                        : Interior.HUECOS.contains(nombre) ? deLaMente(nombre, contexto, empiezaFrase(texto, hueco.start())) : hueco.group();
             };
             return Matcher.quoteReplacement(valor);
         });
+    }
+
+    /** Lo que no tiene que contar se calla. */
+    private static String deLaMente(String hueco, Contexto contexto, boolean alPrincipio) {
+        String cuenta = contexto.interior() == null ? null : contexto.interior().contar(hueco);
+        return cuenta == null || cuenta.isEmpty() ? "…" : alPrincipio ? conMayuscula(cuenta) : cuenta;
+    }
+
+    /** Si lo que va ahí es lo primero después de un punto. */
+    private static boolean empiezaFrase(String texto, int donde) {
+        String antes = texto.substring(0, donde).replaceAll("[\\s¡¿]+$", "");
+        return antes.isEmpty() || ".!?".indexOf(antes.charAt(antes.length() - 1)) >= 0;
     }
 }

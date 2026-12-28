@@ -24,6 +24,7 @@ import rebalia.mod.caminos.Sesion;
 import rebalia.mod.charla.Ambiente;
 import rebalia.mod.charla.Cartero;
 import rebalia.mod.charla.Charlas;
+import rebalia.mod.charla.Corazones;
 import rebalia.mod.charla.Red;
 import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.comandos.Comandos;
@@ -47,6 +48,7 @@ public final class RebaliaMod {
     private static Ambiente ambiente;
     private static Mercado mercado;
     private static Vigilancia vigilancia;
+    private static Corazones corazones;
 
     public RebaliaMod(IEventBus busDelMod, ModContainer contenedor) {
         Registros.registrar(busDelMod);
@@ -127,6 +129,7 @@ public final class RebaliaMod {
         poblacion = new Poblacion(evento.getServer());
         ambiente = new Ambiente(poblacion, charlas);
         vigilancia = new Vigilancia(poblacion);
+        corazones = new Corazones(poblacion);
         mercado = new Mercado(evento.getServer());
         Archivador.cargar(poblacion);
     }
@@ -138,6 +141,7 @@ public final class RebaliaMod {
             charlas = null;
             ambiente = null;
             vigilancia = null;
+            corazones = null;
         }
         if (mercado != null) {
             mercado.cerrarTodo();
@@ -149,6 +153,8 @@ public final class RebaliaMod {
     private static void enCadaTick(ServerTickEvent.Post evento) {
         if (poblacion != null) {
             poblacion.tick();
+            poblacion.sentidos().tick();
+            corazones.tick();
             charlas.tick();
             ambiente.tick();
             vigilancia.tick();

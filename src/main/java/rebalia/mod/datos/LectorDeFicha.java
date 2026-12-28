@@ -11,6 +11,7 @@ import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.LectorDeDialogo;
 import rebalia.mod.dialogo.LectorDeRepertorio;
 import rebalia.mod.dialogo.Repertorio;
+import rebalia.mod.mente.Alma;
 
 /** Lee los campos de un archivo de npcs/. */
 final class LectorDeFicha {
@@ -26,10 +27,11 @@ final class LectorDeFicha {
      * @param frasesPropias lo que dice sin que le hablen, si está en el mismo archivo, o null
      * @param tienda        el nombre de un archivo de tiendas/, «cajero», o null
      * @param combate       cómo pelea, o null
+     * @param alma          qué tanta mente tiene y cómo es
      */
     record Leida(String nombre, String titulo, String agenda, Agenda agendaPropia, Map<String, String> lugares,
                  String mano, Faena faena, double velocidad, Apariencia apariencia, String dialogo, Dialogo dialogoPropio,
-                 List<String> repertorios, Repertorio frasesPropias, String tienda, Vida vida, Combate combate) {
+                 List<String> repertorios, Repertorio frasesPropias, String tienda, Vida vida, Combate combate, Alma alma) {
     }
 
     private final Campos campos;
@@ -83,9 +85,10 @@ final class LectorDeFicha {
         String tienda = campos.texto("tienda", null);
         Vida vida = Vida.leer(campos);
         Combate combate = LectorDeCombate.leer(campos);
+        Alma alma = Alma.leer(campos);
         campos.cerrar();
         return new Leida(nombre, titulo, agenda, propia, Map.copyOf(lugares), mano, faena, velocidad, vista, dialogo,
-                dialogoPropio, repertorios, frasesPropias, tienda, vida, combate);
+                dialogoPropio, repertorios, frasesPropias, tienda, vida, combate, alma);
     }
 
     /** Esos campos acompañan a las partes del diálogo, que no están en este archivo. */

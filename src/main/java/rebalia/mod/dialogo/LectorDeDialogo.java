@@ -20,6 +20,7 @@ public final class LectorDeDialogo {
     /** Se eligen con las teclas del 1 al 9. */
     private static final int MAXIMO_DE_OPCIONES = 9;
     private static final String PARTES = "dialogo";
+    private static final Set<String> HUECOS = Textos.conLosDeLaMente("jugador", "npc", "monedas");
 
     private record Destino(String parte, int linea) {
     }
@@ -152,7 +153,7 @@ public final class LectorDeDialogo {
     }
 
     private String revisar(String texto, int linea) {
-        return Textos.revisar(texto, linea, campos, menciones, Set.of("jugador", "npc", "monedas"));
+        return Textos.revisar(texto, linea, campos, menciones, HUECOS);
     }
 
     private List<Dialogo.Entrada> alEntrar(Campos parte) {
@@ -262,6 +263,10 @@ public final class LectorDeDialogo {
         Set<String> vistas = new HashSet<>();
         Deque<String> porVer = new ArrayDeque<>();
         entrada.stream().map(Dialogo.Regla::irA).filter(partes::containsKey).forEach(porVer::add);
+        if (partes.containsKey(Dialogo.OFENDIDO)) {
+            // A esta lleva el juego, no una opción.
+            porVer.add(Dialogo.OFENDIDO);
+        }
         while (!porVer.isEmpty()) {
             String nombre = porVer.remove();
             if (vistas.add(nombre)) {
