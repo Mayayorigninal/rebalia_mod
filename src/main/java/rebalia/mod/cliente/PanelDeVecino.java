@@ -228,8 +228,34 @@ final class PanelDeVecino {
             case "familia" -> 0xff_8bc47a;
             case "fe" -> 0xff_f0d680;
             case "trato" -> 0xff_e8a87c;
+            case "tono" -> 0xff_9cc8e8;
+            case "porque" -> 0xff_e0b05c;
             default -> Estilo.TENUE;
         };
+    }
+
+    static String resumenEstaba(List<RedDeVecinos.Dato> estaba) {
+        return estaba.stream().filter(RedDeVecinos.Dato::siempre).map(RedDeVecinos.Dato::texto)
+                .filter(texto -> !texto.isEmpty()).collect(java.util.stream.Collectors.joining(" · "));
+    }
+
+    static String iconoDeHumor(List<RedDeVecinos.Dato> estaba) {
+        return estaba.stream().map(RedDeVecinos.Dato::icono).filter(icono -> icono.startsWith("humor_")).findFirst().orElse("");
+    }
+
+    static List<FormattedCharSequence> tooltipDeDatos(Font font, List<RedDeVecinos.Dato> datos) {
+        List<FormattedCharSequence> lineas = new ArrayList<>();
+        for (int i = 0; i < datos.size(); i++) {
+            RedDeVecinos.Dato dato = datos.get(i);
+            if (i > 0) {
+                lineas.add(FormattedCharSequence.EMPTY);
+            }
+            lineas.addAll(font.split(Component.literal(dato.texto()).withColor(dato.siempre() ? Estilo.DORADO : 0xff_9cc8e8), 230));
+            for (String det : dato.detalle()) {
+                lineas.addAll(font.split(Component.literal("· " + det).withColor(Estilo.TEXTO), 230));
+            }
+        }
+        return lineas;
     }
 
     private static String[] patronDe(String icono) {
@@ -249,6 +275,8 @@ final class PanelDeVecino {
             case "familia" -> new String[] {"....X....", "...XXX...", "..XXXXX..", ".XXXXXXX.", ".X..X..X.", ".X.XXX.X.", ".XXXXXXX.", ".........", "........."};
             case "fe" -> new String[] {"....X....", "....X....", ".XXXXXXX.", "....X....", "....X....", "....X....", "...XXX...", ".........", "........."};
             case "trato" -> new String[] {"..X...X..", ".X.X.X.X.", "X..XXX..X", "X.XXXXX.X", ".X..X..X.", "..X...X..", ".........", ".........", "........."};
+            case "tono" -> new String[] {".XXXXXXX.", "X.......X", "X.X.X.X.X", "X..X.X..X", ".XXXXXXX.", "..XX.....", ".X.......", ".........", "........."};
+            case "porque" -> new String[] {"..XXXXX..", ".X.....X.", "X.....X.X", "....XX...", "...X.....", ".........", "...X.....", ".........", "........."};
             default -> new String[] {"..XXXXX..", ".X.....X.", "X...X...X", "X.......X", "X...X...X", "X...X...X", ".X.....X.", "..XXXXX..", "........."};
         };
     }

@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -40,17 +39,11 @@ final class VentanaDeHistorial extends Screen {
     private List<RedDeVecinos.Conocido> conocidos;
     private RedDeVecinos.Historial historial;
     private final List<Entrada> entradas = new ArrayList<>();
-    private int izquierda;
-    private int arriba;
-    private int ancho;
-    private int alto;
-    private int listaArriba;
-    private int listaAlto;
-    private int desplazo;
-    private int totalAlto;
+    private int izquierda, arriba, ancho, alto, listaArriba, listaAlto, desplazo, totalAlto;
     private boolean bajarAlFondo;
 
-    private record Entrada(RedDeVecinos.Linea linea, List<FormattedCharSequence> renglones, int alto) {
+    private record Entrada(RedDeVecinos.Linea linea, String iconoHumor, List<FormattedCharSequence> estado,
+            List<FormattedCharSequence> renglones, int altoEstado, int alto) {
     }
 
     private VentanaDeHistorial(VentanaDeDialogo origen, List<RedDeVecinos.Conocido> conocidos, RedDeVecinos.Historial historial) {
@@ -95,17 +88,13 @@ final class VentanaDeHistorial extends Screen {
             return;
         }
         if (juego.screen instanceof VentanaDeFrases frases && frases.historialDeOrigen() != null) {
-            frases.historialDeOrigen().actualizarEnSegundoPlano(llegada);
+            frases.historialDeOrigen().historial = llegada;
             return;
         }
         if (juego.screen instanceof VentanaDeDialogo dialogo && volverA == null) {
             volverA = dialogo;
         }
         juego.setScreen(new VentanaDeHistorial(volverA, null, llegada));
-    }
-
-    private void actualizarEnSegundoPlano(RedDeVecinos.Historial nuevo) {
-        this.historial = nuevo;
     }
 
     void recargarActual() {
@@ -158,9 +147,14 @@ final class VentanaDeHistorial extends Screen {
         int anchoTexto = ancho - MARGEN * 2 - 22;
         for (RedDeVecinos.Linea linea : historial.lineas()) {
             int maxLinea = linea.trozos().isEmpty() ? anchoTexto : anchoTexto - BotonDeLapiz.LADO - 6;
+            String iconoHumor = PanelDeVecino.iconoDeHumor(linea.estaba());
+            String resumen = PanelDeVecino.resumenEstaba(linea.estaba());
+            int maxEstado = Math.max(60, maxLinea - (iconoHumor.isEmpty() ? 0 : 12));
+            List<FormattedCharSequence> estado = resumen.isEmpty() ? List.of() : font.split(Component.literal(resumen), maxEstado);
+            int altoEstado = estado.isEmpty() ? 0 : estado.size() * 9 + 4;
             List<FormattedCharSequence> renglones = font.split(linea.texto(), Math.max(60, maxLinea));
-            int h = 18 + Math.max(1, renglones.size()) * 10 + 4;
-            entradas.add(new Entrada(linea, renglones, h));
+            int h = 18 + altoEstado + Math.max(1, renglones.size()) * 10 + 4;
+            entradas.add(new Entrada(linea, iconoHumor, estado, renglones, altoEstado, h));
             totalAlto += h + SEPARACION;
         }
         if (totalAlto > 0) {
@@ -221,6 +215,12 @@ final class VentanaDeHistorial extends Screen {
     public boolean keyPressed(int tecla, int codigo, int modificadores) {
         if (tecla == GLFW.GLFW_KEY_ESCAPE) {
             onClose();
+            return true;
+        }
+        if ((tecla == GLFW.GLFW_KEY_ENTER || tecla == GLFW.GLFW_KEY_KP_ENTER)
+                && historial == null && conocidos != null && !conocidos.isEmpty()) {
+            sonar();
+            PacketDistributor.sendToServer(new RedDeVecinos.PedirHistorial(conocidos.getFirst().clave()));
             return true;
         }
         return super.keyPressed(tecla, codigo, modificadores);
@@ -334,6 +334,18 @@ final class VentanaDeHistorial extends Screen {
                 }
 
                 int ry = y + 16;
+                if (!entrada.estado.isEmpty()) {
+                    int ex = tx;
+                    if (!entrada.iconoHumor.isEmpty()) {
+                        PanelDeVecino.dibujarIcono(dibujo, entrada.iconoHumor, ex, ry);
+                        ex += 12;
+                    }
+                    for (FormattedCharSequence lineaEstado : entrada.estado) {
+                        dibujo.drawString(font, lineaEstado, ex, ry, 0xff_c4b299, false);
+                        ry += 9;
+                    }
+                    ry += 4;
+                }
                 for (FormattedCharSequence renglon : entrada.renglones) {
                     dibujo.drawString(font, renglon, tx, ry, Estilo.TEXTO, false);
                     ry += 10;
@@ -357,16 +369,14 @@ final class VentanaDeHistorial extends Screen {
                 }
             }
             int ry = y + 16;
-            for (FormattedCharSequence renglon : entrada.renglones) {
-                if (ratonY >= ry && ratonY < ry + 10 && ratonX >= x + 7 && ratonX < x + contenido) {
-                    Style estilo = font.getSplitter().componentStyleAtWidth(renglon, ratonX - (x + 7));
-                    if (estilo != null && estilo.getHoverEvent() != null) {
-                        dibujo.renderComponentHoverEffect(font, estilo, ratonX, ratonY);
-                        return;
-                    }
+            if (entrada.altoEstado > 0) {
+                if (ratonY >= ry - 1 && ratonY < ry + entrada.altoEstado - 2 && ratonX >= x + 7 && ratonX < x + contenido - 18) {
+                    dibujo.renderTooltip(font, PanelDeVecino.tooltipDeDatos(font, entrada.linea.estaba()), ratonX, ratonY);
+                    return;
                 }
-                ry += 10;
+                ry += entrada.altoEstado;
             }
+            PanelDeVecino.dibujarAvisoDelTexto(dibujo, font, entrada.renglones, x + 7, ry, x + contenido, 10, ratonX, ratonY);
             y += entrada.alto + SEPARACION;
         }
     }
@@ -376,9 +386,9 @@ final class VentanaDeHistorial extends Screen {
             return;
         }
         int x = izquierda + ancho - MARGEN - 3;
-        dibujo.fill(x, listaArriba, x + 3, listaArriba + listaAlto, Estilo.FONDO_DE_CAMPO);
         int largo = Math.max(16, listaAlto * listaAlto / totalAlto);
         int y = listaArriba + (listaAlto - largo) * desplazo / Math.max(1, totalAlto - listaAlto);
+        dibujo.fill(x, listaArriba, x + 3, listaArriba + listaAlto, Estilo.FONDO_DE_CAMPO);
         dibujo.fill(x, y, x + 3, y + largo, Estilo.DORADO);
     }
 
