@@ -255,8 +255,21 @@ public final class VentanaDeCelular extends Screen {
             App cual = todas.get(i);
             int lugar = i % POR_HOJA;
             cual.simbolo().dibujar(dibujo, xDe(lugar), yDe(lugar), SIMBOLO, cual == senalada);
-            String nombre = Trazos.recortar(cual.nombre(), (derecha() - x) / COLUMNAS);
-            dibujo.drawCenteredString(font, nombre, xDe(lugar) + SIMBOLO / 2, yDe(lugar) + SIMBOLO + 3, Trazos.BLANCO);
+            int maxAncho = (derecha() - x) / COLUMNAS - 2;
+            String nombre = cual.nombre();
+            int anchoNombre = font.width(nombre);
+            int cx = xDe(lugar) + SIMBOLO / 2;
+            int ny = yDe(lugar) + SIMBOLO + 3;
+            if (anchoNombre <= maxAncho) {
+                dibujo.drawCenteredString(font, nombre, cx, ny, Trazos.BLANCO);
+            } else {
+                float esc = Math.max(0.75f, maxAncho / (float) anchoNombre);
+                dibujo.pose().pushPose();
+                dibujo.pose().translate(cx, ny, 0);
+                dibujo.pose().scale(esc, esc, 1f);
+                dibujo.drawString(font, Trazos.recortar(nombre, Math.round(maxAncho / esc)), -Math.min(anchoNombre, Math.round(maxAncho / esc)) / 2, 0, Trazos.BLANCO, true);
+                dibujo.pose().popPose();
+            }
         }
         int hojas = hojas();
         for (int i = 0; hojas > 1 && i < hojas; i++) {

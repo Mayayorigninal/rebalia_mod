@@ -1,4 +1,4 @@
-# Capturas del celular estándar: inicio, ajustes y cámara frontal/trasera.
+# Capturas del celular estándar completo: inicio (9 apps), muro, banco y llamadas.
 opcion distancia 4
 opcion fov 60
 opcion escala 2
@@ -17,14 +17,21 @@ esperar 10
 usar
 esperar 20
 foto 01_celular_estandar
-clic @320,116
-esperar 15
-foto 02_celular_ajustes
+clic @274,70
+esperar 20
+foto 02_celular_muro
 tecla esc
 esperar 10
 usar
 esperar 15
-clic @274,70
+clic @274,116
+esperar 20
+foto 03_celular_banco
+tecla esc
+esperar 10
+usar
 esperar 15
-foto 03_celular_camara
+clic @366,70
+esperar 20
+foto 04_celular_llamadas
 fin

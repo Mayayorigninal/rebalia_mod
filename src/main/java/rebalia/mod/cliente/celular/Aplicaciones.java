@@ -7,6 +7,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.Items;
 import rebalia.mod.celular.RedDelCelular;
 import rebalia.mod.cliente.AjustesDelCliente;
+import rebalia.mod.social.RedDeFotos;
+import rebalia.mod.social.RedDeMensajes;
+import rebalia.mod.social.RedSocial;
 
 /** Las aplicaciones del celular, en el orden en que se ven. Filtra las de edición según permiso y modo elegido. */
 public final class Aplicaciones {
@@ -14,8 +17,12 @@ public final class Aplicaciones {
 
     static final List<App> TODAS = List.of(
             // Estándar (siempre visibles)
+            App.conPantalla("social", "Muro", Simbolo.objeto(Items.GOAT_HORN, Trazos.MORADO), AppDeRedSocial::new),
+            App.conPantalla("mensajes", "Mensajes", Simbolo.objeto(Items.PAPER, Trazos.VERDE), AppDeMensajes::new),
+            App.conPantalla("llamadas", "Llamadas", Simbolo.objeto(Items.BELL, Trazos.AZUL), AppDeLlamadas::new),
+            App.conPantalla("banco", "Banco", Simbolo.objeto(Items.GOLD_INGOT, Trazos.AMARILLO), AppDeBanco::new),
             App.conPantalla("fotos", "Cámara", Simbolo.objeto(Items.SPYGLASS, Trazos.MORADO), AppDeFotos::new),
-            App.conPantalla("galeria", "Galería", Simbolo.objeto(Items.PAINTING, Trazos.AMARILLO), AppDeGaleria::new),
+            App.conPantalla("galeria", "Galería", Simbolo.objeto(Items.PAINTING, Trazos.NARANJA), AppDeGaleria::new),
             App.conPantalla("mapa", "Mapa", Simbolo.objeto(Items.FILLED_MAP, Trazos.AZUL), AppDeMapa::new),
             App.queHace("historial", "Historial", Simbolo.objeto(Items.BOOK, Trazos.AZUL), () -> comando("rebalia historial")),
             App.conPantalla("ajustes", "Ajustes", Simbolo.objeto(Items.COMPARATOR, Trazos.GRIS), AppDeAjustes::new),
@@ -66,6 +73,15 @@ public final class Aplicaciones {
     /** Lo que llega del servidor. */
     public static void recibir(CustomPacketPayload mensaje) {
         Minecraft juego = Minecraft.getInstance();
+        if (mensaje instanceof RedDeFotos.Trozo trozo) {
+            EnvioDeFotos.recibirTrozo(trozo);
+            return;
+        }
+        if (mensaje instanceof RedDeMensajes.Llego llego && !llego.mensaje().mio()) {
+            Tonos.sonarMensaje();
+        } else if (mensaje instanceof RedSocial.Novedad novedad && !(novedad.esVecino() && AppDeRedSocial.ocultarVecinos)) {
+            Tonos.sonarMensaje();
+        }
         if (mensaje instanceof RedDelCelular.Abrir abrir) {
             puedeEditar = abrir.edita();
             Visor.dejar();
@@ -85,6 +101,8 @@ public final class Aplicaciones {
             juego.player.displayClientMessage(Component.literal(trazo.dicho()), false);
         } else if (mensaje instanceof RedDelCelular.Noticia noticia && juego.player != null) {
             juego.player.displayClientMessage(Component.literal(noticia.texto()), !noticia.esError());
+        } else if (mensaje instanceof RedDeFotos.Respuesta resp && !resp.dicho().isEmpty() && juego.player != null) {
+            juego.player.displayClientMessage(Component.literal(resp.dicho()), !resp.bien());
         }
     }
 }
