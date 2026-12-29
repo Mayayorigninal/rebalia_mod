@@ -54,7 +54,14 @@ public final class Aplicaciones {
             celular.abrir(una("camara"));
             celular.recibir(mensaje);
         } else if (juego.screen instanceof VentanaDeCelular celular) {
+            if (mensaje instanceof RedDelCelular.Rutina && !celular.muestra("vecinos")) {
+                // Se pidió desde una foto.
+                celular.abrir(una("vecinos"));
+            }
             celular.recibir(mensaje);
+        } else if (mensaje instanceof RedDelCelular.Trazo trazo && !trazo.dicho().isEmpty() && juego.player != null) {
+            // Al empezar a grabar el celular ya se quitó de en medio. Va al chat, porque abajo ya dice que está grabando.
+            juego.player.displayClientMessage(Component.literal(trazo.dicho()), false);
         } else if (mensaje instanceof RedDelCelular.Noticia noticia && juego.player != null) {
             juego.player.displayClientMessage(Component.literal(noticia.texto()), !noticia.esError());
         }

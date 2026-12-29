@@ -74,6 +74,10 @@ public final class VentanaDeCelular extends Screen {
         acomodar();
     }
 
+    boolean muestra(String app) {
+        return abierta != null && abierta.id().equals(app);
+    }
+
     void inicio() {
         cerrarApp();
     }
@@ -274,9 +278,13 @@ public final class VentanaDeCelular extends Screen {
         return null;
     }
 
+    private int altoDeLaNoticia() {
+        return font.wordWrapHeight(noticia.texto(), derecha() - x - 10 - 14) / font.lineHeight * Trazos.RENGLON + 8;
+    }
+
     private void laNoticia(GuiGraphics dibujo) {
         int ancho = derecha() - x - 10;
-        int alto = font.wordWrapHeight(noticia.texto(), ancho - 14) / font.lineHeight * Trazos.RENGLON + 8;
+        int alto = altoDeLaNoticia();
         int arriba = y + BAJO_LA_HORA;
         Trazos.redondo(dibujo, x + 5, arriba, x + 5 + ancho, arriba + alto, 7, 0xF5FFFFFF);
         dibujo.fill(x + 9, arriba + 5, x + 11, arriba + alto - 5, noticia.esError() ? Trazos.ROJO : Trazos.VERDE);
@@ -303,6 +311,12 @@ public final class VentanaDeCelular extends Screen {
         double ratonY = enY / escala();
         if (!Trazos.dentro(ratonX, ratonY, x - ORILLA, y - ORILLA, ANCHO, ALTO)) {
             onClose();
+            return true;
+        }
+        if (noticia != null && Util.getMillis() < hastaCuando
+                && Trazos.dentro(ratonX, ratonY, x, y + BAJO_LA_HORA, derecha() - x, altoDeLaNoticia() + 6)) {
+            // Un clic la quita, para no esperar a que se vaya sola.
+            noticia = null;
             return true;
         }
         if (pantalla == null) {

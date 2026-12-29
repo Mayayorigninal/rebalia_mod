@@ -207,10 +207,11 @@ final class AppDeMapa extends PantallaDeApp {
             float grueso = Math.max(1.5f, (tramo.ancho() > 0 ? tramo.ancho() : 2) * zoom * 0.4f);
             float nx = -dy / len * grueso;
             float ny = dx / len * grueso;
-            buf.addVertex(mat, x1 + nx, y1 + ny, 0).setColor(0xFFE6D4B3);
+            // En el mismo sentido que un rectángulo del juego: al revés no se dibuja.
             buf.addVertex(mat, x1 - nx, y1 - ny, 0).setColor(0xFFE6D4B3);
-            buf.addVertex(mat, x2 - nx, y2 - ny, 0).setColor(0xFFE6D4B3);
+            buf.addVertex(mat, x1 + nx, y1 + ny, 0).setColor(0xFFE6D4B3);
             buf.addVertex(mat, x2 + nx, y2 + ny, 0).setColor(0xFFE6D4B3);
+            buf.addVertex(mat, x2 - nx, y2 - ny, 0).setColor(0xFFE6D4B3);
         }
     }
 

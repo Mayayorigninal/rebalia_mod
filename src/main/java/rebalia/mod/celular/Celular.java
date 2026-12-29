@@ -94,9 +94,20 @@ public final class Celular {
             if (toma == null || toma.visto().foto() != foto || !toma.acciones().containsKey(opcion)) {
                 throw new IllegalStateException("Esa foto ya es vieja. Toma otra");
             }
-            TOMAS.remove(jugador.getUUID());
             toma.acciones().get(opcion).accept(dato);
         });
+    }
+
+    /** Mientras se guarda, esa foto ya no sirve: así dos clics seguidos no guardan dos casas. */
+    static void gastarFoto(ServerPlayer jugador) {
+        TOMAS.remove(jugador.getUUID());
+    }
+
+    /** Vuelve a mirar lo mismo después de guardar, para seguir desde ahí con lo que ahora se puede hacer. */
+    static void mirarOtraVez(ServerPlayer jugador) {
+        if (!jugador.hasDisconnected()) {
+            foto(jugador);
+        }
     }
 
     // ---- Aplicaciones ----

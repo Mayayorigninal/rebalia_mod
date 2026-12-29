@@ -20,6 +20,8 @@ final class AppDeVecinos extends PantallaDeApp {
     private List<RedDelCelular.Vecino> todos;
     private String buscando = "";
     private RedDelCelular.Vecino elegido;
+    /** De quién se quiere ver el día, si se llegó aquí desde una foto y la lista aún no llega. */
+    private String pendiente;
     private int ticks;
 
     @Override
@@ -57,6 +59,11 @@ final class AppDeVecinos extends PantallaDeApp {
         if (mensaje instanceof RedDelCelular.Vecinos nuevos) {
             todos = nuevos.todos();
             filtrar();
+            String quien = pendiente;
+            pendiente = null;
+            todos.stream().filter(uno -> uno.id().equals(quien)).findFirst().ifPresent(this::elegir);
+        } else if (mensaje instanceof RedDelCelular.Rutina rutina && todos == null) {
+            pendiente = rutina.npc();
         } else if (mensaje instanceof RedDelCelular.Rutina rutina && elegido != null && rutina.npc().equals(elegido.id())) {
             dia.con(rutina.ratos());
         }

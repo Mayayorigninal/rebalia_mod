@@ -32,13 +32,14 @@ final class Escritorio {
         Poblacion poblacion = RebaliaMod.poblacion();
         Datos datos = poblacion.datos();
         String quien = jugador.getGameProfile().getName();
+        Celular.gastarFoto(jugador);
         Mesa.enElEscritorio(guardador -> {
             try {
                 Map<String, String> textos = cambio.hacer(guardador, datos);
                 Guardador.Resultado resultado = guardador.guardarJuntos(textos, quien, datos);
                 if (resultado.fin() != Guardador.Fin.GUARDADO) {
                     String motivo = resultado.problemas().stream().filter(Problema::grave).findFirst().map(Problema::toString).orElse("algo cambió mientras tanto");
-                    jugador.server.execute(() -> Celular.decir(jugador, "No se guardó: " + motivo, true));
+                    fallo(jugador, "No se guardó: " + motivo);
                     return;
                 }
                 REGISTRO.info("{} cambió {} con el celular", quien, textos.keySet());
@@ -53,13 +54,21 @@ final class Escritorio {
                         Archivador.cargar(poblacion);
                     }
                     despues.accept(resultado.problemas());
+                    Celular.mirarOtraVez(jugador);
                 });
             } catch (IllegalStateException | IllegalArgumentException noSePuede) {
-                jugador.server.execute(() -> Celular.decir(jugador, noSePuede.getMessage(), true));
+                fallo(jugador, noSePuede.getMessage());
             } catch (IOException | RuntimeException error) {
                 REGISTRO.error("El celular no pudo guardar lo que pidió {}", quien, error);
-                jugador.server.execute(() -> Celular.decir(jugador, "No se pudo: " + error.getMessage(), true));
+                fallo(jugador, "No se pudo: " + error.getMessage());
             }
+        });
+    }
+
+    private static void fallo(ServerPlayer jugador, String motivo) {
+        jugador.server.execute(() -> {
+            Celular.decir(jugador, motivo, true);
+            Celular.mirarOtraVez(jugador);
         });
     }
 }

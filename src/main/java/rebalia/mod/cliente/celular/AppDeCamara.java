@@ -32,6 +32,8 @@ final class AppDeCamara extends PantallaDeApp {
             campo.setTextShadow(false);
             campo.setMaxLength(100);
             campo.setValue(escrito);
+            // Seleccionado entero: al teclear se cambia el nombre que venía puesto.
+            campo.setHighlightPos(0);
             campo.setResponder(texto -> escrito = texto);
             celular.setFocused(campo);
         }
@@ -122,7 +124,7 @@ final class AppDeCamara extends PantallaDeApp {
         int tipo = pidiendo.pide();
         int by = y + alto - BOTON - 4;
         if (tipo == Pide.TEXTO.ordinal()) {
-            Trazos.parrafo(dibujo, "Escribe el nombre:", x + 8, y + 12, ancho - 16, Trazos.GRIS);
+            Trazos.parrafo(dibujo, "Escríbelo aquí:", x + 8, y + 12, ancho - 16, Trazos.GRIS);
             Trazos.redondo(dibujo, x + 6, y + 28, x + ancho - 6, y + 28 + CAMPO, 6, Trazos.BLANCO);
             Trazos.boton(dibujo, x + 6, by - BOTON - 4, ancho - 12, BOTON, "Aceptar", Trazos.VERDE,
                     Trazos.dentro(ratonX, ratonY, x + 6, by - BOTON - 4, ancho - 12, BOTON));

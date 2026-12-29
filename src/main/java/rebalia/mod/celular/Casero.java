@@ -97,7 +97,7 @@ final class Casero {
             return Map.of(archivo, hoja.texto());
         }, avisos -> {
             Ficha ficha = RebaliaMod.poblacion().datos().fichas().get(npc);
-            boolean va = ficha != null && ficha.todosLosPasos().anyMatch(paso -> paso.puntos().stream().anyMatch(punto -> punto.startsWith(casa.id())));
+            boolean va = ficha != null && ficha.todosLosPasos().anyMatch(paso -> paso.puntos().stream().anyMatch(punto -> punto.equals(casa.id()) || punto.startsWith(casa.id() + "_")));
             Celular.decir(jugador, va ? nombre(npc) + (aTrabajar ? " ya trabaja en " : " ya vive en ") + casa.nombre()
                     : "Quedó escrito, pero la agenda de " + nombre(npc) + " nunca va ahí. Usa " + (aTrabajar ? "«trabajo»" : "«cama», «mesa» o «casa»")
                     + " como lugar en su agenda", !va);
@@ -110,6 +110,6 @@ final class Casero {
     }
 
     private static void terminar(ServerPlayer jugador, String dicho, List<Problema> avisos) {
-        Celular.decir(jugador, dicho + (avisos.isEmpty() ? "" : ". Ojo: " + avisos.getFirst().mensaje()), false);
+        Celular.decir(jugador, dicho + (avisos.isEmpty() ? "" : ". Hay algo que arreglar: míralo en Avisos"), false);
     }
 }

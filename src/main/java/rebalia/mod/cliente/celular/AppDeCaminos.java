@@ -22,7 +22,7 @@ final class AppDeCaminos extends PantallaDeApp {
 
     @Override
     protected void armar() {
-        EditBox campo = agregar(new EditBox(letra, x + 10, y + 66, ancho - 20, CAMPO - 4, Component.literal("Lugar")));
+        EditBox campo = agregar(new EditBox(letra, x + 10, y + 52, ancho - 20, CAMPO - 4, Component.literal("Lugar")));
         campo.setBordered(false);
         campo.setTextColor(Trazos.NEGRO);
         campo.setTextShadow(false);
@@ -43,20 +43,16 @@ final class AppDeCaminos extends PantallaDeApp {
 
     @Override
     protected void dibujar(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {
-        Trazos.redondo(dibujo, x + 5, y + 4, x + ancho - 5, y + 54, 6, Trazos.BLANCO);
+        Trazos.redondo(dibujo, x + 5, y + 4, x + ancho - 5, y + 40, 6, Trazos.BLANCO);
         int colorEstado = trazo.grabando() ? Trazos.VERDE : Trazos.GRIS;
         Trazos.circulo(dibujo, x + 14, y + 14, 4, colorEstado);
         dibujo.drawString(letra, trazo.grabando() ? "Grabando camino" : "Sin grabar", x + 23, y + 10, Trazos.NEGRO, false);
-        dibujo.drawString(letra, trazo.viendo() ? "Caminos visibles en el mundo" : "Caminos ocultos",
+        dibujo.drawString(letra, trazo.viendo() ? "Se ven los caminos" : "No se ven los caminos",
                 x + 10, y + 25, Trazos.GRIS, false);
-        if (!trazo.dicho().isEmpty()) {
-            dibujo.drawString(letra, Trazos.recortar(trazo.dicho(), ancho - 20), x + 10, y + 39,
-                    trazo.esError() ? Trazos.ROJO : Trazos.AZUL, false);
-        }
 
-        Trazos.redondo(dibujo, x + 5, y + 62, x + ancho - 5, y + 62 + CAMPO, 6, Trazos.BLANCO);
+        Trazos.redondo(dibujo, x + 5, y + 48, x + ancho - 5, y + 48 + CAMPO, 6, Trazos.BLANCO);
 
-        int cy = y + 88;
+        int cy = y + 72;
         if (!trazo.grabando()) {
             Trazos.boton(dibujo, x + 6, cy, ancho - 12, BOTON, "Grabar camino", Trazos.VERDE,
                     Trazos.dentro(ratonX, ratonY, x + 6, cy, ancho - 12, BOTON));
@@ -75,13 +71,15 @@ final class AppDeCaminos extends PantallaDeApp {
         Trazos.boton(dibujo, x + 6, cy, ancho - 12, BOTON, trazo.viendo() ? "Ocultar caminos" : "Ver caminos",
                 trazo.viendo() ? Trazos.GRIS : Trazos.MORADO,
                 Trazos.dentro(ratonX, ratonY, x + 6, cy, ancho - 12, BOTON));
+        // Entero: aquí se dice qué estorba o por qué no se guardó.
+        Trazos.parrafo(dibujo, trazo.dicho(), x + 8, cy + BOTON + 6, ancho - 16, trazo.esError() ? Trazos.ROJO : Trazos.NEGRO);
     }
 
     // ---- Entrada ----
 
     @Override
     protected boolean clic(double ratonX, double ratonY, int boton) {
-        int cy = y + 88;
+        int cy = y + 72;
         if (!trazo.grabando()) {
             if (Trazos.dentro(ratonX, ratonY, x + 6, cy, ancho - 12, BOTON)) {
                 mandar(new RedDelCelular.Trazar(Paso.GRABAR.ordinal(), lugar.strip()));

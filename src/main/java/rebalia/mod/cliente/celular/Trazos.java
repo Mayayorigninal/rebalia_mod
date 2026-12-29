@@ -8,6 +8,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix4f;
@@ -128,6 +129,13 @@ public final class Trazos {
             dibujo.drawString(letra(), renglones.get(i), x, y + i * RENGLON, color, false);
         }
         return renglones.size() * RENGLON;
+    }
+
+    /** Lo mismo, pero en dos renglones a lo más: lo que falte se corta con tres puntos. */
+    public static void dosRenglones(GuiGraphics dibujo, String texto, int x, int y, int ancho, int color) {
+        int corte = letra().getSplitter().splitLines(texto, ancho, Style.EMPTY).getFirst().getString().length();
+        dibujo.drawString(letra(), texto.substring(0, corte), x, y, color, false);
+        dibujo.drawString(letra(), recortar(texto.substring(corte).strip(), ancho), x, y + RENGLON, color, false);
     }
 
     /** Ese texto, o lo que quepa de él y tres puntos. */

@@ -92,7 +92,10 @@ final class Camara {
         var ficha = npc.vecino().ficha();
         titulo = ficha.nombre();
         var plan = Celular.ahora(npc.vecino());
-        renglones.add(QueHace.de(ficha, plan, npc.caminante().vaDeCamino()));
+        String hace = QueHace.de(ficha, plan, npc.caminante().vaDeCamino());
+        if (!hace.isBlank()) {
+            renglones.add(hace);
+        }
         Celular.casaDe(datos, datos.casas().de(ficha.id()).vive(), "Vive en ").ifPresent(renglones::add);
         Celular.casaDe(datos, datos.casas().de(ficha.id()).trabaja(), "Trabaja en ").ifPresent(renglones::add);
         opcion("Editar", RedDelCelular.Pide.NADA, "", nada -> Mesa.abrir(jugador, datos.archivoDelNpc(ficha.id())));
@@ -125,7 +128,7 @@ final class Camara {
             }
             opcion("Aquí trabaja alguien de este oficio…", RedDelCelular.Pide.TEXTO, "herrero", oficio -> ensenar(bloque, oficio.strip().toLowerCase()));
         }
-        opcion("Marcar el lugar donde estoy parado", RedDelCelular.Pide.TEXTO, mueble != null && mueble.tipo() == Mueble.Tipo.CAMPANA ? "plaza" : "",
+        opcion("Marcar donde estoy", RedDelCelular.Pide.TEXTO, mueble != null && mueble.tipo() == Mueble.Tipo.CAMPANA ? "plaza" : "",
                 nombre -> Mesa.marcar(jugador, nombre.strip().replace(' ', '_'), (texto, esError) -> jugador.server.execute(() -> Celular.decir(jugador, texto, esError))));
     }
 
