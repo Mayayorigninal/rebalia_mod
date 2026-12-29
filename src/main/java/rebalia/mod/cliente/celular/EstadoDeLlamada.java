@@ -134,12 +134,12 @@ public final class EstadoDeLlamada {
     /** La frontal es la vista de frente del juego. Al dejar de mandar video vuelve la que tenía el jugador. */
     private static void acomodarCamara() {
         var opciones = Minecraft.getInstance().options;
-        boolean toca = mandoVideo() && frontal && !VisorDeFoto.activo();
+        boolean toca = mandoVideo() && frontal && !VisorDeFoto.estaActivo();
         if (toca && camaraAnterior == null) {
             camaraAnterior = opciones.getCameraType();
             opciones.setCameraType(CameraType.THIRD_PERSON_FRONT);
         } else if (!toca && camaraAnterior != null) {
-            if (!VisorDeFoto.activo()) {
+            if (!VisorDeFoto.estaActivo()) {
                 opciones.setCameraType(camaraAnterior);
             }
             camaraAnterior = null;

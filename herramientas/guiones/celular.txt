@@ -1,4 +1,4 @@
-# Capturas del celular estándar completo: inicio (9 apps), muro, banco y llamadas.
+# Capturas del celular estándar (Bloque 4): inicio, cámara, mapa con relieve/agua y visor con filtro Perro.
 opcion distancia 4
 opcion fov 60
 opcion escala 2
@@ -17,21 +17,21 @@ esperar 10
 usar
 esperar 20
 foto 01_celular_estandar
-clic @274,70
-esperar 20
-foto 02_celular_muro
+clic @274,162
+esperar 30
+foto 03_celular_mapa
 tecla esc
 esperar 10
 usar
 esperar 15
-clic @274,116
-esperar 20
-foto 03_celular_banco
-tecla esc
-esperar 10
-usar
+clic @320,116
 esperar 15
-clic @366,70
+foto 02_celular_camara
+clic @350,105
+esperar 8
+clic @320,201
+esperar 8
+clic @320,279
 esperar 20
-foto 04_celular_llamadas
+foto 04_visor_perro
 fin

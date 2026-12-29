@@ -20,6 +20,7 @@ import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
@@ -107,6 +108,12 @@ public final class ClienteRebalia {
         juego.addListener((RenderFrameEvent.Pre evento) -> guardarropa.nuevoCuadro());
         juego.addListener((RenderFrameEvent.Post evento) -> {
             VisorDeFoto.alTerminarCuadro();
+        });
+        juego.addListener((RenderGuiLayerEvent.Pre evento) -> {
+            if (VisorDeFoto.estaActivo() && (evento.getName().equals(VanillaGuiLayers.HOTBAR)
+                    || evento.getName().equals(VanillaGuiLayers.CROSSHAIR))) {
+                evento.setCanceled(true);
+            }
         });
         juego.addListener(ClienteRebalia::dibujarJuntos);
         juego.addListener((RenderLevelStageEvent evento) -> {

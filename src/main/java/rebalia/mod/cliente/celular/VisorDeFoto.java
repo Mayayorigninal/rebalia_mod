@@ -19,20 +19,26 @@ public final class VisorDeFoto {
 
     private static boolean activo;
     private static boolean frontal;
+    private static boolean modoVideo;
     private static boolean capturar;
     private static CameraType camaraAnterior;
     private static boolean hudAnterior;
     private static int flashTicks;
     private static int avisoTicks;
+    private static String avisoTexto = "Foto guardada en la galería";
 
     private VisorDeFoto() {
     }
 
-    static boolean activo() {
+    public static boolean estaActivo() {
         return activo;
     }
 
     static void abrir(boolean usarFrontal) {
+        abrir(usarFrontal, false);
+    }
+
+    static void abrir(boolean usarFrontal, boolean grabarVideo) {
         Minecraft juego = Minecraft.getInstance();
         if (!activo) {
             camaraAnterior = juego.options.getCameraType();
@@ -40,6 +46,7 @@ public final class VisorDeFoto {
         }
         activo = true;
         frontal = usarFrontal;
+        modoVideo = grabarVideo;
         capturar = false;
         flashTicks = 0;
         avisoTicks = 0;
@@ -51,6 +58,9 @@ public final class VisorDeFoto {
         if (!activo && !capturar) {
             return;
         }
+        if (GrabadorDeVideo.grabando()) {
+            GrabadorDeVideo.detener(false);
+        }
         Minecraft juego = Minecraft.getInstance();
         if (camaraAnterior != null) {
             juego.options.setCameraType(camaraAnterior);
@@ -58,6 +68,7 @@ public final class VisorDeFoto {
         }
         juego.options.hideGui = hudAnterior;
         activo = false;
+        modoVideo = false;
         capturar = false;
         flashTicks = 0;
         avisoTicks = 0;
@@ -97,6 +108,20 @@ public final class VisorDeFoto {
                 juego.options.setCameraType(frontal ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
                 return;
             }
+            if (modoVideo) {
+                if (GrabadorDeVideo.grabando()) {
+                    GrabadorDeVideo.detener(true);
+                } else {
+                    GrabadorDeVideo.empezar(frontal ? FiltrosCamara.actual() : FiltrosCamara.Filtro.NINGUNO, () -> {
+                        avisoTexto = "Video guardado en la galería";
+                        avisoTicks = 45;
+                    });
+                }
+                if (juego.player != null) {
+                    juego.player.playSound(SoundEvents.SPYGLASS_USE, 0.8f, GrabadorDeVideo.grabando() ? 1.5f : 0.9f);
+                }
+                return;
+            }
             if (!capturar) {
                 capturar = true;
                 hudAnterior = juego.options.hideGui;
@@ -115,19 +140,26 @@ public final class VisorDeFoto {
         }
     }
 
-    /** Se ejecuta al terminar el cuadro: captura el framebuffer limpio y restaura el HUD de inmediato. */
+    /** Se ejecuta al terminar el cuadro: captura foto limpia o avanza el grabador de video. */
     public static void alTerminarCuadro() {
-        if (!capturar) {
+        if (capturar) {
+            Minecraft juego = Minecraft.getInstance();
+            capturar = false;
+            try {
+                NativeImage toma = Screenshot.takeScreenshot(juego.getMainRenderTarget());
+                flashTicks = 4;
+                FiltrosCamara.Filtro filtro = frontal ? FiltrosCamara.actual() : FiltrosCamara.Filtro.NINGUNO;
+                FotosLocales.guardar(toma, filtro, () -> {
+                    avisoTexto = "Foto guardada en la galería";
+                    avisoTicks = 35;
+                });
+            } finally {
+                juego.options.hideGui = hudAnterior;
+            }
             return;
         }
-        Minecraft juego = Minecraft.getInstance();
-        capturar = false;
-        try {
-            NativeImage toma = Screenshot.takeScreenshot(juego.getMainRenderTarget());
-            flashTicks = 4;
-            FotosLocales.guardar(toma, () -> avisoTicks = 35);
-        } finally {
-            juego.options.hideGui = hudAnterior;
+        if (sigueVivo() && modoVideo && GrabadorDeVideo.grabando()) {
+            GrabadorDeVideo.alTerminarCuadro();
         }
     }
 
@@ -137,6 +169,9 @@ public final class VisorDeFoto {
         }
         int w = dibujo.guiWidth();
         int h = dibujo.guiHeight();
+        if (frontal) {
+            FiltrosCamara.dibujarEnVisor(dibujo, w, h);
+        }
         if (flashTicks > 0) {
             int alpha = Math.min(200, flashTicks * 50);
             dibujo.fill(0, 0, w, h, (alpha << 24) | 0x00FFFFFF);
@@ -152,10 +187,30 @@ public final class VisorDeFoto {
                 dibujo.fill(px, Math.min(py, py - b * LARGO), px + 2, Math.max(py, py - b * LARGO), Trazos.BLANCO);
             }
         }
-        dibujo.drawCenteredString(Trazos.letra(), frontal ? "Cámara frontal" : "Cámara trasera", cx, 12, Trazos.BLANCO);
-        if (avisoTicks > 0) {
-            dibujo.drawCenteredString(Trazos.letra(), "Foto guardada en la galería", cx, 26, Trazos.VERDE);
+        String titulo;
+        int colorTitulo = Trazos.BLANCO;
+        if (GrabadorDeVideo.grabando()) {
+            titulo = String.format("● REC 00:%02d / 00:%02d", GrabadorDeVideo.segundos(), GrabadorDeVideo.MAX_SEGUNDOS);
+            colorTitulo = 0xFFFF5555;
+        } else {
+            titulo = (frontal ? "Cámara frontal" : "Cámara trasera") + (modoVideo ? " · Video" : "");
         }
-        dibujo.drawCenteredString(Trazos.letra(), "Clic der: foto · Agacharse+der: girar · Clic izq: volver", cx, h - 18, Trazos.BLANCO);
+        int tw = Trazos.letra().width(titulo);
+        Trazos.redondo(dibujo, cx - tw / 2 - 6, 8, cx + tw / 2 + 6, 22, 5, 0x99000000);
+        dibujo.drawCenteredString(Trazos.letra(), titulo, cx, 11, colorTitulo);
+        if (avisoTicks > 0) {
+            int aw = Trazos.letra().width(avisoTexto);
+            Trazos.redondo(dibujo, cx - aw / 2 - 6, 25, cx + aw / 2 + 6, 39, 5, 0xAA000000);
+            dibujo.drawCenteredString(Trazos.letra(), avisoTexto, cx, 28, Trazos.VERDE);
+        }
+        String ayuda = modoVideo
+                ? (GrabadorDeVideo.grabando()
+                        ? "Clic der: detener · Clic izq: cancelar"
+                        : "Clic der: grabar · Agacharse+der: girar · Clic izq: volver")
+                : "Clic der: foto · Agacharse+der: girar · Clic izq: volver";
+        int hw = Trazos.letra().width(ayuda);
+        int hy = h - 26;
+        Trazos.redondo(dibujo, cx - hw / 2 - 7, hy - 3, cx + hw / 2 + 7, hy + 11, 5, 0xAA000000);
+        dibujo.drawCenteredString(Trazos.letra(), ayuda, cx, hy, Trazos.BLANCO);
     }
 }
