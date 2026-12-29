@@ -121,6 +121,8 @@ public final class Guion {
             }
             // Clic derecho en lo que se está mirando.
             case "usar" -> KeyMapping.click(juego.options.keyUse.getKey());
+            // Deja el ratón ahí sin hacer clic, para ver un aviso: «raton 320,140».
+            case "raton" -> Raton.dejar(juego, resto);
             case "clic" -> Raton.clic(juego, resto);
             case "escribir" -> Raton.escribir(juego.screen, resto);
             case "rueda" -> Raton.rueda(juego.screen, resto);

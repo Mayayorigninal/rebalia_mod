@@ -3,6 +3,7 @@ package rebalia.pruebas.cliente;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -45,6 +46,21 @@ final class Raton {
         }
         ventana.mouseClicked(x, y, 0);
         ventana.mouseReleased(x, y, 0);
+    }
+
+    /** Sin pantalla de verdad, mover el cursor del sistema no hace nada: se cambia donde el juego lo recuerda. */
+    static void dejar(Minecraft juego, String donde) {
+        String[] lugar = donde.split(",");
+        double escala = juego.getWindow().getGuiScale();
+        try {
+            for (int i = 0; i < 2; i++) {
+                var campo = MouseHandler.class.getDeclaredField(i == 0 ? "xpos" : "ypos");
+                campo.setAccessible(true);
+                campo.setDouble(juego.mouseHandler, Double.parseDouble(lugar[i]) * escala);
+            }
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(error);
+        }
     }
 
     private static boolean dice(String esto, String buscado) {
