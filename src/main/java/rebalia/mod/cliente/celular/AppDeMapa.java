@@ -3,12 +3,13 @@ package rebalia.mod.cliente.celular;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -143,11 +144,11 @@ final class AppDeMapa extends PantallaDeApp {
         int by = y + alto - BOTON - 2;
         if (HAY_DIORAMA) {
             int w3 = (ancho - 20) / 3;
-            Trazos.boton(dibujo, x + 6, by, w3, BOTON, "Centrar", Trazos.AZUL,
+            Trazos.boton(dibujo, x + 6, by, w3, BOTON, "Aquí", Trazos.AZUL,
                     Trazos.dentro(ratonX, ratonY, x + 6, by, w3, BOTON));
             Trazos.boton(dibujo, x + 10 + w3, by, w3, BOTON, "Relieve", Trazos.VERDE,
                     Trazos.dentro(ratonX, ratonY, x + 10 + w3, by, w3, BOTON));
-            Trazos.boton(dibujo, x + 14 + w3 * 2, by, w3, BOTON, "Diorama", Trazos.MORADO,
+            Trazos.boton(dibujo, x + 14 + w3 * 2, by, w3, BOTON, "3D", Trazos.MORADO,
                     Trazos.dentro(ratonX, ratonY, x + 14 + w3 * 2, by, w3, BOTON));
         } else {
             int mitadW = (ancho - 16) / 2;
@@ -272,23 +273,19 @@ final class AppDeMapa extends PantallaDeApp {
         return false;
     }
 
-    /** Abre la pantalla de Diorama vía reflexión segura si el mod opcional está instalado. */
+    /** Como si el jugador apretara su tecla, que es lo que ese mod promete: sus ventanas por dentro cambian de nombre. */
     private static void abrirDiorama() {
-        String[] candidatas = {
-                "com.diorama.client.gui.DioramaMapScreen",
-                "diorama.client.MapScreen"
-        };
-        for (String nombre : candidatas) {
-            try {
-                Class<?> clase = Class.forName(nombre);
-                if (Screen.class.isAssignableFrom(clase)) {
-                    Screen pantalla = (Screen) clase.getDeclaredConstructor().newInstance();
-                    Minecraft.getInstance().setScreen(pantalla);
-                    return;
-                }
-            } catch (ReflectiveOperationException ignored) {
-                // Seguimos intentando otra clase conocida o nos quedamos en el mapa propio.
+        Minecraft juego = Minecraft.getInstance();
+        for (KeyMapping tecla : juego.options.keyMappings) {
+            if (tecla.getName().equals("key.diorama.open_map") && !tecla.isUnbound()) {
+                juego.setScreen(null);
+                KeyMapping.click(tecla.getKey());
+                return;
             }
+        }
+        if (juego.player != null) {
+            juego.player.displayClientMessage(Component.literal(
+                    "No encuentro la tecla del mapa de Diorama. Escógela en Opciones > Controles > Diorama."), false);
         }
     }
 

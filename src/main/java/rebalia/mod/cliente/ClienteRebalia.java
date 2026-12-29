@@ -118,6 +118,7 @@ public final class ClienteRebalia {
         juego.addListener(ClienteRebalia::dibujarJuntos);
         juego.addListener((RenderLevelStageEvent evento) -> {
             if (evento.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+                VisorDeFoto.alDibujarElMundo(evento);
                 EstadoDeLlamada.alDibujarElMundo();
             }
         });

@@ -5,7 +5,9 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import net.minecraft.client.Camera;
 import net.minecraft.client.gui.GuiGraphics;
+import org.joml.Matrix4f;
 
 /** Filtros ligeros de cámara frontal: perro (orejas, nariz, lengua) y ojos kawaii con rubor. */
 final class FiltrosCamara {
@@ -21,9 +23,25 @@ final class FiltrosCamara {
         }
     }
 
+    /** Lo que mide el filtro respecto a un bloque: la cabeza mide medio bloque. */
+    private static final float PARTE_DE_UN_BLOQUE = 0.33f;
+
     private static Filtro actual = Filtro.NINGUNO;
+    /** Qué parte del alto de la pantalla ocupa el filtro. */
+    private static volatile float medida = 1 / 14f;
 
     private FiltrosCamara() {
+    }
+
+    /**
+     * La cabeza se ve más grande si una pared acerca la cámara, y más chica con el campo de visión abierto. Siempre
+     * queda al centro: la cámara de frente apunta a los ojos.
+     */
+    static void medir(Camera camara, Matrix4f proyeccion) {
+        if (camara.getEntity() != null && camara.isDetached()) {
+            double lejos = camara.getPosition().distanceTo(camara.getEntity().getEyePosition(camara.getPartialTickTime()));
+            medida = Math.clamp((float) (proyeccion.m11() / 2 / Math.max(0.5, lejos)) * PARTE_DE_UN_BLOQUE, 0.02f, 0.5f);
+        }
     }
 
     static Filtro actual() {
@@ -47,7 +65,7 @@ final class FiltrosCamara {
         }
         int cx = w / 2;
         int cy = h / 2;
-        int u = Math.max(12, Math.min(w, h) / 14);
+        int u = Math.max(6, Math.round(h * medida));
         if (actual == Filtro.PERRO) {
             // Orejas caídas pegadas a la cabeza en tercera persona frontal.
             int earX = Math.round(u * 0.85f);
@@ -96,7 +114,7 @@ final class FiltrosCamara {
         int h = img.getHeight();
         int cx = w / 2;
         int cy = h / 2;
-        int u = Math.max(10, Math.min(w, h) / 14);
+        int u = Math.max(6, Math.round(h * medida));
         Graphics2D g = img.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         if (filtro == Filtro.PERRO) {
