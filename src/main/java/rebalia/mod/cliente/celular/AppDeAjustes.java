@@ -1,15 +1,25 @@
 package rebalia.mod.cliente.celular;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Mth;
 import rebalia.mod.cliente.AjustesDelCliente;
 
-/** Configuración local del celular: modo estándar/edición, tema claro/oscuro, tonos y volumen. */
+/** Configuración local del celular: modo estándar/edición, tema claro/oscuro, tonos, volumen y calidad de video. */
 final class AppDeAjustes extends PantallaDeApp {
     private static final int BOTON = 16;
+    private static final int PASO = 44;
+
+    private double bajado;
+
+    private int totalContenido() {
+        int tarjetas = Aplicaciones.puedeEditar() ? 6 : 5;
+        return 4 + tarjetas * PASO;
+    }
 
     @Override
     protected void dibujar(GuiGraphics dibujo, int ratonX, int ratonY, float parcial) {
-        int cy = y + 4;
+        recortar(dibujo, x, y, x + ancho, y + alto);
+        int cy = y + 4 - (int) bajado;
         if (Aplicaciones.puedeEditar()) {
             boolean ed = Aplicaciones.enEdicion();
             tarjeta(dibujo, cy, 38);
@@ -19,7 +29,7 @@ final class AppDeAjustes extends PantallaDeApp {
                     Trazos.dentro(ratonX, ratonY, x + 10, cy + 17, half, BOTON));
             Trazos.boton(dibujo, x + 14 + half, cy + 17, half, BOTON, "Edición", ed ? Trazos.NARANJA : Trazos.secundario(),
                     Trazos.dentro(ratonX, ratonY, x + 14 + half, cy + 17, half, BOTON));
-            cy += 44;
+            cy += PASO;
         }
 
         boolean osc = Trazos.oscuro();
@@ -30,7 +40,7 @@ final class AppDeAjustes extends PantallaDeApp {
                 Trazos.dentro(ratonX, ratonY, x + 10, cy + 17, half, BOTON));
         Trazos.boton(dibujo, x + 14 + half, cy + 17, half, BOTON, "Oscuro", osc ? Trazos.MORADO : Trazos.secundario(),
                 Trazos.dentro(ratonX, ratonY, x + 14 + half, cy + 17, half, BOTON));
-        cy += 44;
+        cy += PASO;
 
         int tl = AjustesDelCliente.CELULAR_TONO_LLAMADA.get();
         tarjeta(dibujo, cy, 38);
@@ -40,7 +50,7 @@ final class AppDeAjustes extends PantallaDeApp {
                 Trazos.AZUL, Trazos.dentro(ratonX, ratonY, x + 10, cy + 17, wTono, BOTON));
         Trazos.boton(dibujo, x + 14 + wTono, cy + 17, 20, BOTON, "▶", Trazos.VERDE,
                 Trazos.dentro(ratonX, ratonY, x + 14 + wTono, cy + 17, 20, BOTON));
-        cy += 44;
+        cy += PASO;
 
         int tm = AjustesDelCliente.CELULAR_TONO_MENSAJE.get();
         tarjeta(dibujo, cy, 38);
@@ -49,7 +59,7 @@ final class AppDeAjustes extends PantallaDeApp {
                 Trazos.AZUL, Trazos.dentro(ratonX, ratonY, x + 10, cy + 17, wTono, BOTON));
         Trazos.boton(dibujo, x + 14 + wTono, cy + 17, 20, BOTON, "▶", Trazos.VERDE,
                 Trazos.dentro(ratonX, ratonY, x + 14 + wTono, cy + 17, 20, BOTON));
-        cy += 44;
+        cy += PASO;
 
         int vol = AjustesDelCliente.CELULAR_VOLUMEN.get();
         tarjeta(dibujo, cy, 38);
@@ -64,6 +74,16 @@ final class AppDeAjustes extends PantallaDeApp {
         }
         Trazos.boton(dibujo, x + ancho - 34, cy + 17, 24, BOTON, "+", Trazos.secundario(),
                 Trazos.dentro(ratonX, ratonY, x + ancho - 34, cy + 17, 24, BOTON));
+        cy += PASO;
+
+        boolean alta = AjustesDelCliente.CELULAR_VIDEO_ALTO.get();
+        tarjeta(dibujo, cy, 38);
+        dibujo.drawString(letra, "Video real", x + 10, cy + 5, Trazos.texto(), false);
+        Trazos.boton(dibujo, x + 10, cy + 17, half, BOTON, "128×256", alta ? Trazos.secundario() : Trazos.AZUL,
+                Trazos.dentro(ratonX, ratonY, x + 10, cy + 17, half, BOTON));
+        Trazos.boton(dibujo, x + 14 + half, cy + 17, half, BOTON, "240×480", alta ? Trazos.MORADO : Trazos.secundario(),
+                Trazos.dentro(ratonX, ratonY, x + 14 + half, cy + 17, half, BOTON));
+        soltarRecorte(dibujo);
     }
 
     private void tarjeta(GuiGraphics dibujo, int top, int h) {
@@ -72,7 +92,7 @@ final class AppDeAjustes extends PantallaDeApp {
 
     @Override
     protected boolean clic(double ratonX, double ratonY, int boton) {
-        int cy = y + 4;
+        int cy = y + 4 - (int) bajado;
         int half = (ancho - 24) / 2;
         if (Aplicaciones.puedeEditar()) {
             if (Trazos.dentro(ratonX, ratonY, x + 10, cy + 17, half, BOTON)) {
@@ -83,7 +103,7 @@ final class AppDeAjustes extends PantallaDeApp {
                 AjustesDelCliente.CELULAR_EDICION.set(true);
                 return true;
             }
-            cy += 44;
+            cy += PASO;
         }
         if (Trazos.dentro(ratonX, ratonY, x + 10, cy + 17, half, BOTON)) {
             AjustesDelCliente.CELULAR_OSCURO.set(false);
@@ -93,7 +113,7 @@ final class AppDeAjustes extends PantallaDeApp {
             AjustesDelCliente.CELULAR_OSCURO.set(true);
             return true;
         }
-        cy += 44;
+        cy += PASO;
 
         int wTono = ancho - 44;
         if (Trazos.dentro(ratonX, ratonY, x + 10, cy + 17, wTono, BOTON)) {
@@ -106,7 +126,7 @@ final class AppDeAjustes extends PantallaDeApp {
             Tonos.probarLlamada(AjustesDelCliente.CELULAR_TONO_LLAMADA.get());
             return true;
         }
-        cy += 44;
+        cy += PASO;
 
         if (Trazos.dentro(ratonX, ratonY, x + 10, cy + 17, wTono, BOTON)) {
             int sig = (AjustesDelCliente.CELULAR_TONO_MENSAJE.get() + 1) % Tonos.MENSAJES.length;
@@ -118,7 +138,7 @@ final class AppDeAjustes extends PantallaDeApp {
             Tonos.probarMensaje(AjustesDelCliente.CELULAR_TONO_MENSAJE.get());
             return true;
         }
-        cy += 44;
+        cy += PASO;
 
         if (Trazos.dentro(ratonX, ratonY, x + 10, cy + 17, 24, BOTON)) {
             int v = Math.max(0, AjustesDelCliente.CELULAR_VOLUMEN.get() - 10);
@@ -134,6 +154,26 @@ final class AppDeAjustes extends PantallaDeApp {
             Tonos.probarMensaje(AjustesDelCliente.CELULAR_TONO_MENSAJE.get());
             return true;
         }
+        cy += PASO;
+
+        if (Trazos.dentro(ratonX, ratonY, x + 10, cy + 17, half, BOTON)) {
+            AjustesDelCliente.CELULAR_VIDEO_ALTO.set(false);
+            return true;
+        }
+        if (Trazos.dentro(ratonX, ratonY, x + 14 + half, cy + 17, half, BOTON)) {
+            AjustesDelCliente.CELULAR_VIDEO_ALTO.set(true);
+            return true;
+        }
         return false;
+    }
+
+    @Override
+    protected boolean rueda(double ratonX, double ratonY, double cuanto) {
+        int max = Math.max(0, totalContenido() - alto);
+        if (max == 0) {
+            return false;
+        }
+        bajado = Mth.clamp(bajado - cuanto * 18, 0, max);
+        return true;
     }
 }

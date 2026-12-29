@@ -1,6 +1,8 @@
 package rebalia.mod.cliente.celular;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
@@ -13,6 +15,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
+import rebalia.mod.cliente.AjustesDelCliente;
 import rebalia.mod.llamadas.Fase;
 import rebalia.mod.llamadas.RedDeLlamadas;
 import rebalia.mod.llamadas.Video;
@@ -144,10 +147,11 @@ public final class EstadoDeLlamada {
                         img.setRGB(px, py, ((abgr & 0xFF) << 16) | (((abgr >> 8) & 0xFF) << 8) | ((abgr >> 16) & 0xFF));
                     }
                 }
-                BufferedImage chica = EnvioDeFotos.escalar(img, 256);
+                boolean alta = AjustesDelCliente.CELULAR_VIDEO_ALTO.get();
+                BufferedImage chica = recortarYEscalar(img, alta ? 240 : 128, alta ? 480 : 256);
                 byte[] jpeg = EnvioDeFotos.aJpeg(chica, 0.6f);
                 if (jpeg != null && jpeg.length > maxPeso) {
-                    jpeg = EnvioDeFotos.comprimir(chica, 200, maxPeso);
+                    jpeg = EnvioDeFotos.comprimir(chica, alta ? 256 : 160, maxPeso);
                 }
                 if (jpeg != null && jpeg.length <= maxPeso) {
                     byte[] envio = jpeg;
@@ -178,6 +182,27 @@ public final class EstadoDeLlamada {
         dibujo.fill(x + 4, y + 5, x + 6, y + 21, Trazos.VERDE);
         dibujo.drawString(Trazos.letra(), texto, x + 11, y + 5, Trazos.BLANCO, false);
         dibujo.drawString(Trazos.letra(), "Abre tu celular", x + 11, y + 15, 0xFFA0A0A8, false);
+    }
+
+    private static BufferedImage recortarYEscalar(BufferedImage origen, int destinoAncho, int destinoAlto) {
+        double proporcion = destinoAncho / (double) destinoAlto;
+        int sw = origen.getWidth();
+        int sh = origen.getHeight();
+        int cw = sw;
+        int ch = sh;
+        if (sw / (double) sh > proporcion) {
+            cw = Math.max(1, (int) Math.round(sh * proporcion));
+        } else {
+            ch = Math.max(1, (int) Math.round(sw / proporcion));
+        }
+        int sx = (sw - cw) / 2;
+        int sy = (sh - ch) / 2;
+        BufferedImage salida = new BufferedImage(destinoAncho, destinoAlto, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = salida.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.drawImage(origen, 0, 0, destinoAncho, destinoAlto, sx, sy, sx + cw, sy + ch, null);
+        g.dispose();
+        return salida;
     }
 
     private static Fase faseDe(int cual) {

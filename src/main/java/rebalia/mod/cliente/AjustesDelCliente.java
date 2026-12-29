@@ -46,6 +46,9 @@ public final class AjustesDelCliente {
     public static final ModConfigSpec.IntValue CELULAR_VOLUMEN = HOJA
             .comment("Volumen de los tonos del celular, de 0 a 100.")
             .defineInRange("celular.volumen", 70, 0, 100);
+    public static final ModConfigSpec.BooleanValue CELULAR_VIDEO_ALTO = HOJA
+            .comment("Usa calidad alta (240x480) en videollamadas reales. Por defecto usa 128x256 para ahorrar ancho de banda.")
+            .define("celular.video_alta_calidad", false);
 
     static final ModConfigSpec ESPECIFICACION = HOJA.build();
 
