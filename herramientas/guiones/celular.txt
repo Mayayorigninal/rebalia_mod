@@ -1,0 +1,30 @@
+# Capturas del celular: inicio con todas las apps, mapa, caminos y avisos.
+opcion distancia 4
+opcion fov 60
+opcion escala 2
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doDaylightCycle false
+comando time set 5000
+comando gamemode creative
+comando tp @s -1.0 -60 3.6 0 -10
+platica
+comando rebalia recargar
+esperar 40
+comando clear @s
+comando give @s rebalia_mod:celular
+esperar 10
+usar
+esperar 20
+foto 01_celular_inicio
+clic @320,70
+esperar 25
+foto 02_celular_mapa
+tecla esc
+esperar 10
+usar
+esperar 15
+clic @366,70
+esperar 15
+foto 03_celular_caminos
+fin

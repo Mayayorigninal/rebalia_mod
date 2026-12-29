@@ -10,7 +10,12 @@ import rebalia.mod.celular.RedDelCelular;
 /** Las aplicaciones del celular, en el orden en que se ven. Para agregar una se escribe su pantalla y se pone aquí. */
 public final class Aplicaciones {
     static final List<App> TODAS = List.of(
+            App.conPantalla("camara", "Cámara", Simbolo.objeto(Items.SPYGLASS, Trazos.MORADO), AppDeCamara::new),
+            App.conPantalla("mapa", "Mapa", Simbolo.objeto(Items.FILLED_MAP, Trazos.AZUL), AppDeMapa::new),
+            App.conPantalla("caminos", "Caminos", Simbolo.objeto(Items.COMPASS, Trazos.AMARILLO), AppDeCaminos::new),
             App.conPantalla("vecinos", "Vecinos", Simbolo.objeto(Items.PLAYER_HEAD, Trazos.VERDE), AppDeVecinos::new),
+            App.conPantalla("casas", "Casas", Simbolo.objeto(Items.RED_BED, Trazos.NARANJA), AppDeCasas::new),
+            App.conPantalla("avisos", "Avisos", Simbolo.objeto(Items.BELL, Trazos.ROJO), AppDeAvisos::new),
             App.queHace("editor", "Editor", Simbolo.objeto(Items.WRITABLE_BOOK, Trazos.NARANJA), () -> comando("rebalia editar")),
             App.queHace("historial", "Historial", Simbolo.objeto(Items.BOOK, Trazos.AZUL), () -> comando("rebalia historial")));
 
