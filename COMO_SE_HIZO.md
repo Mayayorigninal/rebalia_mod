@@ -7,6 +7,7 @@
 - **Monedas, cajero y buzón:** los dibuja [`dibujar_monedas.py`](herramientas/dibujar_monedas.py), escrito por Claude. Son provisionales.
 - **Economía:** las reglas y el código son propios. De Lightman's Currency solo se estudió qué ofrece; no se copió nada.
 - **Celular:** el marco, la pantalla de inicio y el modelo salen de Blockphone, traducidos y recortados. Lo que cambió en cada archivo está en `procedencia.csv`. De sus llamadas, mensajes y red social se vio cómo funcionan, y lo del servidor (`social/` y `llamadas/`) se escribió de cero. Las aplicaciones y todo lo del servidor son propios.
+- **Voz de las llamadas:** `complementos/voz` es otro mod, MIT, que usa la API de Simple Voice Chat. Ese mod es de código cerrado: no hay nada suyo en este repositorio ni en los `.jar`, y Rebalia Mod funciona sin él.
 - **Animaciones:** los gestos los escribió Claude a mano en [`npc.json`](src/main/resources/assets/rebalia_mod/animaciones/npc.json), con el formato de Blockbench, y los lee código propio. No hay ninguna librería de animación.
 - **Editor:** se revisó qué opciones ofrece el de MCA Reborn para dar las mismas. La ventana y su código son propios.
 - **Ropa que sube la gente:** se queda en la carpeta de cada servidor. No forma parte del mod ni se publica con él.

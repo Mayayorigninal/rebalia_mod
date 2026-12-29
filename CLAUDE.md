@@ -6,7 +6,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 - **El repositorio es público.** No subas historia, misiones, diálogos ni NPCs reales de ningún servidor, ni nombres, correos o direcciones. Los ejemplos son inventados.
 - **Nada de otro proyecto entra sin registro.** Sigue los pasos de `COMO_SE_HIZO.md`.
-- **No se compila contra mods de código cerrado**, como FTB Quests. Con ellos se habla por comandos.
+- **No se compila contra mods de código cerrado**, como FTB Quests. Con ellos se habla por comandos, o desde un mod aparte en `complementos/`.
 - Archivos de menos de 400 líneas. Una condición o acción nueva es un archivo nuevo.
 - Los valores que el dueño del servidor quiera ajustar van en `Ajustes`, no en el código.
 - Los mensajes de error dicen qué está mal, dónde y cómo se arregla. Los lee gente que no programa.
@@ -58,7 +58,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
     - La ventana (`cliente/celular`) viene de Blockphone. Una aplicación es una `PantallaDeApp` y su línea en `Aplicaciones`; `AppDeVecinos` es el ejemplo. Pide sus datos en `alAbrir`, los recibe en `recibir` y dibuja en `x, y, ancho, alto` con `Trazos` y `Lista`. Si falla, se cierra sola. La cámara apunta con `Visor`, fuera de la ventana, y al llegar el `Visto` se abre la aplicación `camara`.
 
 33. La red social y los mensajes están en `social/`. `Muro` y `Conversaciones` llevan las reglas sin Minecraft; `Almacen` los guarda con el mundo y las fotos aparte, una por archivo, en `<mundo>/rebalia_mod/fotos/`. Una foto es un `Album` de un cuadro y un video, de varios. Todo JPEG pasa por `Fotograma.leer`, que solo deja lo que hace falta para verlo, y `Subidas` lo sube y lo baja por pedazos, revisando quién puede verlo. Las fotos sin publicar nunca llegan al servidor. Los vecinos publican y comentan en `Vecindario`: solo adultos con mente, con frases de `piezas/red_social.yml` (momentos `publica`, `comenta` y `responde`, códigos con S). **Nada de esto da dinero ni premios.**
-34. Las llamadas están en `llamadas/`. `Centralita` lleva quién habla con quién, sin Minecraft; `Telefonista` la une con el juego. Con video `LIGERO` solo viaja una `Pose` diez veces por segundo; con `REAL`, cada `Cuadro` pasa a los otros sin guardarse, con los topes de `Ajustes` (peso, cuadros por segundo y cuántas llamadas a la vez). Se mide con `/banco video`. La voz no está en este mod: Simple Voice Chat es de código cerrado. `Telefonista` solo anota en cada jugador (`VOZ`) con quién habla, por si un complemento aparte lo quiere leer.
+34. Las llamadas están en `llamadas/`. `Centralita` lleva quién habla con quién, sin Minecraft; `Telefonista` la une con el juego. Con video `LIGERO` solo viaja una `Pose` diez veces por segundo; con `REAL`, cada `Cuadro` pasa a los otros sin guardarse, con los topes de `Ajustes` (peso, cuadros por segundo y cuántas llamadas a la vez). Se mide con `/banco video`. La voz no está en este mod: Simple Voice Chat es de código cerrado. `Telefonista` solo anota en cada jugador (`VOZ`, `OYE`) el número de su llamada, y lo lee `complementos/voz`, otro mod con su propia licencia que no usa código de este: `./gradlew -p complementos/voz build`.
 
 ## Dónde está cada cosa
 

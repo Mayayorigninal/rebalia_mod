@@ -1,0 +1,17 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+
+[[mods]]
+modId="rebalia_voz"
+version="0.1.0"
+displayName="Rebalia Voz"
+authors="Mayayorigninal; código escrito con Claude"
+description='''La voz de las llamadas de Rebalia Mod, con Simple Voice Chat.'''
+
+[[dependencies.rebalia_voz]]
+modId="voicechat"
+type="required"
+versionRange="[1.21.1-2.6,)"
+ordering="AFTER"
+side="BOTH"
