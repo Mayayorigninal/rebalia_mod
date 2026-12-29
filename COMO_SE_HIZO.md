@@ -6,6 +6,7 @@
 - **Dibujos:** piel, ojos, ropa y pelo son de MCA Reborn, importados con [`importar_apariencia_de_mca.py`](herramientas/importar_apariencia_de_mca.py). Los marcos de la ventana de diálogo los dibuja [`dibujar_ventana.py`](herramientas/dibujar_ventana.py), un programa escrito por Claude.
 - **Monedas, cajero y buzón:** los dibuja [`dibujar_monedas.py`](herramientas/dibujar_monedas.py), escrito por Claude. Son provisionales.
 - **Economía:** las reglas y el código son propios. De Lightman's Currency solo se estudió qué ofrece; no se copió nada.
+- **Celular:** el marco, la pantalla de inicio y el modelo salen de Blockphone, traducidos y recortados. Lo que cambió en cada archivo está en `procedencia.csv`. No se trajo nada de sus llamadas, mensajes, cámara, mapa ni juegos. Las aplicaciones y todo lo del servidor son propios.
 - **Animaciones:** los gestos los escribió Claude a mano en [`npc.json`](src/main/resources/assets/rebalia_mod/animaciones/npc.json), con el formato de Blockbench, y los lee código propio. No hay ninguna librería de animación.
 - **Editor:** se revisó qué opciones ofrece el de MCA Reborn para dar las mismas. La ventana y su código son propios.
 - **Ropa que sube la gente:** se queda en la carpeta de cada servidor. No forma parte del mod ni se publica con él.

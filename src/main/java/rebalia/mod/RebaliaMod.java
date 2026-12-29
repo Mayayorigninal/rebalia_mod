@@ -21,6 +21,8 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import rebalia.mod.caminos.Sesion;
+import rebalia.mod.celular.Celular;
+import rebalia.mod.celular.RedDelCelular;
 import rebalia.mod.charla.Ambiente;
 import rebalia.mod.charla.Cartero;
 import rebalia.mod.charla.Charlas;
@@ -63,6 +65,7 @@ public final class RebaliaMod {
         busDelMod.addListener(RedDelEditor::registrar);
         busDelMod.addListener(RedDePrendas::registrar);
         busDelMod.addListener(RedDelMercado::registrar);
+        busDelMod.addListener(RedDelCelular::registrar);
         busDelMod.addListener(RebaliaMod::ofrecerPaquetes);
         contenedor.registerConfig(ModConfig.Type.SERVER, Ajustes.ESPECIFICACION, ID + "/ajustes.toml");
 
@@ -82,6 +85,7 @@ public final class RebaliaMod {
         juego.addListener(Acomodo::alTocarUnBloque);
         juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> {
             Sesion.cerrar((ServerPlayer) evento.getEntity());
+            Celular.olvidar((ServerPlayer) evento.getEntity());
             if (oidas != null) {
                 oidas.olvidar((ServerPlayer) evento.getEntity());
             }
@@ -166,6 +170,7 @@ public final class RebaliaMod {
             mercado = null;
         }
         Sesion.cerrarTodas();
+        Celular.olvidarTodo();
     }
 
     private static void enCadaTick(ServerTickEvent.Post evento) {

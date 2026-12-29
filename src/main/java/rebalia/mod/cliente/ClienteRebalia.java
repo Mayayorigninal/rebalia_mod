@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -16,16 +17,21 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.Registros;
+import rebalia.mod.celular.RedDelCelular;
 import rebalia.mod.charla.Red;
 import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.charla.RedDeFrases;
 import rebalia.mod.charla.RedDeVecinos;
+import rebalia.mod.cliente.celular.Aplicaciones;
+import rebalia.mod.cliente.celular.Visor;
 import rebalia.mod.cliente.editor.Mostrador;
 import rebalia.mod.cliente.mercado.VentanaDeCajero;
 import rebalia.mod.cliente.mercado.VentanaDeTienda;
@@ -53,6 +59,8 @@ public final class ClienteRebalia {
         contenedor.registerConfig(ModConfig.Type.CLIENT, AjustesDelCliente.ESPECIFICACION, RebaliaMod.ID + "/dibujo.toml");
         busDelMod.addListener((EntityRenderersEvent.RegisterRenderers evento) ->
                 evento.registerEntityRenderer(Registros.NPC.get(), contexto -> new NpcRenderer(contexto, guardarropa, animaciones)));
+        busDelMod.addListener((RegisterGuiLayersEvent evento) -> evento.registerAbove(VanillaGuiLayers.CROSSHAIR,
+                ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "visor"), Visor::dibujar));
         busDelMod.addListener((RegisterRenderBuffersEvent evento) -> evento.registerRenderBuffer(Atlas.TIPO));
         busDelMod.addListener((RegisterClientReloadListenersEvent evento) -> evento.registerReloadListener(
                 (ResourceManagerReloadListener) recursos -> {
@@ -72,6 +80,7 @@ public final class ClienteRebalia {
         Red.alQuerer = Corazon::llegar;
         RedDelEditor.alLlegar = Mostrador::recibir;
         RedDePrendas.alLlegar = Partes::recibir;
+        RedDelCelular.alLlegar = Aplicaciones::recibir;
         RedDelMercado.alVerTienda = VentanaDeTienda::mostrar;
         RedDelMercado.alVerCajero = VentanaDeCajero::mostrar;
         RedDelMercado.alCerrar = VentanaDelMercado::terminar;
@@ -79,6 +88,7 @@ public final class ClienteRebalia {
         IEventBus juego = NeoForge.EVENT_BUS;
         juego.addListener((RenderFrameEvent.Pre evento) -> guardarropa.nuevoCuadro());
         juego.addListener(ClienteRebalia::dibujarJuntos);
+        juego.addListener(Visor::alHacerClic);
         juego.addListener((ClientTickEvent.Post evento) -> elegirQuienSeDibuja());
         juego.addListener((ClientPlayerNetworkEvent.LoggingOut evento) -> Partes.olvidarLasDelServidor());
     }

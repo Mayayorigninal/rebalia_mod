@@ -80,7 +80,7 @@ public final class Celular {
 
     // ---- Cámara ----
 
-    static void foto(ServerPlayer jugador) {
+    public static void foto(ServerPlayer jugador) {
         hacer(jugador, poblacion -> {
             Camara.Toma toma = Camara.tomar(jugador, ++fotos);
             TOMAS.put(jugador.getUUID(), toma);
@@ -88,7 +88,7 @@ public final class Celular {
         });
     }
 
-    static void elegir(ServerPlayer jugador, int foto, int opcion, String dato) {
+    public static void elegir(ServerPlayer jugador, int foto, int opcion, String dato) {
         hacer(jugador, poblacion -> {
             Camara.Toma toma = TOMAS.get(jugador.getUUID());
             if (toma == null || toma.visto().foto() != foto || !toma.acciones().containsKey(opcion)) {
@@ -101,7 +101,7 @@ public final class Celular {
 
     // ---- Aplicaciones ----
 
-    static void pedir(ServerPlayer jugador, int cual) {
+    public static void pedir(ServerPlayer jugador, int cual) {
         if (cual < 0 || cual >= RedDelCelular.Aplicacion.values().length) {
             return;
         }
@@ -110,6 +110,7 @@ public final class Celular {
             case VECINOS -> vecinos(jugador, poblacion);
             case CASAS -> casas(jugador, poblacion.datos());
             case AVISOS -> new RedDelCelular.Avisos(Revisor.avisos(jugador, poblacion));
+            case MAPA -> Cartografo.mapa(jugador, poblacion);
         }));
     }
 
@@ -119,7 +120,7 @@ public final class Celular {
         return vecino.plan(hora, Poblacion.ritmo(nivel)).tramo(hora);
     }
 
-    private static Posicion donde(Vecino vecino, ServerLevel nivel) {
+    static Posicion donde(Vecino vecino, ServerLevel nivel) {
         var cuerpo = vecino.cuerpo();
         Posicion p = vecino.dondeLeToca(Poblacion.hora(nivel), Poblacion.ritmo(nivel));
         return cuerpo == null ? p : p.poner(cuerpo.getX(), cuerpo.getY(), cuerpo.getZ(), cuerpo.getYRot());
@@ -169,7 +170,7 @@ public final class Celular {
         return new RedDelCelular.Casas(todas);
     }
 
-    static void hacerCon(ServerPlayer jugador, String npc, int que) {
+    public static void hacerCon(ServerPlayer jugador, String npc, int que) {
         if (que < 0 || que >= RedDelCelular.ConVecino.values().length) {
             return;
         }
@@ -213,7 +214,7 @@ public final class Celular {
         return new RedDelCelular.Trazo(sesion != null, sesion != null && sesion.grabando(), dicho, esError);
     }
 
-    static void trazar(ServerPlayer jugador, int cual, String dato) {
+    public static void trazar(ServerPlayer jugador, int cual, String dato) {
         if (cual < 0 || cual >= RedDelCelular.Paso.values().length) {
             return;
         }

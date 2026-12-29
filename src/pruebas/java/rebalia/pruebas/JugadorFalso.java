@@ -31,6 +31,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.registration.ChannelAttributes;
 import rebalia.mod.RebaliaMod;
+import rebalia.mod.celular.RedDelCelular;
 import rebalia.mod.charla.Red;
 import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.charla.RedDeFrases;
@@ -164,6 +165,7 @@ final class JugadorFalso extends ServerPlayer {
 
     /** Lo último de esa clase que le llegó al editor, o null. */
     <T> T ultimo(Class<T> clase) {
+        leerPaquetes();
         return delEditor.reversed().stream().filter(clase::isInstance).map(clase::cast).findFirst().orElse(null);
     }
 
@@ -226,6 +228,7 @@ final class JugadorFalso extends ServerPlayer {
                 } else if (propio.payload().getClass().getEnclosingClass() == RedDelEditor.class
                         || propio.payload().getClass().getEnclosingClass() == RedDeFrases.class
                         || propio.payload().getClass().getEnclosingClass() == RedDeVecinos.class
+                        || propio.payload().getClass().getEnclosingClass() == RedDelCelular.class
                         || propio.payload() instanceof RedDePrendas.Llega) {
                     delEditor.add(propio.payload());
                 }

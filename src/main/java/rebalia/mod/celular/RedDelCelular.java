@@ -21,9 +21,9 @@ public final class RedDelCelular {
     // ---- Del jugador al servidor ----
 
     /** Qué quiere ver. El orden viaja por la red. */
-    public enum Aplicacion { CAMINOS, VECINOS, CASAS, AVISOS }
+    public enum Aplicacion { CAMINOS, VECINOS, CASAS, AVISOS, MAPA }
 
-    /** Abre o actualiza una aplicación. Contesta {@link Trazo}, {@link Vecinos}, {@link Casas} o {@link Avisos}. */
+    /** Abre o actualiza una aplicación. Contesta {@link Trazo}, {@link Vecinos}, {@link Casas}, {@link Avisos} o {@link Mapa}. */
     public record Pedir(int aplicacion) implements CustomPacketPayload {
         static final Type<Pedir> TIPO = tipo("pedir");
         public static final StreamCodec<RegistryFriendlyByteBuf, Pedir> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Pedir::aplicacion, Pedir::new);
@@ -227,6 +227,36 @@ public final class RedDelCelular {
         }
     }
 
+    /** Un pedazo de calle, en bloques del mundo. El ancho es 0 si no se sabe. */
+    public record Tramo(int x1, int z1, int x2, int z2, int ancho) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Tramo> CODEC = StreamCodec.composite(ByteBufCodecs.INT, Tramo::x1, ByteBufCodecs.INT, Tramo::z1,
+                ByteBufCodecs.INT, Tramo::x2, ByteBufCodecs.INT, Tramo::z2, ByteBufCodecs.VAR_INT, Tramo::ancho, Tramo::new);
+    }
+
+    /**
+     * Algo con nombre en el mapa. De un vecino o un lugar, las dos esquinas son la misma.
+     *
+     * @param id el del vecino, para {@link HacerCon}; el de la casa o el del lugar
+     */
+    public record EnElMapa(String id, String nombre, int x1, int z1, int x2, int z2) {
+        static final StreamCodec<RegistryFriendlyByteBuf, EnElMapa> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, EnElMapa::id,
+                ByteBufCodecs.STRING_UTF8, EnElMapa::nombre, ByteBufCodecs.INT, EnElMapa::x1, ByteBufCodecs.INT, EnElMapa::z1,
+                ByteBufCodecs.INT, EnElMapa::x2, ByteBufCodecs.INT, EnElMapa::z2, EnElMapa::new);
+    }
+
+    /** Lo que hay alrededor del jugador. El suelo lo dibuja su propio juego: aquí solo va lo que él no sabe. */
+    public record Mapa(List<Tramo> calles, List<EnElMapa> casas, List<EnElMapa> lugares, List<EnElMapa> vecinos) implements CustomPacketPayload {
+        static final Type<Mapa> TIPO = tipo("mapa");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Mapa> CODEC = StreamCodec.composite(Tramo.CODEC.apply(ByteBufCodecs.list()), Mapa::calles,
+                EnElMapa.CODEC.apply(ByteBufCodecs.list()), Mapa::casas, EnElMapa.CODEC.apply(ByteBufCodecs.list()), Mapa::lugares,
+                EnElMapa.CODEC.apply(ByteBufCodecs.list()), Mapa::vecinos, Mapa::new);
+
+        @Override
+        public Type<Mapa> type() {
+            return TIPO;
+        }
+    }
+
     /** Algo que ya se hizo, o que no se pudo. */
     public record Noticia(String texto, boolean esError) implements CustomPacketPayload {
         static final Type<Noticia> TIPO = tipo("noticia");
@@ -270,6 +300,7 @@ public final class RedDelCelular {
                 .playToClient(Rutina.TIPO, Rutina.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Casas.TIPO, Casas.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Avisos.TIPO, Avisos.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
+                .playToClient(Mapa.TIPO, Mapa.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Noticia.TIPO, Noticia.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje));
     }
 }
