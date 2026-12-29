@@ -15,8 +15,8 @@ import rebalia.mod.rutina.Tramo;
 
 /** Acomoda a un NPC en el lugar al que llegó: de pie, sentado o en su cama. */
 final class Instalador {
-    /** Si le falta más que esto, no caminó hasta aquí. */
-    private static final double LEJOS = 4;
+    /** Si le falta más que esto, no caminó hasta aquí. Quien llega a un lugar lleno puede tener que ir hasta el otro lado. */
+    private static final double LEJOS = 7;
 
     private final NpcEntity npc;
     private final Vecino vecino;

@@ -1,9 +1,10 @@
 package rebalia.mod.social;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -137,9 +138,11 @@ public final class Vecindario {
         Mentes mentes = RebaliaMod.poblacion().mentes();
         List<Vecino> pueden = new ArrayList<>(conCelular(RebaliaMod.poblacion()));
         pueden.remove(autor);
-        Collections.shuffle(pueden, new java.util.Random(azar.nextLong()));
         String suyo = entrada.autor().quien();
-        pueden.sort(Comparator.comparingInt(vecino -> cercania(new Interior(mentes.pueblo(), mentes.de(vecino), suyo).trato()) + azar.nextInt(3)));
+        // La suerte se echa una sola vez por persona: si cambiara a medio ordenar, Java se detiene con un error.
+        Map<Vecino, Double> ganas = new HashMap<>();
+        pueden.forEach(vecino -> ganas.put(vecino, cercania(new Interior(mentes.pueblo(), mentes.de(vecino), suyo).trato()) + azar.nextDouble() * 3));
+        pueden.sort(Comparator.comparingDouble(ganas::get));
         pueden.stream().limit(cuantos).forEach(vecino -> PENDIENTES.add(new Pendiente(
                 servidor.getTickCount() + azar.nextIntBetweenInclusive(LO_MENOS, LO_MAS), entrada.id(), autor(vecino).quien())));
     }

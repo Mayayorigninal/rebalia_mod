@@ -15,6 +15,11 @@ public enum Actividad {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    /** Si la hace en una silla o en una cama, cuando hay. */
+    public boolean usaMueble() {
+        return this == SENTARSE || this == COMER || this == DORMIR;
+    }
+
     public static Actividad conNombre(String nombre) {
         return Arrays.stream(TODAS).filter(una -> una.nombre().equals(nombre)).findFirst().orElse(null);
     }

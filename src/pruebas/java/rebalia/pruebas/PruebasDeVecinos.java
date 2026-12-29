@@ -22,6 +22,7 @@ import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.muestra.Muestra;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Vecino;
+import rebalia.mod.social.Vecindario;
 
 /** La vida de los NPCs: su rutina, cuándo tienen cuerpo y qué pasa si alguien los molesta. */
 @GameTestHolder(RebaliaMod.ID)
@@ -177,6 +178,12 @@ public final class PruebasDeVecinos {
             {centro.x + lado, centro.z - lado}, {centro.x + lado, centro.z + lado}, {centro.x - lado, centro.z + lado}});
         var vigilante = new Vigilante();
         prueba.onEachTick(() -> vigilante.revisar(escenario.poblacion()));
+        escenario.a("12:00", () -> {
+            // Con tanta gente se ve si algo falla al escoger quién contesta.
+            for (int i = 0; i < 100; i++) {
+                Vecindario.publicaAlguien(prueba.getLevel().getServer());
+            }
+        });
         escenario.a("23:30", () -> {
             var visibles = escenario.poblacion().vecinos().stream().filter(vecino -> vecino.cuerpo() != null).toList();
             prueba.assertTrue(visibles.size() > 40, "Solo se ven " + visibles.size());
