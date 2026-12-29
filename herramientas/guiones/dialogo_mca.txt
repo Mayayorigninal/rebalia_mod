@@ -19,4 +19,7 @@ esperar 10
 comando rebalia historial
 esperar 20
 foto 02_historial_conocidos
+tecla enter
+esperar 20
+foto 03_historial_marta
 fin
