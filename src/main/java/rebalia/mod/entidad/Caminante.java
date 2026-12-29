@@ -60,6 +60,11 @@ public final class Caminante {
     }
 
     /** Lo que hace fuera de su rutina, o null. */
+    /** Si va hacia el lugar que le toca, y no está ya en él. */
+    public boolean vaDeCamino() {
+        return marcha.ruta() != null;
+    }
+
     public Suelto aparte() {
         return aparte;
     }

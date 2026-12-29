@@ -19,7 +19,7 @@ class ProcedenciaTest {
     private static final Path RAIZ = Path.of("").toAbsolutePath();
     private static final String ENCABEZADO = "archivo;proyecto;licencia;original;version;fecha;cambios";
     private static final Set<String> LICENCIAS =
-            Set.of("GPL-3.0-only", "MIT", "Apache-2.0", "CC0-1.0", "propio");
+            Set.of("GPL-3.0-only", "LGPL-3.0-only", "MIT", "Apache-2.0", "CC0-1.0", "propio");
     private static final Pattern MARCA = Pattern.compile("^\\s*(//|\\*|/\\*+|#)\\s*Origen:", Pattern.MULTILINE);
     private static final Pattern PAQUETE_AJENO =
             Pattern.compile("net\\.conczin|markusbordihn|lightman314|durdeuvlad|jasdewstarfield|seymourimadeit");

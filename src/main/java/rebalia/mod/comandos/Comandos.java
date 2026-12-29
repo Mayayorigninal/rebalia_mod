@@ -15,7 +15,7 @@ import rebalia.mod.dialogo.RevisionDeDialogos;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
 
-/** Todo lo que se escribe después de /rebalia. Salvo «version», «cartas», «historial», «responder», «editar» y «frase», es para quien administra el servidor. */
+/** Todo lo que se escribe después de /rebalia. Salvo «version», «cartas», «historial», «responder», «editar», «celular» y «frase», es para quien administra el servidor. */
 public final class Comandos {
     static final DynamicCommandExceptionType ERROR =
             new DynamicCommandExceptionType(mensaje -> Component.literal(mensaje.toString()));
@@ -37,6 +37,7 @@ public final class Comandos {
                         .executes(contexto -> recargar(contexto.getSource())))
                 .then(ComandoEditar.crear())
                 .then(ComandoEditar.crearEditores())
+                .then(ComandoCelular.crear())
                 .then(ComandoFrase.crear())
                 .then(ComandoFrase.historial())
                 .then(ComandoConsumo.crear())
@@ -56,12 +57,13 @@ public final class Comandos {
     /** Lo que ese jugador puede escribir, con una línea por comando. */
     private static int ayuda(CommandSourceStack quien) {
         if (!administra(quien)) {
-            decir(quien, (ComandoEditar.puede(quien) ? "/rebalia editar: crear y cambiar NPCs\n/rebalia frase: corregir lo último que oíste decir a un NPC\n" : "")
+            decir(quien, (ComandoEditar.puede(quien) ? "/rebalia editar: crear y cambiar NPCs\n/rebalia celular: caminos, casas y vecinos desde un celular\n/rebalia frase: corregir lo último que oíste decir a un NPC\n" : "")
                     + "/rebalia historial: lo que has hablado con cada NPC\n/rebalia cartas: las que te mandaron los NPCs\n/rebalia version: qué versión del mod tiene el servidor");
             return 1;
         }
         decir(quien, """
                 /rebalia editar: crear y cambiar NPCs en una ventana
+                /rebalia celular: marcar caminos, reconocer casas con la cámara y ver vecinos, desde un celular
                 /rebalia historial: lo que has hablado con cada NPC
                 /rebalia frase: corregir lo último que oíste decir a un NPC, o marcar que no te gusta
                 /rebalia editores: quién más puede usarla

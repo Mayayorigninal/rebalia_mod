@@ -262,7 +262,7 @@ public final class Sesion {
     }
 
     /** Entre cuáles de esos puntos, unidos en ese orden, no se puede ir y volver caminando. */
-    public List<String> estorbados(ServerPlayer jugador, List<String> puntos) {
+    private List<String> estorbados(ServerPlayer jugador, List<String> puntos) {
         List<String> estorbados = new ArrayList<>();
         for (int i = 1; i < puntos.size(); i++) {
             Punto a = caminos().punto(puntos.get(i - 1));
@@ -287,6 +287,33 @@ public final class Sesion {
     }
 
     // ---- Grabar caminando ----
+
+    public boolean grabando() {
+        return trazo != null;
+    }
+
+    /** Lo caminado no se guarda. */
+    public void cancelar() {
+        trazo = null;
+    }
+
+    /** Termina y cuenta cómo quedó. */
+    public String terminarYContar(ServerPlayer jugador, String hasta) throws IOException {
+        Grabacion.Resultado camino = terminar(jugador, hasta);
+        String ancho = camino.ancho() == 0 ? "" : " de " + Math.round(camino.ancho()) + " bloques de ancho";
+        String dicho = camino.carrilDe() != null
+                ? "Es otro carril de la calle de «" + camino.carrilDe() + "». Queda como una sola calle" + ancho
+                : "Camino guardado" + (hasta.isEmpty() ? "" : " hasta «" + hasta + "»") + ancho + " con " + camino.puntos().size() + " puntos";
+        return dicho + (camino.cruces() == 0 ? "" : camino.cruces() == 1 ? ". Se unió con la calle que cruza"
+                : ". Se unió con las " + camino.cruces() + " calles que cruza") + avisoDeEstorbos(jugador, camino.puntos());
+    }
+
+    /** Vacío si se puede ir y volver por todos. */
+    public String avisoDeEstorbos(ServerPlayer jugador, List<String> puntos) {
+        List<String> estorbados = estorbados(jugador, puntos);
+        return estorbados.isEmpty() ? "" : ", pero no se puede ir y volver entre " + String.join(", ", estorbados)
+                + ". Quita lo que estorba o marca un punto en medio";
+    }
 
     /** Desde aquí, todo lo que camine el jugador queda grabado. Sin nombre, el mod pone uno. */
     public void grabar(ServerPlayer jugador, String inicio) {

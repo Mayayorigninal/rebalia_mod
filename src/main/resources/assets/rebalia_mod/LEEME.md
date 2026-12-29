@@ -91,6 +91,17 @@ etiquetas: [gala, fiesta]
 autor: Ana
 ```
 
+## Celular
+
+`/rebalia celular` te da uno, y clic derecho lo prende. También está en la pestaña de Rebalia del modo creativo. Solo funciona para quien puede [editar](#quién-puede-editar).
+
+- **Cámara**: apunta a la puerta de una casa y toma la foto. El mod entiende la casa entera (camas, sillas, puestos de trabajo y por dónde se camina) y la guarda en [`casas/`](#casas). Después, otra foto a su puerta deja decir quién vive o trabaja ahí.
+- **Caminos**: graba una calle mientras la caminas, sin escribir comandos. Con una pasada basta: el mod mide su ancho.
+- **Vecinos**: qué hace cada quien, a cuántos bloques está y su día. Desde ahí se le edita o se llega con él.
+- **Casas**, **Mapa** y **Avisos**: las casas que hay y quién vive en cada una, el pueblo visto desde arriba, y lo que conviene arreglar.
+
+Los muebles de otros mods no los reconoce solo. Tómale una foto a uno y dile qué es: queda en `bloques/ensenados.yml` como `"otro_mod:silla": asiento`. Puede ser `asiento`, `guardar`, `nada` o un oficio, como `herrero`.
+
 ## Marcar caminos
 
 Es más fácil dentro del juego:
@@ -704,6 +715,7 @@ Todo esto se ajusta en la parte `combate` de `ajustes.toml`: cuántos golpes se 
 |---|---|
 | `/rebalia recargar` | Vuelve a leer esta carpeta |
 | `/rebalia editar` | Abre la ventana para crear y cambiar NPCs. Con un id, abre ese NPC |
+| `/rebalia celular` | Te da un [celular](#celular), o prende el que ya tienes |
 | `/rebalia historial` | [Lo que has hablado](#lo-que-han-hablado) con cada NPC. La puede usar cualquiera |
 | `/rebalia frase` | Las últimas frases que oíste, para [corregirlas](#corregir-una-frase-que-no-te-gusta) o marcar que no te gustan |
 | `/rebalia editores` | Quién puede usarla sin administrar el servidor. `agregar Ana` y `quitar Ana` cambian la lista |

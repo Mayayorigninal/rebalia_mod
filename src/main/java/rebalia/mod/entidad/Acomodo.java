@@ -10,10 +10,13 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import rebalia.mod.RebaliaMod;
+import rebalia.mod.casas.Mueble;
+import rebalia.mod.mapeo.Reconocedor;
 import rebalia.mod.poblacion.Vecino;
 
 /** Busca la cama o el asiento junto al punto al que llegó un NPC, y cuida que nadie más se acueste ahí. */
@@ -45,16 +48,18 @@ public final class Acomodo {
         }
     }
 
-    /** El escalón libre más cercano para sentarse, o null. */
+    /** El escalón, o la silla de otro mod que alguien enseñó con el celular, más cercano y libre. Null si no hay. */
     static BlockPos asiento(Level nivel, Vec3 cerca, Predicate<BlockPos> libre) {
-        return masCercano(nivel, cerca, (lugar, bloque) -> bloque.getBlock() instanceof StairBlock
-                && bloque.getValue(StairBlock.HALF) == Half.BOTTOM && libre.test(lugar)
+        return masCercano(nivel, cerca, (lugar, bloque) -> (bloque.getBlock() instanceof StairBlock
+                ? bloque.getValue(StairBlock.HALF) == Half.BOTTOM : Reconocedor.leEnsenaron(bloque, Mueble.ASIENTO)) && libre.test(lugar)
                 && nivel.getBlockState(lugar.above()).getCollisionShape(nivel, lugar.above()).isEmpty());
     }
 
     /** Hacia dónde queda viendo quien se sienta: de espaldas a la parte alta del escalón. */
     static float giroDelAsiento(BlockState escalon) {
-        return escalon.getValue(StairBlock.FACING).getOpposite().toYRot();
+        // En casi todos los mods, una silla mira hacia donde ve quien se sienta. En un escalón es al revés.
+        return escalon.getBlock() instanceof StairBlock ? escalon.getValue(StairBlock.FACING).getOpposite().toYRot()
+                : escalon.getOptionalValue(BlockStateProperties.HORIZONTAL_FACING).orElse(Direction.SOUTH).toYRot();
     }
 
     /** La dirección en la que apunta la cabeza de quien se acuesta. */

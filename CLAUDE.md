@@ -13,7 +13,7 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 
 ## Cómo funciona
 
-1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `casas/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/`, `mente/`, `piezas/`, `correcciones/` y `npcs/`. Son la única fuente de verdad; de los NPCs solo se guarda en el mundo quién murió (`Difuntos`) y lo que sienten (`Mentes`). `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
+1. `config/rebalia_mod/` tiene archivos YAML: `caminos/`, `casas/`, `agendas/`, `dias/`, `dialogos/`, `repertorios/`, `prendas/` (con sus PNG), `apariencias/`, `tiendas/`, `cartas/`, `mente/`, `piezas/`, `bloques/`, `correcciones/` y `npcs/`. Son la única fuente de verdad; de los NPCs solo se guarda en el mundo quién murió (`Difuntos`) y lo que sienten (`Mentes`). `Carpeta` los lee, `Resolvedor` une a cada NPC con lo que nombra de otros, y sale un `Datos` que no cambia. Su formato está en `src/main/resources/assets/rebalia_mod/LEEME.md`.
 2. `Planificador` convierte la agenda de cada NPC en el `Plan` de un día. Con la hora basta para saber dónde está alguien, sin moverlo. Antes `Agenda` escoge las horas según los `Dia` que toquen. La lluvia es lo único que cambia un plan a medio día: se corta en la próxima esquina, para que nadie salte, y quien no le teme conserva sus tramos.
 3. `Poblacion` revisa dos veces por segundo quién tiene un jugador cerca. A ese `Vecino` le da un cuerpo (`NpcEntity`); a los demás se lo quita.
 4. `Caminante` sigue el plan: o va de camino (`Marcha`) o está instalado en su lugar (`Instalador`). `Marcha` mueve el cuerpo «sobre rieles»: sin física, sin colisiones y sin la inteligencia de Minecraft, que son lo caro. Solo si algo tapa el camino, `Rodeo` usa el buscador de rutas normal. Las puertas las abre quien pasa y las cierra `Portero`, uno solo para todos.
@@ -53,6 +53,9 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 30. Lo que se lee va en `Parte`, con su `Clase`: `DICHO`, `RUMOR` (se lo contaron, o es un `{chisme}`; lo decide `Textos.clase`) o `EVENTO` (pasó de verdad). Nunca se le avisa al jugador si un rumor es cierto. Un evento entra por `Contexto.ocurrio` si lo hizo el diálogo, o por `Recordador.ocurrio` si pasó en el mundo; no es un `Dicho`, viaja en `DeQuien.ocurrido`. `Formato` les pone color y una marca en `Style.getInsertion()` para que la ventana los reconozca.
 31. Cada línea del `Historial` guarda en `estaba` cómo se sentía quien la dijo. Se toma **antes** de decirla (`AlDecirlo.comoEsta`, en `Conversacion` y `Menu`), porque con solo saludar ya cambia el trato. `Razon` va en cada `Trozo`: qué pedía la pieza, su `voz` (de ahí sale el tono; si no la lleva no se inventa) y entre cuántas salió. El dato `porque` cuenta lo que esa persona se guarda y solo se manda a quien puede editar. Una condición nueva se explica sola si implementa `Condicion.explicar`; las de la plática llevan su renglón en `DeLaPlatica.QUE_ES`.
 
+32. El celular (`celular/`) es la herramienta de quien arma el pueblo. `RedDelCelular` lleva todo: la ventana solo enseña lo que llega y contesta con números. La foto la entiende el servidor: `Camara` mira qué hay delante, `Reconocedor` dice para qué sirve un bloque (los de otros mods se enseñan en `bloques/`), `Explorador` recorre la casa desde su puerta (sin Minecraft: ve por `Vista`) y sale un `Visto` con opciones numeradas. `Escritorio` guarda como el editor. Los caminos se graban con la misma `Sesion` que `/rebalia camino`.
+    - La ventana (`cliente/celular`) viene de Blockphone. Una aplicación es una `PantallaDeApp` y su línea en `Aplicaciones`; `AppDeVecinos` es el ejemplo. Pide sus datos en `alAbrir`, los recibe en `recibir` y dibuja en `x, y, ancho, alto` con `Trazos` y `Lista`. Si falla, se cierra sola. La cámara apunta con `Visor`, fuera de la ventana, y al llegar el `Visto` se abre la aplicación `camara`.
+
 ## Dónde está cada cosa
 
 | Paquete | Contenido | ¿Usa Minecraft? |
@@ -68,6 +71,9 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 | `editor` | Lo que el servidor hace con el editor: permiso, red (`RedDelEditor`), guardar (`Mesa`), subir ropa (`MesaDePrendas`) y sacar varios (`MesaDePlantillas`) | Sí |
 | `combate` | Quién ve un peligro, pelear, huir, flechas y a quién atacar | Sí |
 | `consola` | `./gradlew validar` | No |
+| `celular` | Lo que el celular hace en el servidor: fotos, casas, caminos, vecinos, mapa y avisos | Sí |
+| `mapeo` | Entender una casa desde su puerta. Solo `VistaDelJuego` y `Reconocedor` usan Minecraft | Casi nada |
+| `cliente/celular` | La ventana del celular y sus aplicaciones | Sí |
 | `poblacion` | Quién existe, quién tiene cuerpo y cuánto cuesta | Sí |
 | `entidad` | El cuerpo: caminar, puertas, camas, asientos, obstáculos, miradas y qué gesto toca | Sí |
 | `charla` | Hablar dentro del juego: quién habla con quién, ventana, chat, red, objetos y comandos. También lo que dicen solos | Sí |
@@ -138,6 +144,8 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 **Agregar frases al pueblo de prueba**: `assets/rebalia_mod/muestra/repertorios`. Un archivo nuevo se anota en `Habitantes`.
 
 **Agregar un ajuste**: una constante en `Ajustes` (servidor) o `AjustesDelCliente` (cada jugador), con su explicación.
+
+**Agregar una aplicación al celular**: copia `AppDeVecinos`, ponla en `Aplicaciones` y, si necesita datos nuevos, agrega un `record` a `RedDelCelular` con su línea en `registrar` y sube `VERSION`. Las pruebas del servidor están en `PruebasDelCelular`.
 
 **Agregar un comando**: un archivo `Comando…` y su línea en `Comandos.registrar` y en `Comandos.ayuda`.
 

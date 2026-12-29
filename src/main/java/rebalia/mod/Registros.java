@@ -18,6 +18,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import rebalia.mod.apariencia.Apariencia;
+import rebalia.mod.celular.ObjetoCelular;
 import rebalia.mod.charla.BloqueBuzon;
 import rebalia.mod.charla.CartasGuardadas;
 import rebalia.mod.charla.HistorialGuardado;
@@ -82,6 +83,8 @@ public final class Registros {
     /** De la que vale menos a la que vale más: «moneda_t1» a «moneda_t4». No se fabrican ni salen en cofres. */
     public static final List<DeferredItem<Moneda>> MONEDAS = IntStream.range(0, Monedas.TIERS)
             .mapToObj(tier -> OBJETOS.register(Reservados.MONEDA + (tier + 1), () -> new Moneda(tier))).toList();
+    /** No se fabrica: es de quien arma el pueblo. */
+    public static final DeferredItem<ObjetoCelular> CELULAR = OBJETOS.register("celular", () -> new ObjetoCelular());
     public static final DeferredBlock<BloqueCajero> CAJERO = BLOQUES.register("cajero", () -> new BloqueCajero());
     public static final DeferredBlock<BloqueBuzon> BUZON = BLOQUES.register("buzon", () -> new BloqueBuzon());
 
