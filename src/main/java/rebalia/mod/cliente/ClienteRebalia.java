@@ -31,7 +31,9 @@ import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.charla.RedDeFrases;
 import rebalia.mod.charla.RedDeVecinos;
 import rebalia.mod.cliente.celular.Aplicaciones;
+import rebalia.mod.cliente.celular.Tonos;
 import rebalia.mod.cliente.celular.Visor;
+import rebalia.mod.cliente.celular.VisorDeFoto;
 import rebalia.mod.cliente.editor.Mostrador;
 import rebalia.mod.cliente.mercado.VentanaDeCajero;
 import rebalia.mod.cliente.mercado.VentanaDeTienda;
@@ -59,8 +61,12 @@ public final class ClienteRebalia {
         contenedor.registerConfig(ModConfig.Type.CLIENT, AjustesDelCliente.ESPECIFICACION, RebaliaMod.ID + "/dibujo.toml");
         busDelMod.addListener((EntityRenderersEvent.RegisterRenderers evento) ->
                 evento.registerEntityRenderer(Registros.NPC.get(), contexto -> new NpcRenderer(contexto, guardarropa, animaciones)));
-        busDelMod.addListener((RegisterGuiLayersEvent evento) -> evento.registerAbove(VanillaGuiLayers.CROSSHAIR,
-                ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "visor"), Visor::dibujar));
+        busDelMod.addListener((RegisterGuiLayersEvent evento) -> {
+            evento.registerAbove(VanillaGuiLayers.CROSSHAIR,
+                    ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "visor"), Visor::dibujar);
+            evento.registerAbove(VanillaGuiLayers.CROSSHAIR,
+                    ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "visor_foto"), VisorDeFoto::dibujar);
+        });
         busDelMod.addListener((RegisterRenderBuffersEvent evento) -> evento.registerRenderBuffer(Atlas.TIPO));
         busDelMod.addListener((RegisterClientReloadListenersEvent evento) -> evento.registerReloadListener(
                 (ResourceManagerReloadListener) recursos -> {
@@ -87,10 +93,19 @@ public final class ClienteRebalia {
 
         IEventBus juego = NeoForge.EVENT_BUS;
         juego.addListener((RenderFrameEvent.Pre evento) -> guardarropa.nuevoCuadro());
+        juego.addListener((RenderFrameEvent.Post evento) -> VisorDeFoto.alTerminarCuadro());
         juego.addListener(ClienteRebalia::dibujarJuntos);
         juego.addListener(Visor::alHacerClic);
-        juego.addListener((ClientTickEvent.Post evento) -> elegirQuienSeDibuja());
-        juego.addListener((ClientPlayerNetworkEvent.LoggingOut evento) -> Partes.olvidarLasDelServidor());
+        juego.addListener(VisorDeFoto::alHacerClic);
+        juego.addListener((ClientTickEvent.Post evento) -> {
+            Tonos.tick();
+            VisorDeFoto.tick();
+            elegirQuienSeDibuja();
+        });
+        juego.addListener((ClientPlayerNetworkEvent.LoggingOut evento) -> {
+            VisorDeFoto.dejar();
+            Partes.olvidarLasDelServidor();
+        });
     }
 
     /** Los cuerpos se juntan mientras se recorren las criaturas y aquí se dibujan todos, antes que el agua. */

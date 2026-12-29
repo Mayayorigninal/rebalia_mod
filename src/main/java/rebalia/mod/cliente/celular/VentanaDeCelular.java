@@ -25,8 +25,6 @@ public final class VentanaDeCelular extends Screen {
     private static final int ORILLA = 6;
     private static final int RADIO = 14;
     private static final int COLOR_DEL_MARCO = 0xFF1C1C1E;
-    private static final int CIELO = 0xFF3A6EA5;
-    private static final int SUELO = 0xFF9B5DE5;
     private static final int BAJO_LA_HORA = 16;
     private static final int BAJO_EL_TITULO = 44;
     private static final int BAJO_LA_PANTALLA = 10;
@@ -204,7 +202,7 @@ public final class VentanaDeCelular extends Screen {
         Trazos.redondo(dibujo, x - ORILLA, y - ORILLA, derecha() + ORILLA, abajo() + ORILLA, RADIO, COLOR_DEL_MARCO);
         boolean claro = false;
         if (pantalla == null) {
-            dibujo.fillGradient(x, y, derecha(), abajo(), CIELO, SUELO);
+            dibujo.fillGradient(x, y, derecha(), abajo(), Trazos.cielo(), Trazos.suelo());
             simbolos(dibujo, ratonX, ratonY);
         } else {
             claro = Trazos.esClaro(pantalla.fondo());
@@ -250,7 +248,8 @@ public final class VentanaDeCelular extends Screen {
     }
 
     private void simbolos(GuiGraphics dibujo, int ratonX, int ratonY) {
-        List<App> todas = Aplicaciones.TODAS;
+        List<App> todas = Aplicaciones.visibles();
+        hoja = Math.clamp(hoja, 0, Math.max(0, hojas() - 1));
         App senalada = senalada(ratonX, ratonY);
         for (int i = hoja * POR_HOJA; i < Math.min(todas.size(), (hoja + 1) * POR_HOJA); i++) {
             App cual = todas.get(i);
@@ -266,13 +265,14 @@ public final class VentanaDeCelular extends Screen {
     }
 
     private static int hojas() {
-        return Math.ceilDiv(Aplicaciones.TODAS.size(), POR_HOJA);
+        return Math.max(1, Math.ceilDiv(Aplicaciones.visibles().size(), POR_HOJA));
     }
 
     private App senalada(double ratonX, double ratonY) {
-        for (int i = hoja * POR_HOJA; i < Math.min(Aplicaciones.TODAS.size(), (hoja + 1) * POR_HOJA); i++) {
+        List<App> todas = Aplicaciones.visibles();
+        for (int i = hoja * POR_HOJA; i < Math.min(todas.size(), (hoja + 1) * POR_HOJA); i++) {
             if (Trazos.dentro(ratonX, ratonY, xDe(i % POR_HOJA) - 4, yDe(i % POR_HOJA) - 2, SIMBOLO + 8, SIMBOLO + 14)) {
-                return Aplicaciones.TODAS.get(i);
+                return todas.get(i);
             }
         }
         return null;
@@ -286,9 +286,10 @@ public final class VentanaDeCelular extends Screen {
         int ancho = derecha() - x - 10;
         int alto = altoDeLaNoticia();
         int arriba = y + BAJO_LA_HORA;
-        Trazos.redondo(dibujo, x + 5, arriba, x + 5 + ancho, arriba + alto, 7, 0xF5FFFFFF);
+        int fondoNoticia = (Trazos.tarjeta() & 0x00FFFFFF) | 0xF5000000;
+        Trazos.redondo(dibujo, x + 5, arriba, x + 5 + ancho, arriba + alto, 7, fondoNoticia);
         dibujo.fill(x + 9, arriba + 5, x + 11, arriba + alto - 5, noticia.esError() ? Trazos.ROJO : Trazos.VERDE);
-        Trazos.parrafo(dibujo, noticia.texto(), x + 15, arriba + 5, ancho - 14, Trazos.NEGRO);
+        Trazos.parrafo(dibujo, noticia.texto(), x + 15, arriba + 5, ancho - 14, Trazos.texto());
     }
 
     /** La hora del mundo, la batería, la raya de abajo y las esquinas redondas. */

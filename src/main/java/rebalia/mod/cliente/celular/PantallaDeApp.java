@@ -85,7 +85,7 @@ public abstract class PantallaDeApp {
     }
 
     protected int fondo() {
-        return Trazos.FONDO;
+        return Trazos.fondo();
     }
 
     protected String titulo() {

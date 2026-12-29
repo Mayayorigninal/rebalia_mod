@@ -1,4 +1,4 @@
-# Capturas del celular: inicio con todas las apps, mapa, caminos y avisos.
+# Capturas del celular estándar: inicio, ajustes y cámara frontal/trasera.
 opcion distancia 4
 opcion fov 60
 opcion escala 2
@@ -16,15 +16,15 @@ comando give @s rebalia_mod:celular
 esperar 10
 usar
 esperar 20
-foto 01_celular_inicio
-clic @320,70
-esperar 25
-foto 02_celular_mapa
+foto 01_celular_estandar
+clic @320,116
+esperar 15
+foto 02_celular_ajustes
 tecla esc
 esperar 10
 usar
 esperar 15
-clic @366,70
+clic @274,70
 esperar 15
-foto 03_celular_caminos
+foto 03_celular_camara
 fin
