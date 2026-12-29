@@ -32,7 +32,14 @@ public final class Archivador {
     private static final Logger REGISTRO = LogUtils.getLogger();
     private static final String EXPLICACION = "LEEME.md";
 
+    private static List<Problema> ultimos = List.of();
+
     private Archivador() {
+    }
+
+    /** Lo que estaba mal la última vez que se leyó la carpeta. */
+    public static List<Problema> ultimos() {
+        return ultimos;
     }
 
     public static Path carpeta() {
@@ -62,6 +69,7 @@ public final class Archivador {
         problemas.addAll(NombresDelJuego.avisos(lectura.datos(), poblacion.servidor()));
         problemas.addAll(PuenteDeMisiones.avisos(lectura.datos()));
         problemas.addAll(RevisionDelMercado.avisos(lectura.datos(), poblacion.servidor()));
+        ultimos = List.copyOf(problemas);
         problemas.forEach(problema -> REGISTRO.warn("{}", problema));
         REGISTRO.info("{} NPCs, {} agendas, {} diálogos y {} puntos leídos de {}", lectura.datos().fichas().size(),
                 lectura.datos().agendas().size(), RevisionDeDialogos.todos(lectura.datos()).size(), lectura.datos().caminos().puntos().size(), carpeta());
@@ -90,7 +98,7 @@ public final class Archivador {
     private static void prepararCarpeta() {
         Path explicacion = carpeta().resolve(EXPLICACION);
         try (InputStream texto = Archivador.class.getResourceAsStream("/assets/rebalia_mod/" + EXPLICACION)) {
-            for (String nombre : new String[] {"caminos", "casas", "agendas", "dias", "dialogos", "repertorios", "tiendas", "cartas", "prendas", "apariencias", "mente/sucesos", "piezas", "correcciones", "npcs"}) {
+            for (String nombre : new String[] {"caminos", "casas", "bloques", "agendas", "dias", "dialogos", "repertorios", "tiendas", "cartas", "prendas", "apariencias", "mente/sucesos", "piezas", "correcciones", "npcs"}) {
                 Files.createDirectories(carpeta().resolve(nombre));
             }
             if (texto != null && !Files.exists(explicacion)) {

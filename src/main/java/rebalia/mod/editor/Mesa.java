@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
@@ -73,7 +74,7 @@ public final class Mesa {
     }
 
     /** Para lo que cambia el propio servidor, sin un jugador que lo pida. */
-    static void enElEscritorio(Consumer<Guardador> tarea) {
+    public static void enElEscritorio(Consumer<Guardador> tarea) {
         var guardador = new Guardador(Archivador.carpeta(), Catalogo.incluido(), Ajustes.COPIAS_POR_ARCHIVO.get());
         ESCRITORIO.execute(() -> tarea.accept(guardador));
     }
@@ -211,7 +212,7 @@ public final class Mesa {
             Hoja hoja;
             if (pedido.como().isEmpty()) {
                 String lugar = "lugar_" + id;
-                if (!marcar(jugador, guardador, datos, lugar, aqui)) {
+                if (!marcar(jugador, guardador, datos, lugar, aqui, (texto, esError) -> decir(jugador, texto, esError))) {
                     return;
                 }
                 hoja = new Hoja("");
@@ -242,20 +243,26 @@ public final class Mesa {
     }
 
     public static void marcar(ServerPlayer jugador, String nombre) {
+        marcar(jugador, nombre, (texto, esError) -> decir(jugador, texto, esError));
+    }
+
+    /** @param contar a quién se le dice cómo salió, y si salió mal */
+    public static void marcar(ServerPlayer jugador, String nombre, BiConsumer<String, Boolean> contar) {
         Aqui aqui = Aqui.de(jugador);
         hacer(jugador, (guardador, datos) -> {
             if (!nombre.matches("[\\p{L}\\d_-]{1,60}")) {
-                decir(jugador, "El nombre de un lugar solo puede llevar letras, números y _", true);
+                contar.accept("El nombre de un lugar solo puede llevar letras, números y _", true);
             } else if (datos.caminos().punto(nombre) != null) {
-                decir(jugador, "Ya hay un lugar que se llama «" + nombre + "»", true);
-            } else if (marcar(jugador, guardador, datos, nombre, aqui)) {
-                decir(jugador, "«" + nombre + "» queda donde estás parado", false);
+                contar.accept("Ya hay un lugar que se llama «" + nombre + "»", true);
+            } else if (marcar(jugador, guardador, datos, nombre, aqui, contar)) {
+                contar.accept("«" + nombre + "» queda donde estás parado", false);
             }
         });
     }
 
     /** Los lugares hechos con el editor van a un archivo por mundo. Para unirlos con caminos está «/rebalia camino». */
-    private static boolean marcar(ServerPlayer jugador, Guardador guardador, Datos datos, String nombre, Aqui aqui) throws IOException {
+    private static boolean marcar(ServerPlayer jugador, Guardador guardador, Datos datos, String nombre, Aqui aqui,
+                                  BiConsumer<String, Boolean> contar) throws IOException {
         String mundo = aqui.mundo.equals("minecraft:overworld") ? ""
                 : "_" + aqui.mundo.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
         String archivo = "caminos/lugares" + mundo + ".yml";
@@ -269,7 +276,7 @@ public final class Mesa {
         Guardador.Resultado resultado = guardador.guardar(archivo, Guardador.huella(actual), hoja.texto(),
                 jugador.getGameProfile().getName(), datos);
         if (resultado.fin() != Guardador.Fin.GUARDADO) {
-            decir(jugador, resultado.problemas().isEmpty() ? "Alguien más estaba marcando un lugar. Inténtalo otra vez"
+            contar.accept(resultado.problemas().isEmpty() ? "Alguien más estaba marcando un lugar. Inténtalo otra vez"
                     : resultado.problemas().getFirst().toString(), true);
             return false;
         }

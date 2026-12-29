@@ -3,6 +3,7 @@ package rebalia.mod.datos;
 import java.util.List;
 import java.util.Map;
 import rebalia.mod.casas.Casas;
+import rebalia.mod.casas.Mueble;
 import rebalia.mod.dialogo.Carta;
 import rebalia.mod.dialogo.Correcciones;
 import rebalia.mod.dialogo.Dialogo;
@@ -16,14 +17,14 @@ import rebalia.mod.dinero.Tienda;
  */
 public record Datos(Caminos caminos, Map<String, Agenda> agendas, Map<String, Dia> dias, Map<String, Dialogo> dialogos,
                     Map<String, Repertorio> repertorios, Map<String, Tienda> tiendas, Map<String, Carta> cartas,
-                    Map<String, Ficha> fichas, Casas casas, Puestos puestos, Reglas reglas,
+                    Map<String, Ficha> fichas, Casas casas, Map<String, Mueble> bloques, Puestos puestos, Reglas reglas,
                     Ropero.Prendas prendas, Map<String, Guardada> apariencias, Map<String, Object> archivos) {
     public static final Datos VACIOS = new Datos(Caminos.VACIOS, Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(),
-            Casas.NINGUNA, new Puestos(Map.of()), Reglas.delMod(), Ropero.Prendas.NINGUNA, Map.of(), Map.of());
+            Casas.NINGUNA, Map.of(), new Puestos(Map.of()), Reglas.delMod(), Ropero.Prendas.NINGUNA, Map.of(), Map.of());
 
     /** Los mismos, con esas frases corregidas y no otras. */
     public Datos con(Correcciones correcciones) {
-        return new Datos(caminos, agendas, dias, dialogos, repertorios, tiendas, cartas, fichas, casas, puestos, reglas.con(correcciones),
+        return new Datos(caminos, agendas, dias, dialogos, repertorios, tiendas, cartas, fichas, casas, bloques, puestos, reglas.con(correcciones),
                 prendas, apariencias, archivos);
     }
 
