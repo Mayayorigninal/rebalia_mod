@@ -31,6 +31,8 @@ import rebalia.mod.charla.RedDeCartas;
 import rebalia.mod.charla.RedDeFrases;
 import rebalia.mod.charla.RedDeVecinos;
 import rebalia.mod.cliente.celular.Aplicaciones;
+import rebalia.mod.cliente.celular.EnvioDeFotos;
+import rebalia.mod.cliente.celular.EstadoDeLlamada;
 import rebalia.mod.cliente.celular.Tonos;
 import rebalia.mod.cliente.celular.Visor;
 import rebalia.mod.cliente.celular.VisorDeFoto;
@@ -41,7 +43,11 @@ import rebalia.mod.cliente.mercado.VentanaDelMercado;
 import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.entidad.RedDePrendas;
+import rebalia.mod.llamadas.RedDeLlamadas;
 import rebalia.mod.mercado.RedDelMercado;
+import rebalia.mod.social.RedDeFotos;
+import rebalia.mod.social.RedDeMensajes;
+import rebalia.mod.social.RedSocial;
 
 /** La parte del mod que solo existe en la computadora de cada jugador. */
 @Mod(value = RebaliaMod.ID, dist = Dist.CLIENT)
@@ -66,6 +72,8 @@ public final class ClienteRebalia {
                     ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "visor"), Visor::dibujar);
             evento.registerAbove(VanillaGuiLayers.CROSSHAIR,
                     ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "visor_foto"), VisorDeFoto::dibujar);
+            evento.registerAbove(VanillaGuiLayers.CROSSHAIR,
+                    ResourceLocation.fromNamespaceAndPath(RebaliaMod.ID, "llamada"), EstadoDeLlamada::dibujarAviso);
         });
         busDelMod.addListener((RegisterRenderBuffersEvent evento) -> evento.registerRenderBuffer(Atlas.TIPO));
         busDelMod.addListener((RegisterClientReloadListenersEvent evento) -> evento.registerReloadListener(
@@ -87,23 +95,33 @@ public final class ClienteRebalia {
         RedDelEditor.alLlegar = Mostrador::recibir;
         RedDePrendas.alLlegar = Partes::recibir;
         RedDelCelular.alLlegar = Aplicaciones::recibir;
+        RedSocial.alLlegar = Aplicaciones::recibir;
+        RedDeFotos.alLlegar = Aplicaciones::recibir;
+        RedDeMensajes.alLlegar = Aplicaciones::recibir;
+        RedDeLlamadas.alLlegar = EstadoDeLlamada::recibir;
         RedDelMercado.alVerTienda = VentanaDeTienda::mostrar;
         RedDelMercado.alVerCajero = VentanaDeCajero::mostrar;
         RedDelMercado.alCerrar = VentanaDelMercado::terminar;
 
         IEventBus juego = NeoForge.EVENT_BUS;
         juego.addListener((RenderFrameEvent.Pre evento) -> guardarropa.nuevoCuadro());
-        juego.addListener((RenderFrameEvent.Post evento) -> VisorDeFoto.alTerminarCuadro());
+        juego.addListener((RenderFrameEvent.Post evento) -> {
+            VisorDeFoto.alTerminarCuadro();
+            EstadoDeLlamada.alTerminarCuadro();
+        });
         juego.addListener(ClienteRebalia::dibujarJuntos);
         juego.addListener(Visor::alHacerClic);
         juego.addListener(VisorDeFoto::alHacerClic);
         juego.addListener((ClientTickEvent.Post evento) -> {
             Tonos.tick();
             VisorDeFoto.tick();
+            EstadoDeLlamada.tick();
             elegirQuienSeDibuja();
         });
         juego.addListener((ClientPlayerNetworkEvent.LoggingOut evento) -> {
             VisorDeFoto.dejar();
+            EstadoDeLlamada.limpiar();
+            EnvioDeFotos.limpiar();
             Partes.olvidarLasDelServidor();
         });
     }
