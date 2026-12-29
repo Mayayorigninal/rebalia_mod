@@ -14,7 +14,10 @@ import net.minecraft.server.level.ServerPlayer;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.dialogo.Correcciones;
 import rebalia.mod.dialogo.Historial;
+import rebalia.mod.dialogo.Motivo;
+import rebalia.mod.dialogo.NotaDeFrase;
 import rebalia.mod.dialogo.Parte;
+import rebalia.mod.dialogo.Situacion;
 import rebalia.mod.dialogo.Trozo;
 import rebalia.mod.editor.Editores;
 
@@ -33,7 +36,7 @@ public final class Oidas {
      * @param turno el de la charla, o {@link #AL_AIRE}
      * @param lugar su lugar entre las frases de ese turno
      */
-    private record Frase(String quien, int turno, int lugar, List<Trozo> trozos) {
+    private record Frase(String quien, int turno, int lugar, List<Trozo> trozos, Situacion situacion) {
     }
 
     /** Un trozo de esa frase, con el número con el que se pide corregirlo. */
@@ -41,6 +44,9 @@ public final class Oidas {
         final int numero;
         private final Frase frase;
         private final int cual;
+        private final String id = "n" + Long.toString(System.currentTimeMillis(), 36);
+        private List<Motivo> motivos = List.of();
+        private String nota = "";
 
         private Oida(int numero, Frase frase, int cual) {
             this.numero = numero;
@@ -68,6 +74,26 @@ public final class Oidas {
             return frase.trozos.get(cual);
         }
 
+        /** Lo que ya se opinó de ella. */
+        public List<Motivo> motivos() {
+            return motivos;
+        }
+
+        public String nota() {
+            return nota;
+        }
+
+        public void opinar(NotaDeFrase una) {
+            motivos = una.motivos();
+            nota = una.nota();
+        }
+
+        public NotaDeFrase anotar(List<Motivo> porQue, String texto, String quien) {
+            Trozo suyo = trozo();
+            return new NotaDeFrase(id + "_" + numero, suyo.origen(), frase.quien, suyo.original(), suyo.dicho(),
+                    suyo.texto().equals(suyo.original()) ? null : suyo.texto(), suyo.marcado(), porQue, texto, frase.situacion, quien);
+        }
+
         /** Lo que se leería ahora en lugar de toda la frase. */
         public List<Parte> entera() {
             return Trozo.partes(frase.trozos);
@@ -80,12 +106,12 @@ public final class Oidas {
     private int ultimo;
 
     /** @return lo que se anotó, o vacía si ese jugador no puede corregir */
-    List<Oida> oir(ServerPlayer jugador, String quien, int turno, int lugar, List<Trozo> trozos) {
+    List<Oida> oir(ServerPlayer jugador, String quien, int turno, int lugar, List<Trozo> trozos, Situacion situacion) {
         if (trozos.isEmpty() || !Editores.puede(jugador)) {
             return List.of();
         }
         Deque<Oida> suyas = porJugador.computeIfAbsent(jugador.getUUID(), nuevo -> new ArrayDeque<>());
-        List<Oida> nuevas = numerar(new Frase(quien, turno, lugar, new ArrayList<>(trozos)));
+        List<Oida> nuevas = numerar(new Frase(quien, turno, lugar, new ArrayList<>(trozos), situacion));
         suyas.addAll(nuevas);
         while (suyas.size() > CUANTAS) {
             suyas.removeFirst();
@@ -108,7 +134,8 @@ public final class Oidas {
         for (Historial.Linea una : lineas) {
             // Ya no se sabe con qué se llenaron sus huecos.
             todas.add(numerar(new Frase(una.quien(), HISTORIAL, todas.size(), new ArrayList<>(una.escritas().stream().map(escrita ->
-                    correcciones.trozo(escrita.origen(), escrita.texto(), UnaryOperator.identity())).toList()))));
+                    correcciones.trozo(escrita.origen(), escrita.texto(), UnaryOperator.identity())).toList()),
+                    Situacion.de(lineas, todas.size()))));
         }
         leyendo.put(jugador.getUUID(), todas.stream().flatMap(List::stream).toList());
         return todas;

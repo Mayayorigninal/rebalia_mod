@@ -40,6 +40,8 @@ final class ComandoFrase {
                 .then(Commands.literal("cambiar").then(numero().then(Commands.argument("texto", StringArgumentType.greedyString())
                         .executes(contexto -> corregir(contexto, RedDeFrases.CAMBIAR, StringArgumentType.getString(contexto, "texto"))))))
                 .then(Commands.literal("no_me_gusta").then(numero().executes(contexto -> corregir(contexto, RedDeFrases.NO_ME_GUSTA, ""))))
+                .then(Commands.literal("nota").then(numero().then(Commands.argument("texto", StringArgumentType.greedyString())
+                        .executes(contexto -> corregir(contexto, RedDeFrases.SOLO_NOTA, StringArgumentType.getString(contexto, "texto"))))))
                 .then(Commands.literal("volver").then(numero().executes(contexto -> corregir(contexto, RedDeFrases.VOLVER, ""))));
     }
 
@@ -79,6 +81,8 @@ final class ComandoFrase {
             todo.append(boton("No me gusta", ClickEvent.Action.RUN_COMMAND, COMANDO + "no_me_gusta " + una.numero(),
                     "La marca para rehacerla. Mientras, solo la dirán si no tienen otra"));
         }
+        todo.append(boton("Explicar", ClickEvent.Action.SUGGEST_COMMAND, COMANDO + "nota " + una.numero() + " ",
+                "Escribe qué tiene de malo, para quien la reescriba. La frase sigue igual"));
         if (trozo.marcado() || !trozo.texto().equals(trozo.original())) {
             todo.append(boton("Volver a la de antes", ClickEvent.Action.RUN_COMMAND, COMANDO + "volver " + una.numero(), "Decía: " + trozo.original()));
         }
@@ -99,13 +103,14 @@ final class ComandoFrase {
     private static int corregir(CommandContext<CommandSourceStack> contexto, int que, String texto) throws CommandSyntaxException {
         ServerPlayer jugador = contexto.getSource().getPlayerOrException();
         int numero = IntegerArgumentType.getInteger(contexto, "numero");
-        MesaDeFrases.corregir(jugador, numero, que, texto, error -> {
+        boolean esNota = que == RedDeFrases.SOLO_NOTA;
+        MesaDeFrases.corregir(jugador, new RedDeFrases.Corregir(numero, que, esNota ? "" : texto, List.of(), esNota ? texto : ""), error -> {
             Oidas.Oida una = RebaliaMod.oidas().buscar(jugador, numero);
             if (!error.isEmpty() || una == null) {
                 jugador.sendSystemMessage(Component.literal(error).withStyle(ChatFormatting.RED));
                 return;
             }
-            jugador.sendSystemMessage(Component.literal(que == RedDeFrases.NO_ME_GUSTA ? "Marcada para rehacerla. Mientras, solo la dirán si no tienen otra"
+            jugador.sendSystemMessage(Component.literal(esNota ? "Guardado: la frase sigue igual" : que == RedDeFrases.NO_ME_GUSTA ? "Marcada para rehacerla. Mientras, solo la dirán si no tienen otra"
                     : "Desde ahora dirá: " + una.trozo().texto()).withStyle(ChatFormatting.GREEN));
         });
         return 1;

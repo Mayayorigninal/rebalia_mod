@@ -44,6 +44,7 @@ public final class Banco {
     private static String nombre;
     private static Vigilante vigilante;
     private static BancoDeDinero dinero;
+    private static BancoDeCharlas charlas;
 
     private Banco() {
     }
@@ -71,6 +72,10 @@ public final class Banco {
                         .executes(c -> cajero(c.getSource(), BlockPosArgument.getLoadedBlockPos(c, "lugar")))))
                 .then(Commands.literal("dinero").executes(c -> dinero(c.getSource()))
                         .then(Commands.literal("contar").executes(c -> contar(c.getSource()))))
+                .then(Commands.literal("charlas").executes(c -> {
+                    charlas = new BancoDeCharlas();
+                    return 1;
+                }))
                 .then(Commands.literal("vigilar").executes(c -> vigilar(c.getSource())))
                 .then(Commands.literal("medir").then(Commands.argument("ticks", IntegerArgumentType.integer(1))
                         .then(Commands.argument("nombre", StringArgumentType.word()).executes(c -> medir(c.getSource(),
@@ -220,6 +225,10 @@ public final class Banco {
         }
         if (dinero != null) {
             dinero.tick(JUGADORES);
+        }
+        if (charlas != null && !charlas.tick(JUGADORES.getFirst())) {
+            REGISTRO.info(charlas.resumen());
+            charlas = null;
         }
         if (ticks == null) {
             return;

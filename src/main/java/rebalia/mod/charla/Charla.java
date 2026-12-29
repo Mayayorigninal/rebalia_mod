@@ -10,6 +10,7 @@ import rebalia.mod.RebaliaMod;
 import rebalia.mod.dialogo.Conversacion;
 import rebalia.mod.dialogo.Dialogo;
 import rebalia.mod.dialogo.Parte;
+import rebalia.mod.dialogo.Trozo;
 import rebalia.mod.entidad.Animo;
 import rebalia.mod.mercado.Dinero;
 import rebalia.mod.poblacion.Vecino;
@@ -35,7 +36,7 @@ public final class Charla {
         this.deLejos = deLejos;
         this.contexto = new ContextoDelJuego(jugador, vecino);
         this.conversacion = new Conversacion(dialogo, contexto);
-        this.pantalla = dialogo.enChat() ? new EnElChat(this) : new EnVentana(this);
+        this.pantalla = dialogo.enChat() && !Ajustes.SIEMPRE_EN_VENTANA.get() ? new EnElChat(this) : new EnVentana(this);
         presentes.add(vecino);
     }
 
@@ -59,7 +60,7 @@ public final class Charla {
         List<Oidas.Oida> oidas = new ArrayList<>();
         for (int i = 0; i < turno.dichos().size(); i++) {
             Conversacion.Dicho dicho = turno.dichos().get(i);
-            oidas.addAll(RebaliaMod.oidas().oir(jugador, nombre(dicho), turno.numero(), i, dicho.trozos()));
+            oidas.addAll(RebaliaMod.oidas().oir(jugador, nombre(dicho), turno.numero(), i, dicho.trozos(), Recordador.situacion(this, dicho)));
         }
         if (!oidas.isEmpty() && pantalla instanceof EnVentana) {
             PacketDistributor.sendToPlayer(jugador, RedDeFrases.corregibles(turno.numero(), oidas));
@@ -114,7 +115,11 @@ public final class Charla {
     /** Una vez por tick. Devuelve false cuando se debe terminar. */
     boolean sigue() {
         if (!jugador.isAlive() || jugador.hasDisconnected() || jugador.isSpectator()
-                || ++sinContestar > Ajustes.ESPERA_DE_RESPUESTA.get() * 20 || pantalla.tick()) {
+                || pantalla.tick()) {
+            return false;
+        }
+        if (++sinContestar > Ajustes.ESPERA_DE_RESPUESTA.get() * 20) {
+            despedirse();
             return false;
         }
         if (deLejos) {
@@ -125,6 +130,17 @@ public final class Charla {
         }
         presentes.stream().filter(uno -> estanCerca(jugador, uno)).forEach(uno -> uno.atender(jugador));
         return true;
+    }
+
+    /** El jugador lleva rato sin decir nada: se lo dice, para que se entienda por qué se va. */
+    private void despedirse() {
+        if (contexto.hablando() == null || !estanCerca(jugador, vecino)) {
+            return;
+        }
+        List<Trozo> trozos = contexto.hablando().trozos(List.of("cierre"));
+        if (!trozos.isEmpty()) {
+            RebaliaMod.ambiente().decir(vecino, jugador, Red.Decir.FRASE, null, trozos);
+        }
     }
 
     /** Si ese jugador puede hablar con ese NPC sin gritar. */

@@ -28,6 +28,7 @@ public final class Caminante {
     /** De lejos se mueve cada 3 ticks, que es cada cuánto Minecraft avisa a los jugadores. */
     private static final int PASO_LEJOS = 3;
     private static final float GIRO_AL_HABLAR = 15;
+    private static final double A_UN_LADO = 0.4;
 
     private final NpcEntity npc;
     private final Vecino vecino;
@@ -59,12 +60,12 @@ public final class Caminante {
         return aparte != null || marcha.ruta() != null;
     }
 
-    /** Lo que hace fuera de su rutina, o null. */
     /** Si va hacia el lugar que le toca, y no está ya en él. */
     public boolean vaDeCamino() {
         return marcha.ruta() != null;
     }
 
+    /** Lo que hace fuera de su rutina, o null. */
     public Suelto aparte() {
         return aparte;
     }
@@ -146,6 +147,17 @@ public final class Caminante {
         return vecino.poblacion().datos().caminos();
     }
 
+    /** Hacia dónde camina en cada tick, o cero si está quieto. */
+    Vec3 paso() {
+        return aparte != null || marcha.vaSuelta() ? npc.getDeltaMovement().multiply(1, 0, 1)
+                : !Float.isNaN(giroAntes) || !vaCaminando() ? Vec3.ZERO : marcha.paso();
+    }
+
+    /** El lugar en el que está parado, o null si va de camino. */
+    Vec3 parado() {
+        return aparte == null && !vaCaminando() ? instalador.sitio() : !Float.isNaN(giroAntes) ? npc.position() : null;
+    }
+
     /** Actualiza lo que se lee bajo su nombre. */
     void anunciar() {
         if (tramo != null && npc.animo() != Animo.TRANQUILO) {
@@ -165,6 +177,7 @@ public final class Caminante {
         tramo = plan.tramo(hora);
         if (plan.yaLlego(tramo, hora)) {
             instalarse();
+            instalador.acomodarseYa();
         } else {
             salir(tramo.ruta(), plan.avance(tramo, hora));
             marcha.colocar();
@@ -201,6 +214,7 @@ public final class Caminante {
             pensar();
         }
         if (!vaCaminando()) {
+            instalador.acomodarse(ticks);
             return;
         }
         if (ticks == 1 && turno % 4 == 0) {
@@ -223,6 +237,11 @@ public final class Caminante {
             giroAntes = Float.NaN;
             npc.ponerAtencion(false);
         }
+    }
+
+    /** Cuántos bloques va detrás de su plan. */
+    double atraso() {
+        return marcha.atraso();
     }
 
     /** Se queda donde está y voltea hacia allá. Su plan sigue corriendo: después apura el paso. */
@@ -290,10 +309,16 @@ public final class Caminante {
         List<Punto> puntos = new ArrayList<>(resto.puntos());
         puntos.set(0, esquina);
         puntos.set(puntos.size() - 1, tramo.destino());
+        seguir(desdeAqui(new Ruta(puntos, resto.anchos())));
+    }
+
+    /** La misma, pero empieza donde está parado. */
+    private Ruta desdeAqui(Ruta ruta) {
+        List<Punto> puntos = new ArrayList<>(ruta.puntos());
         puntos.addFirst(new Punto("", npc.getX(), npc.getY(), npc.getZ()));
-        List<Double> anchos = new ArrayList<>(resto.anchos());
+        List<Double> anchos = new ArrayList<>(ruta.anchos());
         anchos.addFirst(0.0);
-        seguir(new Ruta(puntos, anchos));
+        return new Ruta(puntos, anchos);
     }
 
     private void seguir(Ruta nueva) {
@@ -301,7 +326,9 @@ public final class Caminante {
             // No hay camino marcado, y el validador ya lo avisó: aparece allá.
             vecino.poblacion().recolocar(vecino);
         } else {
-            salir(nueva, 0);
+            // Si se paró a un lado porque ya había alguien, primero vuelve a la calle: derecho podría toparse con un mueble.
+            Punto inicio = nueva.inicio();
+            salir(Math.hypot(npc.getX() - inicio.x(), npc.getZ() - inicio.z()) > A_UN_LADO ? desdeAqui(nueva) : nueva, 0);
         }
     }
 

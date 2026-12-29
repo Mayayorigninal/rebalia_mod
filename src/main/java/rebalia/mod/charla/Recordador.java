@@ -15,6 +15,7 @@ import rebalia.mod.dialogo.AlDecirlo;
 import rebalia.mod.dialogo.Conversacion;
 import rebalia.mod.dialogo.Historial;
 import rebalia.mod.dialogo.Parte;
+import rebalia.mod.dialogo.Situacion;
 import rebalia.mod.dialogo.Trozo;
 import rebalia.mod.editor.Editores;
 import rebalia.mod.mente.Perfil;
@@ -74,6 +75,24 @@ public final class Recordador {
     private static List<Perfil.Dato> estaba(Charla charla, Conversacion.Dicho dicho) {
         Vecino otro = dicho.quien() == null ? null : charla.quienDice(dicho);
         return AlDecirlo.con(otro == null ? dicho.estaba() : AlDecirlo.comoEsta(otro.poblacion().mentes().interior(otro, charla.jugador)), dicho.trozos());
+    }
+
+    /** En qué momento de la charla lo dijo. Se pide ya anotado. */
+    static Situacion situacion(Charla charla, Conversacion.Dicho dicho) {
+        var suyo = charla.jugador.getData(Registros.HISTORIAL).con(clave(charla.vecino));
+        List<Historial.Linea> lineas = suyo == null ? List.of() : suyo.lineas();
+        for (int i = lineas.size() - 1; i >= 0; i--) {
+            if (lineas.get(i).partes().equals(dicho.partes())) {
+                return Situacion.de(lineas, i);
+            }
+        }
+        // Si el historial está apagado, al menos cómo se sentía.
+        return Situacion.de(List.of(), estaba(charla, dicho));
+    }
+
+    static Situacion alAire(ServerPlayer jugador, Vecino vecino, List<Trozo> trozos) {
+        return !Editores.puede(jugador) ? Situacion.NADA
+                : Situacion.de(List.of(), AlDecirlo.con(AlDecirlo.comoEsta(vecino.poblacion().mentes().interior(vecino, jugador)), trozos));
     }
 
     private static long ahora(ServerPlayer jugador) {

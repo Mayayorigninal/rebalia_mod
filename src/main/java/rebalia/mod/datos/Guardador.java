@@ -25,7 +25,7 @@ import rebalia.mod.apariencia.Dibujo;
 public final class Guardador {
     /** Solo dentro de esas carpetas y sin puntos en el nombre, para que nadie escriba en otro lado del servidor. */
     private static final Pattern PERMITIDO =
-            Pattern.compile("(npcs|agendas|dias|dialogos|repertorios|tiendas|cartas|caminos|casas|bloques|prendas|apariencias|correcciones)(/[\\p{L}\\d_-]+)+\\.ya?ml");
+            Pattern.compile("(npcs|agendas|dias|dialogos|repertorios|tiendas|cartas|caminos|casas|bloques|prendas|apariencias|correcciones|notas)(/[\\p{L}\\d_-]+)+\\.ya?ml");
     /** Con todos se espera poco más de un segundo. */
     private static final int INTENTOS = 10;
     public static final int LARGO_MAXIMO = 200_000;

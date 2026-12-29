@@ -39,10 +39,13 @@ public final class VentanaDeFrases extends Screen {
     private final int turno;
     private final List<RedDeFrases.Trozo> trozos;
     private final Map<Integer, String> borradores = new HashMap<>();
+    private final Map<Integer, OpinionDeFrase> opiniones = new HashMap<>();
     private final Map<Integer, String> errores = new HashMap<>();
     private final Map<Integer, String> avisos = new HashMap<>();
     private final List<Tarjeta> tarjetas = new ArrayList<>();
     private boolean dialogoCerrado;
+    /** Lo último que se pidió hacer. */
+    private int pedido;
     private int izquierda;
     private int arriba;
     private int ancho;
@@ -52,8 +55,7 @@ public final class VentanaDeFrases extends Screen {
     private int desplazo;
     private int totalAlto;
 
-    private record Tarjeta(RedDeFrases.Trozo trozo, Campo campo, Boton guardar, Boton noMeGusta, Boton volver,
-            List<FormattedCharSequence> lineasError, int alto) {
+    private record Tarjeta(RedDeFrases.Trozo trozo, Campo campo, List<Boton> botones, List<FormattedCharSequence> lineasError, int textoY, int alto) {
     }
 
     private VentanaDeFrases(VentanaDeDialogo origen, VentanaDeHistorial historialOrigen, Screen anterior, int turno, List<RedDeFrases.Trozo> trozos) {
@@ -144,7 +146,9 @@ public final class VentanaDeFrases extends Screen {
         } else {
             errores.remove(nuevo.numero());
             borradores.put(nuevo.numero(), nuevo.ahora());
-            String mensaje = nuevo.marcado() ? "Marcada como «No me gusta»"
+            boolean soloOpino = pedido == RedDeFrases.SOLO_NOTA;
+            opiniones.get(nuevo.numero()).seGuardo(nuevo);
+            String mensaje = soloOpino ? "Guardado: la frase sigue igual" : nuevo.marcado() ? "Marcada como «No me gusta»"
                     : nuevo.ahora().equals(nuevo.original()) ? "Volvió a la frase de antes" : "Corrección guardada";
             avisos.put(nuevo.numero(), mensaje);
         }
@@ -213,32 +217,41 @@ public final class VentanaDeFrases extends Screen {
         campo.moveCursorToEnd(false);
         addRenderableWidget(campo);
 
-        var guardar = Boton.justo("Guardar", () -> enviar(numero, RedDeFrases.CAMBIAR, campo.getValue())).color(Estilo.DORADO);
-        addRenderableWidget(guardar);
+        int altoDeOpinion = opiniones.computeIfAbsent(numero, nueva -> new OpinionDeFrase(trozo)).crear(contenido - 8, this::addRenderableWidget);
+        List<Boton> botones = new ArrayList<>();
+        botones.add(Boton.justo("Guardar", () -> guardar(trozo)).color(Estilo.DORADO)
+                .ayuda("Guarda la frase como la dejaste y lo que hayas dicho de ella"));
 
-        var noMeGusta = Boton.justo("No me gusta", () -> enviar(numero, RedDeFrases.NO_ME_GUSTA, ""))
+        botones.add(Boton.justo("No me gusta", () -> enviar(numero, RedDeFrases.NO_ME_GUSTA, ""))
                 .color(trozo.marcado() ? Estilo.ERROR : Estilo.TEXTO)
-                .ayuda("Solo se dirá si no hay otra frase mejor");
-        addRenderableWidget(noMeGusta);
-
-        Boton volver = null;
+                .ayuda("Solo se dirá si no hay otra frase mejor"));
         if (trozo.marcado() || !trozo.ahora().equals(trozo.original())) {
-            volver = Boton.justo("Volver a la de antes", () -> enviar(numero, RedDeFrases.VOLVER, ""))
-                    .color(Estilo.TENUE);
-            addRenderableWidget(volver);
+            botones.add(Boton.justo("Volver a la de antes", () -> enviar(numero, RedDeFrases.VOLVER, ""))
+                    .color(Estilo.TENUE));
         }
+        botones.forEach(this::addRenderableWidget);
 
         String error = errores.getOrDefault(numero, "");
         List<FormattedCharSequence> lineasError = error.isEmpty() ? List.of() : font.split(Component.literal(error), contenido - 10);
         boolean conAviso = lineasError.isEmpty() && avisos.containsKey(numero);
         int extra = !lineasError.isEmpty() ? lineasError.size() * 10 + 4 : conAviso ? 13 : 0;
-        return new Tarjeta(trozo, campo, guardar, noMeGusta, volver, lineasError, ALTO_BASE + extra);
+        int alto = ALTO_BASE + altoDeOpinion + 6;
+        return new Tarjeta(trozo, campo, botones, lineasError, alto - 1, alto + extra);
+    }
+
+    /** Si solo se opinó de la frase, la frase no se toca. */
+    private void guardar(RedDeFrases.Trozo trozo) {
+        String texto = borradores.getOrDefault(trozo.numero(), trozo.ahora());
+        boolean igual = texto.strip().equals(trozo.ahora());
+        enviar(trozo.numero(), igual && opiniones.get(trozo.numero()).cambio() ? RedDeFrases.SOLO_NOTA : RedDeFrases.CAMBIAR, texto);
     }
 
     private void enviar(int numero, int que, String texto) {
+        pedido = que;
         errores.remove(numero);
         avisos.remove(numero);
-        PacketDistributor.sendToServer(new RedDeFrases.Corregir(numero, que, que == RedDeFrases.CAMBIAR ? texto : ""));
+        PacketDistributor.sendToServer(new RedDeFrases.Corregir(numero, que, que == RedDeFrases.CAMBIAR ? texto : "",
+                opiniones.get(numero).motivos(), opiniones.get(numero).nota()));
     }
 
     private void colocarTarjetas() {
@@ -247,26 +260,14 @@ public final class VentanaDeFrases extends Screen {
         int x = izquierda + MARGEN;
         int y = listaArriba - desplazo;
         for (Tarjeta tarjeta : tarjetas) {
-            int campoY = y + 22;
-            int botonesY = campoY + Estilo.ALTO + 4;
-            boolean campoVisible = campoY >= listaArriba - 2 && campoY + Estilo.ALTO <= listaArriba + listaAlto + 2;
-            boolean botonesVisibles = botonesY >= listaArriba - 2 && botonesY + Estilo.ALTO <= listaArriba + listaAlto + 2;
-
-            tarjeta.campo.setPosition(x + 4, campoY);
-            tarjeta.campo.visible = campoVisible;
-
+            int hasta = listaArriba + listaAlto;
+            OpinionDeFrase.poner(tarjeta.campo, x + 4, y + 22, listaArriba, hasta);
+            int botonesY = y + 22 + Estilo.ALTO + 4;
+            botonesY += opiniones.get(tarjeta.trozo.numero()).colocar(x + 4, botonesY, listaArriba, hasta) + 1;
             int bx = x + 4;
-            tarjeta.guardar.setPosition(bx, botonesY);
-            tarjeta.guardar.visible = botonesVisibles;
-            bx += tarjeta.guardar.getWidth() + 4;
-
-            tarjeta.noMeGusta.setPosition(bx, botonesY);
-            tarjeta.noMeGusta.visible = botonesVisibles;
-            bx += tarjeta.noMeGusta.getWidth() + 4;
-
-            if (tarjeta.volver != null) {
-                tarjeta.volver.setPosition(bx, botonesY);
-                tarjeta.volver.visible = botonesVisibles;
+            for (Boton boton : tarjeta.botones) {
+                OpinionDeFrase.poner(boton, bx, botonesY, listaArriba, hasta);
+                bx += boton.getWidth() + 4;
             }
             y += tarjeta.alto + SEPARACION;
         }
@@ -293,8 +294,8 @@ public final class VentanaDeFrases extends Screen {
         }
         if ((tecla == GLFW.GLFW_KEY_ENTER || tecla == GLFW.GLFW_KEY_KP_ENTER) && getFocused() instanceof Campo enfocado) {
             for (Tarjeta tarjeta : tarjetas) {
-                if (tarjeta.campo == enfocado) {
-                    enviar(tarjeta.trozo.numero(), RedDeFrases.CAMBIAR, enfocado.getValue());
+                if (tarjeta.campo == enfocado || opiniones.get(tarjeta.trozo.numero()).es(enfocado)) {
+                    guardar(tarjeta.trozo);
                     return true;
                 }
             }
@@ -346,7 +347,7 @@ public final class VentanaDeFrases extends Screen {
         }
         dibujo.disableScissor();
 
-        dibujarBarra(dibujo);
+        Estilo.barra(dibujo, izquierda + ancho - MARGEN - 3, listaArriba, listaAlto, totalAlto, desplazo);
         String pie = dialogoCerrado ? "La charla terminó, pero aún puedes guardar." : "Los huecos como {jugador} los llena el juego.";
         dibujo.drawString(font, Estilo.recortar(font, pie, ancho - 90), izquierda + MARGEN, arriba + alto - PIE + 8,
                 dialogoCerrado ? Estilo.DORADO : Estilo.APAGADO, false);
@@ -367,7 +368,7 @@ public final class VentanaDeFrases extends Screen {
         }
         dibujo.drawString(font, trozo.donde(), x + anchoTarjeta - anchoDonde - 5, y + 6, Estilo.APAGADO, false);
 
-        int textoY = y + 22 + Estilo.ALTO + 4 + Estilo.ALTO + 4;
+        int textoY = y + tarjeta.textoY;
         if (!tarjeta.lineasError.isEmpty()) {
             for (FormattedCharSequence linea : tarjeta.lineasError) {
                 dibujo.drawString(font, linea, x + 5, textoY, Estilo.ERROR, false);
@@ -376,16 +377,5 @@ public final class VentanaDeFrases extends Screen {
         } else if (avisos.containsKey(trozo.numero())) {
             dibujo.drawString(font, avisos.get(trozo.numero()), x + 5, textoY, Estilo.BIEN, false);
         }
-    }
-
-    private void dibujarBarra(GuiGraphics dibujo) {
-        if (totalAlto <= listaAlto) {
-            return;
-        }
-        int x = izquierda + ancho - MARGEN - 3;
-        dibujo.fill(x, listaArriba, x + 3, listaArriba + listaAlto, Estilo.FONDO_DE_CAMPO);
-        int largo = Math.max(16, listaAlto * listaAlto / totalAlto);
-        int y = listaArriba + (listaAlto - largo) * desplazo / Math.max(1, totalAlto - listaAlto);
-        dibujo.fill(x, y, x + 3, y + largo, Estilo.DORADO);
     }
 }

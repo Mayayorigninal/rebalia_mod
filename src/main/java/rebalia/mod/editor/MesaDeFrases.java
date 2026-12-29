@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -18,6 +19,8 @@ import rebalia.mod.datos.Problema;
 import rebalia.mod.dialogo.Correccion;
 import rebalia.mod.dialogo.Correcciones;
 import rebalia.mod.dialogo.LectorDeCorrecciones;
+import rebalia.mod.dialogo.Motivo;
+import rebalia.mod.dialogo.NotaDeFrase;
 import rebalia.mod.dialogo.Trozo;
 
 /** Corrige lo que un NPC acaba de decir. Se usa al momento y se guarda en correcciones/, sin volver a leer lo demás. */
@@ -36,7 +39,7 @@ public final class MesaDeFrases {
 
     /** Desde la ventana. */
     public static void corregir(ServerPlayer jugador, RedDeFrases.Corregir pedido) {
-        corregir(jugador, pedido.numero(), pedido.que(), pedido.texto(), error -> {
+        corregir(jugador, pedido, error -> {
             Oidas.Oida una = RebaliaMod.oidas() == null ? null : RebaliaMod.oidas().buscar(jugador, pedido.numero());
             if (una != null) {
                 PacketDistributor.sendToPlayer(jugador, RedDeFrases.Corregida.de(jugador, error, una));
@@ -47,35 +50,54 @@ public final class MesaDeFrases {
     }
 
     /**
-     * @param que     una de las de {@link RedDeFrases}
      * @param despues recibe "" si se guardó o qué está mal, ya en el hilo del servidor
      */
-    public static void corregir(ServerPlayer jugador, int numero, int que, String texto, Consumer<String> despues) {
-        Oidas.Oida una = RebaliaMod.oidas() == null || !Editores.puede(jugador) ? null : RebaliaMod.oidas().buscar(jugador, numero);
+    public static void corregir(ServerPlayer jugador, RedDeFrases.Corregir pedido, Consumer<String> despues) {
+        Oidas.Oida una = RebaliaMod.oidas() == null || !Editores.puede(jugador) ? null : RebaliaMod.oidas().buscar(jugador, pedido.numero());
         if (una == null) {
             despues.accept(Editores.puede(jugador) ? "Esa frase ya pasó hace mucho. Espera a oírla otra vez" : "No tienes permiso para corregir frases");
             return;
         }
         RebaliaMod.charlas().sigueAhi(jugador);
         Trozo trozo = una.trozo();
+        String quien = jugador.getGameProfile().getName();
+        List<Motivo> motivos = pedido.motivos().stream().map(Motivo::conNumero).filter(Objects::nonNull).distinct().toList();
+        String nota = pedido.nota().replaceAll("\\s+", " ").strip();
+        boolean opina = !motivos.isEmpty() || !nota.isEmpty();
         Correccion nueva;
         try {
-            nueva = nueva(trozo, que, texto, jugador.getGameProfile().getName());
+            if (nota.length() > NotaDeFrase.LARGO_MAXIMO) {
+                throw new IllegalArgumentException("Lo que escribiste es muy largo: tiene " + nota.length() + " letras y caben " + NotaDeFrase.LARGO_MAXIMO);
+            }
+            if (pedido.que() == RedDeFrases.SOLO_NOTA && !opina) {
+                throw new IllegalArgumentException("Falta decir qué tiene la frase: marca un motivo o escríbelo");
+            }
+            nueva = pedido.que() == RedDeFrases.SOLO_NOTA ? null : nueva(trozo, pedido.que(), pedido.texto(), quien);
         } catch (IllegalArgumentException noSirve) {
             despues.accept(noSirve.getMessage());
             return;
         }
         Mesa.hacer(jugador, (guardador, datos) -> {
-            String error = guardar(guardador, nueva);
+            String error = nueva == null ? "" : guardar(guardador, nueva);
             Mesa.enElServidor(jugador, poblacion -> {
-                if (error.isEmpty()) {
+                if (error.isEmpty() && nueva != null) {
                     Correcciones todas = poblacion.datos().reglas().correcciones().con(nueva);
                     poblacion.corregir(todas);
                     RebaliaMod.oidas().corregir(todas);
                     REGISTRO.info("{} corrigió «{}» ({}): {}", nueva.quien(), nueva.antes(), nueva.origen().archivo(),
                             nueva.noMeGusta() ? "no le gusta" : nueva.ahora() == null ? "vuelve a la de antes" : "«" + nueva.ahora() + "»");
                 }
-                despues.accept(error);
+                if (!error.isEmpty() || !opina) {
+                    despues.accept(error);
+                    return;
+                }
+                // Ya con lo que quedó escrito.
+                NotaDeFrase opinion = una.anotar(motivos, nota, quien);
+                una.opinar(opinion);
+                Mesa.hacer(jugador, (otraVez, enUso) -> {
+                    otraVez.anotar(NotaDeFrase.ARCHIVO, opinion.en(otraVez.leer(NotaDeFrase.ARCHIVO)), quien);
+                    Mesa.enElServidor(jugador, igual -> despues.accept(""));
+                });
             });
         });
     }

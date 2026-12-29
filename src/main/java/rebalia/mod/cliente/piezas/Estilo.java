@@ -36,6 +36,16 @@ public final class Estilo {
         });
     }
 
+    /** La barra de una lista que no cabe entera. Si cabe, no dibuja nada. */
+    public static void barra(GuiGraphics dibujo, int x, int y, int alto, int total, int desplazo) {
+        if (total > alto) {
+            int largo = Math.max(16, alto * alto / total);
+            int suyo = y + (alto - largo) * desplazo / (total - alto);
+            dibujo.fill(x, y, x + 3, y + alto, FONDO_DE_CAMPO);
+            dibujo.fill(x, suyo, x + 3, suyo + largo, DORADO);
+        }
+    }
+
     /** El texto que cabe en ese ancho, con «…» si sobra. */
     public static FormattedCharSequence recortar(Font letra, String texto, int ancho) {
         if (letra.width(texto) <= ancho) {

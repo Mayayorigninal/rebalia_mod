@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import rebalia.mod.Ajustes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.Registros;
 import rebalia.mod.datos.Hora;
@@ -177,6 +178,7 @@ public final class PruebasDeHablar {
                 """);
         escenario.cargar();
         var ana = escenario.jugador(11.5, 13.5);
+        Ajustes.SIEMPRE_EN_VENTANA.set(false);
         prueba.runAfterDelay(20, () -> ana.hablarCon(escenario.cuerpo("nora")));
         prueba.runAfterDelay(25, () -> {
             prueba.assertTrue(ana.dijeron("Nora: Bosteza.") && !ana.dijeron("Una voz"), "Dijo: " + ana.mensajes);

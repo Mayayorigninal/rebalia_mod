@@ -32,8 +32,11 @@ public final class Ajustes {
 
     public static final IntValue DISTANCIA_PARA_HABLAR = entero("dialogos.distancia", 8, 3, 64,
             "A cuántos bloques del NPC se corta la conversación.");
+    public static final BooleanValue SIEMPRE_EN_VENTANA = HOJA
+            .comment("Si todas las charlas se ven en la ventana, aunque el diálogo diga «mostrar: chat».")
+            .define("dialogos.siempre_en_ventana", true);
     public static final IntValue ESPERA_DE_RESPUESTA = entero("dialogos.espera", 120, 10, 3600,
-            "Cuántos segundos espera un NPC a que le contesten antes de seguir con su día.");
+            "Cuántos segundos espera un NPC a que le contesten, o a que le compren algo, antes de despedirse y seguir con su día.");
     public static final ConfigValue<List<? extends String>> COMANDOS_BLOQUEADOS = HOJA
             .comment("Comandos que ningún diálogo puede usar, sin la diagonal. Los que piden permiso 3 o más, como op, ban "
                     + "o stop, nunca se pueden usar, estén aquí o no.")

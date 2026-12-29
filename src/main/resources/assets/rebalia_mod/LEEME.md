@@ -39,6 +39,7 @@ Mientras hablas con un NPC, si puedes editar verás un lápiz pequeño en la esq
 - **Corregir**: pone la frase en el chat para que la cambies y presiones Enter. Lo que va entre llaves, como `{jugador}`, lo llena el juego: puedes moverlo o quitarlo, pero no poner uno que la frase no tenía, salvo `{jugador}` y `{npc}`.
 - **No me gusta**: la marca para rehacerla después. Mientras, solo la dicen si no les queda otra que venga igual de bien al caso.
 - **Volver a la de antes**: quita la corrección y la marca.
+- **Explicar**: dice qué tiene de malo, con un clic en los motivos o con tus palabras, aunque dejes la frase igual.
 
 Si una respuesta se armó con varias frases, cada una sale en su propio renglón. El cambio se oye desde la próxima vez, sin recargar, y vale para todos los que dicen esa frase. Queda en `correcciones/frases.yml`, con su código, lo que decía y lo que dice; el archivo original no se toca:
 
@@ -47,6 +48,8 @@ correcciones:
   - {c: T1, m: apertura, archivo: piezas/todos.yml, antes: "Hola. ¿Vienes de lejos?", ahora: "Hola. ¿Vienes de paso?", quien: Ana}
   - {archivo: dialogos/panadera.yml, antes: "¿Qué se te ofrece?", no_me_gusta: sí, quien: Ana}
 ```
+
+Lo que explicas queda en `notas/frases.yml`, junto con el momento en que se dijo: lo que se habían dicho antes, cómo se sentía, cómo se llevaban y por qué salió esa frase. El juego no lo usa; es para quien después la reescriba, que así no tiene que haber estado ahí. Puedes borrar las que ya atendiste.
 
 Si después cambias esa frase en su propio archivo, la corrección deja de aplicarse, porque ya no dice lo mismo.
 
@@ -298,7 +301,7 @@ Un diálogo está hecho de **partes** con nombre. Cada una dice algo y ofrece op
 - `texto` es una frase, o una lista para elegir una al azar.
 - `ir_a: inicio` vuelve a mirar `entrada`. Una opción sin `ir_a` termina la conversación.
 - `ir_a` en una parte sin opciones sigue solo con «Seguir».
-- `mostrar: chat`, al principio del archivo, lo escribe en el chat en vez de abrir una ventana.
+- `mostrar: chat`, al principio del archivo, lo escribe en el chat en vez de abrir una ventana. Solo se usa si `dialogos.siempre_en_ventana` está en `false` en `ajustes.toml`: normalmente todos hablan en la ventana.
 - En los textos, `{jugador}` y `{npc}` son sus nombres, `{monedas}` es cuánto dinero tiene el jugador y `{cuenta:clave}` es un número que se anotó. `*Así*` sale en cursiva y `**así**` en negrita.
 - Si un texto lleva `:` o empieza con `*`, `{`, `[` o `#`, va entre comillas.
 

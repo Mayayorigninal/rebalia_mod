@@ -38,11 +38,13 @@ final class Vigilante {
     private long muestras;
     private int avisos;
     private int ticks;
+    private final Map<String, Integer> encimados = new TreeMap<>();
 
     void revisar(Poblacion poblacion) {
         if (++ticks % REVISAR_PUERTAS == 0) {
             revisarPuertas(poblacion);
         }
+        contarEncimados(poblacion);
         for (Vecino vecino : poblacion.vecinos()) {
             var cuerpo = vecino.cuerpo();
             String id = vecino.ficha().id();
@@ -75,6 +77,23 @@ final class Vigilante {
             }
             if (Math.abs(toca.y - ahora.y) > 1.1) {
                 anotar("altura rara", vecino, hora, new Vec3(toca.x, toca.y, toca.z), ahora);
+            }
+        }
+    }
+
+    /** Parejas que están una dentro de la otra, por tick. Sentados o dormidos no cuentan: cada quien tiene su mueble. */
+    private void contarEncimados(Poblacion poblacion) {
+        var cuerpos = poblacion.vecinos().stream().map(Vecino::cuerpo).filter(uno -> uno != null && !uno.estaSentado()
+                && uno.actividad() != rebalia.mod.datos.Actividad.DORMIR).toList();
+        encimados.merge("de pie", cuerpos.size(), Integer::sum);
+        for (int i = 0; i < cuerpos.size(); i++) {
+            for (int j = i + 1; j < cuerpos.size(); j++) {
+                var uno = cuerpos.get(i);
+                var otro = cuerpos.get(j);
+                if (Math.hypot(uno.getX() - otro.getX(), uno.getZ() - otro.getZ()) < 0.45 && Math.abs(uno.getY() - otro.getY()) < 1) {
+                    int andan = (uno.caminante().vaCaminando() ? 1 : 0) + (otro.caminante().vaCaminando() ? 1 : 0);
+                    encimados.merge(andan == 0 ? "los dos quietos" : andan == 1 ? "uno pasa" : "los dos caminan", 1, Integer::sum);
+                }
             }
         }
     }
@@ -116,6 +135,6 @@ final class Vigilante {
     }
 
     String resumen() {
-        return "retraso medio %.2f, peor %.1f, %s".formatted(sumaRetrasos / Math.max(1, muestras), peorRetraso, cuentas);
+        return "retraso medio %.2f, peor %.1f, %s, encimados %s".formatted(sumaRetrasos / Math.max(1, muestras), peorRetraso, cuentas, encimados);
     }
 }

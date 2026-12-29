@@ -14,6 +14,20 @@ esperar 40
 comando rebalia npc hablar platica_0
 esperar 25
 foto 01_dialogo_lapiz
+clic @498,298
+esperar 10
+foto 03_corregir
+clic No va con su personalidad
+clic Suena a IA
+clic ¿Qué está mal? Explícalo si quieres, aunque dejes la frase igual
+escribir Muy seca, si ya somos amigos.
+esperar 5
+foto 04_corregir_con_motivos
+clic Guardar
+esperar 25
+foto 05_corregir_guardada
+tecla esc
+esperar 5
 tecla esc
 esperar 10
 comando rebalia editar

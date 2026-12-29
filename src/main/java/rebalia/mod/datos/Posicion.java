@@ -15,6 +15,15 @@ public final class Posicion {
         return this;
     }
 
+    /** Si está más lejos que eso de ese lugar, la acerca. No toca la altura. */
+    public void aCuandoMucho(double tope, double deX, double deZ) {
+        double lejos = Math.hypot(x - deX, z - deZ);
+        if (lejos > tope) {
+            x = deX + (x - deX) * tope / lejos;
+            z = deZ + (z - deZ) * tope / lejos;
+        }
+    }
+
     public double distanciaCuadrada(double otroX, double otroY, double otroZ) {
         double dx = x - otroX;
         double dy = y - otroY;

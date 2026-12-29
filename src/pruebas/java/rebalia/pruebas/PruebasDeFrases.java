@@ -19,6 +19,7 @@ import rebalia.mod.charla.RedDeFrases;
 import rebalia.mod.charla.RedDeVecinos;
 import rebalia.mod.dialogo.Historial;
 import rebalia.mod.dialogo.LectorDeCorrecciones;
+import rebalia.mod.dialogo.NotaDeFrase;
 import rebalia.mod.editor.MesaDeFrases;
 import rebalia.mod.poblacion.Archivador;
 
@@ -155,6 +156,44 @@ public final class PruebasDeFrases {
         }).thenSucceed();
     }
 
+    /** Sin cambiar la frase, se guarda qué tiene de malo y todo lo que hace falta para entenderlo después. */
+    @GameTest(template = PATIO, batch = "explicar_frase", timeoutTicks = PACIENCIA)
+    public static void seExplicaQueTieneDeMalo(GameTestHelper prueba) {
+        var escenario = conNora(prueba, List.of("Falso0"));
+        escenario.escribir("npcs/nora.yml", "nombre: Nora\ntipo: aldeano\nagenda: [{hora: 6:00, hacer: esperar, en: aqui}]\n"
+                + "dialogo: {a: {texto: Hola., opciones: [{texto: ¿Qué tal?, ir_a: b}]}, b: {texto: \"Bien, {jugador}.\"}}\n");
+        escenario.cargar();
+        var ana = escenario.jugador(11.5, 13.5);
+        ana.setData(Registros.HISTORIAL, new Historial());
+        int[] numero = new int[1];
+        prueba.startSequence().thenIdle(20).thenExecute(() -> {
+            ana.hablarCon(escenario.cuerpo("nora"));
+            ana.elegir(0);
+            numero[0] = ana.ultimo(RedDeFrases.Corregibles.class).trozos().getFirst().numero();
+            ana.delEditor.clear();
+            MesaDeFrases.corregir(ana, new RedDeFrases.Corregir(numero[0], RedDeFrases.SOLO_NOTA, ""));
+            ana.leer();
+            prueba.assertTrue(ana.ultimo(RedDeFrases.Corregida.class).error().contains("Falta decir"), "Aceptó una nota vacía");
+            ana.delEditor.clear();
+            MesaDeFrases.corregir(ana, new RedDeFrases.Corregir(numero[0], RedDeFrases.SOLO_NOTA, "", List.of(0, 2, 99), "Muy seca:\n nos llevamos bien"));
+        }).thenWaitUntil(() -> prueba.assertTrue(ana.ultimo(RedDeFrases.Corregida.class) != null, "Todavía no contesta")).thenExecute(() -> {
+            var quedo = ana.ultimo(RedDeFrases.Corregida.class);
+            prueba.assertValueEqual(quedo.error() + quedo.entera().getString(), "Bien, Falso0.", "la frase sigue igual");
+            prueba.assertValueEqual(enDisco(), "", "correcciones");
+            String notas = enDisco(NotaDeFrase.ARCHIVO);
+            for (String algo : List.of("npc: Nora", "frase: \"Bien, {jugador}.\"", "dicho: \"Bien, Falso0.\"", "No va con su personalidad", "Suena a IA",
+                    "nota: \"Muy seca: nos llevamos bien\"", "- \"Nora: Hola.\"", "- \"Jugador: ¿Qué tal?\"", "estaba:", "anoto: Falso0")) {
+                prueba.assertTrue(notas.contains(algo), "Falta «" + algo + "» en: " + notas);
+            }
+            ana.delEditor.clear();
+            MesaDeFrases.corregir(ana, new RedDeFrases.Corregir(numero[0], RedDeFrases.CAMBIAR, "Bien, ¿y tú?", List.of(3), ""));
+        }).thenWaitUntil(() -> prueba.assertTrue(ana.ultimo(RedDeFrases.Corregida.class) != null, "Todavía no contesta")).thenExecute(() -> {
+            String notas = enDisco(NotaDeFrase.ARCHIVO);
+            prueba.assertTrue(notas.contains("quedo: \"Bien, ¿y tú?\"") && notas.contains("Se repite") && !notas.contains("Suena a IA")
+                    && notas.split("- id:").length == 2, "No la reemplazó: " + notas);
+        }).thenSucceed();
+    }
+
     private static String ocurrido(JugadorFalso jugador) {
         return jugador.ultimo(RedDeVecinos.DeQuien.class).ocurrido().stream().map(Component::getString).toList().toString();
     }
@@ -181,8 +220,12 @@ public final class PruebasDeFrases {
     }
 
     private static String enDisco() {
+        return enDisco(LectorDeCorrecciones.ARCHIVO);
+    }
+
+    private static String enDisco(String archivo) {
         try {
-            var ruta = Archivador.carpeta().resolve(LectorDeCorrecciones.ARCHIVO);
+            var ruta = Archivador.carpeta().resolve(archivo);
             return Files.exists(ruta) ? Files.readString(ruta) : "";
         } catch (IOException error) {
             throw new UncheckedIOException(error);

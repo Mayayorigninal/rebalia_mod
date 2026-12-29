@@ -270,7 +270,7 @@ final class VentanaDeHistorial extends Screen {
         }
         dibujo.disableScissor();
 
-        dibujarBarra(dibujo);
+        Estilo.barra(dibujo, izquierda + ancho - MARGEN - 3, listaArriba, listaAlto, totalAlto, desplazo);
         String pie = historial == null ? "Elige un personaje para ver lo hablado."
                 : "Diálogo normal · Morado: rumor · Verde agua: evento real.";
         dibujo.drawString(font, Estilo.recortar(font, pie, ancho - 85), izquierda + MARGEN, arriba + alto - PIE + 8, Estilo.APAGADO, false);
@@ -379,17 +379,6 @@ final class VentanaDeHistorial extends Screen {
             PanelDeVecino.dibujarAvisoDelTexto(dibujo, font, entrada.renglones, x + 7, ry, x + contenido, 10, ratonX, ratonY);
             y += entrada.alto + SEPARACION;
         }
-    }
-
-    private void dibujarBarra(GuiGraphics dibujo) {
-        if (totalAlto <= listaAlto) {
-            return;
-        }
-        int x = izquierda + ancho - MARGEN - 3;
-        int largo = Math.max(16, listaAlto * listaAlto / totalAlto);
-        int y = listaArriba + (listaAlto - largo) * desplazo / Math.max(1, totalAlto - listaAlto);
-        dibujo.fill(x, listaArriba, x + 3, listaArriba + listaAlto, Estilo.FONDO_DE_CAMPO);
-        dibujo.fill(x, y, x + 3, y + largo, Estilo.DORADO);
     }
 
     private static void sonar() {

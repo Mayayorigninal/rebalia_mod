@@ -8,7 +8,8 @@ import rebalia.mod.dialogo.condiciones.DeLaPlatica;
 
 /**
  * Le agrega a un diálogo propio la pregunta «¿Cómo estás?», que lleva al diálogo que tienen todos los que sienten. Así no hay
- * que escribirla en cada NPC.
+ * que escribirla en cada NPC. También la lleva quien empieza con una frase sin nada que contestar: si no, la charla
+ * terminaría ahí, sin el menú de acciones, y parecería que ya no quiere hablar.
  */
 public final class Injerto {
     /** La parte del diálogo de todos a la que se llega preguntando. */
@@ -18,6 +19,7 @@ public final class Injerto {
     private static final String PREGUNTA = "¿Cómo estás?";
     /** Con esto empiezan los nombres de las partes injertadas, para que no choquen con las del diálogo propio. */
     private static final String PREFIJO = "mente:";
+    private static final String DESPEDIDA = "Hasta luego.";
     private static final int CABEN = 9;
 
     private Injerto() {
@@ -29,8 +31,9 @@ public final class Injerto {
         boolean cabe = false;
         for (Dialogo.Regla regla : propio.entrada()) {
             Dialogo.Parte parte = propio.partes().get(regla.irA());
-            // Donde solo se puede seguir, no hay nada que preguntar.
-            if (parte != null && parte.opciones().size() < CABEN && parte.opciones().stream().anyMatch(una -> !una.texto().isEmpty())) {
+            // Donde solo se puede seguir, o a un dormido, no hay nada que preguntar.
+            if (parte != null && !regla.si().esParaDormidos() && parte.opciones().size() < CABEN
+                    && (parte.opciones().isEmpty() || parte.opciones().stream().anyMatch(una -> !una.texto().isEmpty()))) {
                 partes.put(parte.nombre(), con(parte));
                 cabe = true;
             }
@@ -50,6 +53,9 @@ public final class Injerto {
     /** Al final, o antes de la última opción si es para despedirse. */
     private static Dialogo.Parte con(Dialogo.Parte parte) {
         List<Dialogo.Opcion> opciones = new ArrayList<>(parte.opciones());
+        if (opciones.isEmpty()) {
+            opciones.add(new Dialogo.Opcion(DESPEDIDA, Condicion.SIEMPRE, null, List.of(), null));
+        }
         opciones.add(opciones.getLast().irA() == null ? opciones.size() - 1 : opciones.size(), new Dialogo.Opcion(PREGUNTA, Condicion.SIEMPRE, null, List.of(), PREFIJO + PARTE));
         return new Dialogo.Parte(parte.nombre(), parte.lineas(), parte.alEntrar(), List.copyOf(opciones));
     }

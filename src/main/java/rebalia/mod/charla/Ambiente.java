@@ -343,7 +343,8 @@ public final class Ambiente {
                 new Red.Decir(cuerpo.getId(), aQuien == null ? Red.Decir.NADIE : aQuien.getId(), como, ticks, Formato.leer(texto)));
         for (ServerPlayer jugador : ((ServerLevel) cuerpo.level()).players()) {
             if (jugador.distanceToSqr(cuerpo) <= SE_LEE * SE_LEE) {
-                RebaliaMod.oidas().oir(jugador, vecino.ficha().nombre(), Oidas.AL_AIRE, 0, trozos);
+                RebaliaMod.oidas().oir(jugador, vecino.ficha().nombre(), Oidas.AL_AIRE, 0, trozos,
+                        Recordador.alAire(jugador, vecino, trozos));
             }
         }
         callarAlrededor(cuerpo, ticks + Ajustes.SILENCIO.get() * 20);

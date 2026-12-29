@@ -136,6 +136,20 @@ public final class Terreno {
         return arriba > suelo && cabe(nivel, x2, arriba, z2, holgado) ? arriba : Double.NaN;
     }
 
+    /** Si entre dos lugares el suelo casi no sube ni baja: ni una mesa, ni la orilla de un compostador. */
+    static boolean esPlano(Level nivel, double x1, double y, double z1, double x2, double z2) {
+        int pasos = Math.max(1, (int) Math.ceil(Math.hypot(x2 - x1, z2 - z1) * 5));
+        for (int i = 0; i <= pasos; i++) {
+            double x = x1 + (x2 - x1) * i / pasos;
+            double z = z1 + (z2 - z1) * i / pasos;
+            double suelo = suelo(nivel, x, z, y + SUBE, y - SUBE);
+            if (!(Math.abs(suelo - y) < 0.6) || !cabe(nivel, x, suelo, z)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Si se puede caminar derecho entre dos lugares, de ida y de vuelta: dejarse caer no cuenta. */
     public static boolean seCamina(Level nivel, double x1, double y1, double z1, double x2, double y2, double z2) {
         double largo = Math.hypot(x2 - x1, z2 - z1);

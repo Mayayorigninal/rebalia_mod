@@ -1,5 +1,6 @@
 package rebalia.mod.charla;
 
+import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -12,17 +13,23 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import rebalia.mod.RebaliaMod;
+import rebalia.mod.dialogo.Motivo;
+import rebalia.mod.dialogo.NotaDeFrase;
 import rebalia.mod.editor.MesaDeFrases;
 
 /** Corregir desde el juego lo que un NPC acaba de decir. Solo se le manda a quien puede editar. */
 public final class RedDeFrases {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     /** En {@link Corregir#que}. */
     public static final int CAMBIAR = 0;
     /** Se seguirá diciendo solo cuando no haya otra, hasta que alguien la rehaga. */
     public static final int NO_ME_GUSTA = 1;
     /** Vuelve a decir lo de antes y le quita la marca. */
     public static final int VOLVER = 2;
+    /** La deja como está y solo guarda lo que se opina de ella. */
+    public static final int SOLO_NOTA = 3;
+
+    private static final StreamCodec<ByteBuf, List<Integer>> NUMEROS = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(16));
 
     /**
      * Un trozo de lo que se dijo. Una frase puede llevar varios, en orden, y cada uno se corrige aparte.
@@ -35,8 +42,11 @@ public final class RedDeFrases {
      * @param ahora    lo mismo, con lo que alguien ya haya corregido; es lo que se pone en el campo para cambiarlo
      * @param marcado  si ya se dijo que no gusta
      * @param dicho    lo que se leyó
+     * @param motivos  lo que ya se opinó de ella: los lugares de {@link Motivo} que se marcaron
+     * @param nota     lo que ya se escribió de ella, o ""
      */
-    public record Trozo(int numero, int frase, String quien, String donde, String original, String ahora, boolean marcado, Component dicho) {
+    public record Trozo(int numero, int frase, String quien, String donde, String original, String ahora, boolean marcado, Component dicho,
+                        List<Integer> motivos, String nota) {
         static final StreamCodec<RegistryFriendlyByteBuf, Trozo> CODEC = StreamCodec.of((bufer, uno) -> {
             bufer.writeVarInt(uno.numero);
             bufer.writeVarInt(uno.frase);
@@ -46,14 +56,17 @@ public final class RedDeFrases {
             bufer.writeUtf(uno.ahora);
             bufer.writeBoolean(uno.marcado);
             ComponentSerialization.STREAM_CODEC.encode(bufer, uno.dicho);
+            NUMEROS.encode(bufer, uno.motivos);
+            bufer.writeUtf(uno.nota);
         }, bufer -> new Trozo(bufer.readVarInt(), bufer.readVarInt(), bufer.readUtf(), bufer.readUtf(), bufer.readUtf(), bufer.readUtf(),
-                bufer.readBoolean(), ComponentSerialization.STREAM_CODEC.decode(bufer)));
+                bufer.readBoolean(), ComponentSerialization.STREAM_CODEC.decode(bufer), NUMEROS.decode(bufer), bufer.readUtf()));
 
         static Trozo de(Oidas.Oida una) {
             var trozo = una.trozo();
             var origen = trozo.origen();
             String donde = origen.codigo().isEmpty() ? origen.archivo() : origen.codigo() + " · " + origen.archivo();
-            return new Trozo(una.numero(), una.lugar(), una.quien(), donde, trozo.original(), trozo.texto(), trozo.marcado(), Formato.leer(trozo.dicho()));
+            return new Trozo(una.numero(), una.lugar(), una.quien(), donde, trozo.original(), trozo.texto(), trozo.marcado(), Formato.leer(trozo.dicho()),
+                    una.motivos().stream().map(Motivo::ordinal).toList(), una.nota());
         }
     }
 
@@ -85,12 +98,22 @@ public final class RedDeFrases {
         }
     }
 
-    /** Del jugador al servidor. @param texto solo con {@link #CAMBIAR} */
-    public record Corregir(int numero, int que, String texto) implements CustomPacketPayload {
+    /**
+     * Del jugador al servidor. Lo que se opina se guarda junto con lo que se haga, o solo, con {@link #SOLO_NOTA}.
+     *
+     * @param texto   solo con {@link #CAMBIAR}
+     * @param motivos los lugares de {@link Motivo} que marcó, o vacía
+     * @param nota    lo que explicó con sus palabras, o ""
+     */
+    public record Corregir(int numero, int que, String texto, List<Integer> motivos, String nota) implements CustomPacketPayload {
         static final Type<Corregir> TIPO = tipo("corregir_frase");
         static final StreamCodec<RegistryFriendlyByteBuf, Corregir> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Corregir::numero, ByteBufCodecs.VAR_INT, Corregir::que, ByteBufCodecs.stringUtf8(1000), Corregir::texto,
-                Corregir::new);
+                NUMEROS, Corregir::motivos, ByteBufCodecs.stringUtf8(NotaDeFrase.LARGO_MAXIMO * 2), Corregir::nota, Corregir::new);
+
+        public Corregir(int numero, int que, String texto) {
+            this(numero, que, texto, List.of(), "");
+        }
 
         @Override
         public Type<Corregir> type() {

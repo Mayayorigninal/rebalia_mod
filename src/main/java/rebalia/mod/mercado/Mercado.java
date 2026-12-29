@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.network.PacketDistributor;
+import rebalia.mod.Ajustes;
 import rebalia.mod.RebaliaMod;
 import rebalia.mod.charla.Charla;
 import rebalia.mod.charla.ContextoDelJuego;
@@ -43,8 +44,9 @@ public final class Mercado {
      * @param tienda  su nombre, o «cajero»
      * @param deLejos si no importa a qué distancia estén
      * @param vista   lo último que se le mandó
+     * @param desde   en qué tick la abrió, o hizo algo por última vez
      */
-    private record Ventana(ServerPlayer jugador, Vecino vecino, BlockPos bloque, String tienda, boolean deLejos, Object vista) {
+    private record Ventana(ServerPlayer jugador, Vecino vecino, BlockPos bloque, String tienda, boolean deLejos, Object vista, int desde) {
         boolean esCajero() {
             return tienda.equals(LectorDeTienda.CAJERO);
         }
@@ -90,11 +92,16 @@ public final class Mercado {
 
     /** @param cual una tienda, o «cajero» */
     public void abrir(ServerPlayer jugador, Vecino vecino, String cual, boolean deLejos) {
-        abrir(new Ventana(jugador, vecino, null, cual, deLejos, null));
+        abrir(new Ventana(jugador, vecino, null, cual, deLejos, null, servidor.getTickCount()));
     }
 
     public void abrirCajero(ServerPlayer jugador, BlockPos bloque) {
-        abrir(new Ventana(jugador, null, bloque, LectorDeTienda.CAJERO, false, null));
+        abrir(new Ventana(jugador, null, bloque, LectorDeTienda.CAJERO, false, null, servidor.getTickCount()));
+    }
+
+    /** Lleva mucho sin comprar ni vender nada: quien lo atiende tiene cosas que hacer. */
+    private boolean seOlvido(Ventana ventana) {
+        return ventana.vecino != null && servidor.getTickCount() - ventana.desde > Ajustes.ESPERA_DE_RESPUESTA.get() * 20;
     }
 
     private void abrir(Ventana ventana) {
@@ -191,7 +198,7 @@ public final class Mercado {
         var mensaje = ventana.esCajero() ? Cajero.ver(jugador, bolsa, correo.buzon(), nota, abre)
                 : ver(ventana, bolsa, nota, abre);
         abiertas.put(jugador.getUUID(), new Ventana(jugador, ventana.vecino, ventana.bloque, ventana.tienda, ventana.deLejos,
-                resumen(mensaje)));
+                resumen(mensaje), nota == Nota.NINGUNA ? ventana.desde : servidor.getTickCount()));
         PacketDistributor.sendToPlayer(jugador, mensaje);
     }
 
@@ -238,6 +245,10 @@ public final class Mercado {
         }
         for (Ventana ventana : List.copyOf(abiertas.values())) {
             if (vigente(ventana.jugador, ventana.esCajero()) == null) {
+                continue;
+            }
+            if (seOlvido(ventana)) {
+                terminar(ventana.jugador);
                 continue;
             }
             if (ventana.vecino != null) {

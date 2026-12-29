@@ -200,8 +200,9 @@ final class Edificios {
         }
         banca(lote, 2, 9);
         banca(lote, 7, 9);
-        lote.poner(5, 0, 8, Registros.BUZON.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
-        lote.poner(5, 0, 6, Registros.CAJERO.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
+        // A los lados del pasillo: en medio, la gente se subía en ellos para pasar.
+        lote.poner(4, 0, 7, Registros.BUZON.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
+        lote.poner(6, 0, 7, Registros.CAJERO.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
     }
 
     private static void banca(Lote lote, int x, int z) {

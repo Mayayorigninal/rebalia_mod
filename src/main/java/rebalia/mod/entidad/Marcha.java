@@ -3,7 +3,9 @@ package rebalia.mod.entidad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import rebalia.mod.datos.Posicion;
 import rebalia.mod.datos.Punto;
 import rebalia.mod.datos.Ruta;
@@ -21,6 +23,10 @@ public final class Marcha {
     private static final double VER_JUGADOR = 3;
     private static final double ESPACIO = 0.95;
     private static final int PACIENCIA = 60;
+    private static final int PACIENCIA_ENTRE_VECINOS = 28;
+    private static final double MUY_TARDE = 4;
+    /** Desde aquí ya se ve si el lugar al que va está ocupado. */
+    private static final double CASI = 1.2;
     /** Por la orilla del camino solo se pisa lo que está casi al mismo nivel: nadie se sube a una silla. */
     private static final double ESCALON = 0.6;
     /** Si le falta más que esto para llegar a su carril, se hace a un lado antes de seguir. Y de a cuánto prueba. */
@@ -38,12 +44,15 @@ public final class Marcha {
     private Ruta ruta;
     private double avance;
     private double prisa = 1;
+    private double atraso;
 
     /** Cuánto va a la derecha del centro del camino, cuánto quiere ir, y hasta dónde sigue fuera de su carril. */
     private double carril;
     private double carrilMeta;
     private double desviadoHasta;
 
+    /** Qué tanto de su paso lleva, para no encimarse con otro vecino. */
+    private double freno = 1;
     private int espera;
     private int esperado;
     private double sinEsperarHasta;
@@ -75,9 +84,12 @@ public final class Marcha {
         olvidarObstaculo();
         ruta = Puertas.deFrente(nivel(), nueva);
         avance = desde;
+        carril = 0;
         carrilMeta = ruta.carril(desde, vecino.lado());
         desviadoHasta = 0;
         sinEsperarHasta = 0;
+        atraso = 0;
+        freno = 1;
     }
 
     /** Pone el cuerpo en la ruta, sin caminar hasta ella. */
@@ -100,7 +112,13 @@ public final class Marcha {
 
     /** Quien se retrasó por ceder el paso o rodear algo aprieta un poco el paso. */
     void apurarseSiFaltanMasDe(double bloques) {
-        prisa = ruta.largo() - avance > Math.max(0, bloques) + 1.5 ? 1.25 : 1;
+        atraso = ruta.largo() - avance - Math.max(0, bloques);
+        prisa = atraso > MUY_TARDE ? 1.45 : atraso > 1.5 ? 1.25 : 1;
+    }
+
+    /** Cuántos bloques va detrás de su plan. */
+    double atraso() {
+        return ruta == null ? 0 : atraso;
     }
 
     /** La siguiente esquina de su ruta que tiene nombre en los caminos. */
@@ -123,15 +141,24 @@ public final class Marcha {
 
     // ---- En la vía ----
 
-    /** Un paso de esa cantidad de ticks. Devuelve true si con él llega al final. */
+    /** Devuelve true si con ese paso llega al final. */
     boolean avanzar(int ticks) {
-        if (espera > 0) {
-            espera -= ticks;
+        if (ticks > 1) {
+            // De lejos nadie cede el paso.
+            freno = 1;
+            prisa = Math.min(prisa, 1.25);
+        }
+        if (espera > 0 || freno == 0) {
+            espera = Math.max(0, espera - ticks);
             return false;
+        }
+        if (ruta.largo() - avance < CASI && Huecos.hayAlguien(npc, vecino, ruta.fin().x(), npc.getY(), ruta.fin().z())) {
+            // Ya hay alguien parado ahí: se acomoda a un lado.
+            return true;
         }
         // Quien va por la orilla de una calle ancha y topa con algo primero se hace a un lado, y casi no avanza.
         boolean deLado = avance <= desviadoHasta && Math.abs(carril - carrilMeta) > DE_LADO;
-        double nuevo = avance + vecino.ficha().velocidad() * prisa * ticks * (deLado ? 0.3 : 1);
+        double nuevo = avance + vecino.ficha().velocidad() * prisa * freno * ticks * (deLado ? 0.3 : 1);
         carril = Mth.approach((float) carril, (float) carrilMeta, (deLado ? 0.11f : 0.08f) * ticks);
         mirarDelante(Math.min(Math.max(avance + VISTA, nuevo), ruta.largo()));
         if (tapado) {
@@ -146,23 +173,23 @@ public final class Marcha {
             vecino.poblacion().retirar(vecino);
             return false;
         }
-        noSaltar(vecino.ficha().velocidad() * prisa * ticks * 2);
+        // En las vueltas cerradas la vía cambia de lado de golpe; el cuerpo la alcanza en unos cuantos pasos.
+        aqui.aCuandoMucho(vecino.ficha().velocidad() * prisa * ticks * 2, npc.getX(), npc.getZ());
         double suelo = Terreno.suelo(nivel(), aqui.x, aqui.z, npc.getY() + Terreno.SUBE, npc.getY() - Terreno.BAJA);
+        if (suelo - npc.getY() > ESCALON && Math.abs(carril) > 0.1 && !subeElCamino(nuevo)) {
+            // Se hizo a un lado y ahí hay un mueble o una pared: no se trepa, vuelve al centro.
+            suelo = npc.getY();
+            desviarse(0, 3);
+        }
         avance = nuevo;
         npc.poner(aqui.x, Double.isNaN(suelo) ? npc.getY() : suelo, aqui.z,
                 Mth.approachDegrees(npc.getYRot(), aqui.giro, 20 * ticks));
         return false;
     }
 
-    /** En las vueltas cerradas la vía cambia de lado de golpe; el cuerpo la alcanza en unos cuantos pasos. */
-    private void noSaltar(double tope) {
-        double dx = aqui.x - npc.getX();
-        double dz = aqui.z - npc.getZ();
-        double paso = Math.hypot(dx, dz);
-        if (paso > tope) {
-            aqui.x = npc.getX() + dx * tope / paso;
-            aqui.z = npc.getZ() + dz * tope / paso;
-        }
+    private boolean subeElCamino(double donde) {
+        ruta.en(donde, 0, delante);
+        return Terreno.suelo(nivel(), delante.x, delante.z, npc.getY() + Terreno.SUBE, npc.getY() - Terreno.BAJA) - npc.getY() > ESCALON;
     }
 
     /** Moverse a un chunk sin cargar obligaría al servidor a cargarlo ahí mismo. */
@@ -240,43 +267,74 @@ public final class Marcha {
 
     /** Si un jugador le estorba, lo rodea. Si no hay por dónde, espera hasta 3 segundos y sigue de frente. */
     void cederElPaso() {
-        Player jugador = avance < sinEsperarHasta ? null : jugadorDelante();
-        if (jugador == null) {
+        if (avance < sinEsperarHasta) {
+            freno = 1;
             return;
         }
+        Player jugador = Cortesia.jugadorDelante(npc, VER_JUGADOR, ESPACIO - 0.1);
+        if (jugador != null) {
+            freno = 1;
+            pasarJuntoA(jugador, false);
+        } else {
+            cederALosVecinos();
+        }
+    }
+
+    private void cederALosVecinos() {
+        var consejo = Cortesia.consejo(npc, vecino, haciaElFrente(prisa));
+        freno = consejo.freno();
+        if (consejo.rodear() != null) {
+            pasarJuntoA(consejo.rodear(), consejo.rodear().caminante().vaCaminando());
+        }
+        if (freno == 0) {
+            esperar(PACIENCIA_ENTRE_VECINOS);
+        }
+    }
+
+    /** Si ya esperó más de eso, sigue de frente. */
+    private void esperar(int paciencia) {
+        esperado += 4;
+        if (esperado > paciencia) {
+            esperado = 0;
+            espera = 0;
+            freno = 1;
+            sinEsperarHasta = avance + 3;
+        }
+    }
+
+    /** Rodea a quien le estorba. @param porLaDerecha si también él se va a hacer a un lado, para que no escojan el mismo */
+    private void pasarJuntoA(LivingEntity jugador, boolean porLaDerecha) {
         // Cuánto está el jugador a la derecha del centro del camino. Se pasa por el lado contrario.
         ruta.en(avance, 0, delante);
         double giro = delante.giro * Mth.DEG_TO_RAD;
         double lado = -(jugador.getX() - delante.x) * Math.cos(giro) - (jugador.getZ() - delante.z) * Math.sin(giro);
-        double libre = lado > 0 ? lado - ESPACIO : lado + ESPACIO;
-        ruta.en(Math.min(avance + 1.2, ruta.largo()), libre, delante);
-        if (Math.abs(desnivel(delante, false)) < ESCALON) {
+        double libre = lado > 0 && !porLaDerecha ? lado - ESPACIO : lado + ESPACIO;
+        double alOtroLado = lado > 0 && !porLaDerecha ? lado + ESPACIO : lado - ESPACIO;
+        if (cabePor(libre)) {
             desviarse(libre, VER_JUGADOR);
+        } else if (cabePor(alOtroLado)) {
+            desviarse(alOtroLado, VER_JUGADOR);
         } else if (npc.distanceToSqr(jugador) < 2) {
             espera = 6;
-            esperado += 4;
-            if (esperado > PACIENCIA) {
-                esperado = 0;
-                espera = 0;
-                sinEsperarHasta = avance + 3;
-            }
+            esperar(jugador instanceof Player ? PACIENCIA : PACIENCIA_ENTRE_VECINOS / 3);
         }
     }
 
-    private Player jugadorDelante() {
-        double frenteX = -Mth.sin(npc.getYRot() * Mth.DEG_TO_RAD);
-        double frenteZ = Mth.cos(npc.getYRot() * Mth.DEG_TO_RAD);
-        for (Player jugador : npc.level().players()) {
-            double dx = jugador.getX() - npc.getX();
-            double dz = jugador.getZ() - npc.getZ();
-            double deFrente = dx * frenteX + dz * frenteZ;
-            double deLado = Math.abs(dx * frenteZ - dz * frenteX);
-            if (deFrente > 0 && deFrente < VER_JUGADOR && deLado < ESPACIO - 0.1 && !jugador.isSpectator()
-                    && Math.abs(jugador.getY() - npc.getY()) < 1.5) {
-                return jugador;
-            }
+    private boolean cabePor(double otroCarril) {
+        ruta.en(Math.min(avance + 1.2, ruta.largo()), otroCarril, delante);
+        return Math.abs(desnivel(delante, false)) < ESCALON && Terreno.esPlano(nivel(), npc.getX(), npc.getY(), npc.getZ(), delante.x, delante.z);
+    }
+
+    /** Hacia dónde se mueve en cada tick, o cero si espera a que pase alguien. */
+    Vec3 paso() {
+        if (ruta == null || espera > 0 || freno == 0 || tapado) {
+            return Vec3.ZERO;
         }
-        return null;
+        return haciaElFrente(prisa * freno);
+    }
+
+    private Vec3 haciaElFrente(double cuanto) {
+        return Vec3.directionFromRotation(0, npc.getYRot()).scale(vecino.ficha().velocidad() * cuanto);
     }
 
     // ---- Obstáculos ----

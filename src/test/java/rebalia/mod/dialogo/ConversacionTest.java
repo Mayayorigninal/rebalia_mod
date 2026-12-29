@@ -173,6 +173,17 @@ class ConversacionTest {
         assertEquals("Hola, Ana. Soy Marta Olmo.", dice(charla));
     }
 
+    /** Quien solo tiene una frase también se queda a platicar: sin nada que contestar no saldría el menú. */
+    @Test
+    void aQuienNoTieneOpcionesTambienSeLePuedeHablar() {
+        List<Problema> problemas = new ArrayList<>();
+        var campos = new Campos("x.yml", LectorYaml.leer("x.yml", "dialogo: {a: {texto: Qué gusto verte.}}\n", problemas::add), problemas::add);
+        Dialogo junto = Injerto.en(LectorDeDialogo.leer("x", campos), Reglas.delMod().dialogo());
+        conMente(Map.of());
+        var saludo = new Conversacion(junto, ana).empezar(false);
+        assertEquals(List.of("¿Cómo estás?", "Hasta luego."), saludo.respuestas().stream().map(Conversacion.Respuesta::texto).toList());
+    }
+
     @Test
     void despedirseTerminaLaCharla() {
         var charla = con(PANADERA);
