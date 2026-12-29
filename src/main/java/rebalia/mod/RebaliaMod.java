@@ -39,10 +39,14 @@ import rebalia.mod.editor.Editores;
 import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.Acomodo;
 import rebalia.mod.entidad.RedDePrendas;
+import rebalia.mod.llamadas.RedDeLlamadas;
 import rebalia.mod.mercado.Mercado;
 import rebalia.mod.mercado.RedDelMercado;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
+import rebalia.mod.social.RedDeFotos;
+import rebalia.mod.social.RedDeMensajes;
+import rebalia.mod.social.RedSocial;
 
 @Mod(RebaliaMod.ID)
 public final class RebaliaMod {
@@ -66,6 +70,10 @@ public final class RebaliaMod {
         busDelMod.addListener(RedDePrendas::registrar);
         busDelMod.addListener(RedDelMercado::registrar);
         busDelMod.addListener(RedDelCelular::registrar);
+        busDelMod.addListener(RedDeFotos::registrar);
+        busDelMod.addListener(RedSocial::registrar);
+        busDelMod.addListener(RedDeMensajes::registrar);
+        busDelMod.addListener(RedDeLlamadas::registrar);
         busDelMod.addListener(RebaliaMod::ofrecerPaquetes);
         contenedor.registerConfig(ModConfig.Type.SERVER, Ajustes.ESPECIFICACION, ID + "/ajustes.toml");
 

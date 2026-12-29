@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-/** La herramienta de quien arma el pueblo: caminos, fotos a las casas, vecinos y avisos. */
+/** El celular de cada quien. A quien arma el pueblo le sirve además de herramienta, en su modo edición. */
 public final class ObjetoCelular extends Item {
     public ObjetoCelular() {
         super(new Properties().stacksTo(1));

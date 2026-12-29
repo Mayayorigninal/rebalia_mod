@@ -16,7 +16,7 @@ import rebalia.mod.RebaliaMod;
  * lo que se mira lo decide el servidor, así que una opción nueva no cambia nada aquí ni en la pantalla.
  */
 public final class RedDelCelular {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
 
     // ---- Del jugador al servidor ----
 
@@ -87,15 +87,61 @@ public final class RedDelCelular {
         }
     }
 
+    /** Para la aplicación del banco. Contesta {@link Banco}. */
+    public record PedirBanco() implements CustomPacketPayload {
+        static final Type<PedirBanco> TIPO = tipo("pedir_banco");
+        public static final StreamCodec<RegistryFriendlyByteBuf, PedirBanco> CODEC = StreamCodec.unit(new PedirBanco());
+
+        @Override
+        public Type<PedirBanco> type() {
+            return TIPO;
+        }
+    }
+
+    /** De su cuenta a la de otro. Contesta {@link Banco} con lo que pasó. */
+    public record MandarDinero(String para, long cantidad) implements CustomPacketPayload {
+        static final Type<MandarDinero> TIPO = tipo("mandar_dinero");
+        public static final StreamCodec<RegistryFriendlyByteBuf, MandarDinero> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(40),
+                MandarDinero::para, ByteBufCodecs.VAR_LONG, MandarDinero::cantidad, MandarDinero::new);
+
+        @Override
+        public Type<MandarDinero> type() {
+            return TIPO;
+        }
+    }
+
     // ---- Del servidor al jugador ----
 
-    /** Prende la pantalla. Llega al usar el celular, si tiene permiso. */
-    public record Abrir() implements CustomPacketPayload {
+    /**
+     * Prende la pantalla. Llega al usar el celular.
+     *
+     * @param edita si puede usar el modo edición. Si no, esas aplicaciones no se enseñan aunque lo haya elegido
+     */
+    public record Abrir(boolean edita) implements CustomPacketPayload {
         static final Type<Abrir> TIPO = tipo("abrir");
-        public static final StreamCodec<RegistryFriendlyByteBuf, Abrir> CODEC = StreamCodec.unit(new Abrir());
+        public static final StreamCodec<RegistryFriendlyByteBuf, Abrir> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Abrir::edita, Abrir::new);
 
         @Override
         public Type<Abrir> type() {
+            return TIPO;
+        }
+    }
+
+    /**
+     * Su cuenta. Las cantidades ya vienen escritas, como «1,200 monedas».
+     *
+     * @param saldo   lo que tiene en su cuenta, que es lo que se puede mandar
+     * @param encima  lo que lleva en monedas
+     * @param dicho   qué pasó con lo último que pidió, o vacío
+     */
+    public record Banco(long saldo, String enLaCuenta, String encima, String dicho, boolean esError) implements CustomPacketPayload {
+        static final Type<Banco> TIPO = tipo("banco");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Banco> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, Banco::saldo,
+                ByteBufCodecs.STRING_UTF8, Banco::enLaCuenta, ByteBufCodecs.STRING_UTF8, Banco::encima, ByteBufCodecs.STRING_UTF8, Banco::dicho,
+                ByteBufCodecs.BOOL, Banco::esError, Banco::new);
+
+        @Override
+        public Type<Banco> type() {
             return TIPO;
         }
     }
@@ -293,6 +339,10 @@ public final class RedDelCelular {
                         Celular.trazar((ServerPlayer) contexto.player(), mensaje.paso(), mensaje.dato()))
                 .playToServer(HacerCon.TIPO, HacerCon.CODEC, (mensaje, contexto) ->
                         Celular.hacerCon((ServerPlayer) contexto.player(), mensaje.npc(), mensaje.que()))
+                .playToServer(PedirBanco.TIPO, PedirBanco.CODEC, (mensaje, contexto) -> Celular.banco((ServerPlayer) contexto.player(), null, 0))
+                .playToServer(MandarDinero.TIPO, MandarDinero.CODEC, (mensaje, contexto) ->
+                        Celular.banco((ServerPlayer) contexto.player(), mensaje.para(), mensaje.cantidad()))
+                .playToClient(Banco.TIPO, Banco.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Abrir.TIPO, Abrir.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Visto.TIPO, Visto.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Trazo.TIPO, Trazo.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))

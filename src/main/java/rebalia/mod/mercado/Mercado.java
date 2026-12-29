@@ -299,6 +299,11 @@ public final class Mercado {
         return correo.regalar(para, motivo, cantidad);
     }
 
+    /** De la cuenta de alguien a la de otro, sin cajero. @return por qué no se pudo, o null */
+    public String mandar(ServerPlayer de, String para, long cantidad) {
+        return correo.mandar(de, para, cantidad);
+    }
+
     public void surtir(String tienda) {
         tratos.existencias().surtir(tienda);
     }

@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import rebalia.mod.RebaliaMod;
+import rebalia.mod.Registros;
 import rebalia.mod.caminos.Sesion;
 import rebalia.mod.casas.Casa;
 import rebalia.mod.datos.Datos;
@@ -22,6 +23,8 @@ import rebalia.mod.datos.Hora;
 import rebalia.mod.datos.Posicion;
 import rebalia.mod.editor.Editores;
 import rebalia.mod.editor.Mesa;
+import rebalia.mod.mercado.Caja;
+import rebalia.mod.mercado.Dinero;
 import rebalia.mod.poblacion.Poblacion;
 import rebalia.mod.poblacion.Vecino;
 import rebalia.mod.rutina.Plan;
@@ -31,6 +34,7 @@ import rebalia.mod.rutina.Tramo;
 /** Lo que el celular hace en el servidor. Lo que llega no se cree: cada vez se comprueba el permiso y que la opción exista. */
 public final class Celular {
     private static final Map<UUID, Camara.Toma> TOMAS = new HashMap<>();
+    public static final String SIN_CELULAR = "Necesitas llevar tu celular contigo";
     private static int fotos;
 
     private Celular() {
@@ -46,7 +50,7 @@ public final class Celular {
             return;
         }
         if (!Editores.puede(jugador)) {
-            decir(jugador, "Este celular es de quien administra el pueblo. Pide permiso a quien administra el servidor", true);
+            decir(jugador, "El modo edición es de quien arma el pueblo. Pide permiso a quien administra el servidor", true);
             return;
         }
         try {
@@ -67,7 +71,28 @@ public final class Celular {
     }
 
     public static void abrir(ServerPlayer jugador) {
-        hacer(jugador, poblacion -> mandar(jugador, new RedDelCelular.Abrir()));
+        mandar(jugador, new RedDelCelular.Abrir(Editores.puede(jugador)));
+    }
+
+    /** Si lo lleva consigo. Sin él no se publica, no se escribe ni se llama. */
+    public static boolean lleva(ServerPlayer jugador) {
+        return jugador.getInventory().contains(objeto -> objeto.is(Registros.CELULAR.get()));
+    }
+
+    // ---- Banco ----
+
+    /** @param para a quién le manda de su cuenta, o null si solo quiere ver cuánto tiene */
+    public static void banco(ServerPlayer jugador, String para, long cantidad) {
+        if (RebaliaMod.mercado() == null) {
+            return;
+        }
+        String motivo = null;
+        if (para != null) {
+            motivo = lleva(jugador) ? RebaliaMod.mercado().mandar(jugador, para, cantidad) : SIN_CELULAR;
+        }
+        long saldo = jugador.getData(Registros.CUENTA).saldo();
+        String dicho = para == null ? "" : motivo == null ? "Mandaste " + Dinero.texto(cantidad) + " a " + para.strip() : motivo;
+        mandar(jugador, new RedDelCelular.Banco(saldo, Dinero.texto(saldo), Dinero.texto(Caja.tiene(jugador) - saldo), dicho, motivo != null));
     }
 
     public static void olvidar(ServerPlayer jugador) {
