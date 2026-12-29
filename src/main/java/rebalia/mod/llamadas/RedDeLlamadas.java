@@ -22,26 +22,6 @@ public final class RedDeLlamadas {
     /** Lo más que puede pesar un cuadro, sea cual sea el ajuste del servidor. */
     public static final int PESO_DEL_CUADRO = 160_000;
 
-    /** Cómo va la llamada para quien la mira. El orden viaja por la red. */
-    public enum Fase {
-        /** Le están llamando: suena su tono de llamada. */
-        ENTRA,
-        /** Llamó y nadie contesta todavía. */
-        SUENA,
-        EN_LLAMADA,
-        /** Se acabó. {@link Estado#dicho} explica por qué. */
-        TERMINO
-    }
-
-    /** Qué enseña la cámara. El orden viaja por la red. */
-    public enum Video {
-        APAGADO,
-        /** No viaja imagen: cada computadora dibuja al personaje del otro con su {@link Pose} y su filtro. */
-        LIGERO,
-        /** La imagen del mundo, en {@link Cuadro}. */
-        REAL
-    }
-
     // ---- Del jugador al servidor ----
 
     /** Le llama a alguien, o lo suma a la llamada en la que ya está. */
@@ -105,9 +85,15 @@ public final class RedDeLlamadas {
                 ByteBufCodecs.VAR_INT, Persona::video, ByteBufCodecs.STRING_UTF8, Persona::filtro, Persona::new);
     }
 
-    /** Lo que el servidor deja mandar de video, para que el celular no mande de más. */
-    public record Limites(int peso, int porSegundo) {
-        static final StreamCodec<RegistryFriendlyByteBuf, Limites> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Limites::peso,
+    /**
+     * Lo que el servidor puede llevar, para que el celular no mande de más.
+     *
+     * @param hayVoz     si puede llevar la voz. Si no, conviene decirlo en la pantalla
+     * @param peso       lo más que puede pesar un {@link Cuadro}, en bytes
+     * @param porSegundo cuántos cuadros por segundo
+     */
+    public record Limites(boolean hayVoz, int peso, int porSegundo) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Limites> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Limites::hayVoz, ByteBufCodecs.VAR_INT, Limites::peso,
                 ByteBufCodecs.VAR_INT, Limites::porSegundo, Limites::new);
     }
 
@@ -115,7 +101,7 @@ public final class RedDeLlamadas {
      * @param fase     el lugar de su {@link Fase}
      * @param personas todos, y quien mira va primero
      * @param segundos cuánto lleva
-     * @param dicho    qué acaba de pasar: «Ana no contestó», «Sin Simple Voice Chat no hay sonido». Casi siempre vacío
+     * @param dicho    qué acaba de pasar, como «Ana no contestó». Casi siempre vacío
      */
     public record Estado(int llamada, int fase, List<Persona> personas, int segundos, Limites limites, String dicho) implements CustomPacketPayload {
         static final Type<Estado> TIPO = tipo("estado");

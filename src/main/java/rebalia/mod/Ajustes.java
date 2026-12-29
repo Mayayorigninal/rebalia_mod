@@ -128,6 +128,30 @@ public final class Ajustes {
     public static final IntValue COPIAS_POR_ARCHIVO = entero("editor.copias", 30, 1, 1000,
             "Cuántas versiones anteriores de cada archivo se guardan en copias/, para poder deshacer un cambio.");
 
+    public static final BooleanValue RED_SOCIAL = HOJA
+            .comment("Si la red social del celular está encendida. Al apagarla no se borra nada.")
+            .define("celular.red_social", true);
+    public static final IntValue PUBLICACIONES = entero("celular.publicaciones", 200, 10, 5000,
+            "Cuántas publicaciones de jugadores se guardan, y otras tantas de vecinos. Al pasar de ahí se borran las más viejas.");
+    public static final IntValue ESPACIO_DE_FOTOS = entero("celular.espacio_mb", 500, 10, 100_000,
+            "Cuántos MB pueden ocupar las fotos y videos publicados, y otro tanto los de los mensajes. Al pasar de ahí se borran los más viejos.");
+    public static final IntValue PAUSA_ENTRE_PUBLICACIONES = entero("celular.pausa_entre_publicaciones", 10, 0, 86_400,
+            "Cuántos segundos debe esperar un jugador entre una publicación y otra.");
+    public static final IntValue SEGUNDOS_DE_VIDEO = entero("celular.segundos_de_video", 15, 1, 30,
+            "Cuánto puede durar un video que se publica o se manda.");
+    public static final IntValue PUBLICAN_LOS_VECINOS = entero("celular.publicaciones_de_vecinos", 3, 0, 15,
+            "Cuántas veces al día del juego, más o menos, publica algo algún vecino. Con 0, nunca.");
+    public static final IntValue COMENTAN_LOS_VECINOS = entero("celular.comentarios_de_vecinos", 3, 0, 20,
+            "Cuántos vecinos pueden reaccionar o comentar, como máximo, a lo que publica un jugador. Con 0, ninguno.");
+    public static final IntValue PERSONAS_POR_LLAMADA = entero("celular.personas_por_llamada", 4, 2, 8,
+            "Cuántos jugadores caben en una llamada.");
+    public static final IntValue LLAMADAS_CON_VIDEO = entero("celular.llamadas_con_video", 2, 0, 50,
+            "Cuántas llamadas pueden tener video real a la vez. Las demás lo tienen ligero, que no gasta conexión. Con 0, ninguna.");
+    public static final IntValue CUADROS_POR_SEGUNDO = entero("celular.video_cuadros", 5, 1, 20,
+            "Cuántos cuadros por segundo manda cada quien con video real.");
+    public static final IntValue PESO_DEL_CUADRO = entero("celular.video_kb_por_cuadro", 60, 5, 150,
+            "Cuántos KB puede pesar cada cuadro del video real. El servidor tira los que se pasen.");
+
     public static final IntValue MAXIMO_DE_PRENDAS = entero("editor.prendas", 1000, 0, 20_000,
             "Cuántas prendas puede haber en prendas/ para que se siga pudiendo subir otra desde el editor.");
     public static final IntValue MAXIMO_DE_COPIAS_DE_UN_NPC = entero("editor.sacar_varios", 50, 1, 500,

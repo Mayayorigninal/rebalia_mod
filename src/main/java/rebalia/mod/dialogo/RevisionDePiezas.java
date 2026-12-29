@@ -63,6 +63,11 @@ public final class RevisionDePiezas {
         for (String momento : List.of("anhelo", "chiste", "lluvia", "confia", "v_abre", "v_cuenta", "v_cierra", "p_hijo", "p_fin")) {
             hay(momento, Map.of());
         }
+        cadaUno("publica", Map.of(), "animo");
+        cadaUno("responde", Map.of(), "trato");
+        for (String trae : DeLaPlatica.validos("trae")) {
+            cadaUno("comenta", Map.of("trae", trae), "trato");
+        }
         cadaUno("v_oye", Map.of(), "cree");
         cadaUno("p_abre", Map.of(), "soy");
         cadaUno("p_sigue", Map.of(), "soy");

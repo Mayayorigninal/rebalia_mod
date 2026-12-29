@@ -40,13 +40,17 @@ import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.Acomodo;
 import rebalia.mod.entidad.RedDePrendas;
 import rebalia.mod.llamadas.RedDeLlamadas;
+import rebalia.mod.llamadas.Telefonista;
 import rebalia.mod.mercado.Mercado;
 import rebalia.mod.mercado.RedDelMercado;
 import rebalia.mod.poblacion.Archivador;
 import rebalia.mod.poblacion.Poblacion;
+import rebalia.mod.social.Mensajero;
 import rebalia.mod.social.RedDeFotos;
 import rebalia.mod.social.RedDeMensajes;
 import rebalia.mod.social.RedSocial;
+import rebalia.mod.social.Subidas;
+import rebalia.mod.social.Vecindario;
 
 @Mod(RebaliaMod.ID)
 public final class RebaliaMod {
@@ -94,12 +98,16 @@ public final class RebaliaMod {
         juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> {
             Sesion.cerrar((ServerPlayer) evento.getEntity());
             Celular.olvidar((ServerPlayer) evento.getEntity());
+            Subidas.olvidar((ServerPlayer) evento.getEntity());
+            Telefonista.olvidar((ServerPlayer) evento.getEntity());
             if (oidas != null) {
                 oidas.olvidar((ServerPlayer) evento.getEntity());
             }
         });
         juego.addListener((PlayerEvent.PlayerLoggedInEvent evento) -> enElMercado(evento, Mercado::alEntrar));
         juego.addListener((PlayerEvent.PlayerLoggedInEvent evento) -> Cartero.alEntrar((ServerPlayer) evento.getEntity()));
+        juego.addListener((PlayerEvent.PlayerLoggedInEvent evento) -> Mensajero.alEntrar((ServerPlayer) evento.getEntity()));
+        juego.addListener((PlayerEvent.PlayerLoggedInEvent evento) -> Telefonista.alEntrar((ServerPlayer) evento.getEntity()));
         juego.addListener((PlayerEvent.PlayerLoggedOutEvent evento) -> enElMercado(evento, Mercado::alSalir));
         juego.addListener((PlayerEvent.SaveToFile evento) -> enElMercado(evento, Mercado::alGuardar));
     }
@@ -179,6 +187,10 @@ public final class RebaliaMod {
         }
         Sesion.cerrarTodas();
         Celular.olvidarTodo();
+        Subidas.olvidarTodo();
+        Mensajero.olvidarTodo();
+        Vecindario.olvidarTodo();
+        Telefonista.olvidarTodo();
     }
 
     private static void enCadaTick(ServerTickEvent.Post evento) {
@@ -191,6 +203,9 @@ public final class RebaliaMod {
             vigilancia.tick();
             mercado.tick();
             Cartero.tick(evento.getServer());
+            Subidas.tick(evento.getServer());
+            Vecindario.tick(evento.getServer());
+            Telefonista.tick(evento.getServer());
         }
     }
 }

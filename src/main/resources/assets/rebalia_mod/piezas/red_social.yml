@@ -1,0 +1,53 @@
+# Lo que escriben los vecinos en la red social del celular: «publica» lo lee todo el mundo, «comenta» es a lo que publicó un jugador
+# y «responde», a lo que publicó otro vecino. «trae» dice si lo del jugador es foto, video o texto.
+#
+# Cada renglón es una pieza: «m» es en qué momento va, «si» cuándo se puede decir y «t» varias maneras de decirla.
+# «f» son las mismas para una mujer, si «{o}» no basta. «unica: sí» la dice una sola persona en todo el pueblo.
+# «c» es su código, con el que se la busca al corregirla: no lo cambies ni lo repitas.
+# Gana la que cumple más cosas de su «si», y nadie repite una mientras le quede otra que venga al caso.
+# Para agregar las tuyas, haz un archivo en config/rebalia_mod/piezas/. Si se llama igual que este, lo reemplaza entero.
+
+piezas:
+  - {m: publica, c: S1, si: {animo: bien}, t: ["Hoy {hoy}.", "Buen día, para variar.", "No me quejo de nada hoy. Que quede escrito.", "{Hoy}. Lo cuento aquí porque en mi casa ya me oyeron."]}
+  - {m: publica, c: S2, si: {animo: normal}, t: ["Hoy {hoy}.", "¿Alguien vio una cubeta azul? Es mía.", "{Hoy}. Eso es todo.", "Probando si esto sirve."]}
+  - {m: publica, c: S3, si: {animo: mal}, t: ["{Hoy}. No pregunten.", "Hoy no estoy para nadie.", "Que se acabe ya este día.", "Hoy {hoy}, y todavía falta la tarde."]}
+  - {m: publica, c: S4, si: {clima: [lluvia, tormenta]}, t: ["Otra vez lloviendo.", "Tengo una gotera justo encima de la cama."]}
+  - {m: publica, c: S5, si: {clima: despejado}, t: ["Hay sol. Aprovechen."]}
+  - {m: publica, c: S6, voz: grunon, t: ["Quien dejó la puerta abierta sabe que hablo de su persona.", "Ya ni saludar saben.", "No me etiqueten en nada."]}
+  - {m: publica, c: S7, voz: platicador, t: ["Tengo algo que contar y no cabe aquí. Pasen a verme.", "Hoy {hoy}, y no saben lo que siguió. Bueno, luego les digo."]}
+  - {m: publica, c: S8, voz: timido, t: ["Hola.", "No sé si esto lo lee alguien."]}
+  - {m: publica, c: S9, voz: solemne, t: ["Hoy {hoy}. Doy gracias por eso.", "Se les desea buena jornada a todos."]}
+  - {m: publica, c: S10, si: {faena: amasar}, t: ["Queda pan de hoy. Poco."]}
+  - {m: publica, c: S11, si: {faena: cosechar}, t: ["Si ven una gallina suelta, no es mía. Pero avísenme."]}
+  - {m: publica, c: S12, si: {faena: atender}, t: ["Hoy abro a la hora de siempre."]}
+  - {m: publica, c: S13, si: {faena: vigilar}, t: ["Todo tranquilo por aquí."]}
+  - {m: publica, c: S14, si: {faena: pescar}, t: ["Hoy no me hablen fuerte cerca del agua."]}
+
+  - {m: comenta, c: S20, si: {trato: amigo, trae: foto}, t: ["¡Qué bien sales, {jugador}!", "Esa me la guardo.", "¿Y a mí por qué no me invitaste?"]}
+  - {m: comenta, c: S21, si: {trato: amigo, trae: video}, t: ["Lo vi tres veces.", "Me hiciste reír, {jugador}."]}
+  - {m: comenta, c: S22, si: {trato: amigo, trae: texto}, t: ["Tal cual, {jugador}.", "Pasa a verme y me cuentas bien."]}
+  - {m: comenta, c: S23, si: {trato: agradecido, trae: foto}, t: ["Qué gusto verte por aquí, {jugador}.", "Sigo en deuda contigo. Y sales muy bien."]}
+  - {m: comenta, c: S24, si: {trato: agradecido, trae: video}, t: ["Qué gusto verte, {jugador}."]}
+  - {m: comenta, c: S25, si: {trato: agradecido, trae: texto}, t: ["Lo que necesites, {jugador}. Ya sabes."]}
+  - {m: comenta, c: S26, si: {trato: conocido, trae: foto}, t: ["Bonita foto.", "¿Dónde es eso?", "Se ve bien."]}
+  - {m: comenta, c: S27, si: {trato: conocido, trae: video}, t: ["No le entendí, pero me gustó.", "¿Eso fue aquí cerca?"]}
+  - {m: comenta, c: S28, si: {trato: conocido, trae: texto}, t: ["Puede ser.", "Mira nada más.", "Eso digo yo."]}
+  - {m: comenta, c: S29, si: {trato: desconocido, trae: foto}, t: ["¿Y tú quién eres?", "No te conozco, pero buena foto."]}
+  - {m: comenta, c: S30, si: {trato: desconocido, trae: video}, t: ["No sé quién eres, pero lo vi entero."]}
+  - {m: comenta, c: S31, si: {trato: desconocido, trae: texto}, t: ["¿Nos conocemos?", "Supongo que es de quien llegó hace poco."]}
+  - {m: comenta, c: S32, si: {trato: ofendido, trae: foto}, t: ["Para fotos sí tienes tiempo.", "Ya vi demasiado."]}
+  - {m: comenta, c: S33, si: {trato: ofendido, trae: video}, t: ["Lo quité a la mitad."]}
+  - {m: comenta, c: S34, si: {trato: ofendido, trae: texto}, t: ["Mira quién habla.", "Qué fácil es escribirlo."]}
+  - {m: comenta, c: S35, si: {trato: asustado, trae: foto}, t: ["…"]}
+  - {m: comenta, c: S36, si: {trato: asustado, trae: video}, t: ["…"]}
+  - {m: comenta, c: S37, si: {trato: asustado, trae: texto}, t: ["…"]}
+  - {m: comenta, c: S38, si: {rel: pareja}, t: ["Es mi amor, por si alguien preguntaba.", "Ya ven a la casa."]}
+  - {m: comenta, c: S39, si: {trato: [amigo, conocido]}, voz: grunon, t: ["Sale movida.", "Las he visto peores."]}
+  - {m: comenta, c: S40, si: {trato: [amigo, conocido]}, voz: platicador, t: ["¡Ay, {jugador}! Esto se lo voy a enseñar a medio pueblo."]}
+
+  - {m: responde, c: S50, si: {trato: amigo}, t: ["Paso al rato por tu casa.", "¿Todo bien?", "Me hiciste el día."]}
+  - {m: responde, c: S51, si: {trato: agradecido}, t: ["Contigo, siempre."]}
+  - {m: responde, c: S52, si: {trato: conocido}, t: ["Igual por acá.", "Ni me digas.", "¿Otra vez?"]}
+  - {m: responde, c: S53, si: {trato: desconocido}, t: ["Saludos."]}
+  - {m: responde, c: S54, si: {trato: ofendido}, t: ["A quién le importa.", "Pobre de ti."]}
+  - {m: responde, c: S55, si: {trato: asustado}, t: ["…"]}

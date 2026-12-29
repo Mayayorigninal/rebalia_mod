@@ -39,7 +39,11 @@ import rebalia.mod.charla.RedDeVecinos;
 import rebalia.mod.editor.RedDelEditor;
 import rebalia.mod.entidad.NpcEntity;
 import rebalia.mod.entidad.RedDePrendas;
+import rebalia.mod.llamadas.RedDeLlamadas;
 import rebalia.mod.mercado.RedDelMercado;
+import rebalia.mod.social.RedDeFotos;
+import rebalia.mod.social.RedDeMensajes;
+import rebalia.mod.social.RedSocial;
 
 /**
  * Un jugador conectado sin computadora detrás. Para el servidor es como cualquier otro: carga chunks y recibe
@@ -69,6 +73,10 @@ final class JugadorFalso extends ServerPlayer {
     RedDeCartas.Mostrar cartas;
     /** Lo que le llegó a su ventana del editor. */
     final List<CustomPacketPayload> delEditor = new ArrayList<>();
+    /** Lo que ha visto en videollamadas. */
+    int cuadros;
+    int poses;
+    long bytesDeVideo;
     private final EmbeddedChannel canal;
     private double[][] recorrido;
     private double avance;
@@ -223,12 +231,21 @@ final class JugadorFalso extends ServerPlayer {
                     cajero = null;
                 } else if (propio.payload() instanceof RedDeCartas.Mostrar mostrar) {
                     cartas = mostrar;
+                } else if (propio.payload() instanceof RedDeLlamadas.CuadroDe cuadro) {
+                    cuadros++;
+                    bytesDeVideo += cuadro.jpeg().length;
+                } else if (propio.payload() instanceof RedDeLlamadas.Pose) {
+                    poses++;
                 } else if (propio.payload() instanceof Red.Decir decir) {
                     oidos.add(decir);
                 } else if (propio.payload().getClass().getEnclosingClass() == RedDelEditor.class
                         || propio.payload().getClass().getEnclosingClass() == RedDeFrases.class
                         || propio.payload().getClass().getEnclosingClass() == RedDeVecinos.class
                         || propio.payload().getClass().getEnclosingClass() == RedDelCelular.class
+                        || propio.payload().getClass().getEnclosingClass() == RedDeFotos.class
+                        || propio.payload().getClass().getEnclosingClass() == RedSocial.class
+                        || propio.payload().getClass().getEnclosingClass() == RedDeMensajes.class
+                        || propio.payload() instanceof RedDeLlamadas.Estado
                         || propio.payload() instanceof RedDePrendas.Llega) {
                     delEditor.add(propio.payload());
                 }
