@@ -46,6 +46,7 @@ public final class Banco {
     private static BancoDeDinero dinero;
     private static BancoDeCharlas charlas;
     private static BancoDeVideo video;
+    private static boolean contestan;
 
     private Banco() {
     }
@@ -81,6 +82,11 @@ public final class Banco {
                         .then(Commands.argument("personas", IntegerArgumentType.integer(2, 8))
                         .then(Commands.argument("kb", IntegerArgumentType.integer(0, 150)).executes(c -> video(c.getSource(),
                                 IntegerArgumentType.getInteger(c, "personas"), IntegerArgumentType.getInteger(c, "kb"))))))
+                .then(Commands.literal("contesta").executes(c -> {
+                    JUGADORES.forEach(uno -> uno.getInventory().add(rebalia.mod.Registros.CELULAR.toStack()));
+                    contestan = true;
+                    return 1;
+                }))
                 .then(Commands.literal("vigilar").executes(c -> vigilar(c.getSource())))
                 .then(Commands.literal("medir").then(Commands.argument("ticks", IntegerArgumentType.integer(1))
                         .then(Commands.argument("nombre", StringArgumentType.word()).executes(c -> medir(c.getSource(),
@@ -230,6 +236,9 @@ public final class Banco {
         comienzo = System.nanoTime();
         if (video != null) {
             video.tick();
+        }
+        if (contestan) {
+            BancoDeVideo.contestar(JUGADORES);
         }
     }
 

@@ -62,7 +62,11 @@ public final class EnvioDeFotos {
     private static final Map<Integer, List<byte[]>> completos = new LinkedHashMap<>(8, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<Integer, List<byte[]>> eldest) {
-            return size() > 6;
+            if (size() > 6) {
+                pedidas.remove(new Clave(eldest.getKey(), false));
+                return true;
+            }
+            return false;
         }
     };
     private static final Map<Integer, Textura> miniaturas = new LinkedHashMap<>(20, 0.75f, true) {

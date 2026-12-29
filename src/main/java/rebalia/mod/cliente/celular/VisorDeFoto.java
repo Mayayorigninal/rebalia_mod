@@ -28,6 +28,10 @@ public final class VisorDeFoto {
     private VisorDeFoto() {
     }
 
+    static boolean activo() {
+        return activo;
+    }
+
     static void abrir(boolean usarFrontal) {
         Minecraft juego = Minecraft.getInstance();
         if (!activo) {

@@ -4,9 +4,12 @@ import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import rebalia.mod.Ajustes;
 import rebalia.mod.Registros;
+import rebalia.mod.llamadas.Fase;
 import rebalia.mod.llamadas.RedDeLlamadas;
 import rebalia.mod.llamadas.Telefonista;
 import rebalia.mod.llamadas.Video;
+import rebalia.mod.social.Mensajero;
+import rebalia.mod.social.RedDeMensajes;
 
 /** Una videollamada entre jugadores falsos, para comparar cuánto gasta el video real y cuánto el ligero. */
 final class BancoDeVideo {
@@ -52,6 +55,37 @@ final class BancoDeVideo {
             lado += 4;
         }
         return jpeg;
+    }
+
+    /** Los jugadores falsos contestan a quien les llame, con video real y viéndose como un cuadro de colores. */
+    static void contestar(List<JugadorFalso> todos) {
+        for (JugadorFalso uno : todos) {
+            var llego = uno.ultimo(RedDeMensajes.Llego.class);
+            if (llego != null && !llego.mensaje().mio()) {
+                Mensajero.escribir(uno, llego.con(), "¡Hola! Te leo desde lejos.");
+            }
+            var estado = uno.ultimo(RedDeLlamadas.Estado.class);
+            if (estado != null && estado.fase() == Fase.ENTRA.ordinal()) {
+                Telefonista.contestar(uno, estado.llamada(), true);
+                var video = uno == todos.getFirst() ? Video.REAL : Video.LIGERO;
+                Telefonista.poner(uno, new RedDeLlamadas.Poner(true, video.ordinal(), ""));
+            } else if (estado != null && estado.fase() == Fase.EN_LLAMADA.ordinal()) {
+                Telefonista.cuadro(uno, PruebasDeLaRedSocial.jpeg(128, 256));
+                if (uno.ultimoCuadro != null) {
+                    guardar(uno.ultimoCuadro);
+                }
+            }
+        }
+    }
+
+    /** Lo que le llega a quien contesta, para verlo después. */
+    private static void guardar(byte[] jpeg) {
+        try {
+            var carpeta = java.nio.file.Files.createDirectories(java.nio.file.Path.of("screenshots"));
+            java.nio.file.Files.write(carpeta.resolve("video_recibido.jpg"), jpeg);
+        } catch (java.io.IOException error) {
+            throw new java.io.UncheckedIOException(error);
+        }
     }
 
     void tick() {

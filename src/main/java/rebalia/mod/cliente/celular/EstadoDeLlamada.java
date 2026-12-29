@@ -1,16 +1,13 @@
 package rebalia.mod.cliente.celular;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.Util;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.Mth;
@@ -49,7 +46,9 @@ public final class EstadoDeLlamada {
     private static final Map<UUID, EnvioDeFotos.Textura> cuadros = new HashMap<>();
     private static int ticksTimbre;
     private static long ultimoCuadroMs;
-    private static boolean mandandoCuadro;
+    private static volatile boolean mandandoCuadro;
+    private static boolean frontal = true;
+    private static CameraType camaraAnterior;
 
     private EstadoDeLlamada() {
     }
@@ -111,6 +110,7 @@ public final class EstadoDeLlamada {
 
     public static void tick() {
         poses.values().forEach(PoseSuave::suavizar);
+        acomodarCamara();
         if (actual != null && actual.fase() == Fase.ENTRA.ordinal()) {
             if (++ticksTimbre % TIMBRE_CADA == 0) {
                 Tonos.sonarLlamada();
@@ -118,47 +118,56 @@ public final class EstadoDeLlamada {
         }
     }
 
-    /** Captura un cuadro JPEG si estamos en EN_LLAMADA con Video.REAL, respetando los límites del servidor. */
-    public static void alTerminarCuadro() {
-        if (mandandoCuadro || actual == null || actual.fase() != Fase.EN_LLAMADA.ordinal() || actual.personas().isEmpty()) {
-            return;
+    private static boolean mandoVideo() {
+        return actual != null && actual.fase() == Fase.EN_LLAMADA.ordinal() && !actual.personas().isEmpty()
+                && actual.personas().getFirst().video() == Video.REAL.ordinal();
+    }
+
+    static boolean frontal() {
+        return frontal;
+    }
+
+    static void ponerFrontal(boolean si) {
+        frontal = si;
+    }
+
+    /** La frontal es la vista de frente del juego. Al dejar de mandar video vuelve la que tenía el jugador. */
+    private static void acomodarCamara() {
+        var opciones = Minecraft.getInstance().options;
+        boolean toca = mandoVideo() && frontal && !VisorDeFoto.activo();
+        if (toca && camaraAnterior == null) {
+            camaraAnterior = opciones.getCameraType();
+            opciones.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        } else if (!toca && camaraAnterior != null) {
+            if (!VisorDeFoto.activo()) {
+                opciones.setCameraType(camaraAnterior);
+            }
+            camaraAnterior = null;
         }
-        RedDeLlamadas.Persona yo = actual.personas().getFirst();
-        if (yo.video() != Video.REAL.ordinal()) {
-            return;
-        }
-        int fps = Math.max(1, actual.limites().porSegundo());
+    }
+
+    /** Con el mundo ya dibujado y antes que las ventanas: si no, se mandaría el propio celular. */
+    public static void alDibujarElMundo() {
         long ahora = Util.getMillis();
-        if (ahora - ultimoCuadroMs < 1000L / fps) {
+        if (mandandoCuadro || !mandoVideo() || ahora - ultimoCuadroMs < 1000L / Math.max(1, actual.limites().porSegundo())) {
             return;
         }
         ultimoCuadroMs = ahora;
         int maxPeso = Math.min(actual.limites().peso(), RedDeLlamadas.PESO_DEL_CUADRO);
+        boolean alta = AjustesDelCliente.CELULAR_VIDEO_ALTO.get();
+        NativeImage toma = CuadroEnVivo.tomar(alta ? 240 : 128, alta ? 480 : 256);
         mandandoCuadro = true;
-        NativeImage toma = Screenshot.takeScreenshot(Minecraft.getInstance().getMainRenderTarget());
         Util.ioPool().execute(() -> {
-            try {
-                int w = toma.getWidth();
-                int h = toma.getHeight();
-                BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-                for (int py = 0; py < h; py++) {
-                    for (int px = 0; px < w; px++) {
-                        int abgr = toma.getPixelRGBA(px, py);
-                        img.setRGB(px, py, ((abgr & 0xFF) << 16) | (((abgr >> 8) & 0xFF) << 8) | ((abgr >> 16) & 0xFF));
-                    }
-                }
-                boolean alta = AjustesDelCliente.CELULAR_VIDEO_ALTO.get();
-                BufferedImage chica = recortarYEscalar(img, alta ? 240 : 128, alta ? 480 : 256);
-                byte[] jpeg = EnvioDeFotos.aJpeg(chica, 0.6f);
-                if (jpeg != null && jpeg.length > maxPeso) {
-                    jpeg = EnvioDeFotos.comprimir(chica, alta ? 256 : 160, maxPeso);
-                }
+            try (toma) {
+                byte[] jpeg = EnvioDeFotos.comprimir(CuadroEnVivo.aImagen(toma), alta ? 480 : 256, maxPeso);
                 if (jpeg != null && jpeg.length <= maxPeso) {
-                    byte[] envio = jpeg;
-                    Minecraft.getInstance().execute(() -> PacketDistributor.sendToServer(new RedDeLlamadas.Cuadro(envio)));
+                    Minecraft.getInstance().execute(() -> {
+                        if (mandoVideo()) {
+                            PacketDistributor.sendToServer(new RedDeLlamadas.Cuadro(jpeg));
+                        }
+                    });
                 }
             } finally {
-                toma.close();
                 mandandoCuadro = false;
             }
         });
@@ -184,27 +193,6 @@ public final class EstadoDeLlamada {
         dibujo.drawString(Trazos.letra(), "Abre tu celular", x + 11, y + 15, 0xFFA0A0A8, false);
     }
 
-    private static BufferedImage recortarYEscalar(BufferedImage origen, int destinoAncho, int destinoAlto) {
-        double proporcion = destinoAncho / (double) destinoAlto;
-        int sw = origen.getWidth();
-        int sh = origen.getHeight();
-        int cw = sw;
-        int ch = sh;
-        if (sw / (double) sh > proporcion) {
-            cw = Math.max(1, (int) Math.round(sh * proporcion));
-        } else {
-            ch = Math.max(1, (int) Math.round(sw / proporcion));
-        }
-        int sx = (sw - cw) / 2;
-        int sy = (sh - ch) / 2;
-        BufferedImage salida = new BufferedImage(destinoAncho, destinoAlto, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = salida.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        g.drawImage(origen, 0, 0, destinoAncho, destinoAlto, sx, sy, sx + cw, sy + ch, null);
-        g.dispose();
-        return salida;
-    }
-
     private static Fase faseDe(int cual) {
         Fase[] todas = Fase.values();
         return cual >= 0 && cual < todas.length ? todas[cual] : Fase.TERMINO;
@@ -217,7 +205,10 @@ public final class EstadoDeLlamada {
 
     public static void limpiar() {
         actual = null;
+        acomodarCamara();
         poses.clear();
+        Retrato.olvidar();
+        CuadroEnVivo.olvidar();
         liberarCuadros();
         ticksTimbre = 0;
         mandandoCuadro = false;

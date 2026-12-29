@@ -1,0 +1,39 @@
+# Una videollamada con jugadores falsos que contestan. Lo que ven ellos queda en screenshots/video_recibido.jpg.
+opcion distancia 4
+opcion fov 60
+opcion escala 2
+comando gamerule sendCommandFeedback false
+comando gamerule doMobSpawning false
+comando gamerule doDaylightCycle false
+comando time set 5000
+comando gamemode creative
+comando tp @s -1.0 -60 3.6 0 -10
+platica
+comando rebalia recargar
+esperar 40
+comando clear @s
+comando give @s rebalia_mod:celular
+comando rebalia dinero dar @s 200
+comando banco jugadores 2
+comando banco contesta
+esperar 20
+esperar 10
+usar
+esperar 20
+clic @366,70
+esperar 20
+clic @287,90
+esperar 40
+clic @350,292
+esperar 10
+clic @350,292
+esperar 40
+foto 12_frontal
+clic @300,312
+esperar 20
+clic @300,302
+esperar 20
+clic @287,118
+esperar 30
+foto 15_personaje
+fin

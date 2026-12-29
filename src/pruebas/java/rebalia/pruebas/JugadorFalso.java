@@ -77,6 +77,7 @@ final class JugadorFalso extends ServerPlayer {
     int cuadros;
     int poses;
     long bytesDeVideo;
+    byte[] ultimoCuadro;
     private final EmbeddedChannel canal;
     private double[][] recorrido;
     private double avance;
@@ -234,6 +235,7 @@ final class JugadorFalso extends ServerPlayer {
                 } else if (propio.payload() instanceof RedDeLlamadas.CuadroDe cuadro) {
                     cuadros++;
                     bytesDeVideo += cuadro.jpeg().length;
+                    ultimoCuadro = cuadro.jpeg();
                 } else if (propio.payload() instanceof RedDeLlamadas.Pose) {
                     poses++;
                 } else if (propio.payload() instanceof Red.Decir decir) {

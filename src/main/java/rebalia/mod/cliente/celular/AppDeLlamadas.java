@@ -83,7 +83,7 @@ final class AppDeLlamadas extends PantallaDeApp {
         dibujo.drawCenteredString(letra, ini, x + ancho / 2, y + 42, Trazos.BLANCO);
         dibujo.drawCenteredString(letra, Trazos.recortar(nombre, ancho - 24), x + ancho / 2, y + 72, Trazos.texto());
         if (!est.limites().hayVoz()) {
-            Trazos.parrafo(dibujo, "Llamada sin sonido (sin mod de voz).", x + 10, y + 104, ancho - 20, Trazos.NARANJA);
+            Trazos.parrafo(dibujo, "Esta llamada no tiene voz: al servidor le falta el mod de voz.", x + 10, y + 104, ancho - 20, Trazos.NARANJA);
         }
         int by = y + alto - BOTON - 10;
         int half = (ancho - 18) / 2;
@@ -96,7 +96,7 @@ final class AppDeLlamadas extends PantallaDeApp {
     private void dibujarActiva(GuiGraphics dibujo, RedDeLlamadas.Estado est, int ratonX, int ratonY) {
         int cy = y + 2;
         if (!est.limites().hayVoz()) {
-            dibujo.drawString(letra, Trazos.recortar("Sin sonido (sin mod de voz)", ancho - 10), x + 5, cy, Trazos.NARANJA, false);
+            dibujo.drawString(letra, "Esta llamada no tiene voz", x + 5, cy, Trazos.NARANJA, false);
             cy += 11;
         }
         List<RedDeLlamadas.Persona> personas = est.personas();
@@ -125,7 +125,8 @@ final class AppDeLlamadas extends PantallaDeApp {
         int half = (ancho - 16) / 2;
         Trazos.boton(dibujo, x + 6, by1, half, BOTON, mic ? "Mic: Sí" : "Mic: No", mic ? Trazos.AZUL : Trazos.secundario(),
                 Trazos.dentro(ratonX, ratonY, x + 6, by1, half, BOTON));
-        String txtVid = vid == Video.REAL.ordinal() ? "Video: Real" : vid == Video.LIGERO.ordinal() ? "Video: Lig." : "Video: Off";
+        String txtVid = vid == Video.REAL.ordinal() ? EstadoDeLlamada.frontal() ? "Frontal" : "Trasera"
+                : vid == Video.LIGERO.ordinal() ? "Personaje" : "Sin video";
         Trazos.boton(dibujo, x + 10 + half, by1, half, BOTON, txtVid,
                 vid == Video.APAGADO.ordinal() ? Trazos.secundario() : Trazos.MORADO,
                 Trazos.dentro(ratonX, ratonY, x + 10 + half, by1, half, BOTON));
@@ -143,27 +144,17 @@ final class AppDeLlamadas extends PantallaDeApp {
             int dh = Math.max(1, Math.round(tex.alto() * esc));
             dibujo.blit(tex.id(), px + (pw - dw) / 2, py + 2 + (ph - 16 - dh) / 2, dw, dh, 0, 0, tex.ancho(), tex.alto(), tex.ancho(), tex.alto());
         } else if (p.video() == Video.LIGERO.ordinal()) {
-            dibujarMonigote(dibujo, p, px + pw / 2, py + ph / 2 - 4);
+            recortar(dibujo, px + 2, py + 2, px + pw - 2, py + ph - 14);
+            Retrato.dibujar(dibujo, p.quien(), p.nombre(), EstadoDeLlamada.pose(p.quien()), px + 2, py + 2, pw - 4, ph - 16);
+            soltarRecorte(dibujo);
         } else {
             Trazos.circulo(dibujo, px + pw / 2, py + ph / 2 - 6, 12, Trazos.secundario());
             String ini = p.nombre().isEmpty() ? "?" : p.nombre().substring(0, 1).toUpperCase();
             dibujo.drawCenteredString(letra, ini, px + pw / 2, py + ph / 2 - 10, Trazos.BLANCO);
         }
         String pie = p.nombre() + (p.entro() ? "" : "…");
-        dibujo.drawCenteredString(letra, Trazos.recortar(pie, pw - 8), px + pw / 2, py + ph - 12, Trazos.texto());
-    }
-
-    private void dibujarMonigote(GuiGraphics dibujo, RedDeLlamadas.Persona p, int cx, int cy) {
-        EstadoDeLlamada.PoseSuave pose = EstadoDeLlamada.pose(p.quien());
-        int offY = pose == null ? 0 : pose.agachado ? 5 : pose.saltando ? -5 : 0;
-        int offX = pose == null ? 0 : Math.clamp(Math.round(pose.giro / 18f), -4, 4);
-        int brazo = pose == null ? 0 : Math.round(pose.golpe * 6);
-        dibujo.fill(cx - 6, cy + 4 + offY, cx + 6, cy + 18 + offY, Trazos.AZUL);
-        dibujo.fill(cx - 10, cy + 4 + offY - brazo, cx - 6, cy + 14 + offY - brazo, Trazos.VERDE);
-        dibujo.fill(cx + 6, cy + 4 + offY, cx + 10, cy + 14 + offY, Trazos.VERDE);
-        dibujo.fill(cx - 6 + offX, cy - 10 + offY, cx + 6 + offX, cy + 2 + offY, 0xFFE8C1A0);
-        dibujo.fill(cx - 3 + offX, cy - 5 + offY, cx - 1 + offX, cy - 3 + offY, Trazos.NEGRO);
-        dibujo.fill(cx + 1 + offX, cy - 5 + offY, cx + 3 + offX, cy - 3 + offY, Trazos.NEGRO);
+        String cabe = Trazos.recortar(pie, pw - 8);
+        dibujo.drawString(letra, cabe, px + (pw - letra.width(cabe)) / 2, py + ph - 12, Trazos.texto(), false);
     }
 
     private void dibujarTermino(GuiGraphics dibujo, RedDeLlamadas.Estado est, int ratonX, int ratonY) {
@@ -211,6 +202,12 @@ final class AppDeLlamadas extends PantallaDeApp {
                     return true;
                 }
                 if (Trazos.dentro(ratonX, ratonY, x + 10 + half, by1, half, BOTON)) {
+                    // Sin video, su personaje, cámara frontal y cámara trasera.
+                    if (vid == Video.REAL.ordinal() && EstadoDeLlamada.frontal()) {
+                        EstadoDeLlamada.ponerFrontal(false);
+                        return true;
+                    }
+                    EstadoDeLlamada.ponerFrontal(true);
                     int sig = (vid + 1) % Video.values().length;
                     mandar(new RedDeLlamadas.Poner(mic, sig, filtro));
                     return true;

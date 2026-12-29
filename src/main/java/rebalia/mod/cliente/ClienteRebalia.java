@@ -107,9 +107,13 @@ public final class ClienteRebalia {
         juego.addListener((RenderFrameEvent.Pre evento) -> guardarropa.nuevoCuadro());
         juego.addListener((RenderFrameEvent.Post evento) -> {
             VisorDeFoto.alTerminarCuadro();
-            EstadoDeLlamada.alTerminarCuadro();
         });
         juego.addListener(ClienteRebalia::dibujarJuntos);
+        juego.addListener((RenderLevelStageEvent evento) -> {
+            if (evento.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+                EstadoDeLlamada.alDibujarElMundo();
+            }
+        });
         juego.addListener(Visor::alHacerClic);
         juego.addListener(VisorDeFoto::alHacerClic);
         juego.addListener((ClientTickEvent.Post evento) -> {

@@ -50,12 +50,11 @@ final class VistasDeRedSocial {
             int py, int ph, boolean ocultarVecinos) {
         Trazos.redondo(dibujo, x + 4, py, x + ancho - 4, py + ph, 6, Trazos.tarjeta());
         String autor = pub.firma().nombre();
-        dibujo.drawString(letra, Trazos.recortar(autor, ancho - 62), x + 9, py + 5, Trazos.texto(), false);
-        int ax = x + 9 + Math.min(letra.width(autor), ancho - 62) + 4;
-        if (pub.firma().cara().isPresent()) {
-            dibujo.drawString(letra, "Vec", ax, py + 5, Trazos.VERDE, false);
-        }
         String hace = EnvioDeFotos.haceTexto(pub.firma().hace());
+        int cabe = ancho - 24 - letra.width(hace) - (pub.sePuedeBorrar() ? 11 : 0);
+        // Los vecinos van en verde, igual que en los comentarios.
+        dibujo.drawString(letra, Trazos.recortar(autor, cabe), x + 9, py + 5,
+                pub.firma().cara().isPresent() ? Trazos.VERDE : Trazos.texto(), false);
         dibujo.drawString(letra, hace, x + ancho - letra.width(hace) - (pub.sePuedeBorrar() ? 20 : 9), py + 5, Trazos.secundario(), false);
         if (pub.sePuedeBorrar()) {
             dibujo.drawString(letra, "×", x + ancho - 14, py + 5, Trazos.ROJO, false);

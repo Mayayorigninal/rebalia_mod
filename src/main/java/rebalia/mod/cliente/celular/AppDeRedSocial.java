@@ -61,7 +61,7 @@ final class AppDeRedSocial extends PantallaDeApp {
             campo.setTextShadow(false);
             campo.setMaxLength(RedSocial.LARGO_DEL_COMENTARIO);
             campo.setValue(textoCom);
-            campo.setHint(Component.literal("Escribe un comentario"));
+            campo.setHint(Component.literal("Comenta algo"));
             campo.setResponder(t -> textoCom = t);
         }
     }
@@ -205,7 +205,7 @@ final class AppDeRedSocial extends PantallaDeApp {
             fx += fw[i] + 3;
         }
         int half = (ancho - 12) / 2;
-        Trazos.boton(dibujo, x + 4, y + 17, half, BOTON - 2, ocultarVecinos ? "Vec: No" : "Vec: Sí",
+        Trazos.boton(dibujo, x + 4, y + 17, half, BOTON - 2, ocultarVecinos ? "NPC: no" : "NPC: sí",
                 ocultarVecinos ? Trazos.secundario() : Trazos.VERDE, Trazos.dentro(ratonX, ratonY, x + 4, y + 17, half, BOTON - 2));
         Trazos.boton(dibujo, x + 8 + half, y + 17, half, BOTON - 2, "+ Publicar", Trazos.MORADO,
                 Trazos.dentro(ratonX, ratonY, x + 8 + half, y + 17, half, BOTON - 2));

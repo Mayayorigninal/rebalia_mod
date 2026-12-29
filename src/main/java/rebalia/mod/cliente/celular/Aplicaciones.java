@@ -97,6 +97,9 @@ public final class Aplicaciones {
                 celular.abrir(una("vecinos"));
             }
             celular.recibir(mensaje);
+            if (mensaje instanceof RedDeFotos.Respuesta resp && !resp.bien() && !resp.dicho().isEmpty()) {
+                celular.recibir(new RedDelCelular.Noticia(resp.dicho(), true));
+            }
         } else if (mensaje instanceof RedDelCelular.Trazo trazo && !trazo.dicho().isEmpty() && juego.player != null) {
             juego.player.displayClientMessage(Component.literal(trazo.dicho()), false);
         } else if (mensaje instanceof RedDelCelular.Noticia noticia && juego.player != null) {
