@@ -54,7 +54,11 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 31. Cada línea del `Historial` guarda en `estaba` cómo se sentía quien la dijo. Se toma **antes** de decirla (`AlDecirlo.comoEsta`, en `Conversacion` y `Menu`), porque con solo saludar ya cambia el trato. `Razon` va en cada `Trozo`: qué pedía la pieza, su `voz` (de ahí sale el tono; si no la lleva no se inventa) y entre cuántas salió. El dato `porque` cuenta lo que esa persona se guarda y solo se manda a quien puede editar. Una condición nueva se explica sola si implementa `Condicion.explicar`; las de la plática llevan su renglón en `DeLaPlatica.QUE_ES`.
 
 32. El celular (`celular/`) es la herramienta de quien arma el pueblo. `RedDelCelular` lleva todo: la ventana solo enseña lo que llega y contesta con números. La foto la entiende el servidor: `Camara` mira qué hay delante, `Reconocedor` dice para qué sirve un bloque (los de otros mods se enseñan en `bloques/`), `Explorador` recorre la casa desde su puerta (sin Minecraft: ve por `Vista`) y sale un `Visto` con opciones numeradas. `Escritorio` guarda como el editor. Los caminos se graban con la misma `Sesion` que `/rebalia camino`.
+    - Lo abre cualquiera: `Abrir.edita` dice si además puede ver las herramientas. Lo de editar comprueba el permiso en cada mensaje; lo demás, `Celular.lleva`.
     - La ventana (`cliente/celular`) viene de Blockphone. Una aplicación es una `PantallaDeApp` y su línea en `Aplicaciones`; `AppDeVecinos` es el ejemplo. Pide sus datos en `alAbrir`, los recibe en `recibir` y dibuja en `x, y, ancho, alto` con `Trazos` y `Lista`. Si falla, se cierra sola. La cámara apunta con `Visor`, fuera de la ventana, y al llegar el `Visto` se abre la aplicación `camara`.
+
+33. La red social y los mensajes están en `social/`. `Muro` y `Conversaciones` llevan las reglas sin Minecraft; `Almacen` los guarda con el mundo y las fotos aparte, una por archivo, en `<mundo>/rebalia_mod/fotos/`. Una foto es un `Album` de un cuadro y un video, de varios. Todo JPEG pasa por `Fotograma.leer`, que solo deja lo que hace falta para verlo, y `Subidas` lo sube y lo baja por pedazos, revisando quién puede verlo. Las fotos sin publicar nunca llegan al servidor. Los vecinos publican y comentan en `Vecindario`: solo adultos con mente, con frases de `piezas/red_social.yml` (momentos `publica`, `comenta` y `responde`, códigos con S). **Nada de esto da dinero ni premios.**
+34. Las llamadas están en `llamadas/`. `Centralita` lleva quién habla con quién, sin Minecraft; `Telefonista` la une con el juego. Con video `LIGERO` solo viaja una `Pose` diez veces por segundo; con `REAL`, cada `Cuadro` pasa a los otros sin guardarse, con los topes de `Ajustes` (peso, cuadros por segundo y cuántas llamadas a la vez). Se mide con `/banco video`. La voz no está en este mod: Simple Voice Chat es de código cerrado. `Telefonista` solo anota en cada jugador (`VOZ`) con quién habla, por si un complemento aparte lo quiere leer.
 
 ## Dónde está cada cosa
 
@@ -72,6 +76,8 @@ Mod de NPCs para NeoForge 1.21.1. Código, comentarios y documentos en español.
 | `combate` | Quién ve un peligro, pelear, huir, flechas y a quién atacar | Sí |
 | `consola` | `./gradlew validar` | No |
 | `celular` | Lo que el celular hace en el servidor: fotos, casas, caminos, vecinos, mapa y avisos | Sí |
+| `social` | La red social, los mensajes y sus fotos, del lado del servidor | `Muro`, `Conversaciones`, `Album` y `Fotograma` no; lo demás sí |
+| `llamadas` | Quién le llama a quién, y pasar el video | Solo `Telefonista` y la red |
 | `mapeo` | Entender una casa desde su puerta. Solo `VistaDelJuego` y `Reconocedor` usan Minecraft | Casi nada |
 | `cliente/celular` | La ventana del celular y sus aplicaciones | Sí |
 | `poblacion` | Quién existe, quién tiene cuerpo y cuánto cuesta | Sí |
@@ -113,7 +119,7 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Cambiar lo que sienten**: el suceso, en `mente/sucesos.yml`; las reglas, en `Comunidad` y `Mente`. Después corre `PuebloTest`, que vive 60 días en 20 pueblos de 50: un cambio pequeño puede dejar a todos peleados o enterados de todo, y ahí se ve. Un suceso nuevo se cuenta con `poblacion.sentidos().paso("nombre", quien, vecino)`. Míralo con `herramientas/guiones/mente.txt`. Si cambia lo que se guarda, sube `Archivo.VERSION` y sigue leyendo lo de antes.
 
-**Agregar frases**: un renglón en `assets/rebalia_mod/piezas/`, con un código `c` nuevo (los que no vienen del mapa de diálogos empiezan con G, K o D). Si algo lo diría cualquiera, va en `todos.yml` o `acciones.yml` y no lleva `voz`, `fe` ni huecos que a veces no se llenan. Corre `PiezasTest`.
+**Agregar frases**: un renglón en `assets/rebalia_mod/piezas/`, con un código `c` nuevo (los que no vienen del mapa de diálogos empiezan con G, K, D o S). Si algo lo diría cualquiera, va en `todos.yml` o `acciones.yml` y no lleva `voz`, `fe` ni huecos que a veces no se llenan. Corre `PiezasTest`.
 
 **Agregar una acción al menú**: un renglón en `mente/acciones.yml` y sus cuatro respuestas en `piezas/acciones.yml`. No lleva código, salvo que pida algo nuevo (`Pide` y `Permiso`).
 
@@ -145,7 +151,7 @@ Busca siempre primero un vecino parecido y cópialo: cada tipo de cosa tiene un 
 
 **Agregar un ajuste**: una constante en `Ajustes` (servidor) o `AjustesDelCliente` (cada jugador), con su explicación.
 
-**Agregar una aplicación al celular**: copia `AppDeVecinos`, ponla en `Aplicaciones` y, si necesita datos nuevos, agrega un `record` a `RedDelCelular` con su línea en `registrar` y sube `VERSION`. Las pruebas del servidor están en `PruebasDelCelular`.
+**Agregar una aplicación al celular**: copia `AppDeVecinos`, ponla en `Aplicaciones` y, si necesita datos nuevos, agrega un `record` a `RedDelCelular` con su línea en `registrar` y sube `VERSION`. Las pruebas del servidor están en `PruebasDelCelular` (herramientas) y `PruebasDeLaRedSocial` (lo de cualquier jugador).
 
 **Agregar un comando**: un archivo `Comando…` y su línea en `Comandos.registrar` y en `Comandos.ayuda`.
 

@@ -30,7 +30,7 @@ import rebalia.mod.mente.Peligros;
  */
 public record Reglas(Costumbres costumbres, Dialogo dialogo, LoQueDicen frases, Map<String, Piezas> archivosDePiezas, Piezas piezas,
                      Peligros peligros, Correcciones correcciones) {
-    private static final List<String> PIEZAS = List.of("todos", "acciones", "formas_de_hablar", "relaciones", "fe", "entre_vecinos", "consecuencias", "casos", "dia");
+    private static final List<String> PIEZAS = List.of("todos", "acciones", "formas_de_hablar", "relaciones", "fe", "entre_vecinos", "consecuencias", "casos", "dia", "red_social");
     static final String CARPETA = "mente";
     static final String SUCESOS = "sucesos";
     static final String DIALOGO = "dialogo";

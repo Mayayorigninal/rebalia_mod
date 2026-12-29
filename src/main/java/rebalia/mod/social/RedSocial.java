@@ -32,7 +32,7 @@ public final class RedSocial {
     // ---- Del jugador al servidor ----
 
     /**
-     * Contesta {@link Muro}.
+     * Contesta {@link Hoja}.
      *
      * @param antesDe la última que ya se ve, para traer las que siguen, o 0 para las más nuevas
      * @param quienes el lugar de su {@link Quienes}
@@ -86,20 +86,9 @@ public final class RedSocial {
 
     // ---- Del servidor al jugador ----
 
-    /**
-     * Lo que trae una foto o un video, para saber qué dibujar antes de bajarlo.
-     *
-     * @param album      lo que se pide en {@link RedDeFotos.Traer}, o 0 si no hay foto
-     * @param cuadros    1 si es una foto, más si es un video
-     * @param porSegundo cuántos cuadros por segundo, o 0
-     * @param peso       cuántos bytes hay que bajar para verla entera
-     */
-    public record Adjunto(int album, int cuadros, int porSegundo, int ancho, int alto, int peso) {
-        public static final Adjunto NINGUNO = new Adjunto(0, 0, 0, 0, 0, 0);
-        static final StreamCodec<RegistryFriendlyByteBuf, Adjunto> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Adjunto::album,
-                ByteBufCodecs.VAR_INT, Adjunto::cuadros, ByteBufCodecs.VAR_INT, Adjunto::porSegundo, ByteBufCodecs.VAR_INT, Adjunto::ancho,
-                ByteBufCodecs.VAR_INT, Adjunto::alto, ByteBufCodecs.VAR_INT, Adjunto::peso, Adjunto::new);
-    }
+    static final StreamCodec<RegistryFriendlyByteBuf, Adjunto> ADJUNTO = StreamCodec.composite(ByteBufCodecs.VAR_INT, Adjunto::album,
+            ByteBufCodecs.VAR_INT, Adjunto::cuadros, ByteBufCodecs.VAR_INT, Adjunto::porSegundo, ByteBufCodecs.VAR_INT, Adjunto::ancho,
+            ByteBufCodecs.VAR_INT, Adjunto::alto, ByteBufCodecs.VAR_INT, Adjunto::peso, Adjunto::new);
 
     /**
      * Quién lo escribió y hace cuánto.
@@ -128,7 +117,7 @@ public final class RedSocial {
     /** @param sePuedeBorrar si es suya, o si administra el servidor */
     public record Publicacion(int id, Firma firma, String texto, Adjunto adjunto, Cuentas cuentas, boolean sePuedeBorrar) {
         static final StreamCodec<RegistryFriendlyByteBuf, Publicacion> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Publicacion::id,
-                Firma.CODEC, Publicacion::firma, ByteBufCodecs.STRING_UTF8, Publicacion::texto, Adjunto.CODEC, Publicacion::adjunto,
+                Firma.CODEC, Publicacion::firma, ByteBufCodecs.STRING_UTF8, Publicacion::texto, ADJUNTO, Publicacion::adjunto,
                 Cuentas.CODEC, Publicacion::cuentas, ByteBufCodecs.BOOL, Publicacion::sePuedeBorrar, Publicacion::new);
     }
 
@@ -138,14 +127,14 @@ public final class RedSocial {
      * @param encendida false si quien administra la apagó en ajustes.toml
      * @param antesDe   lo que se pidió: con 0 reemplaza a lo que había y con otro número va después
      */
-    public record Muro(boolean encendida, int antesDe, List<Publicacion> publicaciones, boolean hayMas) implements CustomPacketPayload {
-        static final Type<Muro> TIPO = tipo("muro");
-        public static final StreamCodec<RegistryFriendlyByteBuf, Muro> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Muro::encendida,
-                ByteBufCodecs.VAR_INT, Muro::antesDe, Publicacion.CODEC.apply(ByteBufCodecs.list()), Muro::publicaciones,
-                ByteBufCodecs.BOOL, Muro::hayMas, Muro::new);
+    public record Hoja(boolean encendida, int antesDe, List<Publicacion> publicaciones, boolean hayMas) implements CustomPacketPayload {
+        static final Type<Hoja> TIPO = tipo("hoja");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Hoja> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Hoja::encendida,
+                ByteBufCodecs.VAR_INT, Hoja::antesDe, Publicacion.CODEC.apply(ByteBufCodecs.list()), Hoja::publicaciones,
+                ByteBufCodecs.BOOL, Hoja::hayMas, Hoja::new);
 
         @Override
-        public Type<Muro> type() {
+        public Type<Hoja> type() {
             return TIPO;
         }
     }
@@ -191,15 +180,16 @@ public final class RedSocial {
     }
 
     /**
-     * Alguien reaccionó a lo suyo o lo comentó. Suena el tono de mensaje.
+     * Alguien reaccionó a lo suyo o lo comentó. Suena el tono de mensaje, salvo que sea un vecino y el jugador los haya ocultado.
      *
      * @param reaccion su lugar, o -1 si fue un comentario
      * @param texto    el comentario, o vacío
      */
-    public record Novedad(int publicacion, String de, int reaccion, String texto) implements CustomPacketPayload {
+    public record Novedad(int publicacion, String de, boolean esVecino, int reaccion, String texto) implements CustomPacketPayload {
         static final Type<Novedad> TIPO = tipo("novedad");
         public static final StreamCodec<RegistryFriendlyByteBuf, Novedad> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Novedad::publicacion,
-                ByteBufCodecs.STRING_UTF8, Novedad::de, ByteBufCodecs.INT, Novedad::reaccion, ByteBufCodecs.STRING_UTF8, Novedad::texto, Novedad::new);
+                ByteBufCodecs.STRING_UTF8, Novedad::de, ByteBufCodecs.BOOL, Novedad::esVecino,
+                ByteBufCodecs.INT, Novedad::reaccion, ByteBufCodecs.STRING_UTF8, Novedad::texto, Novedad::new);
 
         @Override
         public Type<Novedad> type() {
@@ -227,7 +217,7 @@ public final class RedSocial {
                         Publicador.comentar((ServerPlayer) contexto.player(), mensaje.publicacion(), mensaje.texto()))
                 .playToServer(Borrar.TIPO, Borrar.CODEC, (mensaje, contexto) ->
                         Publicador.borrar((ServerPlayer) contexto.player(), mensaje.publicacion(), mensaje.comentario()))
-                .playToClient(Muro.TIPO, Muro.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
+                .playToClient(Hoja.TIPO, Hoja.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Cambio.TIPO, Cambio.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(SeFue.TIPO, SeFue.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))
                 .playToClient(Comentarios.TIPO, Comentarios.CODEC, (mensaje, contexto) -> alLlegar.accept(mensaje))

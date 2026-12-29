@@ -45,6 +45,7 @@ public final class Banco {
     private static Vigilante vigilante;
     private static BancoDeDinero dinero;
     private static BancoDeCharlas charlas;
+    private static BancoDeVideo video;
 
     private Banco() {
     }
@@ -76,6 +77,10 @@ public final class Banco {
                     charlas = new BancoDeCharlas();
                     return 1;
                 }))
+                .then(Commands.literal("video").executes(c -> video(c.getSource(), 0, 0))
+                        .then(Commands.argument("personas", IntegerArgumentType.integer(2, 8))
+                        .then(Commands.argument("kb", IntegerArgumentType.integer(0, 150)).executes(c -> video(c.getSource(),
+                                IntegerArgumentType.getInteger(c, "personas"), IntegerArgumentType.getInteger(c, "kb"))))))
                 .then(Commands.literal("vigilar").executes(c -> vigilar(c.getSource())))
                 .then(Commands.literal("medir").then(Commands.argument("ticks", IntegerArgumentType.integer(1))
                         .then(Commands.argument("nombre", StringArgumentType.word()).executes(c -> medir(c.getSource(),
@@ -205,6 +210,14 @@ public final class Banco {
         return 1;
     }
 
+    /** Los primeros jugadores falsos se llaman, con cuadros de ese peso o en ligero si es 0. Sin números, cuelgan. */
+    private static int video(CommandSourceStack quien, int personas, int kb) {
+        String texto = video == null ? "Nadie hablaba" : video.resumen();
+        video = personas == 0 ? null : new BancoDeVideo(JUGADORES.subList(0, personas), kb);
+        quien.sendSuccess(() -> Component.literal(texto), false);
+        return 1;
+    }
+
     private static int contar(CommandSourceStack quien) {
         long total = BancoDeDinero.total(JUGADORES);
         quien.sendSuccess(() -> Component.literal("TOTAL " + total + " entre " + JUGADORES.size()
@@ -215,6 +228,9 @@ public final class Banco {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void antes(ServerTickEvent.Pre evento) {
         comienzo = System.nanoTime();
+        if (video != null) {
+            video.tick();
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

@@ -59,6 +59,7 @@ public record DeLaPlatica(String campo, List<String> valores) implements Condici
             Map.entry("soy", new Campo(List.of("padre", "madre"), 1, true)),
             Map.entry("suceso", new Campo(List.of(), 2, false)),
             Map.entry("tema", new Campo(List.of("pendiente", "conclusion"), 2, true)),
+            Map.entry("trae", new Campo(List.of("foto", "video", "texto"), 1, true)),
             Map.entry("trato", new Campo(Trato.nombres(), 1, true)),
             Map.entry("via", new Campo(List.of("vivido", "visto", "oido"), 1, true)),
             Map.entry("voz", new Campo(Voz.nombres(), 2, false))));
@@ -70,7 +71,8 @@ public record DeLaPlatica(String campo, List<String> valores) implements Condici
             Map.entry("fe", "su fe"), Map.entry("fin", "cómo lo tomó"), Map.entry("fue", "lo que pasó fue"), Map.entry("grado", "qué tan exagerado se lo contaron"),
             Map.entry("habla_con", "le habla a su"), Map.entry("idea", "lo que ahora piensa de ti"), Map.entry("le_cae", "esa persona le cae"),
             Map.entry("otra_vez", "hablaron hace un rato"), Map.entry("rel", "qué eres de esa persona"), Map.entry("rol", "su papel en lo que pasó"),
-            Map.entry("soy", "es"), Map.entry("suceso", "lo que pasó"), Map.entry("tema", "tiene algo que decirte"), Map.entry("trato", "cómo te trata"),
+            Map.entry("soy", "es"), Map.entry("suceso", "lo que pasó"), Map.entry("tema", "tiene algo que decirte"), Map.entry("trae", "lo que publicaste es"),
+            Map.entry("trato", "cómo te trata"),
             Map.entry("via", "cómo lo supo"));
 
     private static List<String> emociones() {

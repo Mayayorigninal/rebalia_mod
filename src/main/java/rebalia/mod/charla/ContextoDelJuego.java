@@ -69,10 +69,15 @@ public final class ContextoDelJuego implements Contexto {
         this.origen = "diálogo " + (vecino.ficha().dialogo() == null ? "" : vecino.ficha().dialogo().id());
     }
 
-    /** Para lo que le dice a otro vecino frente a ese jugador. */
+    /**
+     * Para lo que le dice a otro vecino frente a ese jugador.
+     *
+     * @param otro   null si es al jugador
+     * @param sabido lo que ya se sabe de esta plática, como el chisme que se cuentan
+     */
     ContextoDelJuego(ServerPlayer jugador, Vecino vecino, Vecino otro, Map<String, String> sabido) {
         this(jugador, vecino);
-        conVecino = vecino.poblacion().mentes().interior(vecino, otro);
+        conVecino = otro == null ? vecino.poblacion().mentes().interior(vecino, jugador) : vecino.poblacion().mentes().interior(vecino, otro);
         hablando = new Hablando(conVecino, datos().reglas().piezas(), this, sabido);
     }
 

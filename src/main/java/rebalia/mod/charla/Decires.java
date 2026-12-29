@@ -8,8 +8,11 @@ import rebalia.mod.mente.Parentesco;
 import rebalia.mod.mente.Resultado;
 import rebalia.mod.poblacion.Vecino;
 
-/** Lo que se dicen dos vecinos con mente, armado con {@link rebalia.mod.dialogo.Piezas}: un chisme, o un padre con su hijo. */
-final class Decires {
+/**
+ * Lo que dicen los vecinos con mente cuando no le hablan a un jugador, armado con {@link rebalia.mod.dialogo.Piezas}: un chisme, un
+ * padre con su hijo y lo que escriben en la red social.
+ */
+public final class Decires {
     private Decires() {
     }
 
@@ -36,6 +39,33 @@ final class Decires {
         var uno = new ContextoDelJuego(jugador, mayor, hijo, Map.of("soy", es)).hablando();
         var otro = new ContextoDelJuego(jugador, hijo, mayor, Map.of("habla_con", es)).hablando();
         return completa(List.of(uno.trozos(List.of("p_abre")), otro.trozos(List.of("p_hijo")), uno.trozos(List.of("p_sigue")), otro.trozos(List.of("p_fin"))));
+    }
+
+    // ---- La red social ----
+
+    /**
+     * Algo de su día, que va a leer todo el mundo. Lo cuenta como si hablara solo: así no se repite, y no trata a nadie en particular.
+     *
+     * @param jugador cualquiera que esté conectado
+     * @return null si no tiene nada que contar
+     */
+    public static String publica(ServerPlayer jugador, Vecino quien) {
+        return juntos(new ContextoDelJuego(jugador, quien, quien, Map.of()), "publica");
+    }
+
+    /** @param trae «foto», «video» o «texto» */
+    public static String comenta(ServerPlayer jugador, Vecino quien, String trae) {
+        return juntos(new ContextoDelJuego(jugador, quien, null, Map.of("trae", trae)), "comenta");
+    }
+
+    /** A lo que publicó otro vecino. */
+    public static String responde(ServerPlayer jugador, Vecino quien, Vecino otro) {
+        return juntos(new ContextoDelJuego(jugador, quien, otro, Map.of()), "responde");
+    }
+
+    private static String juntos(ContextoDelJuego contexto, String momento) {
+        List<Trozo> trozos = contexto.hablando().trozos(List.of(momento));
+        return trozos.isEmpty() ? null : Trozo.juntar(trozos);
     }
 
     /** Si a alguno le falta qué decir, la plática no se entendería. */

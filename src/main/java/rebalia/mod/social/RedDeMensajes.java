@@ -76,9 +76,9 @@ public final class RedDeMensajes {
     }
 
     /** @param mio si lo escribió quien mira */
-    public record Mensaje(boolean mio, String texto, long hace, RedSocial.Adjunto adjunto) {
+    public record Mensaje(boolean mio, String texto, long hace, Adjunto adjunto) {
         static final StreamCodec<RegistryFriendlyByteBuf, Mensaje> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Mensaje::mio,
-                ByteBufCodecs.STRING_UTF8, Mensaje::texto, ByteBufCodecs.VAR_LONG, Mensaje::hace, RedSocial.Adjunto.CODEC, Mensaje::adjunto, Mensaje::new);
+                ByteBufCodecs.STRING_UTF8, Mensaje::texto, ByteBufCodecs.VAR_LONG, Mensaje::hace, RedSocial.ADJUNTO, Mensaje::adjunto, Mensaje::new);
     }
 
     /** Lo que se guarda de esa plática, de lo más viejo a lo más nuevo. */

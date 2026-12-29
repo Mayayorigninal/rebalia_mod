@@ -96,7 +96,24 @@ autor: Ana
 
 ## Celular
 
-`/rebalia celular` te da uno, y clic derecho lo prende. También está en la pestaña de Rebalia del modo creativo. Solo funciona para quien puede [editar](#quién-puede-editar).
+`/rebalia celular` te da uno, y clic derecho lo prende. También está en la pestaña de Rebalia del modo creativo. Para venderlo, ponlo en una [tienda](#tiendas) con el precio que quieras: `{objeto: rebalia_mod:celular, precio: 50}`.
+
+Tiene dos modos, que se escogen en su configuración: **estándar**, para cualquiera, y **edición**, solo para quien puede [editar](#quién-puede-editar). Para usarlo hay que llevarlo consigo.
+
+### Modo estándar
+
+- **Red social**: publicar texto, fotos y videos, reaccionar y comentar. Se puede ver todo, solo lo de jugadores o solo lo de vecinos. Cada quien borra lo suyo, y un operador, cualquier cosa.
+- **Mensajes**: se le puede escribir y mandar fotos también a quien no está conectado.
+- **Llamadas**: hasta cuatro personas, con video ligero (no viaja imagen, cada computadora dibuja al otro) o real.
+- **Banco**: cuánto tienes en tu cuenta y mandarle a alguien. Para sacar o meter monedas hace falta un [cajero](#cajero).
+
+Las fotos se quedan en la computadora de quien las toma. Al servidor solo llega lo que se publica o se manda, y queda en `rebalia_mod/fotos/`, en la carpeta del mundo.
+
+También publican los vecinos adultos con [mente](#mente), y comentan lo de los jugadores según cómo se lleven con ellos. Lo que dicen está en `piezas/red_social.yml`. Nada de esto da dinero ni premios.
+
+En `ajustes.toml`, la parte `celular` dice cuánto publican y comentan los vecinos (con 0, nunca), cuánto dura un video, cuánto se guarda y cuántas llamadas pueden llevar video real. Con `red_social = false` se apaga entera.
+
+### Modo edición
 
 - **Cámara**: apunta a la puerta de una casa y toma la foto. El mod entiende la casa entera (camas, sillas, puestos de trabajo y por dónde se camina) y la guarda en [`casas/`](#casas). Después, otra foto a su puerta deja decir quién vive o trabaja ahí.
 - **Caminos**: graba una calle mientras la caminas, sin escribir comandos. Con una pasada basta: el mod mide su ancho.
@@ -362,6 +379,7 @@ Van en `si`. Una opción que no la cumple no se ve; si tiene `motivo`, se ve blo
 | `{emo: enojo}`, `{emo2: miedo}`, `{idea: cuidado_con}` | Lo que eso le hizo sentir, lo segundo que sintió, y lo que concluyó: `me_equivoque`, `se_puede_contar` o `cuidado_con` |
 | `{a: disculpa}`, `{fin: acepta}` | Lo último que el jugador contestó o le hizo, y cómo lo tomó |
 | `{otra_vez: sí}`, `{ayer: sí}` | Si hablaron hace un rato, o ayer |
+| `{trae: foto}` | Solo en `comenta`, de `piezas/red_social.yml`: si lo que publicó el jugador trae `foto`, `video` o solo `texto` |
 | `{le_cae: bien}`, `{cree: sí}`, `{soy: madre}`, `{habla_con: padre}` | Solo en [piezas/](#cómo-habla-cada-quien): qué piensa de `{otro}`, si cree el chisme, y quién le habla a quién entre padres e hijos |
 | `{murio: marta}` | Ese NPC [murió](#combate) y todavía nadie ocupa su lugar |
 | `{nivel: 10}` | El jugador tiene al menos ese nivel de experiencia |
@@ -607,7 +625,7 @@ piezas:
   - {m: r, a: disculpa, si: {fin: acepta}, unica: sí, t: ["Mi abuela decía que perdonar cansa menos. Le voy a hacer caso."]}
 ```
 
-- `m`: en qué momento va. Los más usados son `apertura`, `hecho`, `siento`, `pero`, `concluye`, `gancho`, `r` (contesta a lo que dijo el jugador, con `a`), `a` (contesta a una acción del menú, también con `a`), `cierre`, `como_estas`, `fe` y `hoy`, de donde sale `{hoy}`. Si escribes uno que no existe, el error te dice todos.
+- `m`: en qué momento va. Los más usados son `apertura`, `hecho`, `siento`, `pero`, `concluye`, `gancho`, `r` (contesta a lo que dijo el jugador, con `a`), `a` (contesta a una acción del menú, también con `a`), `cierre`, `como_estas`, `fe` y `hoy`, de donde sale `{hoy}`. En la red social, `publica`, `comenta` (a un jugador) y `responde` (a otro vecino). Si escribes uno que no existe, el error te dice todos.
 - `si`: las mismas [condiciones](#condiciones). Aquí se pueden juntar varias en las mismas llaves. Gana la pieza que cumple más.
 - `voz`: solo la dice quien habla así. `unica: sí`: en todo el pueblo la dice una sola persona.
 - `c`: su código, para encontrarla al [corregirla desde el juego](#corregir-una-frase-que-no-te-gusta). En las tuyas puedes no ponerlo.

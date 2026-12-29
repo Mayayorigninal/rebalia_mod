@@ -34,7 +34,9 @@ public final class LectorDePiezas {
             Map.entry("se_separan", "terminó con su pareja"), Map.entry("familia_opone", "su familia no te acepta"),
             Map.entry("familia_cede", "su familia ya te acepta"), Map.entry("rival_amor", "también le quería"), Map.entry("fe_opone", "su fe no lo permite"),
             Map.entry("pueblo_murmura", "la gente habla"), Map.entry("tu_pareja_sabe", "tu pareja se enteró"),
-            Map.entry("miedo_noche", "tu hijo tiene miedo"), Map.entry("orgullo", "tu hijo presume de ti"));
+            Map.entry("miedo_noche", "tu hijo tiene miedo"), Map.entry("orgullo", "tu hijo presume de ti"),
+            Map.entry("publica", "escribe en la red social"), Map.entry("comenta", "comenta lo que publicaste"),
+            Map.entry("responde", "comenta lo que publicó otro vecino"));
     static final Set<String> HUECOS = Textos.conLosDeLaMente("jugador", "npc", "victima", "cuento", "hoy", "otro");
 
     private final Campos campos;
