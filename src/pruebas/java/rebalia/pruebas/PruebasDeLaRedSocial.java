@@ -217,6 +217,8 @@ public final class PruebasDeLaRedSocial {
         var ana = conCelular(escenario, 11.5);
         prueba.runAfterDelay(10, () -> {
             var servidor = prueba.getLevel().getServer();
+            // Otra prueba pudo dejar algo de Nora, y nadie publica dos veces seguidas.
+            Almacen.de(servidor).muro().todas().forEach(una -> Almacen.de(servidor).muro().borrar(una.id()));
             var suya = Vecindario.publicaAlguien(servidor);
             prueba.assertTrue(suya != null, "Nadie publicó");
             prueba.assertValueEqual(suya.autor().nombre(), "Nora", "quién publicó");

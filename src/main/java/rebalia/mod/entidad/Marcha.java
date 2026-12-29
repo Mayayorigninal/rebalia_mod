@@ -152,8 +152,8 @@ public final class Marcha {
             espera = Math.max(0, espera - ticks);
             return false;
         }
-        if (ruta.largo() - avance < CASI && Huecos.hayAlguien(npc, vecino, ruta.fin().x(), npc.getY(), ruta.fin().z())) {
-            // Ya hay alguien parado ahí: se acomoda a un lado.
+        if (ruta.largo() - avance < CASI && !npc.caminante().tramo().actividad().usaMueble() && Huecos.hayAlguien(npc, vecino, ruta.fin().x(), npc.getY(), ruta.fin().z())) {
+            // Ya hay alguien parado ahí: se acomoda a un lado. Quien busca silla no, porque puede estar del otro lado y se vería el brinco.
             return true;
         }
         // Quien va por la orilla de una calle ancha y topa con algo primero se hace a un lado, y casi no avanza.
