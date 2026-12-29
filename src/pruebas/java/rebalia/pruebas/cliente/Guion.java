@@ -110,8 +110,13 @@ public final class Guion {
             }
             case "tecla" -> {
                 if (juego.screen != null) {
-                    juego.screen.keyPressed(resto.equals("enter") ? GLFW.GLFW_KEY_ENTER : resto.equals("esc")
-                            ? GLFW.GLFW_KEY_ESCAPE : resto.charAt(0), 0, 0);
+                    int tecla = switch (resto) {
+                        case "enter" -> GLFW.GLFW_KEY_ENTER;
+                        case "esc" -> GLFW.GLFW_KEY_ESCAPE;
+                        case "tab" -> GLFW.GLFW_KEY_TAB;
+                        default -> resto.charAt(0);
+                    };
+                    juego.screen.keyPressed(tecla, 0, 0);
                 }
             }
             // Clic derecho en lo que se está mirando.

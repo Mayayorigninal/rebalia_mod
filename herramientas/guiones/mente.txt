@@ -37,4 +37,13 @@ esperar 25
 clic Mente
 esperar 10
 foto 05_editor
+tecla esc
+esperar 10
+comando gamerule sendCommandFeedback false
+comando tp @s -1.0 -60 3.2 180 4
+esperar 10
+comando rebalia npc hablar platica_0
+esperar 70
+foto 06_menu_acciones
+tecla esc
 fin

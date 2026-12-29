@@ -88,6 +88,38 @@ public final class HojaDeCaminos {
         }
     }
 
+    /** Quita un dato de un punto, como «sirve_para». Si solo queda «en», vuelve a quedar como «[x, y, z]». */
+    public void quitarDato(String punto, String dato) {
+        if (!(valor(seccion("puntos"), punto) instanceof MappingNode mapa) || valor(mapa, dato) == null) {
+            return;
+        }
+        List<NodeTuple> pares = mapa.getValue();
+        Node en = valor(mapa, "en");
+        if (pares.size() == 2 && en != null) {
+            cambiar(mapa, texto.substring(inicio(en), fin(en)));
+            return;
+        }
+        int i = 0;
+        while (i < pares.size() && !texto(pares.get(i).getKeyNode()).equals(dato)) {
+            i++;
+        }
+        if (i >= pares.size()) {
+            return;
+        }
+        if (mapa.getFlowStyle() == FlowStyle.FLOW) {
+            if (i > 0) {
+                texto = texto.substring(0, fin(pares.get(i - 1).getValueNode()))
+                        + texto.substring(fin(pares.get(i).getValueNode()));
+            } else {
+                texto = texto.substring(0, inicio(pares.get(0).getKeyNode()))
+                        + texto.substring(inicio(pares.get(1).getKeyNode()));
+            }
+        } else {
+            var marca = pares.get(i).getKeyNode().getStartMark().orElseThrow();
+            quitarLineas(marca.getLine(), ultimaLinea(marca.getLine(), marca.getColumn()));
+        }
+    }
+
     /**
      * Agrega un camino que pasa por esos puntos.
      *

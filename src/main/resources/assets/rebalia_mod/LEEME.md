@@ -100,7 +100,7 @@ Es más fácil dentro del juego:
 3. Camina hasta el otro lugar, pasando por las puertas, y escribe `/rebalia camino terminar plaza`.
 4. `/rebalia camino listo` cuando acabes.
 
-Mientras editas ves los caminos: verde si se puede ir y volver, rojo si algo estorba o un escalón pasa de un bloque, amarillo en cada punto. Las líneas blancas son las orillas de la calle. También hay `punto`, `mirar`, `unir`, `borrar` y `deshacer`.
+Mientras editas ves los caminos: verde si se puede ir y volver, rojo si algo estorba o un escalón pasa de un bloque, amarillo en cada punto. Las líneas blancas son las orillas de la calle. También hay `punto`, `mirar`, `sirve_para`, `unir`, `borrar` y `deshacer`.
 
 - **Calles anchas:** basta caminarlas una vez, aunque sea por una orilla. El mod busca hasta dónde sigue el mismo suelo a los dos lados, anota el ancho y lleva el camino al centro. Los vecinos se reparten por toda la calle.
 - **Carriles:** si la calle tiene suelos distintos, camínala otra vez por el otro carril. No hace otra calle: ensancha la que ya estaba.

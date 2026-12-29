@@ -151,7 +151,7 @@ final class Pueblo {
             }
             case 'W' -> {
                 edificios.templo(lote);
-                interior(lote, "templo", frente, 2, 5, 7, mirando(lote, Direction.NORTH), "clerigo", 1);
+                interior(lote, "templo", frente, 2, 5, 7, mirando(lote, Direction.NORTH) + ", se_llama: el templo, sirve_para: [fe, tranquilidad]", "clerigo", 1);
             }
             case 'H' -> taller(lote, "herreria", frente, "herrero", Blocks.STONE_BRICKS, Blocks.DEEPSLATE_TILES,
                     Blocks.ANVIL, Blocks.BLAST_FURNACE, Blocks.LAVA_CAULDRON, Blocks.GRINDSTONE);
@@ -179,15 +179,19 @@ final class Pueblo {
 
     /** La puerta en (5, 2) y el centro del cuarto, que se llama como el edificio. */
     private void entrada(Lote lote, String edificio, String frente) {
+        entrada(lote, edificio, frente, "");
+    }
+
+    private void entrada(Lote lote, String edificio, String frente, String extras) {
         punto(lote, edificio + "_puerta", 5, 2, "estrecho: sí");
-        punto(lote, edificio, 5, 5, "");
+        punto(lote, edificio, 5, 5, extras);
         camino(frente, edificio + "_puerta", edificio);
     }
 
     private void taberna(Lote lote, String id, String frente) {
         edificios.taberna(lote);
         String taberna = "taberna_" + id;
-        entrada(lote, taberna, frente);
+        entrada(lote, taberna, frente, "se_llama: la taberna, sirve_para: compania");
         punto(lote, taberna + "_barra", 5, 7, mirando(lote, Direction.NORTH));
         punto(lote, taberna + "_mesa_1", 3, 5, "");
         punto(lote, taberna + "_mesa_2", 7, 5, "");
@@ -203,7 +207,7 @@ final class Pueblo {
         boolean rojo = lugares.trabajos.stream().noneMatch(t -> t.oficio().equals("comerciante"));
         edificios.mercado(lote, rojo ? Blocks.RED_WOOL : Blocks.BLUE_WOOL, Blocks.WHITE_WOOL);
         String pasillo = "mercado_" + id;
-        punto(lote, pasillo, 5, 3, "");
+        punto(lote, pasillo, 5, 3, "se_llama: el mercado, sirve_para: [novedad, compania]");
         camino(frente, pasillo);
         for (int[] puesto : new int[][] {{3, 2}, {7, 8}}) {
             for (int x : puesto) {
@@ -223,7 +227,7 @@ final class Pueblo {
     private void parque(Lote lote, String id, String frente) {
         edificios.parque(lote);
         String parque = "parque_" + id;
-        punto(lote, parque, 5, 5, "se_llama: el parque");
+        punto(lote, parque, 5, 5, "se_llama: el parque, sirve_para: [tranquilidad, familia]");
         punto(lote, parque + "_banca_1", 7, 3, "");
         punto(lote, parque + "_banca_2", 3, 6, "");
         punto(lote, parque + "_entrada", 5, 3, "");
@@ -250,7 +254,7 @@ final class Pueblo {
     private void estanque(Lote lote, String id, String frente) {
         edificios.estanque(lote);
         String orilla = "orilla_" + id;
-        punto(lote, orilla, 5, 1, mirando(lote, Direction.SOUTH));
+        punto(lote, orilla, 5, 1, mirando(lote, Direction.SOUTH) + ", se_llama: el mirador, sirve_para: tranquilidad");
         camino(frente, orilla);
         lugares.trabajos.add(new Trabajo("pescador", orilla, 1));
         for (int lado : new int[] {1, 9}) {
