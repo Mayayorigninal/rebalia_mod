@@ -3,7 +3,7 @@ package rebalia.mod.cliente;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Lo que cada jugador cambia en su computadora, en config/rebalia_mod/dibujo.toml. */
-final class AjustesDelCliente {
+public final class AjustesDelCliente {
     private static final ModConfigSpec.Builder HOJA = new ModConfigSpec.Builder();
 
     static final ModConfigSpec.IntValue MAXIMO = HOJA
@@ -30,6 +30,22 @@ final class AjustesDelCliente {
     static final ModConfigSpec.IntValue VOLUMEN_DEL_TRABAJO = HOJA
             .comment("Qué tan fuerte se oye trabajar a los NPCs, de 0 a 100. Con 0 trabajan en silencio.")
             .defineInRange("trabajo.volumen", 60, 0, 100);
+
+    public static final ModConfigSpec.BooleanValue CELULAR_EDICION = HOJA
+            .comment("Muestra las aplicaciones de edición del pueblo en el celular (solo si tienes permiso).")
+            .define("celular.modo_edicion", false);
+    public static final ModConfigSpec.BooleanValue CELULAR_OSCURO = HOJA
+            .comment("Usa tema oscuro en las pantallas del celular.")
+            .define("celular.tema_oscuro", false);
+    public static final ModConfigSpec.IntValue CELULAR_TONO_LLAMADA = HOJA
+            .comment("Tono de llamada del celular (0 a 4).")
+            .defineInRange("celular.tono_llamada", 0, 0, 4);
+    public static final ModConfigSpec.IntValue CELULAR_TONO_MENSAJE = HOJA
+            .comment("Tono de mensaje del celular (0 a 4).")
+            .defineInRange("celular.tono_mensaje", 0, 0, 4);
+    public static final ModConfigSpec.IntValue CELULAR_VOLUMEN = HOJA
+            .comment("Volumen de los tonos del celular, de 0 a 100.")
+            .defineInRange("celular.volumen", 70, 0, 100);
 
     static final ModConfigSpec ESPECIFICACION = HOJA.build();
 

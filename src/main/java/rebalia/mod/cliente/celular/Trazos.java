@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix4f;
+import rebalia.mod.cliente.AjustesDelCliente;
 
 /** Los colores del celular y cómo se dibujan sus formas, para que todas las aplicaciones se vean iguales. */
 public final class Trazos {
@@ -34,6 +35,42 @@ public final class Trazos {
     public static final int RENGLON = 10;
 
     private Trazos() {
+    }
+
+    public static boolean oscuro() {
+        return AjustesDelCliente.CELULAR_OSCURO.get();
+    }
+
+    public static int fondo() {
+        return oscuro() ? 0xFF1C1C1E : FONDO;
+    }
+
+    public static int tarjeta() {
+        return oscuro() ? 0xFF2C2C2E : BLANCO;
+    }
+
+    public static int texto() {
+        return oscuro() ? 0xFFF2F2F7 : NEGRO;
+    }
+
+    public static int secundario() {
+        return oscuro() ? 0xFFA0A0A8 : GRIS;
+    }
+
+    public static int raya() {
+        return oscuro() ? 0xFF3A3A3C : RAYA;
+    }
+
+    public static int senalado() {
+        return oscuro() ? 0xFF3A3A3C : SENALADO;
+    }
+
+    public static int cielo() {
+        return oscuro() ? 0xFF1B2B44 : 0xFF3A6EA5;
+    }
+
+    public static int suelo() {
+        return oscuro() ? 0xFF361F54 : 0xFF9B5DE5;
     }
 
     public static Font letra() {
@@ -118,8 +155,8 @@ public final class Trazos {
 
     /** El fondo de un renglón de lista, con su raya abajo. */
     public static void renglon(GuiGraphics dibujo, int x1, int y, int x2, int alto, boolean senalado) {
-        dibujo.fill(x1, y, x2, y + alto, senalado ? SENALADO : BLANCO);
-        dibujo.fill(x1 + 6, y + alto - 1, x2, y + alto, RAYA);
+        dibujo.fill(x1, y, x2, y + alto, senalado ? senalado() : tarjeta());
+        dibujo.fill(x1 + 6, y + alto - 1, x2, y + alto, raya());
     }
 
     /** Un texto en los renglones que haga falta. Devuelve cuánto mide de alto. */

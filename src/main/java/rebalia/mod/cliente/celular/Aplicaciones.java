@@ -6,20 +6,41 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.Items;
 import rebalia.mod.celular.RedDelCelular;
+import rebalia.mod.cliente.AjustesDelCliente;
 
-/** Las aplicaciones del celular, en el orden en que se ven. Para agregar una se escribe su pantalla y se pone aquí. */
+/** Las aplicaciones del celular, en el orden en que se ven. Filtra las de edición según permiso y modo elegido. */
 public final class Aplicaciones {
+    private static boolean puedeEditar;
+
     static final List<App> TODAS = List.of(
-            App.conPantalla("camara", "Cámara", Simbolo.objeto(Items.SPYGLASS, Trazos.MORADO), AppDeCamara::new),
+            // Estándar (siempre visibles)
+            App.conPantalla("fotos", "Cámara", Simbolo.objeto(Items.SPYGLASS, Trazos.MORADO), AppDeFotos::new),
+            App.conPantalla("galeria", "Galería", Simbolo.objeto(Items.PAINTING, Trazos.AMARILLO), AppDeGaleria::new),
             App.conPantalla("mapa", "Mapa", Simbolo.objeto(Items.FILLED_MAP, Trazos.AZUL), AppDeMapa::new),
-            App.conPantalla("caminos", "Caminos", Simbolo.objeto(Items.COMPASS, Trazos.AMARILLO), AppDeCaminos::new),
-            App.conPantalla("vecinos", "Vecinos", Simbolo.objeto(Items.PLAYER_HEAD, Trazos.VERDE), AppDeVecinos::new),
-            App.conPantalla("casas", "Casas", Simbolo.objeto(Items.RED_BED, Trazos.NARANJA), AppDeCasas::new),
-            App.conPantalla("avisos", "Avisos", Simbolo.objeto(Items.BELL, Trazos.ROJO), AppDeAvisos::new),
-            App.queHace("editor", "Editor", Simbolo.objeto(Items.WRITABLE_BOOK, Trazos.NARANJA), () -> comando("rebalia editar")),
-            App.queHace("historial", "Historial", Simbolo.objeto(Items.BOOK, Trazos.AZUL), () -> comando("rebalia historial")));
+            App.queHace("historial", "Historial", Simbolo.objeto(Items.BOOK, Trazos.AZUL), () -> comando("rebalia historial")),
+            App.conPantalla("ajustes", "Ajustes", Simbolo.objeto(Items.COMPARATOR, Trazos.GRIS), AppDeAjustes::new),
+            // Solo modo edición (y solo si Abrir.edita() == true)
+            App.deEdicion("escanear", "Escanear", Simbolo.objeto(Items.SPYGLASS, Trazos.NARANJA), AppDeCamara::new),
+            App.deEdicion("caminos", "Caminos", Simbolo.objeto(Items.COMPASS, Trazos.AMARILLO), AppDeCaminos::new),
+            App.deEdicion("vecinos", "Vecinos", Simbolo.objeto(Items.PLAYER_HEAD, Trazos.VERDE), AppDeVecinos::new),
+            App.deEdicion("casas", "Casas", Simbolo.objeto(Items.RED_BED, Trazos.NARANJA), AppDeCasas::new),
+            App.deEdicion("avisos", "Avisos", Simbolo.objeto(Items.BELL, Trazos.ROJO), AppDeAvisos::new),
+            App.queHaceEdicion("editor", "Editor", Simbolo.objeto(Items.WRITABLE_BOOK, Trazos.NARANJA), () -> comando("rebalia editar")));
 
     private Aplicaciones() {
+    }
+
+    public static boolean puedeEditar() {
+        return puedeEditar;
+    }
+
+    public static boolean enEdicion() {
+        return puedeEditar && AjustesDelCliente.CELULAR_EDICION.get();
+    }
+
+    static List<App> visibles() {
+        boolean edicion = enEdicion();
+        return TODAS.stream().filter(app -> !app.soloEdicion() || edicion).toList();
     }
 
     static void comando(String cual) {
@@ -45,22 +66,22 @@ public final class Aplicaciones {
     /** Lo que llega del servidor. */
     public static void recibir(CustomPacketPayload mensaje) {
         Minecraft juego = Minecraft.getInstance();
-        if (mensaje instanceof RedDelCelular.Abrir) {
+        if (mensaje instanceof RedDelCelular.Abrir abrir) {
+            puedeEditar = abrir.edita();
             Visor.dejar();
+            VisorDeFoto.dejar();
             mostrar();
-        } else if (mensaje instanceof RedDelCelular.Visto && una("camara") != null) {
+        } else if (mensaje instanceof RedDelCelular.Visto && enEdicion() && una("escanear") != null) {
             Visor.dejar();
             VentanaDeCelular celular = mostrar();
-            celular.abrir(una("camara"));
+            celular.abrir(una("escanear"));
             celular.recibir(mensaje);
         } else if (juego.screen instanceof VentanaDeCelular celular) {
-            if (mensaje instanceof RedDelCelular.Rutina && !celular.muestra("vecinos")) {
-                // Se pidió desde una foto.
+            if (mensaje instanceof RedDelCelular.Rutina && enEdicion() && !celular.muestra("vecinos")) {
                 celular.abrir(una("vecinos"));
             }
             celular.recibir(mensaje);
         } else if (mensaje instanceof RedDelCelular.Trazo trazo && !trazo.dicho().isEmpty() && juego.player != null) {
-            // Al empezar a grabar el celular ya se quitó de en medio. Va al chat, porque abajo ya dice que está grabando.
             juego.player.displayClientMessage(Component.literal(trazo.dicho()), false);
         } else if (mensaje instanceof RedDelCelular.Noticia noticia && juego.player != null) {
             juego.player.displayClientMessage(Component.literal(noticia.texto()), !noticia.esError());

@@ -172,12 +172,14 @@ final class AppDeMapa extends PantallaDeApp {
             dibujo.pose().popPose();
         }
 
-        dibujarCalles(dibujo);
+        if (Aplicaciones.enEdicion()) {
+            dibujarCalles(dibujo);
+        }
         String bajoRaton = dibujarMarcadores(dibujo, ratonX, ratonY, mh);
         soltarRecorte(dibujo);
 
         String pie = bajoRaton != null ? bajoRaton : "Arrastra para mover · Rueda: zoom";
-        dibujo.drawString(letra, Trazos.recortar(pie, ancho - 10), x + 5, y + mh + 4, Trazos.GRIS, false);
+        dibujo.drawString(letra, Trazos.recortar(pie, ancho - 10), x + 5, y + mh + 4, Trazos.secundario(), false);
 
         int by = y + alto - BOTON - 2;
         int mitadW = (ancho - 16) / 2;
@@ -219,7 +221,8 @@ final class AppDeMapa extends PantallaDeApp {
         String bajo = null;
         boolean enMapa = Trazos.dentro(ratonX, ratonY, x, y, ancho, mh);
 
-        for (RedDelCelular.EnElMapa casa : mapa.casas()) {
+        boolean edicion = Aplicaciones.enEdicion();
+        for (RedDelCelular.EnElMapa casa : edicion ? mapa.casas() : List.<RedDelCelular.EnElMapa>of()) {
             int cx1 = Math.round(pantallaX(Math.min(casa.x1(), casa.x2())));
             int cy1 = Math.round(pantallaY(Math.min(casa.z1(), casa.z2())));
             int cx2 = Math.max(cx1 + 4, Math.round(pantallaX(Math.max(casa.x1(), casa.x2()) + 1)));
@@ -243,7 +246,7 @@ final class AppDeMapa extends PantallaDeApp {
             }
         }
 
-        for (RedDelCelular.EnElMapa vecino : mapa.vecinos()) {
+        for (RedDelCelular.EnElMapa vecino : edicion ? mapa.vecinos() : List.<RedDelCelular.EnElMapa>of()) {
             int vx = Math.round(pantallaX(vecino.x1() + 0.5));
             int vy = Math.round(pantallaY(vecino.z1() + 0.5));
             dibujo.fill(vx - 3, vy - 3, vx + 3, vy + 3, Trazos.BLANCO);
