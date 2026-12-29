@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,6 +19,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import org.slf4j.Logger;
+import rebalia.mod.social.Album;
 
 /** Fotos guardadas en la PC del jugador ({@code rebalia_mod/fotos/}) en JPEG ligero. */
 final class FotosLocales {
@@ -33,6 +35,10 @@ final class FotosLocales {
         return Minecraft.getInstance().gameDirectory.toPath().resolve("rebalia_mod").resolve("fotos");
     }
 
+    static boolean esVideo(Path archivo) {
+        return archivo != null && archivo.getFileName().toString().toLowerCase().endsWith(".rvd");
+    }
+
     static List<Path> listar() {
         Path dir = carpeta();
         if (!Files.isDirectory(dir)) {
@@ -41,7 +47,10 @@ final class FotosLocales {
         try (Stream<Path> archivos = Files.list(dir)) {
             return archivos
                     .filter(Files::isRegularFile)
-                    .filter(p -> p.getFileName().toString().toLowerCase().endsWith(".jpg"))
+                    .filter(p -> {
+                        String n = p.getFileName().toString().toLowerCase();
+                        return n.endsWith(".jpg") || n.endsWith(".rvd");
+                    })
                     .sorted(Comparator.comparing((Path p) -> p.getFileName().toString()).reversed())
                     .toList();
         } catch (IOException error) {
@@ -52,6 +61,11 @@ final class FotosLocales {
 
     /** Copia, escala y guarda en JPEG fuera del hilo del juego. Siempre cierra {@code captura}. */
     static void guardar(NativeImage captura, Runnable alTerminar) {
+        guardar(captura, FiltrosCamara.Filtro.NINGUNO, alTerminar);
+    }
+
+    /** Copia, escala, estampa el filtro elegido y guarda en JPEG fuera del hilo del juego. */
+    static void guardar(NativeImage captura, FiltrosCamara.Filtro filtro, Runnable alTerminar) {
         Util.ioPool().execute(() -> {
             try {
                 Path dir = carpeta();
@@ -69,6 +83,7 @@ final class FotosLocales {
                     }
                 }
                 BufferedImage finalImg = escalar(original, MAX_LADO);
+                FiltrosCamara.estampar(finalImg, filtro);
                 Path destino = dir.resolve(NOMBRE.format(LocalDateTime.now()));
                 ImageIO.write(finalImg, "jpg", destino.toFile());
                 if (alTerminar != null) {
@@ -82,10 +97,19 @@ final class FotosLocales {
         });
     }
 
-    /** Carga un JPEG escalado a {@code maxLado} en una textura nueva (el llamador debe cerrarla). */
+    /** Carga un JPEG (o el primer cuadro de un video .rvd) escalado a {@code maxLado}. */
     static DynamicTexture cargarTextura(Path archivo, int maxLado) {
         try {
-            BufferedImage leida = ImageIO.read(archivo.toFile());
+            BufferedImage leida;
+            if (esVideo(archivo)) {
+                List<byte[]> cuadros = Album.separar(Files.readAllBytes(archivo));
+                if (cuadros.isEmpty()) {
+                    return null;
+                }
+                leida = ImageIO.read(new ByteArrayInputStream(cuadros.getFirst()));
+            } else {
+                leida = ImageIO.read(archivo.toFile());
+            }
             if (leida == null) {
                 return null;
             }
@@ -122,13 +146,15 @@ final class FotosLocales {
 
     static String fecha(Path archivo) {
         String nombre = archivo.getFileName().toString();
-        if (nombre.startsWith("foto_") && nombre.length() >= 20) {
-            String y = nombre.substring(5, 9);
-            String m = nombre.substring(9, 11);
-            String d = nombre.substring(11, 13);
-            String hh = nombre.substring(14, 16);
-            String mm = nombre.substring(16, 18);
-            return d + "/" + m + "/" + y + " " + hh + ":" + mm;
+        if ((nombre.startsWith("foto_") && nombre.length() >= 20) || (nombre.startsWith("video_") && nombre.length() >= 21)) {
+            int off = nombre.startsWith("video_") ? 6 : 5;
+            String pref = nombre.startsWith("video_") ? "Video " : "";
+            String y = nombre.substring(off, off + 4);
+            String m = nombre.substring(off + 4, off + 6);
+            String d = nombre.substring(off + 6, off + 8);
+            String hh = nombre.substring(off + 9, off + 11);
+            String mm = nombre.substring(off + 11, off + 13);
+            return pref + d + "/" + m + "/" + y + " " + hh + ":" + mm;
         }
         try {
             return BONITA.format(LocalDateTime.ofInstant(
