@@ -16,7 +16,7 @@ import rebalia.mod.mente.Perfil;
 
 /** Lo que se sabe de un vecino al hablarle, y lo que se han dicho antes. */
 public final class RedDeVecinos {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
 
     /**
      * Un dato de quien habla. Ver {@link Perfil.Dato}.
@@ -92,11 +92,12 @@ public final class RedDeVecinos {
      * @param quien  quién la dijo, o "" si fue el jugador o es un evento
      * @param texto  el rumor y el evento ya traen su color, y en {@code Style.getInsertion()} llevan {@link Formato#RUMOR} o {@link Formato#EVENTO}
      * @param trozos para corregirla con {@link RedDeFrases.Corregir}. Vacía si no se puede, o si ese jugador no tiene permiso
+     * @param estaba cómo se sentía al decirla: «humor_…», «personalidad», «tono», «trato» y, solo para quien puede editar, «porque». Vacía si no se sabe
      */
-    public record Linea(String tipo, String quien, String cuando, Component texto, List<RedDeFrases.Trozo> trozos) {
+    public record Linea(String tipo, String quien, String cuando, Component texto, List<RedDeFrases.Trozo> trozos, List<Dato> estaba) {
         static final StreamCodec<RegistryFriendlyByteBuf, Linea> CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, Linea::tipo, ByteBufCodecs.STRING_UTF8, Linea::quien, ByteBufCodecs.STRING_UTF8, Linea::cuando, ComponentSerialization.STREAM_CODEC, Linea::texto,
-                RedDeFrases.Trozo.CODEC.apply(ByteBufCodecs.list()), Linea::trozos, Linea::new);
+                RedDeFrases.Trozo.CODEC.apply(ByteBufCodecs.list()), Linea::trozos, Dato.CODEC.apply(ByteBufCodecs.list()), Linea::estaba, Linea::new);
     }
 
     /** Del servidor al jugador: lo que se han dicho, de lo más viejo a lo más nuevo. */

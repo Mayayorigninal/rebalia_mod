@@ -13,9 +13,11 @@ import java.util.stream.Collectors;
  * @param dicho    lo que se leyó
  * @param dentro   si va dentro de otro trozo, como lo que llena {hoy}
  * @param clase    si lo dice por él mismo o se lo contaron
+ * @param razon    por qué dijo esa y no otra, o null si está escrita entera en un archivo
  * @param llenar   cómo se llenan sus huecos en esta plática
  */
-public record Trozo(Origen origen, String original, String texto, boolean marcado, String dicho, boolean dentro, Parte.Clase clase, UnaryOperator<String> llenar) {
+public record Trozo(Origen origen, String original, String texto, boolean marcado, String dicho, boolean dentro, Parte.Clase clase, Razon razon,
+                    UnaryOperator<String> llenar) {
     /** Lo que se lee al juntarlos. */
     public static String juntar(List<Trozo> trozos) {
         return trozos.stream().filter(uno -> !uno.dentro).map(Trozo::dicho).collect(Collectors.joining(" "));
@@ -23,11 +25,15 @@ public record Trozo(Origen origen, String original, String texto, boolean marcad
 
     /** El mismo, con lo que ahora diga esa frase. */
     public Trozo con(Correcciones correcciones) {
-        return correcciones.trozo(origen, original, llenar, dentro).como(clase);
+        return correcciones.trozo(origen, original, llenar, dentro).como(clase).por(razon);
     }
 
     Trozo como(Parte.Clase otra) {
-        return otra == clase ? this : new Trozo(origen, original, texto, marcado, dicho, dentro, otra, llenar);
+        return otra == clase ? this : new Trozo(origen, original, texto, marcado, dicho, dentro, otra, razon, llenar);
+    }
+
+    Trozo por(Razon cual) {
+        return new Trozo(origen, original, texto, marcado, dicho, dentro, clase, cual, llenar);
     }
 
     /** Lo mismo que {@link #juntar}, sin mezclar lo que le contaron con lo demás. */

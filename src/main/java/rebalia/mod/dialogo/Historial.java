@@ -2,6 +2,7 @@ package rebalia.mod.dialogo;
 
 import java.util.ArrayList;
 import java.util.List;
+import rebalia.mod.mente.Perfil;
 
 /**
  * Lo que un jugador y cada personaje se han dicho, para volver a leerlo. De cada quien se guarda lo último, y si entre todos
@@ -22,8 +23,14 @@ public final class Historial {
      * @param hora     la del mundo, en ticks desde el primer día
      * @param partes   lo que se leyó. Si es algo que pasó, una sola
      * @param escritas de qué se armó; vacía si no se puede corregir
+     * @param estaba   cómo se sentía al decirla y por qué dijo eso; ver {@link AlDecirlo}. Vacía si no se sabe
      */
-    public record Linea(String quien, long hora, List<Parte> partes, List<Escrita> escritas) {
+    public record Linea(String quien, long hora, List<Parte> partes, List<Escrita> escritas, List<Perfil.Dato> estaba) {
+        /** Lo que dijo el jugador, o algo que pasó. */
+        public Linea(long hora, Parte unica) {
+            this("", hora, List.of(unica), List.of(), List.of());
+        }
+
         public boolean tiene(Parte.Clase clase) {
             return partes.stream().anyMatch(una -> una.clase() == clase);
         }
@@ -66,7 +73,7 @@ public final class Historial {
         Personaje antes = con(clave);
         Linea ultima = antes == null ? null : antes.lineas.getLast();
         if (ultima == null || !ultima.partes.equals(List.of(que)) || hora - ultima.hora > SEGUIDAS) {
-            anotar(clave, nombre, List.of(new Linea("", hora, List.of(que), List.of())), caben);
+            anotar(clave, nombre, List.of(new Linea(hora, que)), caben);
         }
     }
 

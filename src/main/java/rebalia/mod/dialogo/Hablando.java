@@ -196,7 +196,7 @@ public final class Hablando {
         }
         if (hoy == null) {
             Piezas.Opcion una = escoger(piezas.queVienenAlCaso(LectorDePiezas.HOY, contexto, esMujer()));
-            trozoDeHoy = una == null ? null : contexto.correcciones().trozo(una.origen(), una.texto(), this::conSuGenero, true);
+            trozoDeHoy = una == null ? null : contexto.correcciones().trozo(una.origen(), una.texto(), this::conSuGenero, true).por(razon(una));
             hoy = una == null ? null : trozoDeHoy.dicho();
         }
         return hoy == null ? null : conSuGenero(hoy);
@@ -249,11 +249,17 @@ public final class Hablando {
     }
 
     private void agregar(Piezas.Opcion una, List<Trozo> partes) {
-        Trozo trozo = contexto.correcciones().trozo(una.origen(), una.texto(), contexto);
+        Trozo trozo = contexto.correcciones().trozo(una.origen(), una.texto(), contexto).por(razon(una));
         partes.add(una.origen().momento().equals("hecho") && seLoContaron() ? trozo.como(Parte.Clase.RUMOR) : trozo);
         if (trozoDeHoy != null && trozo.texto().contains("{hoy}")) {
             partes.add(trozoDeHoy);
         }
+    }
+
+    /** Null si está escrita entera en un diálogo. */
+    private Razon razon(Piezas.Opcion una) {
+        return una.origen().momento().isEmpty() ? null : new Razon(una.origen().codigo(), una.origen().momento(), una.si().vozQuePide(),
+                una.si().explicar(contexto), una.entre());
     }
 
     private void anotar(String momento, Piezas.Opcion una) {
@@ -284,6 +290,7 @@ public final class Hablando {
             return puede.stream().max(Comparator.comparingInt(una -> dicho.hace(una.texto()))).orElse(null);
         }
         double tope = nuevas.stream().mapToDouble(Piezas.Opcion::puntos).max().orElseThrow() - 1;
+        int entre = (int) nuevas.stream().filter(una -> una.puntos() >= tope).count();
         Piezas.Opcion mejor = null;
         double suyo = Double.NEGATIVE_INFINITY;
         for (Piezas.Opcion una : nuevas) {
@@ -293,6 +300,6 @@ public final class Hablando {
                 suyo = puntos;
             }
         }
-        return mejor;
+        return mejor.entre(entre);
     }
 }

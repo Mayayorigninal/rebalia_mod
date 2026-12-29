@@ -54,6 +54,8 @@ Si después cambias esa frase en su propio archivo, la corrección deja de aplic
 
 Lo que cada jugador habla con cada NPC se guarda, con sus respuestas y el día en que fue. `/rebalia historial` lo enseña, y lo puede leer cualquiera. Quien puede editar corrige ahí mismo las frases viejas. Se guardan las últimas 80 con cada quien; el número es `frases.historial` en `ajustes.toml`.
 
+Arriba de cada frase va cómo estaba al decirla: su emoción, cómo es, el tono y cómo se llevaba contigo. Es lo que sentía en ese momento, no lo de ahora. El tono es el que está escrito: si la frase es para quien habla con ironía dice «Con ironía», si es un chiste, «En broma», y si la diría cualquiera, «Sin tono propio». Quien puede editar ve además, al poner el ratón encima, por qué salió esa frase: qué pedía, y entre cuántas que venían igual al caso se escogió por suerte. Las frases que se dijeron antes de la 0.9.0-prueba.3 no lo tienen.
+
 Ahí y en la ventana se distinguen tres cosas:
 
 - **Lo que alguien dice**, de lo que vio, hizo o siente. Va en el color de siempre.

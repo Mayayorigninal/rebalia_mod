@@ -11,10 +11,12 @@ import rebalia.mod.Registros;
 import rebalia.mod.datos.Actividad;
 import rebalia.mod.datos.Ficha;
 import rebalia.mod.datos.Hora;
+import rebalia.mod.dialogo.AlDecirlo;
 import rebalia.mod.dialogo.Conversacion;
 import rebalia.mod.dialogo.Historial;
 import rebalia.mod.dialogo.Parte;
 import rebalia.mod.dialogo.Trozo;
+import rebalia.mod.editor.Editores;
 import rebalia.mod.mente.Perfil;
 import rebalia.mod.poblacion.Vecino;
 
@@ -34,19 +36,20 @@ public final class Recordador {
     static void anotar(Charla charla, List<Conversacion.Dicho> dichos) {
         long hora = ahora(charla.jugador);
         guardar(charla.jugador, charla.vecino, dichos.stream().filter(uno -> !uno.trozos().isEmpty())
-                .map(uno -> new Historial.Linea(charla.nombre(uno), hora, uno.partes(), escritas(uno.trozos()))).toList());
+                .map(uno -> new Historial.Linea(charla.nombre(uno), hora, uno.partes(), escritas(uno.trozos()), estaba(charla, uno))).toList());
     }
 
     /** Lo que le contestó el jugador. */
     static void contesto(Charla charla, String texto) {
         if (!texto.isEmpty()) {
-            guardar(charla.jugador, charla.vecino, List.of(new Historial.Linea("", ahora(charla.jugador), List.of(Parte.dicho(texto)), List.of())));
+            guardar(charla.jugador, charla.vecino, List.of(new Historial.Linea(ahora(charla.jugador), Parte.dicho(texto))));
         }
     }
 
     /** Lo que le dijo al verlo pasar. */
     static void saludo(ServerPlayer jugador, Vecino vecino, List<Trozo> trozos) {
-        guardar(jugador, vecino, List.of(new Historial.Linea(vecino.ficha().nombre(), ahora(jugador), Trozo.partes(trozos), escritas(trozos))));
+        guardar(jugador, vecino, List.of(new Historial.Linea(vecino.ficha().nombre(), ahora(jugador), Trozo.partes(trozos), escritas(trozos),
+                AlDecirlo.con(AlDecirlo.comoEsta(vecino.poblacion().mentes().interior(vecino, jugador)), trozos))));
     }
 
     /** Algo que pasó de verdad entre los dos. Si están hablando, también lo verá en la ventana. */
@@ -66,6 +69,11 @@ public final class Recordador {
 
     private static List<Historial.Escrita> escritas(List<Trozo> trozos) {
         return trozos.stream().map(uno -> new Historial.Escrita(uno.origen(), uno.original())).toList();
+    }
+
+    private static List<Perfil.Dato> estaba(Charla charla, Conversacion.Dicho dicho) {
+        Vecino otro = dicho.quien() == null ? null : charla.quienDice(dicho);
+        return AlDecirlo.con(otro == null ? dicho.estaba() : AlDecirlo.comoEsta(otro.poblacion().mentes().interior(otro, charla.jugador)), dicho.trozos());
     }
 
     private static long ahora(ServerPlayer jugador) {
@@ -91,11 +99,13 @@ public final class Recordador {
         }
         List<Historial.Linea> lineas = quien == null ? List.of() : quien.lineas();
         List<List<Oidas.Oida>> corregibles = RebaliaMod.oidas().leer(jugador, lineas);
+        boolean edita = Editores.puede(jugador);
         List<RedDeVecinos.Linea> todas = new ArrayList<>();
         for (int i = 0; i < lineas.size(); i++) {
             Historial.Linea una = lineas.get(i);
             todas.add(new RedDeVecinos.Linea(tipo(una), una.quien(), cuando(una.hora(), ahora), Formato.leer(una.partes(), jugador.registryAccess()),
-                    corregibles.isEmpty() ? List.of() : corregibles.get(i).stream().map(RedDeFrases.Trozo::de).toList()));
+                    corregibles.isEmpty() ? List.of() : corregibles.get(i).stream().map(RedDeFrases.Trozo::de).toList(),
+                    una.estaba().stream().filter(uno -> edita || !uno.icono().equals(AlDecirlo.PORQUE)).map(RedDeVecinos.Dato::de).toList()));
         }
         PacketDistributor.sendToPlayer(jugador, new RedDeVecinos.Historial(clave, quien == null ? "" : quien.nombre(), todas));
     }

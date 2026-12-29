@@ -121,6 +121,33 @@ class LoQueSeVeTest {
         assertEquals(Parte.Clase.RUMOR, dichos.getFirst().partes().getFirst().clase());
     }
 
+    /** Lo que se guarda con cada frase es de ese momento, y dice por qué salió. */
+    @Test
+    void conCadaFraseQuedaComoEstaba() {
+        pueblo.paso("golpe", ANA, "lucio", List.of());
+        ana.interior = new Interior(pueblo, pueblo.de("lucio"), ANA);
+        ana.nuevaCharla();
+        var dicho = new Conversacion(Reglas.delMod().dialogo(), ana).empezar(false).dichos().getFirst();
+        var todos = AlDecirlo.con(dicho.estaba(), dicho.trozos());
+        assertEquals(List.of("humor", "personalidad", "tono", "trato", "porque"), todos.stream().map(uno -> uno.icono().replaceAll("_.*", "")).toList());
+        assertEquals(dicho.trozos().size(), todos.getLast().detalle().stream().filter(uno -> uno.contains("caso")).count(), todos.toString());
+        for (var uno : todos) {
+            assertTrue(!uno.texto().isEmpty() && !(uno + "").contains("{") && !(uno + "").contains("null"), todos.toString());
+        }
+        assertEquals("No te conoce", AlDecirlo.comoEsta(new Interior(pueblo, pueblo.de("rosa"), ANA)).get(2).texto());
+    }
+
+    /** El tono es el de la frase, no el de quien la dice: si está escrita para cualquiera, no se inventa. */
+    @Test
+    void elTonoSoloEsElQueEstaEscrito() {
+        var reglas = Reglas.delMod();
+        for (var una : reglas.piezas().de("apertura")) {
+            var trozo = Correcciones.NINGUNA.trozo(una.origen(), "Hola.", ana).por(new Razon("", "apertura", una.si().vozQuePide(), List.of(), 1));
+            var tono = AlDecirlo.con(List.of(new Perfil.Dato("trato", true, "", List.of())), List.of(trozo)).getFirst();
+            assertEquals(una.si().vozQuePide().isEmpty(), tono.texto().equals("Sin tono propio"), una.toString());
+        }
+    }
+
     @Test
     void loQuePasoSeCuentaComoFue() {
         assertEquals("Le pegaste a Marta", pueblo.loQueHizo("golpe", "marta"));

@@ -18,6 +18,20 @@ public enum Voz {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    /** Con qué tono dice las cosas. */
+    public String tono() {
+        return switch (this) {
+            case COMUN -> "como cualquiera";
+            case GRUNON -> "de mal genio";
+            case IRONICO -> "con ironía";
+            case SECO -> "en seco";
+            case SOLEMNE -> "con solemnidad";
+            case PLATICADOR -> "con muchas ganas de hablar";
+            case TIMIDO -> "con timidez";
+            case NINO -> "como un niño";
+        };
+    }
+
     public static List<String> nombres() {
         return Arrays.stream(values()).map(Voz::nombre).toList();
     }

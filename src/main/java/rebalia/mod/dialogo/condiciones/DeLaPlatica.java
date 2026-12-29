@@ -63,6 +63,16 @@ public record DeLaPlatica(String campo, List<String> valores) implements Condici
             Map.entry("via", new Campo(List.of("vivido", "visto", "oido"), 1, true)),
             Map.entry("voz", new Campo(Voz.nombres(), 2, false))));
 
+    /** Para explicar por qué se dijo algo. */
+    private static final Map<String, String> QUE_ES = Map.ofEntries(
+            Map.entry("a", "contesta a"), Map.entry("animo", "su ánimo"), Map.entry("ayer", "hablaron ayer"), Map.entry("cree", "te creyó"),
+            Map.entry("devocion", "su devoción"), Map.entry("emo", "siente por lo que pasó"), Map.entry("emo2", "y también"), Map.entry("faena", "su oficio"),
+            Map.entry("fe", "su fe"), Map.entry("fin", "cómo lo tomó"), Map.entry("fue", "lo que pasó fue"), Map.entry("grado", "qué tan exagerado se lo contaron"),
+            Map.entry("habla_con", "le habla a su"), Map.entry("idea", "lo que ahora piensa de ti"), Map.entry("le_cae", "esa persona le cae"),
+            Map.entry("otra_vez", "hablaron hace un rato"), Map.entry("rel", "qué eres de esa persona"), Map.entry("rol", "su papel en lo que pasó"),
+            Map.entry("soy", "es"), Map.entry("suceso", "lo que pasó"), Map.entry("tema", "tiene algo que decirte"), Map.entry("trato", "cómo te trata"),
+            Map.entry("via", "cómo lo supo"));
+
     private static List<String> emociones() {
         List<String> todas = new ArrayList<>(Emocion.nombres());
         todas.add("calma");
@@ -110,6 +120,17 @@ public record DeLaPlatica(String campo, List<String> valores) implements Condici
     public boolean seCumple(Contexto contexto) {
         String actual = contexto.deLaPlatica(campo);
         return actual != null && valores.contains(actual);
+    }
+
+    /** «voz» no sale: es el tono, y se enseña aparte. */
+    @Override
+    public List<String> explicar(Contexto contexto) {
+        return campo.equals("voz") ? List.of() : List.of(QUE_ES.getOrDefault(campo, campo) + ": " + contexto.deLaPlatica(campo).replace('_', ' '));
+    }
+
+    @Override
+    public String vozQuePide() {
+        return campo.equals("voz") ? valores.getFirst() : "";
     }
 
     @Override

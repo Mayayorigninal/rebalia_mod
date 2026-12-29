@@ -84,7 +84,7 @@ public final class Correcciones {
     Trozo trozo(Origen origen, String original, UnaryOperator<String> llenar, boolean dentro) {
         Correccion una = de(origen, original);
         String texto = una == null || una.ahora() == null ? original : una.ahora();
-        return new Trozo(origen, original, texto, una != null && una.noMeGusta(), llenar.apply(texto), dentro, Parte.Clase.DICHO, llenar);
+        return new Trozo(origen, original, texto, una != null && una.noMeGusta(), llenar.apply(texto), dentro, Parte.Clase.DICHO, null, llenar);
     }
 
     /** Las que no están marcadas, o todas si no hay otra. */

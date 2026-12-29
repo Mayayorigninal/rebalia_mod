@@ -22,6 +22,16 @@ public record Todas(List<Condicion> condiciones) implements Condicion {
     }
 
     @Override
+    public List<String> explicar(Contexto contexto) {
+        return condiciones.stream().flatMap(una -> una.explicar(contexto).stream()).toList();
+    }
+
+    @Override
+    public String vozQuePide() {
+        return condiciones.stream().map(Condicion::vozQuePide).filter(una -> !una.isEmpty()).findFirst().orElse("");
+    }
+
+    @Override
     public int peso() {
         return condiciones.stream().mapToInt(Condicion::peso).sum();
     }

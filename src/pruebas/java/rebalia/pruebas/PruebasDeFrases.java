@@ -141,6 +141,17 @@ public final class PruebasDeFrases {
             ana.leer();
             var tipos = ana.ultimo(RedDeVecinos.Historial.class).lineas().stream().map(una -> una.tipo().equals("evento") ? una.texto().getString() : una.tipo()).toList();
             prueba.assertValueEqual(tipos.toString(), "[dicho, Le contaste un chiste a Nora, dicho, jugador, Nora te dio 2 × Bread, dicho, Le pegaste a Nora]", "el historial");
+            // Cada frase con lo que sentía entonces. Por qué la dijo es solo para quien puede editar.
+            var primera = ana.ultimo(RedDeVecinos.Historial.class).lineas().getFirst();
+            prueba.assertValueEqual(primera.estaba().stream().map(uno -> uno.icono().replaceAll("_.*", "")).toList().toString(), "[humor, personalidad, tono, trato]", "cómo estaba");
+            Ajustes.EDITORES.set(List.of("Falso0"));
+            var antes = ana.getData(Registros.HISTORIAL);
+            var guardado = HistorialGuardado.CODEC.encodeStart(NbtOps.INSTANCE, antes).getOrThrow();
+            ana.setData(Registros.HISTORIAL, HistorialGuardado.CODEC.parse(NbtOps.INSTANCE, guardado).getOrThrow());
+            prueba.assertValueEqual(ana.getData(Registros.HISTORIAL).enOrden(), antes.enOrden(), "lo que queda en su archivo");
+            Recordador.pedir(ana, "nora");
+            ana.leer();
+            prueba.assertValueEqual(ana.ultimo(RedDeVecinos.Historial.class).lineas().getFirst().estaba().getLast().icono(), "porque", "lo que ve quien edita");
         }).thenSucceed();
     }
 

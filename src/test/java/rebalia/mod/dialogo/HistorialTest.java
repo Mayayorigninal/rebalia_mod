@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 /** Lo que un jugador y cada personaje se han dicho. */
 class HistorialTest {
     private static List<Historial.Linea> lineas(int desde, int cuantas) {
-        return IntStream.range(desde, desde + cuantas).mapToObj(i -> new Historial.Linea("Rosa", i, List.of(Parte.dicho("frase " + i)), List.of())).toList();
+        return IntStream.range(desde, desde + cuantas).mapToObj(i -> new Historial.Linea("Rosa", i, List.of(Parte.dicho("frase " + i)), List.of(), List.of())).toList();
     }
 
     @Test

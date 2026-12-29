@@ -13,6 +13,7 @@ import java.util.Map;
 public final class Perfil {
     /** Con menos que esto, de 100, lo que siente no le cambia la cara. */
     private static final double SE_NOTA = 12;
+    private static final double POCO = 30;
     private static final double MUCHO = 60;
 
     /**
@@ -50,6 +51,24 @@ public final class Perfil {
         return todos;
     }
 
+    /** Lo que importa para entender algo que dijo. El último, «porque», cuenta lo que esa persona se guarda. */
+    public static List<Dato> alHablar(Interior interior) {
+        Mente suya = interior.mente();
+        var calendario = interior.pueblo().calendario();
+        boolean mujer = interior.pueblo().quien(suya.persona()).mujer();
+        List<String> porque = new ArrayList<>();
+        Vivencia siente = interior.sentimiento();
+        if (siente != null) {
+            String causa = interior.porque(siente);
+            String palabra = siente.emocion().palabra();
+            porque.add(Character.toUpperCase(palabra.charAt(0)) + palabra.substring(1) + ", " + Math.round(suya.intensidad(siente, calendario)) + " de 100" + (causa == null ? "" : ": porque " + causa));
+        }
+        porque.add("Ánimo, " + Math.round(suya.animo(calendario)) + " (de -100 a 100)");
+        porque.add("Normalmente habla " + suya.voz().tono());
+        return List.of(humor(interior, mujer), new Dato("personalidad", true, suya.caracter().enCorto(mujer), suya.caracter().loQueSeNota(interior.leImporta())),
+                new Dato("trato", true, trato(interior, mujer), List.of()), new Dato("porque", false, "", porque));
+    }
+
     static String conGenero(String texto, boolean mujer) {
         return texto.replace("{o}", mujer ? "a" : "o");
     }
@@ -68,7 +87,7 @@ public final class Perfil {
             return new Dato(cara, true, conGenero(general, mujer), List.of());
         }
         String texto = conGenero(comoEsta(siente.emocion()), mujer);
-        return new Dato(cara(siente.emocion()), true, cuanto > MUCHO ? "Muy " + texto : Character.toUpperCase(texto.charAt(0)) + texto.substring(1),
+        return new Dato(cara(siente.emocion()), true, cuanto > MUCHO ? "Muy " + texto : cuanto < POCO ? "Un poco " + texto : Character.toUpperCase(texto.charAt(0)) + texto.substring(1),
                 List.of("En general: " + conGenero(general, mujer).toLowerCase(Locale.ROOT)));
     }
 

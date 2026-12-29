@@ -50,7 +50,8 @@ public final class Menu {
         contexto.ocurrio(cual.ocurrio(sale.fin(), contexto.nombreDelNpc()));
         Hablando hablando = contexto.hablando();
         hablando.contesta(cual.id(), sale.fin().nombre());
+        var estaba = AlDecirlo.comoEsta(contexto.interior());
         List<Trozo> dice = hablando.trozos(List.of(LectorDePiezas.A_UNA_ACCION));
-        return dice.isEmpty() ? Conversacion.Dicho.NADA : Conversacion.Dicho.de(null, null, dice);
+        return dice.isEmpty() ? Conversacion.Dicho.NADA : Conversacion.Dicho.de(null, null, dice, estaba);
     }
 }
