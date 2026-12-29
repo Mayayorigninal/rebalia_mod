@@ -97,12 +97,35 @@ final class FotosLocales {
         });
     }
 
+    /** Carga todos los cuadros JPEG de un video local .rvd (lista vacía si falla). */
+    static List<byte[]> leerCuadros(Path archivo) {
+        if (!esVideo(archivo)) {
+            return List.of();
+        }
+        try {
+            return Album.separar(Files.readAllBytes(archivo));
+        } catch (IOException error) {
+            REGISTRO.warn("No se pudo leer el video {}", archivo, error);
+            return List.of();
+        }
+    }
+
+    /** Decodifica un cuadro JPEG escalado a {@code maxLado} en una textura nueva (el llamador debe cerrarla). */
+    static DynamicTexture cargarCuadro(byte[] jpeg, int maxLado) {
+        try {
+            BufferedImage leida = ImageIO.read(new ByteArrayInputStream(jpeg));
+            return leida == null ? null : aTextura(leida, maxLado);
+        } catch (IOException error) {
+            return null;
+        }
+    }
+
     /** Carga un JPEG (o el primer cuadro de un video .rvd) escalado a {@code maxLado}. */
     static DynamicTexture cargarTextura(Path archivo, int maxLado) {
         try {
             BufferedImage leida;
             if (esVideo(archivo)) {
-                List<byte[]> cuadros = Album.separar(Files.readAllBytes(archivo));
+                List<byte[]> cuadros = leerCuadros(archivo);
                 if (cuadros.isEmpty()) {
                     return null;
                 }
@@ -110,29 +133,30 @@ final class FotosLocales {
             } else {
                 leida = ImageIO.read(archivo.toFile());
             }
-            if (leida == null) {
-                return null;
-            }
-            BufferedImage img = escalar(leida, maxLado);
-            int w = img.getWidth();
-            int h = img.getHeight();
-            NativeImage nativa = new NativeImage(w, h, true);
-            for (int py = 0; py < h; py++) {
-                for (int px = 0; px < w; px++) {
-                    int rgb = img.getRGB(px, py);
-                    int r = (rgb >> 16) & 0xFF;
-                    int g = (rgb >> 8) & 0xFF;
-                    int b = rgb & 0xFF;
-                    nativa.setPixelRGBA(px, py, 0xFF000000 | (b << 16) | (g << 8) | r);
-                }
-            }
-            DynamicTexture textura = new DynamicTexture(nativa);
-            textura.upload();
-            return textura;
+            return leida == null ? null : aTextura(leida, maxLado);
         } catch (IOException error) {
             REGISTRO.warn("No se pudo leer la foto {}", archivo, error);
             return null;
         }
+    }
+
+    private static DynamicTexture aTextura(BufferedImage leida, int maxLado) {
+        BufferedImage img = escalar(leida, maxLado);
+        int w = img.getWidth();
+        int h = img.getHeight();
+        NativeImage nativa = new NativeImage(w, h, true);
+        for (int py = 0; py < h; py++) {
+            for (int px = 0; px < w; px++) {
+                int rgb = img.getRGB(px, py);
+                int r = (rgb >> 16) & 0xFF;
+                int g = (rgb >> 8) & 0xFF;
+                int b = rgb & 0xFF;
+                nativa.setPixelRGBA(px, py, 0xFF000000 | (b << 16) | (g << 8) | r);
+            }
+        }
+        DynamicTexture textura = new DynamicTexture(nativa);
+        textura.upload();
+        return textura;
     }
 
     static boolean borrar(Path archivo) {

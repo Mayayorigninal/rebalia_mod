@@ -100,12 +100,17 @@ final class AppDeLlamadas extends PantallaDeApp {
             cy += 11;
         }
         List<RedDeLlamadas.Persona> personas = est.personas();
-        int areaAlto = y + alto - 46 - cy;
+        RedDeLlamadas.Persona yo = personas.isEmpty() ? null : personas.getFirst();
+        boolean mic = yo != null && yo.microfono();
+        int vid = yo == null ? 0 : yo.video();
+        boolean mostrarFiltro = vid == Video.REAL.ordinal() && EstadoDeLlamada.frontal();
+        int reservaAbajo = mostrarFiltro ? 66 : 46;
+        int areaAlto = y + alto - reservaAbajo - cy;
         if (personas.size() <= 2) {
             RedDeLlamadas.Persona muestra = personas.size() == 2 ? personas.get(1) : personas.getFirst();
-            dibujarPersona(dibujo, muestra, x + 5, cy, ancho - 10, Math.max(60, areaAlto));
+            dibujarPersona(dibujo, muestra, x + 5, cy, ancho - 10, Math.max(54, areaAlto));
         } else {
-            int ph = Math.max(48, (areaAlto - 4) / 2);
+            int ph = Math.max(44, (areaAlto - 4) / 2);
             for (int i = 0; i < Math.min(4, personas.size()); i++) {
                 int pw = (ancho - 14) / 2;
                 int px = x + 5 + (i % 2) * (pw + 4);
@@ -114,15 +119,19 @@ final class AppDeLlamadas extends PantallaDeApp {
             }
         }
         if (!est.dicho().isEmpty()) {
-            dibujo.drawString(letra, Trazos.recortar(est.dicho(), ancho - 10), x + 5, y + alto - 56, Trazos.NARANJA, false);
+            dibujo.drawString(letra, Trazos.recortar(est.dicho(), ancho - 10), x + 5, y + alto - reservaAbajo - 10, Trazos.NARANJA, false);
         }
 
-        RedDeLlamadas.Persona yo = personas.isEmpty() ? null : personas.getFirst();
-        boolean mic = yo != null && yo.microfono();
-        int vid = yo == null ? 0 : yo.video();
         int by1 = y + alto - 42;
         int by2 = y + alto - 20;
         int half = (ancho - 16) / 2;
+        if (mostrarFiltro) {
+            int byf = by1 - 20;
+            FiltrosCamara.Filtro f = FiltrosCamara.actual();
+            Trazos.boton(dibujo, x + 6, byf, ancho - 12, BOTON, "Filtro: " + f.nombre,
+                    f == FiltrosCamara.Filtro.NINGUNO ? Trazos.secundario() : Trazos.NARANJA,
+                    Trazos.dentro(ratonX, ratonY, x + 6, byf, ancho - 12, BOTON));
+        }
         Trazos.boton(dibujo, x + 6, by1, half, BOTON, mic ? "Mic: Sí" : "Mic: No", mic ? Trazos.AZUL : Trazos.secundario(),
                 Trazos.dentro(ratonX, ratonY, x + 6, by1, half, BOTON));
         String txtVid = vid == Video.REAL.ordinal() ? EstadoDeLlamada.frontal() ? "Frontal" : "Trasera"
@@ -197,6 +206,12 @@ final class AppDeLlamadas extends PantallaDeApp {
                 int by1 = y + alto - 42;
                 int by2 = y + alto - 20;
                 int half = (ancho - 16) / 2;
+                if (vid == Video.REAL.ordinal() && EstadoDeLlamada.frontal()
+                        && Trazos.dentro(ratonX, ratonY, x + 6, by1 - 20, ancho - 12, BOTON)) {
+                    FiltrosCamara.Filtro sig = FiltrosCamara.siguiente();
+                    mandar(new RedDeLlamadas.Poner(mic, vid, sig == FiltrosCamara.Filtro.NINGUNO ? "" : sig.nombre));
+                    return true;
+                }
                 if (Trazos.dentro(ratonX, ratonY, x + 6, by1, half, BOTON)) {
                     mandar(new RedDeLlamadas.Poner(!mic, vid, filtro));
                     return true;

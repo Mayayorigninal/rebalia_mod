@@ -38,6 +38,9 @@ final class AppDeGaleria extends PantallaDeApp {
     private List<Path> fotos = List.of();
     private Path elegida;
     private Textura grande;
+    private List<byte[]> cuadrosVideo = List.of();
+    private int indiceCuadro;
+    private int ticksVideo;
     private boolean confirmarBorrar;
     private double bajado;
 
@@ -70,10 +73,38 @@ final class AppDeGaleria extends PantallaDeApp {
         cerrarGrande();
         elegida = archivo;
         confirmarBorrar = false;
+        cuadrosVideo = List.of();
+        indiceCuadro = 0;
+        ticksVideo = 0;
+        if (FotosLocales.esVideo(archivo)) {
+            cuadrosVideo = FotosLocales.leerCuadros(archivo);
+            if (!cuadrosVideo.isEmpty()) {
+                ponerCuadro(cuadrosVideo.getFirst());
+            }
+            return;
+        }
         DynamicTexture din = FotosLocales.cargarTextura(archivo, 640);
         if (din != null) {
             ResourceLocation id = Minecraft.getInstance().getTextureManager().register("rebalia_foto_grande", din);
             grande = new Textura(id, din, din.getPixels().getWidth(), din.getPixels().getHeight());
+        }
+    }
+
+    private void ponerCuadro(byte[] jpeg) {
+        DynamicTexture din = FotosLocales.cargarCuadro(jpeg, 480);
+        if (din != null) {
+            cerrarGrande();
+            ResourceLocation id = Minecraft.getInstance().getTextureManager().register("rebalia_foto_grande", din);
+            grande = new Textura(id, din, din.getPixels().getWidth(), din.getPixels().getHeight());
+        }
+    }
+
+    @Override
+    protected void tick() {
+        if (elegida != null && cuadrosVideo.size() > 1 && ++ticksVideo >= Math.max(1, 20 / GrabadorDeVideo.FPS)) {
+            ticksVideo = 0;
+            indiceCuadro = (indiceCuadro + 1) % cuadrosVideo.size();
+            ponerCuadro(cuadrosVideo.get(indiceCuadro));
         }
     }
 
@@ -86,6 +117,7 @@ final class AppDeGaleria extends PantallaDeApp {
 
     private void liberarTodo() {
         cerrarGrande();
+        cuadrosVideo = List.of();
         cache.values().forEach(Textura::cerrar);
         cache.clear();
     }
@@ -94,6 +126,7 @@ final class AppDeGaleria extends PantallaDeApp {
     protected boolean regresar() {
         if (elegida != null) {
             cerrarGrande();
+            cuadrosVideo = List.of();
             elegida = null;
             confirmarBorrar = false;
             return true;

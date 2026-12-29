@@ -5,10 +5,12 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
+import rebalia.mod.cliente.AjustesDelCliente;
 import rebalia.mod.social.RedDeFotos;
 import rebalia.mod.social.RedSocial;
 
@@ -40,20 +42,18 @@ final class AppDeRedSocial extends PantallaDeApp {
 
     @Override
     protected void alAbrir() {
+        ocultarVecinos = AjustesDelCliente.CELULAR_OCULTAR_VECINOS.get();
         mandar(new RedSocial.PedirMuro(0, filtro));
     }
 
     @Override
     protected void armar() {
         if (vista == Vista.PUBLICAR) {
-            EditBox campo = agregar(new EditBox(letra, x + 10, y + 10, ancho - 20, 44, Component.literal("Qué pasa")));
-            campo.setBordered(false);
-            campo.setTextColor(Trazos.NEGRO);
-            campo.setTextShadow(false);
-            campo.setMaxLength(RedDeFotos.LARGO_DEL_TEXTO);
+            MultiLineEditBox campo = agregar(new MultiLineEditBox(letra, x + 6, y + 6, ancho - 12, 54,
+                    Component.literal("¿Qué quieres contar?"), Component.literal("Qué pasa")));
+            campo.setCharacterLimit(RedDeFotos.LARGO_DEL_TEXTO);
             campo.setValue(textoPub);
-            campo.setHint(Component.literal("¿Qué quieres contar?"));
-            campo.setResponder(t -> textoPub = t);
+            campo.setValueListener(t -> textoPub = t);
         } else if (vista == Vista.COMENTARIOS) {
             EditBox campo = agregar(new EditBox(letra, x + 10, y + alto - 20, ancho - 58, 14, Component.literal("Comentar")));
             campo.setBordered(false);
@@ -174,29 +174,16 @@ final class AppDeRedSocial extends PantallaDeApp {
                         Trazos.dentro(ratonX, ratonY, x + ancho - 44, y + alto - 22, 40, 18));
             }
             case ADJUNTO -> VistasDeRedSocial.dibujarAdjunto(dibujo, letra, x, y, ancho, alto, cuadroActual);
-            case FOTOS -> VistasDeRedSocial.dibujarSelectorFotos(dibujo, letra, x, y, ancho, fotosLocales, (int) bajado, ratonX, ratonY);
+            case FOTOS -> {
+                recortar(dibujo, x, y, x + ancho, y + alto);
+                altoContenido = VistasDeRedSocial.dibujarSelectorFotos(dibujo, letra, x, y, ancho, alto, fotosLocales, (int) bajado, ratonX, ratonY);
+                soltarRecorte(dibujo);
+            }
         }
-    }
-
-    private int[] anchosFiltros() {
-        int[] raw = new int[3];
-        int suma = 0;
-        for (int i = 0; i < 3; i++) {
-            raw[i] = letra.width(FILTROS[i]) + 8;
-            suma += raw[i];
-        }
-        int disponible = ancho - 14;
-        int usado = 0;
-        int[] res = new int[3];
-        for (int i = 0; i < 3; i++) {
-            res[i] = i == 2 ? disponible - usado : raw[i] * disponible / suma;
-            usado += res[i];
-        }
-        return res;
     }
 
     private void dibujarMuro(GuiGraphics dibujo, int ratonX, int ratonY) {
-        int[] fw = anchosFiltros();
+        int[] fw = VistasDeRedSocial.anchosFiltros(letra, FILTROS, ancho);
         int fx = x + 4;
         for (int i = 0; i < 3; i++) {
             VistasDeRedSocial.dibujarPastilla(dibujo, letra, fx, y, fw[i], BOTON - 2, FILTROS[i],
@@ -251,7 +238,7 @@ final class AppDeRedSocial extends PantallaDeApp {
     }
 
     private boolean clicMuro(double rx, double ry) {
-        int[] fw = anchosFiltros();
+        int[] fw = VistasDeRedSocial.anchosFiltros(letra, FILTROS, ancho);
         int fx = x + 4;
         for (int i = 0; i < 3; i++) {
             if (Trazos.dentro(rx, ry, fx, y, fw[i], BOTON - 2)) {
@@ -264,6 +251,7 @@ final class AppDeRedSocial extends PantallaDeApp {
         int half = (ancho - 12) / 2;
         if (Trazos.dentro(rx, ry, x + 4, y + 17, half, BOTON - 2)) {
             ocultarVecinos = !ocultarVecinos;
+            AjustesDelCliente.CELULAR_OCULTAR_VECINOS.set(ocultarVecinos);
             return true;
         }
         if (Trazos.dentro(rx, ry, x + 8 + half, y + 17, half, BOTON - 2)) {
@@ -317,12 +305,12 @@ final class AppDeRedSocial extends PantallaDeApp {
     }
 
     private boolean clicPublicar(double rx, double ry) {
-        if (Trazos.dentro(rx, ry, x + 6, y + 66, ancho - 12, BOTON)) {
+        if (Trazos.dentro(rx, ry, x + 6, y + 80, ancho - 12, BOTON)) {
             fotosLocales = FotosLocales.listar();
             cambiarVista(Vista.FOTOS);
             return true;
         }
-        if (fotoElegida != null && Trazos.dentro(rx, ry, x + 6, y + 86, ancho - 12, BOTON)) {
+        if (fotoElegida != null && Trazos.dentro(rx, ry, x + 6, y + 100, ancho - 12, BOTON)) {
             fotoElegida = null;
             return true;
         }
@@ -363,6 +351,9 @@ final class AppDeRedSocial extends PantallaDeApp {
     }
 
     private boolean clicFotos(double rx, double ry) {
+        if (ry < y || ry >= y + alto) {
+            return false;
+        }
         int cy = y + 4 - (int) bajado;
         for (Path f : fotosLocales) {
             if (Trazos.dentro(rx, ry, x, cy, ancho, 22)) {
@@ -390,7 +381,7 @@ final class AppDeRedSocial extends PantallaDeApp {
 
     @Override
     protected boolean rueda(double rx, double ry, double cuanto) {
-        int area = vista == Vista.MURO ? alto - 34 : alto - 28;
+        int area = vista == Vista.MURO ? alto - 34 : vista == Vista.FOTOS ? alto : alto - 28;
         bajado = Mth.clamp(bajado - cuanto * 22, 0, Math.max(0, altoContenido - area));
         return true;
     }

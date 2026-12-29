@@ -15,6 +15,23 @@ final class VistasDeRedSocial {
     private VistasDeRedSocial() {
     }
 
+    static int[] anchosFiltros(Font letra, String[] filtros, int ancho) {
+        int[] raw = new int[filtros.length];
+        int suma = 0;
+        for (int i = 0; i < filtros.length; i++) {
+            raw[i] = letra.width(filtros[i]) + 8;
+            suma += raw[i];
+        }
+        int disponible = ancho - 14;
+        int usado = 0;
+        int[] res = new int[filtros.length];
+        for (int i = 0; i < filtros.length; i++) {
+            res[i] = i == filtros.length - 1 ? disponible - usado : raw[i] * disponible / suma;
+            usado += res[i];
+        }
+        return res;
+    }
+
     /** Dibuja una pastilla de filtro escalando ligeramente el texto si no cabe completo. */
     static void dibujarPastilla(GuiGraphics dibujo, Font letra, int x, int y, int ancho, int alto,
                                 String texto, int color, boolean senalado) {
@@ -96,13 +113,12 @@ final class VistasDeRedSocial {
     }
 
     static void dibujarPublicar(GuiGraphics dibujo, int x, int y, int ancho, int alto, Path fotoElegida, int ratonX, int ratonY) {
-        Trazos.redondo(dibujo, x + 6, y + 6, x + ancho - 6, y + 58, 6, Trazos.BLANCO);
-        String txtFoto = fotoElegida == null ? "Adjuntar foto" : "Foto: " + FotosLocales.fecha(fotoElegida);
-        Trazos.boton(dibujo, x + 6, y + 66, ancho - 12, BOTON, txtFoto, fotoElegida == null ? Trazos.secundario() : Trazos.AZUL,
-                Trazos.dentro(ratonX, ratonY, x + 6, y + 66, ancho - 12, BOTON));
+        String txtFoto = fotoElegida == null ? "Adjuntar foto/video" : (FotosLocales.esVideo(fotoElegida) ? "Video: " : "Foto: ") + FotosLocales.fecha(fotoElegida);
+        Trazos.boton(dibujo, x + 6, y + 80, ancho - 12, BOTON, txtFoto, fotoElegida == null ? Trazos.secundario() : Trazos.AZUL,
+                Trazos.dentro(ratonX, ratonY, x + 6, y + 80, ancho - 12, BOTON));
         if (fotoElegida != null) {
-            Trazos.boton(dibujo, x + 6, y + 86, ancho - 12, BOTON, "Quitar foto", Trazos.ROJO,
-                    Trazos.dentro(ratonX, ratonY, x + 6, y + 86, ancho - 12, BOTON));
+            Trazos.boton(dibujo, x + 6, y + 100, ancho - 12, BOTON, "Quitar adjunto", Trazos.ROJO,
+                    Trazos.dentro(ratonX, ratonY, x + 6, y + 100, ancho - 12, BOTON));
         }
         Trazos.boton(dibujo, x + 6, y + alto - BOTON - 6, ancho - 12, BOTON, "Publicar", Trazos.VERDE,
                 Trazos.dentro(ratonX, ratonY, x + 6, y + alto - BOTON - 6, ancho - 12, BOTON));
@@ -142,17 +158,21 @@ final class VistasDeRedSocial {
         }
     }
 
-    static void dibujarSelectorFotos(GuiGraphics dibujo, Font letra, int x, int y, int ancho,
+    static int dibujarSelectorFotos(GuiGraphics dibujo, Font letra, int x, int y, int ancho, int alto,
             List<Path> fotosLocales, int bajado, int ratonX, int ratonY) {
         if (fotosLocales.isEmpty()) {
-            Trazos.parrafo(dibujo, "No tienes fotos guardadas en la galería.", x + 10, y + 14, ancho - 20, Trazos.secundario());
-            return;
+            Trazos.parrafo(dibujo, "No tienes fotos ni videos en la galería.", x + 10, y + 14, ancho - 20, Trazos.secundario());
+            return 0;
         }
         int cy = y + 4 - bajado;
         for (Path f : fotosLocales) {
-            Trazos.renglon(dibujo, x, cy, x + ancho, 22, Trazos.dentro(ratonX, ratonY, x, cy, ancho, 22));
-            dibujo.drawString(letra, FotosLocales.fecha(f), x + 8, cy + 7, Trazos.texto(), false);
+            if (cy + 22 >= y && cy <= y + alto) {
+                boolean hover = Trazos.dentro(ratonX, ratonY, x, cy, ancho, 22) && ratonY >= y && ratonY < y + alto;
+                Trazos.renglon(dibujo, x, cy, x + ancho, 22, hover);
+                dibujo.drawString(letra, Trazos.recortar(FotosLocales.fecha(f), ancho - 16), x + 8, cy + 7, Trazos.texto(), false);
+            }
             cy += 22;
         }
+        return fotosLocales.size() * 22 + 8;
     }
 }

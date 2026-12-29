@@ -9,6 +9,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,9 +27,11 @@ import javax.imageio.stream.ImageOutputStream;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
+import rebalia.mod.celular.RedDelCelular;
 import rebalia.mod.social.Album;
 import rebalia.mod.social.RedDeFotos;
 
@@ -91,16 +94,22 @@ public final class EnvioDeFotos {
     }
 
     static int subirFoto(UUID para, String texto, Path archivo) {
+        if (FotosLocales.esVideo(archivo)) {
+            return subirVideo(para, texto, archivo);
+        }
         int envio = siguienteEnvio++;
         Util.ioPool().execute(() -> {
             try {
                 BufferedImage leida = ImageIO.read(archivo.toFile());
                 if (leida == null) {
+                    avisar("No se pudo leer la foto.", true);
                     return;
                 }
                 byte[] mini = comprimir(leida, 200, RedDeFotos.PESO_DE_LA_MINIATURA);
                 byte[] cuadro = comprimir(leida, 540, RedDeFotos.PESO_DE_UN_CUADRO);
-                if (mini == null || cuadro == null) {
+                if (mini == null || cuadro == null || mini.length > RedDeFotos.PESO_DE_LA_MINIATURA
+                        || cuadro.length > RedDeFotos.PESO_DE_UN_CUADRO) {
+                    avisar("La foto es demasiado pesada para enviarla.", true);
                     return;
                 }
                 Minecraft.getInstance().execute(() -> {
@@ -110,9 +119,75 @@ public final class EnvioDeFotos {
                 });
             } catch (IOException error) {
                 REGISTRO.warn("No se pudo preparar la foto para subir", error);
+                avisar("No se pudo preparar la foto.", true);
             }
         });
         return envio;
+    }
+
+    static int subirVideo(UUID para, String texto, Path archivo) {
+        int envio = siguienteEnvio++;
+        Util.ioPool().execute(() -> {
+            try {
+                List<byte[]> cuadros = FotosLocales.leerCuadros(archivo);
+                if (cuadros.isEmpty()) {
+                    avisar("No se pudo leer el video.", true);
+                    return;
+                }
+                if (cuadros.size() >= 1000) {
+                    avisar("El video tiene demasiados cuadros.", true);
+                    return;
+                }
+                BufferedImage portada = ImageIO.read(new ByteArrayInputStream(cuadros.getFirst()));
+                if (portada == null) {
+                    avisar("No se pudo leer la portada del video.", true);
+                    return;
+                }
+                byte[] mini = comprimir(portada, 200, RedDeFotos.PESO_DE_LA_MINIATURA);
+                if (mini == null || mini.length > RedDeFotos.PESO_DE_LA_MINIATURA) {
+                    avisar("La miniatura del video excede el límite.", true);
+                    return;
+                }
+                List<byte[]> listos = new ArrayList<>(cuadros.size());
+                List<Integer> pesos = new ArrayList<>(cuadros.size() + 1);
+                pesos.add(mini.length);
+                for (byte[] crudo : cuadros) {
+                    byte[] c = crudo;
+                    if (c.length > RedDeFotos.PESO_EN_VIDEO) {
+                        BufferedImage img = ImageIO.read(new ByteArrayInputStream(crudo));
+                        c = img == null ? null : comprimir(img, 360, RedDeFotos.PESO_EN_VIDEO);
+                    }
+                    if (c == null || c.length > RedDeFotos.PESO_EN_VIDEO) {
+                        avisar("Un cuadro del video excede el peso máximo.", true);
+                        return;
+                    }
+                    listos.add(c);
+                    pesos.add(c.length);
+                }
+                Minecraft.getInstance().execute(() -> {
+                    PacketDistributor.sendToServer(new RedDeFotos.Empezar(envio, para, texto, pesos, GrabadorDeVideo.FPS));
+                    enviarBytes(envio, mini);
+                    for (byte[] c : listos) {
+                        enviarBytes(envio, c);
+                    }
+                });
+            } catch (IOException error) {
+                REGISTRO.warn("No se pudo preparar el video para subir", error);
+                avisar("No se pudo preparar el video.", true);
+            }
+        });
+        return envio;
+    }
+
+    private static void avisar(String texto, boolean error) {
+        Minecraft juego = Minecraft.getInstance();
+        juego.execute(() -> {
+            if (juego.screen instanceof VentanaDeCelular cel) {
+                cel.recibir(new RedDelCelular.Noticia(texto, error));
+            } else if (juego.player != null) {
+                juego.player.displayClientMessage(Component.literal(texto), !error);
+            }
+        });
     }
 
     private static void enviarBytes(int envio, byte[] bytes) {

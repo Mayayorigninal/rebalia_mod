@@ -49,6 +49,9 @@ public final class AjustesDelCliente {
     public static final ModConfigSpec.BooleanValue CELULAR_VIDEO_ALTO = HOJA
             .comment("Usa calidad alta (240x480) en videollamadas reales. Por defecto usa 128x256 para ahorrar ancho de banda.")
             .define("celular.video_alta_calidad", false);
+    public static final ModConfigSpec.BooleanValue CELULAR_OCULTAR_VECINOS = HOJA
+            .comment("Oculta las publicaciones y comentarios de los vecinos en la red social del celular.")
+            .define("celular.ocultar_vecinos", false);
 
     static final ModConfigSpec ESPECIFICACION = HOJA.build();
 

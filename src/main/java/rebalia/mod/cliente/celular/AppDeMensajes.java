@@ -24,6 +24,9 @@ final class AppDeMensajes extends PantallaDeApp {
     private List<Path> fotosLocales = List.of();
     private EnvioDeFotos.Textura grande;
     private int albumViendo;
+    private int porSegundoViendo;
+    private int indiceCuadro;
+    private int ticksVideo;
     private String escrito = "";
     private double bajado;
     private int altoContenido;
@@ -50,10 +53,18 @@ final class AppDeMensajes extends PantallaDeApp {
 
     @Override
     protected void tick() {
-        if (vista == Vista.ADJUNTO && grande == null && albumViendo > 0) {
+        if (vista == Vista.ADJUNTO && albumViendo > 0) {
             List<byte[]> cuadros = EnvioDeFotos.completo(albumViendo);
             if (cuadros != null && !cuadros.isEmpty()) {
-                grande = EnvioDeFotos.decodificar(cuadros.getFirst(), 480, "rebalia_msg_adj");
+                int fps = Math.max(1, porSegundoViendo);
+                if (grande == null || (cuadros.size() > 1 && ++ticksVideo >= Math.max(1, 20 / fps))) {
+                    ticksVideo = 0;
+                    indiceCuadro = (grande == null ? 0 : indiceCuadro + 1) % cuadros.size();
+                    if (grande != null) {
+                        grande.cerrar();
+                    }
+                    grande = EnvioDeFotos.decodificar(cuadros.get(indiceCuadro), 480, "rebalia_msg_adj");
+                }
             }
         }
     }
@@ -101,6 +112,10 @@ final class AppDeMensajes extends PantallaDeApp {
             grande.cerrar();
             grande = null;
         }
+        if (nueva == Vista.FOTOS) {
+            bajado = 0;
+            altoContenido = fotosLocales.size() * 22 + 8;
+        }
         vista = nueva;
         celular.rehacer();
     }
@@ -125,8 +140,8 @@ final class AppDeMensajes extends PantallaDeApp {
         return switch (vista) {
             case CONTACTOS -> "Mensajes";
             case PLATICA -> nombreCon.isEmpty() ? "Plática" : nombreCon;
-            case FOTOS -> "Enviar foto";
-            case ADJUNTO -> "Foto";
+            case FOTOS -> "Enviar foto/video";
+            case ADJUNTO -> porSegundoViendo > 0 ? "Video" : "Foto";
         };
     }
 
@@ -174,6 +189,9 @@ final class AppDeMensajes extends PantallaDeApp {
                         dibujo.blit(mini.id(), bx + 4 + (bw - 8 - dw) / 2, ty + (48 - dh) / 2, dw, dh,
                                 0, 0, mini.ancho(), mini.alto(), mini.ancho(), mini.alto());
                     }
+                    if (m.adjunto().esVideo()) {
+                        dibujo.drawString(letra, "▶", bx + 7, ty + 3, Trazos.BLANCO, false);
+                    }
                     ty += 52;
                 }
                 if (!m.texto().isEmpty()) {
@@ -194,15 +212,21 @@ final class AppDeMensajes extends PantallaDeApp {
 
     private void dibujarFotos(GuiGraphics dibujo, int ratonX, int ratonY) {
         if (fotosLocales.isEmpty()) {
-            Trazos.parrafo(dibujo, "No tienes fotos en tu galería.", x + 10, y + 14, ancho - 20, Trazos.secundario());
+            Trazos.parrafo(dibujo, "No tienes fotos ni videos en tu galería.", x + 10, y + 14, ancho - 20, Trazos.secundario());
             return;
         }
-        int cy = y + 4;
+        recortar(dibujo, x, y, x + ancho, y + alto);
+        int cy = y + 4 - (int) bajado;
         for (Path f : fotosLocales) {
-            Trazos.renglon(dibujo, x, cy, x + ancho, 22, Trazos.dentro(ratonX, ratonY, x, cy, ancho, 22));
-            dibujo.drawString(letra, FotosLocales.fecha(f), x + 8, cy + 7, Trazos.texto(), false);
+            if (cy + 22 >= y && cy <= y + alto) {
+                boolean hover = Trazos.dentro(ratonX, ratonY, x, cy, ancho, 22) && ratonY >= y && ratonY < y + alto;
+                Trazos.renglon(dibujo, x, cy, x + ancho, 22, hover);
+                dibujo.drawString(letra, Trazos.recortar(FotosLocales.fecha(f), ancho - 16), x + 8, cy + 7, Trazos.texto(), false);
+            }
             cy += 22;
         }
+        altoContenido = fotosLocales.size() * 22 + 8;
+        soltarRecorte(dibujo);
     }
 
     private void dibujarAdjunto(GuiGraphics dibujo) {
@@ -233,7 +257,10 @@ final class AppDeMensajes extends PantallaDeApp {
             return false;
         }
         if (vista == Vista.FOTOS) {
-            int cy = y + 4;
+            if (ry < y || ry >= y + alto) {
+                return false;
+            }
+            int cy = y + 4 - (int) bajado;
             for (Path f : fotosLocales) {
                 if (Trazos.dentro(rx, ry, x, cy, ancho, 22) && con != null) {
                     EnvioDeFotos.subirFoto(con, escrito.strip(), f);
@@ -261,6 +288,9 @@ final class AppDeMensajes extends PantallaDeApp {
                 int h = altoMensaje(m);
                 if (m.adjunto().hay() && ry >= cy + 4 && ry < cy + 52) {
                     albumViendo = m.adjunto().album();
+                    porSegundoViendo = m.adjunto().porSegundo();
+                    indiceCuadro = 0;
+                    ticksVideo = 0;
                     EnvioDeFotos.completo(albumViendo);
                     cambiar(Vista.ADJUNTO);
                     return true;
@@ -296,6 +326,10 @@ final class AppDeMensajes extends PantallaDeApp {
         }
         if (vista == Vista.PLATICA) {
             bajado = Mth.clamp(bajado - cuanto * 22, 0, Math.max(0, altoContenido - (alto - 26)));
+            return true;
+        }
+        if (vista == Vista.FOTOS) {
+            bajado = Mth.clamp(bajado - cuanto * 22, 0, Math.max(0, altoContenido - alto));
             return true;
         }
         return false;
