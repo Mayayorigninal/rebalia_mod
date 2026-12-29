@@ -23,7 +23,7 @@
     "minecraft:lantern",
     "minecraft:amethyst_shard",
     "minecraft:goat_horn",
-    "#minecraft:music_discs",
+    "#c:music_discs",
     "#minecraft:candles"
   ]
 }
