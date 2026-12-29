@@ -2,8 +2,6 @@ package rebalia.mod.cliente.celular;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -14,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 import org.slf4j.Logger;
 import rebalia.mod.social.Album;
 import rebalia.mod.social.RedDeFotos;
@@ -31,8 +28,8 @@ final class GrabadorDeVideo {
     private static final DateTimeFormatter NOMBRE = DateTimeFormatter.ofPattern("'video_'yyyyMMdd_HHmmss_SSS'.rvd'");
 
     private static boolean grabando;
-    private static boolean guardando;
-    private static boolean comprimiendo;
+    private static volatile boolean guardando;
+    private static volatile boolean comprimiendo;
     private static long inicioMs;
     private static long ultimoCuadroMs;
     private static final List<byte[]> cuadros = new ArrayList<>();
@@ -112,8 +109,8 @@ final class GrabadorDeVideo {
         });
     }
 
-    /** Captura un cuadro si corresponde por tiempo (10 fps) y corta automáticamente al llegar a 15 s. */
-    static void alTerminarCuadro() {
+    /** Con el mundo ya dibujado y antes de los letreros del visor, para que no salgan en el video. */
+    static void alDibujarElMundo() {
         if (!grabando) {
             return;
         }
@@ -128,52 +125,26 @@ final class GrabadorDeVideo {
         ultimoCuadroMs = ahora;
         comprimiendo = true;
         FiltrosCamara.Filtro filtro = filtroFijo;
-        NativeImage toma = Screenshot.takeScreenshot(Minecraft.getInstance().getMainRenderTarget());
+        // Si la computadora no alcanza a tomar diez por segundo, el anterior se repite: así el video no sale acelerado.
+        int lugar = (int) ((ahora - inicioMs) * FPS / 1000L);
+        NativeImage toma = CuadroEnVivo.tomar(ANCHO, ALTO);
         Util.ioPool().execute(() -> {
-            try {
-                BufferedImage img = new BufferedImage(toma.getWidth(), toma.getHeight(), BufferedImage.TYPE_INT_RGB);
-                for (int py = 0; py < toma.getHeight(); py++) {
-                    for (int px = 0; px < toma.getWidth(); px++) {
-                        int abgr = toma.getPixelRGBA(px, py);
-                        img.setRGB(px, py, ((abgr & 0xFF) << 16) | (((abgr >> 8) & 0xFF) << 8) | ((abgr >> 16) & 0xFF));
-                    }
-                }
-                BufferedImage cuadro = recortarYEscalar(img, ANCHO, ALTO);
+            try (toma) {
+                BufferedImage cuadro = CuadroEnVivo.aImagen(toma);
                 FiltrosCamara.estampar(cuadro, filtro);
                 byte[] jpeg = EnvioDeFotos.comprimir(cuadro, ALTO, RedDeFotos.PESO_EN_VIDEO);
                 if (jpeg != null) {
                     synchronized (cuadros) {
-                        if (cuadros.size() < MAX_CUADROS) {
-                            cuadros.add(jpeg);
+                        while (!cuadros.isEmpty() && cuadros.size() < Math.min(lugar, MAX_CUADROS - 1)) {
+                            cuadros.add(cuadros.getLast());
                         }
+                        cuadros.add(jpeg);
                     }
                 }
             } finally {
-                toma.close();
                 comprimiendo = false;
             }
         });
-    }
-
-    private static BufferedImage recortarYEscalar(BufferedImage origen, int destinoAncho, int destinoAlto) {
-        double proporcion = destinoAncho / (double) destinoAlto;
-        int sw = origen.getWidth();
-        int sh = origen.getHeight();
-        int cw = sw;
-        int ch = sh;
-        if (sw / (double) sh > proporcion) {
-            cw = Math.max(1, (int) Math.round(sh * proporcion));
-        } else {
-            ch = Math.max(1, (int) Math.round(sw / proporcion));
-        }
-        int sx = (sw - cw) / 2;
-        int sy = (sh - ch) / 2;
-        BufferedImage salida = new BufferedImage(destinoAncho, destinoAlto, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = salida.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        g.drawImage(origen, 0, 0, destinoAncho, destinoAlto, sx, sy, sx + cw, sy + ch, null);
-        g.dispose();
-        return salida;
     }
 
     private static int sizeCuadros() {

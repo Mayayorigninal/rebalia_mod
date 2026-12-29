@@ -8,6 +8,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import rebalia.mod.Registros;
 
 /**
@@ -140,7 +141,7 @@ public final class VisorDeFoto {
         }
     }
 
-    /** Se ejecuta al terminar el cuadro: captura foto limpia o avanza el grabador de video. */
+    /** Se ejecuta al terminar el cuadro: toma la foto, ya sin letreros. */
     public static void alTerminarCuadro() {
         if (capturar) {
             Minecraft juego = Minecraft.getInstance();
@@ -158,8 +159,13 @@ public final class VisorDeFoto {
             }
             return;
         }
-        if (sigueVivo() && modoVideo && GrabadorDeVideo.grabando()) {
-            GrabadorDeVideo.alTerminarCuadro();
+    }
+
+    /** Antes de la mano y de los letreros. */
+    public static void alDibujarElMundo(RenderLevelStageEvent evento) {
+        FiltrosCamara.medir(evento.getCamera(), evento.getProjectionMatrix());
+        if (sigueVivo() && modoVideo) {
+            GrabadorDeVideo.alDibujarElMundo();
         }
     }
 

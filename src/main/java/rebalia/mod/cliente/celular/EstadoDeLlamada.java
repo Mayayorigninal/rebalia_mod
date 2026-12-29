@@ -1,6 +1,7 @@
 package rebalia.mod.cliente.celular;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -155,11 +156,14 @@ public final class EstadoDeLlamada {
         ultimoCuadroMs = ahora;
         int maxPeso = Math.min(actual.limites().peso(), RedDeLlamadas.PESO_DEL_CUADRO);
         boolean alta = AjustesDelCliente.CELULAR_VIDEO_ALTO.get();
+        FiltrosCamara.Filtro filtro = camaraAnterior == null ? FiltrosCamara.Filtro.NINGUNO : FiltrosCamara.actual();
         NativeImage toma = CuadroEnVivo.tomar(alta ? 240 : 128, alta ? 480 : 256);
         mandandoCuadro = true;
         Util.ioPool().execute(() -> {
             try (toma) {
-                byte[] jpeg = EnvioDeFotos.comprimir(CuadroEnVivo.aImagen(toma), alta ? 480 : 256, maxPeso);
+                BufferedImage imagen = CuadroEnVivo.aImagen(toma);
+                FiltrosCamara.estampar(imagen, filtro);
+                byte[] jpeg = EnvioDeFotos.comprimir(imagen, alta ? 480 : 256, maxPeso);
                 if (jpeg != null && jpeg.length <= maxPeso) {
                     Minecraft.getInstance().execute(() -> {
                         if (mandoVideo()) {

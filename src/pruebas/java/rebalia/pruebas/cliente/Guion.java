@@ -85,7 +85,7 @@ public final class Guion {
         if (--espera > 0 || midiendo != null) {
             return;
         }
-        if (juego.screen != null && !juego.screen.getClass().getName().startsWith("rebalia.")) {
+        if (juego.screen != null && !juego.screen.getClass().getName().matches("(rebalia|dev\\.diorama)\\..*")) {
             juego.setScreen(null);
         }
         String linea = pasos.isEmpty() ? "fin" : pasos.remove().strip();
